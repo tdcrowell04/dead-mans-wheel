@@ -864,15 +864,16 @@ const nrGet=id=>nrList().find(r=>r.id===id);
 const nRule=id=>!!nrGet(id);
 const nrNum=()=>{const r=nrGet('housenum');return r&&r.num!=null?r.num:null;};
 const tierOn=n=>((G&&G.tier)||1)>=n;
-const eyeNight=()=>tierOn(4)?2:4;
-const nrFirstNight=()=>tierOn(2)?2:3;
-const nrCount=n=>n<nrFirstNight()||n>7?0:(tierOn(5)||(tierOn(3)&&n>=6))?2:1;
-const TIERS=['','The standard game.','House rules start on night 2.','Two house rules on nights 6 and 7.','The Eye opens on night 2.','Two house rules every night.'];
+const eyeNight=()=>tierOn(5)?2:4;
+const nrFirstNight=()=>tierOn(3)?2:3;
+const nrCount=n=>n<nrFirstNight()||n>7?0:(tierOn(4)&&n>=6)?2:1;
+const houseAlways=n=>tierOn(2)&&n>=2&&n<=7;
+const TIERS=['','The standard game.','Every night from night 2 has a House number. If the ball lands on it, every bet loses.','House rules start on night 2.','Two house rules on nights 6 and 7.','The Eye opens on night 2.'];
 const nrDesc=r=>NRULES[r.id].d(r);
 const nrClosed=k=>{const c=nrGet('color');return !!(c&&k===c.color)||(nRule('norepeat')&&k!=='luck'&&(G.prevKeys||[]).includes(k));};
 const noMagBall=()=>nRule('handsoff');
-function drawNRule(next,skip){const used=G.nrUsed||(G.nrUsed=[]),ok=id=>!(skip||[]).includes(id)&&(id!=='eyes'||next>=eyeNight())&&(id!=='dark'||next>=5);let c=Object.keys(NRULES).filter(id=>!used.includes(id)&&ok(id));if(!c.length){used.length=0;c=Object.keys(NRULES).filter(ok);}if(!c.length)return null;const id=c[Math.floor(Math.random()*c.length)];used.push(id);return{id,color:id==='color'?(Math.random()<0.5?'red':'black'):undefined};}
-function drawNRules(next){const out=[];for(let q=0;q<nrCount(next);q++){const r=drawNRule(next,out.map(x=>x.id));if(r)out.push(r);}return out;}
+function drawNRule(next,skip){const used=G.nrUsed||(G.nrUsed=[]),ok=id=>!(skip||[]).includes(id)&&(id!=='housenum'||!tierOn(2))&&(id!=='eyes'||next>=eyeNight())&&(id!=='dark'||next>=5);let c=Object.keys(NRULES).filter(id=>!used.includes(id)&&ok(id));if(!c.length){used.length=0;c=Object.keys(NRULES).filter(ok);}if(!c.length)return null;const id=c[Math.floor(Math.random()*c.length)];used.push(id);return{id,color:id==='color'?(Math.random()<0.5?'red':'black'):undefined};}
+function drawNRules(next){const out=[];if(houseAlways(next))out.push({id:'housenum'});for(let q=0;q<nrCount(next);q++){const r=drawNRule(next,out.map(x=>x.id));if(r)out.push(r);}return out;}
 const reckOn=k=>G.night===7&&G.reck&&k===G.reck;
 const BRULES={number:{n:'Feed it a number',d:'Your biggest bet must be on a single number.'},dark:{n:'The dark opens',d:'Void pockets are 4 times as likely to be hit this spin.'},eye:{n:'Every eye open',d:'The Eye watches half the wheel this spin. Watched pockets pay half.'},
  spread:{n:'Spread thin',d:'Make at least 4 different bets (Lucky Draw does not count). No single bet can be more than a third of your total.'},allin:{n:'All or nothing',d:'Put at least half of all your chips on the table, or the full table max if that is less.'},inside:{n:'Inside only',d:'You can only bet on numbers and the dots between them. Colors and the other big boxes are closed.'},
@@ -931,7 +932,7 @@ function newGame(){
      snakeUsed:0,remove:false,mode:'intro',armed:null,useBall:0,N:12,zeros:[0],house:13,magnet:-1,chip:5,balls:[],wAngle:0,shop:null,rerolls:0,
      fast:G?G.fast:false,fs:G?G.fs:false,fsHold:false,heat:0,watch:[],lucky:[],bought:{r:0,t:0,s:0},taught:{},msg:'',res:'',hits:[],
      wheel:ORDER.map(mk)};
-  G.log={id:'r'+Date.now().toString(36),version:'v127',started:new Date().toISOString(),status:'playing',startRelic:null,nights:[],spins:[],buys:[]};
+  G.log={id:'r'+Date.now().toString(36),version:'v128',started:new Date().toISOString(),status:'playing',startRelic:null,nights:[],spins:[],buys:[]};
 }
 
 /* ---------- audio ---------- */
@@ -1301,7 +1302,7 @@ function grow(){
 }
 function hungerEat(){let t='';for(let h=0;h<cnt('hunger');h++){const c=G.wheel.map((p,i)=>p.void?-1:i).filter(i=>i>=0);if(c.length>1&&G.wheel.length>8){const i=c[Math.floor(Math.random()*c.length)];const gone=G.wheel.splice(i,1)[0];G.hunger++;t+=' The Hunger ate '+pname(gone)+'.';}}return t;}
 function startNight(){
-  G.spins=5+cnt('watch')+(G.night===1?(G.kitSpin||0):0);G.encoreUsed=0;G.ticketUsed=false;G.prevKeys=[];G.nr=nrCount(G.night)?(nrNextList().length?nrNextList():drawNRules(G.night)):[];G.nrNext=null;G.nrFirst=false;G.trickN=0;if(nRule('short'))G.spins=Math.max(3,G.spins-1);G.rcpt=null;G.fsHold=false;G.pardonUsed=false;G.drinks=0;G.freeDrinks=0;G.windUsed=0;G.snakeUsed=0;G.barrelUsed=0;G.skRetry=0;G.tabAdd=0;G.bets={};G.balls=[];G.hits=[];G.magnet=-1;G.useBall=0;G.armed=null;
+  G.spins=5+cnt('watch')+(G.night===1?(G.kitSpin||0):0);G.encoreUsed=0;G.ticketUsed=false;G.prevKeys=[];G.nr=nrNextList().length?nrNextList():drawNRules(G.night);G.nrNext=null;G.nrFirst=false;G.trickN=0;if(nRule('short'))G.spins=Math.max(3,G.spins-1);G.rcpt=null;G.fsHold=false;G.pardonUsed=false;G.drinks=0;G.freeDrinks=0;G.windUsed=0;G.snakeUsed=0;G.barrelUsed=0;G.skRetry=0;G.tabAdd=0;G.bets={};G.balls=[];G.hits=[];G.magnet=-1;G.useBall=0;G.armed=null;
   for(const k of ['nudge','magnet','ball'])G.charges[k]+=perNight(k);
   let extra=grow();
   extra+=hungerEat();
@@ -1766,7 +1767,7 @@ const SHEETS={
    sec('Good to know',['Each use is gone for good. Buy more in the back room.','At 75 Heat your tricks are locked.','Mother Lode makes the Magnet stronger. Long Reach makes the Nudge reach further.'])},
  lucky:{t:'Lucky Draw',d:'Bet chips to win an item instead of chips',f:()=>{const st=luckSteps();return sec('How it works',['Put chips on the Lucky Draw box. If the ball lands on a starred pocket, you win a trick or a relic instead of chips.','Those chips are spent, win or lose.','The stars move every spin. A pocket the Eye is watching gives nothing.','The rare prize has a 1 in 10 chance to be Legendary instead.','The Lucky Draw takes no more than the rare relic price.'].concat(G.cls==='lucky'?['As the Lucky Devil, a starred pocket always wins you a trick with no bet. Your bets only matter for the relic prizes.']:[]))+
    sec('Tonight',['<b>'+fmt(st[0])+'</b> per '+TIERN[1].slice(2)+'.','<b>'+fmt(st[1])+'</b> per '+TIERN[2].slice(2)+'.','<b>'+fmt(st[2])+'</b> per '+TIERN[3].slice(2)+'.','Starred now: '+(luckyNames().join(', ')||'none')+' ('+pct(G.lucky.length/Math.max(1,G.wheel.length))+' to hit).']);}},
- house:{t:'House rules',d:'The rules Silas plays against you',f:()=>(G.mode!=='shop'?nrList().map(r=>'<div class="now">Tonight: <b>'+NRULES[r.id].n+'.</b> '+nrDesc(r)+'</div>').join(''):'')+nrNextList().map(r=>'<div class="now">Tomorrow: <b>'+NRULES[r.id].n+'.</b> '+nrDesc(r)+'</div>').join('')+sec('How it works',['From night '+nrFirstNight()+' to night 7, Silas plays a house rule for the whole night.','The back room shows tomorrow\'s rule, so you can shop and plan for it.','No rule comes up twice in a run until all ten have been played.','On night 8 the House plays a new rule every spin.'])+((G.tier||1)>1?sec('Tier '+G.tier,TIERS.slice(2,G.tier+1)):'')+sec('The ten rules',Object.keys(NRULES).map(id=>'<b>'+NRULES[id].n+':</b> '+(id==='color'?'Red or black is closed. No chips on that color box.':id==='housenum'?'One number belongs to the House. If the ball lands on it, every bet loses.':NRULES[id].d(null))))},
+ house:{t:'House rules',d:'The rules Silas plays against you',f:()=>(G.mode!=='shop'?nrList().map(r=>'<div class="now">Tonight: <b>'+NRULES[r.id].n+'.</b> '+nrDesc(r)+'</div>').join(''):'')+nrNextList().map(r=>'<div class="now">Tomorrow: <b>'+NRULES[r.id].n+'.</b> '+nrDesc(r)+'</div>').join('')+sec('How it works',['From night '+nrFirstNight()+' to night 7, Silas plays a house rule for the whole night.'+(tierOn(4)?' On nights 6 and 7 he plays two.':''),'The back room shows tomorrow\'s rule, so you can shop and plan for it.','No rule comes up twice in a run until all ten have been played.','On night 8 the House plays a new rule every spin.'])+((G.tier||1)>1?sec('Tier '+G.tier,TIERS.slice(2,G.tier+1)):'')+sec('The ten rules',Object.keys(NRULES).map(id=>'<b>'+NRULES[id].n+':</b> '+(id==='color'?'Red or black is closed. No chips on that color box.':id==='housenum'?'One number belongs to the House. If the ball lands on it, every bet loses.':NRULES[id].d(null))))},
  zeros:{t:'Zeros and Void pockets',d:'What zeros and Void pockets do',f:()=>sec('Zeros',['A zero loses every bet except a straight bet on it'+(has('preacher')?', but your Preacher\'s Coin makes it pay every bet '+cnt('preacher')+' to 1':'')+'.',G.night>=3?'Landing on one also lays a curse on you.':'From night 3, landing on one also lays a curse on you.'])+
    sec('The curses',['Lose 10% of your chips','A dark pocket opens','Lose one trick','Tonight\'s tab goes up 15%','A gold pocket loses its gold','Another zero grows on the wheel','Your next win is halved','Lose a spin'])+
    (G.night>=4?sec('Dark pockets',[has('felt')?'With The Thing in the Felt, a ball in one gives every bet back.':'A ball that lands in one swallows every bet on the table.',has('unwritten')?'The Unwritten Square lets you bet on them, 2 to 1.':'']):'')},
