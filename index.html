@@ -923,7 +923,7 @@ function newGame(){
      snakeUsed:0,remove:false,mode:'intro',armed:null,useBall:0,N:12,zeros:[0],house:13,magnet:-1,chip:5,balls:[],wAngle:0,shop:null,rerolls:0,
      fast:G?G.fast:false,fs:G?G.fs:false,fsHold:false,heat:0,watch:[],lucky:[],bought:{r:0,t:0,s:0},taught:{},msg:'',res:'',hits:[],
      wheel:ORDER.map(mk)};
-  G.log={id:'r'+Date.now().toString(36),version:'v122',started:new Date().toISOString(),status:'playing',startRelic:null,nights:[],spins:[],buys:[]};
+  G.log={id:'r'+Date.now().toString(36),version:'v123',started:new Date().toISOString(),status:'playing',startRelic:null,nights:[],spins:[],buys:[]};
 }
 
 /* ---------- audio ---------- */
@@ -1104,13 +1104,13 @@ function heatQuip(){
   const pool=(G.heat>=75?QUIPS.high:G.heat>=50?QUIPS.mid:QUIPS.low).concat(G.night>=6?QUIPS.deep:[]);
   let q=pool[Math.floor(Math.random()*pool.length)];if(q===lastQuip)q=pool[(pool.indexOf(q)+1)%pool.length];lastQuip=q;return q;
 }
-// Honest play never raises Heat: bet size and win streaks add nothing. Only tricks and rigged pockets do.
+// (v123: big wins now draw Heat even with no trick.) Before: honest play never raises Heat: bet size and win streaks add nothing. Only tricks and rigged pockets do.
 const HEAT={early:2,free:1,bet:0,win:8,winEarly:15,winFree:2,cool:5,lose:5,mag:18,nudge:12,ball:12,tamper:12,streak:0};
 const heatOn=()=>true;
 const freeMult=()=>G.night<=2?HEAT.early:HEAT.free;
 const winMult=()=>G.night<=2?HEAT.winEarly:HEAT.win;
 const winFreeChips=()=>r5(TOLLS[G.night-1]*HEAT.winFree);
-const winHeat=net=>Math.min(30,Math.max(0,net/TOLLS[G.night-1]-HEAT.winFree)*winMult());
+const HONEST_WIN=1;const winHeat=net=>Math.min(30,Math.max(0,net/TOLLS[G.night-1]-HEAT.winFree)*winMult());
 const heatFree=()=>Math.max(5,Math.floor(TOLLS[G.night-1]*freeMult()/5)*5);
 const betHeat=total=>Math.max(0,(total/TOLLS[G.night-1]-freeMult())*HEAT.bet);
 const streakHeat=net=>net>0&&G.streak>=2?HEAT.streak*(G.streak-1):0;
@@ -1126,7 +1126,7 @@ function heatIf(i){
   const net=outcome(i),p=G.wheel[i],sp=G.spinInfo||{};let up,trick=doctored(p);
   if(G.mode==='nudge'){const stay=G.balls.some(b=>b.idx===i);up=betHeat(totalBets())+(sp.magHit?HEAT.mag:0)+HEAT.ball*(G.balls.length-1)+(stay?0:HEAT.nudge);if(!stay||sp.nudged||sp.magIdx===i)trick=true;}
   else{const mh=G.magnet>=0&&magSame(i,G.magnet);up=heatPlan()+(mh?HEAT.mag:0);if(mh)trick=true;}
-  if(net>0){if(trick)up+=winHeat(net);if(doctored(p))up+=HEAT.tamper;}
+  if(net>0){up+=winHeat(net)*(trick?1:HONEST_WIN);if(doctored(p))up+=HEAT.tamper;}
   const st=streakHeat(net);let down=0;if(up===0&&!st&&!nRule('dry'))down+=coolAmt();if(net<0)down+=HEAT.lose;
   return heatNext(up,st,down);
 }
@@ -1313,7 +1313,7 @@ function startNight(){
   if(G.minBet)G.minBet=Math.min(G.minBet,Math.floor(tableLimit()/2/5)*5);
   moveEye(null);moveLucky();
   G.mode='bet';G.res='';G.tip='';say(LINES[G.night-1]+extra);applyDread();render();
-  dealerSay([LINES[G.night-1],G.night===1?'Min and max are posted on the felt. Win honest and I don\'t care how often. Cheat, and I start watchin\'.':''],'Place your bets',null,[extra.trim(),nrList().map(r=>'<b>House rule tonight: '+NRULES[r.id].n+'.</b> '+nrDesc(r)).join('<br>'),G.night===eyeNight()?'<b>The Eye has opened.</b> Before every spin it watches a few pockets, marked in violet on the wheel and the table. A ball that lands on one pays only half.':'',G.night===8?'<b>No tab tonight.</b> The House sits down across from you with <b>'+fmt(G.boss.max)+'</b> health. Every chip you win hurts it. Every chip you lose feeds it.':'<b>Tonight:</b> '+fmt(toll())+' chips due, '+G.spins+' spins. Table max '+fmt(tableLimit())+' a spin.'+(G.night>=7?' No leaving early.':''),G.night===8?'Break it before your '+G.spins+' spins run out. Its hide is thick: it can lose at most '+fmt(r5(G.boss.max*0.4))+' in one spin. When it falls to two thirds and to one third, it changes, and you get 2 more spins each time. Before every spin it plays a rule: check the top of the table.':'',G.minBet?'<b>Table minimum:</b> '+fmt(G.minBet)+' a spin.':'']);
+  dealerSay([LINES[G.night-1],G.night===1?'Min and max are posted on the felt. Win small and I don\'t care how often. Win big, or cheat, and I start watchin\'.':''],'Place your bets',null,[extra.trim(),nrList().map(r=>'<b>House rule tonight: '+NRULES[r.id].n+'.</b> '+nrDesc(r)).join('<br>'),G.night===eyeNight()?'<b>The Eye has opened.</b> Before every spin it watches a few pockets, marked in violet on the wheel and the table. A ball that lands on one pays only half.':'',G.night===8?'<b>No tab tonight.</b> The House sits down across from you with <b>'+fmt(G.boss.max)+'</b> health. Every chip you win hurts it. Every chip you lose feeds it.':'<b>Tonight:</b> '+fmt(toll())+' chips due, '+G.spins+' spins. Table max '+fmt(tableLimit())+' a spin.'+(G.night>=7?' No leaving early.':''),G.night===8?'Break it before your '+G.spins+' spins run out. Its hide is thick: it can lose at most '+fmt(r5(G.boss.max*0.4))+' in one spin. When it falls to two thirds and to one third, it changes, and you get 2 more spins each time. Before every spin it plays a rule: check the top of the table.':'',G.minBet?'<b>Table minimum:</b> '+fmt(G.minBet)+' a spin.':'']);
   if(G.night===3)NEXT_DLG=()=>dealerSay([],'Understood','Zero curse',['From tonight, the zeros bite.','Land on a zero and the House lays a curse on you. It will be one of these:','<ul class="clist">'+CURSE_LIST.map(c=>'<li>'+c+'</li>').join('')+'</ul>','This list is always in Rules, under Zeros.',has('preacher')?"<b>Your Preacher's Coin grows warm.</b> It shields you from every zero curse.":'']);
   if(G.night===7&&(G.reck||G.tabFloor>tabFor(7)))NEXT_DLG=()=>dealerSay(['"Let\'s see what you\'ve been up to."'],'Understood','The Reckoning',['Silas opens his ledger and reads your whole run back to you.',G.reck?'You have put the most chips on <b>'+betName(G.reck)+'</b>. Tonight that bet is closed: it pays nothing.':'',G.tabFloor>tabFor(7)?'Tonight\'s tab is 40% of your chips: <b>'+fmt(toll())+'</b>.':'']);
   G.nightStart=G.chips;logRun(null,true);
@@ -1518,7 +1518,7 @@ function resolve(){
     add('big bet',betHeat(staked));if(sp.magHit)add('Magnet',HEAT.mag*mM);if(sp.nudged)add('Nudge',HEAT.nudge*mN);if(G.balls.length>1)add('Extra Ball',HEAT.ball*(G.balls.length-1)*mS);
     {const qs=q=>q==='perfect'?'perfect':q==='clean'?'clean':'fumbled',pt=[];if(sp.skS)pt.push('Extra Ball '+qs(sp.skS));if(sp.magHit&&sp.skM)pt.push('Magnet '+qs(sp.skM));if(sp.nudged&&sp.skN)pt.push('Nudge '+qs(sp.skN));if(pt.length)notes.push('Sleight: '+pt.join(', ')+'.');}
     const trick=tampered||sp.nudged||(sp.magIdx!=null&&G.balls.some(b=>magSame(b.idx,sp.magIdx)));
-    if(net>0){if(trick){const wm=tampered?1:Math.max(sp.magIdx!=null&&G.balls.some(b=>magSame(b.idx,sp.magIdx))?mM:0,sp.nudged?mN:0);up+=winHeat(net)*wm;add('big win off a trick',winHeat(net)*wm);}if(tampered){up+=HEAT.tamper;add('rigged pocket',HEAT.tamper);}}
+    if(net>0){const wm=!trick?HONEST_WIN:tampered?1:Math.max(sp.magIdx!=null&&G.balls.some(b=>magSame(b.idx,sp.magIdx))?mM:0,sp.nudged?mN:0),wh=winHeat(net)*wm;if(wh>0){up+=wh;add(trick?'big win off a trick':'big win',wh);}if(tampered){up+=HEAT.tamper;add('rigged pocket',HEAT.tamper);}}
     const stk=streakHeat(net),held=stk>0&&up===0&&G.heat+stk>heatLine();
     if(stk)add((G.streak+1)+' wins in a row',up>0?stk:Math.max(0,Math.min(stk,heatLine()-G.heat)));
     let down=0;if(!(G.boss&&G.boss.phase>=2)&&!nRule('dry')&&up===0&&!stk&&!sp.magHit&&!sp.nudged&&G.balls.length<2){down+=coolAmt();add('clean spin',-coolAmt());}
@@ -1735,7 +1735,7 @@ const SHEETS={
  heat:{t:'Heat',d:'What it pays, what it costs, and how to cool it',f:()=>'<p class="lede">How sure Silas is that you are cheating. The hotter you run, the more every win pays, and the closer you are to getting caught.</p>'+
    '<div class="now">Heat now: <b>'+G.heat+'</b> / 100. Wins pay <b>+'+heatPct()+'%</b>.</div>'+
    sec('What it pays',['<b>25:</b> all wins +'+(G.cls==='cheat'?20:10)+'%.','<b>50:</b> all wins +'+(G.cls==='cheat'?40:20)+'%.','<b>75:</b> all wins +'+(G.cls==='cheat'?60:30)+'%, but your tricks lock until it drops below 75.','The Spin button shows the bonus you have right now.'])+
-   sec('What raises it',['<b>Magnet</b> +'+HEAT.mag+' (only if the ball lands on its pocket) · <b>Nudge</b> +'+HEAT.nudge+' · <b>Extra Ball</b> +'+HEAT.ball+' each. A good sleight check cuts that to half or nothing.','Winning on a <b>rigged pocket</b> (gold, or a branded copy) +'+HEAT.tamper+'.','Big wins off a trick add more: every tab\'s worth you win past '+fmt(winFreeChips())+' adds '+winMult()+', up to +30 a spin.','Bets and wins with no trick and no rigged pocket never raise it.'])+
+   sec('What raises it',['<b>Magnet</b> +'+HEAT.mag+' (only if the ball lands on its pocket) · <b>Nudge</b> +'+HEAT.nudge+' · <b>Extra Ball</b> +'+HEAT.ball+' each. A good sleight check cuts that to half or nothing.','Winning on a <b>rigged pocket</b> (gold, or a branded copy) +'+HEAT.tamper+'.','<b>Big wins</b>, cheating or not: every tab\'s worth you win in one spin past '+fmt(winFreeChips())+' adds '+Math.round(winMult()*HONEST_WIN)+', up to +30 a spin.','A win of '+fmt(winFreeChips())+' or less with no trick and no rigged pocket never raises it. When you run hot, win small.'])+
    sec('How to cool it',['A clean spin (no tricks): -'+coolAmt()+'.','A losing spin: -'+HEAT.lose+'.','<b>Buy Silas a drink:</b> -25 right now, for '+fmt(drinkCost())+' chips. Each drink in a night costs more.','Each new night cuts it in half.'])+
    sec('Getting caught (100)',['Silas takes the winnings from that spin. Your other chips and your relics are safe.','He also wants a fine of '+fmt(r5(TOLLS[G.night-1]*0.25))+' chips. Pay it, or try to talk your way out with a sleight check: gold is no fine, green is half, a miss is double.','Heat drops back to 50.'])+
    (has('wanted')||has('pardon')||has('devil')?sec('Your relics',[has('wanted')?'<b>Wanted Poster:</b> Heat you gain is '+50*cnt('wanted')+'% higher.':'',has('devil')?"<b>Devil's Bargain:</b> Heat stops at 99 and every gain is doubled.":'',has('pardon')?"<b>Sheriff's Pardon:</b> "+(G.pardonUsed?'spent tonight.':'ready. The first catch tonight is forgiven.'):''].filter(Boolean)):'')},
