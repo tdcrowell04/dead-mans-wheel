@@ -923,7 +923,7 @@ function newGame(){
      snakeUsed:0,remove:false,mode:'intro',armed:null,useBall:0,N:12,zeros:[0],house:13,magnet:-1,chip:5,balls:[],wAngle:0,shop:null,rerolls:0,
      fast:G?G.fast:false,fs:G?G.fs:false,fsHold:false,heat:0,watch:[],lucky:[],bought:{r:0,t:0,s:0},taught:{},msg:'',res:'',hits:[],
      wheel:ORDER.map(mk)};
-  G.log={id:'r'+Date.now().toString(36),version:'v124',started:new Date().toISOString(),status:'playing',startRelic:null,nights:[],spins:[],buys:[]};
+  G.log={id:'r'+Date.now().toString(36),version:'v125',started:new Date().toISOString(),status:'playing',startRelic:null,nights:[],spins:[],buys:[]};
 }
 
 /* ---------- audio ---------- */
@@ -1110,7 +1110,7 @@ const heatOn=()=>true;
 const freeMult=()=>G.night<=2?HEAT.early:HEAT.free;
 const winMult=()=>G.night<=2?HEAT.winEarly:HEAT.win;
 const winFreeChips=()=>r5(TOLLS[G.night-1]*HEAT.winFree);
-const HONEST_WIN=1;const winHeat=net=>Math.min(30,Math.max(0,net/TOLLS[G.night-1]-HEAT.winFree)*winMult());
+const HONEST_WIN=1,CLEAN_CAP=40;const cleanCap=wh=>Math.min(wh,Math.max(0,CLEAN_CAP-G.heat)/heatGain());const winHeat=net=>Math.min(30,Math.max(0,net/TOLLS[G.night-1]-HEAT.winFree)*winMult());
 const heatFree=()=>Math.max(5,Math.floor(TOLLS[G.night-1]*freeMult()/5)*5);
 const betHeat=total=>Math.max(0,(total/TOLLS[G.night-1]-freeMult())*HEAT.bet);
 const streakHeat=net=>net>0&&G.streak>=2?HEAT.streak*(G.streak-1):0;
@@ -1126,8 +1126,8 @@ function heatIf(i){
   const net=outcome(i),p=G.wheel[i],sp=G.spinInfo||{};let up,trick=doctored(p);
   if(G.mode==='nudge'){const stay=G.balls.some(b=>b.idx===i);up=betHeat(totalBets())+(sp.magHit?HEAT.mag:0)+HEAT.ball*(G.balls.length-1)+(stay?0:HEAT.nudge);if(!stay||sp.nudged||sp.magIdx===i)trick=true;}
   else{const mh=G.magnet>=0&&magSame(i,G.magnet);up=heatPlan()+(mh?HEAT.mag:0);if(mh)trick=true;}
-  if(net>0){up+=winHeat(net)*(trick?1:HONEST_WIN);if(doctored(p))up+=HEAT.tamper;}
-  const st=streakHeat(net);let down=0;if(up===0&&!st&&!nRule('dry'))down+=coolAmt();if(net<0)down+=HEAT.lose;
+  let bigClean=false;if(net>0){let wh=winHeat(net)*(trick?1:HONEST_WIN);if(!trick&&up===0){bigClean=wh>0;wh=cleanCap(wh);}up+=wh;if(doctored(p))up+=HEAT.tamper;}
+  const st=streakHeat(net);let down=0;if(up===0&&!bigClean&&!st&&!nRule('dry'))down+=coolAmt();if(net<0)down+=HEAT.lose;
   return heatNext(up,st,down);
 }
 const wouldCatch=i=>{if(RC){const c=RC.wc.get(i);if(c!==undefined)return c;}const v=heatOn()&&G.night>1&&!pardonReady()&&outcome(i)>0&&heatIf(i)>=100;if(RC)RC.wc.set(i,v);return v;};
@@ -1517,11 +1517,11 @@ function resolve(){
     if(sp.magnet&&!sp.magHit)notes.push('The Magnet missed its pocket, so it drew no Heat.'+(has('hound')?' Bloodhound: the Magnet is still yours.':''));
     add('big bet',betHeat(staked));if(sp.magHit)add('Magnet',HEAT.mag*mM);if(sp.nudged)add('Nudge',HEAT.nudge*mN);if(G.balls.length>1)add('Extra Ball',HEAT.ball*(G.balls.length-1)*mS);
     {const qs=q=>q==='perfect'?'perfect':q==='clean'?'clean':'fumbled',pt=[];if(sp.skS)pt.push('Extra Ball '+qs(sp.skS));if(sp.magHit&&sp.skM)pt.push('Magnet '+qs(sp.skM));if(sp.nudged&&sp.skN)pt.push('Nudge '+qs(sp.skN));if(pt.length)notes.push('Sleight: '+pt.join(', ')+'.');}
-    const trick=tampered||sp.nudged||(sp.magIdx!=null&&G.balls.some(b=>magSame(b.idx,sp.magIdx)));
-    if(net>0){const wm=!trick?HONEST_WIN:tampered?1:Math.max(sp.magIdx!=null&&G.balls.some(b=>magSame(b.idx,sp.magIdx))?mM:0,sp.nudged?mN:0),wh=winHeat(net)*wm;if(wh>0){up+=wh;add(trick?'big win off a trick':'big win',wh);}if(tampered){up+=HEAT.tamper;add('rigged pocket',HEAT.tamper);}}
+    const trick=tampered||sp.nudged||(sp.magIdx!=null&&G.balls.some(b=>magSame(b.idx,sp.magIdx)));let bigClean=false;
+    if(net>0){const wm=!trick?HONEST_WIN:tampered?1:Math.max(sp.magIdx!=null&&G.balls.some(b=>magSame(b.idx,sp.magIdx))?mM:0,sp.nudged?mN:0),whR=winHeat(net)*wm,cleanW=!trick&&up===0,wh=cleanW?cleanCap(whR):whR;if(cleanW&&whR>0){bigClean=true;if(wh<whR)notes.push('Silas eyes the big win, but with no trick to pin on you the Heat stops at '+CLEAN_CAP+'.');}if(wh>0){up+=wh;add(trick?'big win off a trick':'big win',wh);}if(tampered){up+=HEAT.tamper;add('rigged pocket',HEAT.tamper);}}
     const stk=streakHeat(net),held=stk>0&&up===0&&G.heat+stk>heatLine();
     if(stk)add((G.streak+1)+' wins in a row',up>0?stk:Math.max(0,Math.min(stk,heatLine()-G.heat)));
-    let down=0;if(!(G.boss&&G.boss.phase>=2)&&!nRule('dry')&&up===0&&!stk&&!sp.magHit&&!sp.nudged&&G.balls.length<2){down+=coolAmt();add('clean spin',-coolAmt());}
+    let down=0;if(!(G.boss&&G.boss.phase>=2)&&!nRule('dry')&&up===0&&!bigClean&&!stk&&!sp.magHit&&!sp.nudged&&G.balls.length<2){down+=coolAmt();add('clean spin',-coolAmt());}
     if(has('ace')){const gb=[];if(sp.skS==='perfect'&&G.balls.length>1){G.charges.ball+=G.balls.length-1;gb.push('Extra Ball');}if(sp.magHit&&sp.skM==='perfect'){G.charges.magnet++;gb.push('Magnet');}if(sp.nudged&&sp.skN==='perfect'){G.charges.nudge++;gb.push('Nudge');}if(gb.length)notes.push('Ace in the Hole: perfect sleight, you keep your '+gb.join(' and ')+'.');}
     {const pf=(sp.skS==='perfect'?1:0)+(sp.magHit&&sp.skM==='perfect'?1:0)+(sp.nudged&&sp.skN==='perfect'?1:0);if(pf&&has('tongue')){down+=5*cnt('tongue')*pf;add('Silver Tongue',-5*cnt('tongue')*pf);}}if(net<0&&!(G.boss&&G.boss.phase>=2)){down+=HEAT.lose;add('lost spin',-HEAT.lose);}
     {const hg=heatGain();if(up>0&&hg>1)add(has('devil')&&has('wanted')?"Wanted Poster and Devil's Bargain":has('devil')?"Devil's Bargain":'Wanted Poster',up*(hg-1));}
@@ -1735,7 +1735,7 @@ const SHEETS={
  heat:{t:'Heat',d:'What it pays, what it costs, and how to cool it',f:()=>'<p class="lede">How sure Silas is that you are cheating. The hotter you run, the more every win pays, and the closer you are to getting caught.</p>'+
    '<div class="now">Heat now: <b>'+G.heat+'</b> / 100. Wins pay <b>+'+heatPct()+'%</b>.</div>'+
    sec('What it pays',['<b>25:</b> all wins +'+(G.cls==='cheat'?20:10)+'%.','<b>50:</b> all wins +'+(G.cls==='cheat'?40:20)+'%.','<b>75:</b> all wins +'+(G.cls==='cheat'?60:30)+'%, but your tricks lock until it drops below 75.','The Spin button shows the bonus you have right now.'])+
-   sec('What raises it',['<b>Magnet</b> +'+HEAT.mag+' (only if the ball lands on its pocket) · <b>Nudge</b> +'+HEAT.nudge+' · <b>Extra Ball</b> +'+HEAT.ball+' each. A good sleight check cuts that to half or nothing.','Winning on a <b>rigged pocket</b> (gold, or a branded copy) +'+HEAT.tamper+'.','<b>Big wins</b>, cheating or not: every tab\'s worth you win in one spin past '+fmt(winFreeChips())+' adds '+Math.round(winMult()*HONEST_WIN)+', up to +30 a spin.','A win of '+fmt(winFreeChips())+' or less with no trick and no rigged pocket never raises it. When you run hot, win small.'])+
+   sec('What raises it',['<b>Magnet</b> +'+HEAT.mag+' (only if the ball lands on its pocket) · <b>Nudge</b> +'+HEAT.nudge+' · <b>Extra Ball</b> +'+HEAT.ball+' each. A good sleight check cuts that to half or nothing.','Winning on a <b>rigged pocket</b> (gold, or a branded copy) +'+HEAT.tamper+'.','<b>Big wins</b>, cheating or not: every tab\'s worth you win in one spin past '+fmt(winFreeChips())+' adds '+Math.round(winMult()*HONEST_WIN)+', up to +30 a spin.','On a spin with no trick, a big win cannot push your Heat past '+CLEAN_CAP+'.','A win of '+fmt(winFreeChips())+' or less with no trick and no rigged pocket never raises it. When you run hot, win small.'])+
    sec('How to cool it',['A clean spin (no tricks): -'+coolAmt()+'.','A losing spin: -'+HEAT.lose+'.','<b>Buy Silas a drink:</b> -25 right now, for '+fmt(drinkCost())+' chips. Each drink in a night costs more.','Each new night cuts it in half.'])+
    sec('Getting caught (100)',['Silas takes the winnings from that spin. Your other chips and your relics are safe.','He also wants a fine of '+fmt(r5(TOLLS[G.night-1]*0.25))+' chips. Pay it, or try to talk your way out with a sleight check: gold is no fine, green is half, a miss is double.','Heat drops back to 50.'])+
    (has('wanted')||has('pardon')||has('devil')?sec('Your relics',[has('wanted')?'<b>Wanted Poster:</b> Heat you gain is '+50*cnt('wanted')+'% higher.':'',has('devil')?"<b>Devil's Bargain:</b> Heat stops at 99 and every gain is doubled.":'',has('pardon')?"<b>Sheriff's Pardon:</b> "+(G.pardonUsed?'spent tonight.':'ready. The first catch tonight is forgiven.'):''].filter(Boolean)):'')},
