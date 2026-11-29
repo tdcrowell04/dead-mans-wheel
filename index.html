@@ -102,7 +102,8 @@ body.shake #app{animation:shk .5s}
 .magov{fill:#fff;pointer-events:none;animation:magp 1s ease-in-out infinite}
 @keyframes magp{0%,100%{fill-opacity:.1}50%{fill-opacity:.4}}
 .nudgeov{fill:#8dff9a;stroke:#fff;stroke-width:3;pointer-events:none;animation:magp .8s ease-in-out infinite}
-.magic{font-size:16px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.magic{font-size:16px;text-anchor:middle;dominant-baseline:central;pointer-events:none}.eyei{color:#fff}.magi{color:#ff6b5a}
+.ico{display:inline-block;vertical-align:-0.16em;flex:none}.nicon .ico{width:46px;height:46px}header button .ico{vertical-align:middle}
 .arming .rim{stroke:#fff;stroke-width:5;animation:pulse .9s ease-in-out infinite}
 @keyframes pulse{50%{stroke-opacity:.2}}
 .oc{display:inline-block;background:rgba(0,0,0,.62);border-radius:8px;padding:1px 6px;font-size:12px;margin-top:3px;color:var(--ink)}
@@ -521,9 +522,9 @@ body:not(.fs) .outs>.spot{min-height:82px}body:not(.fs) .luckwrap .spot{min-heig
     <span id="nightLbl"></span><span class="sp"></span>
     <button data-act="mods" id="modBtn">Rules</button>
     <button data-act="items" id="itemsBtn">Your gear</button>
-    <button data-act="fast" id="fastBtn" title="Fast spins" aria-label="Fast spins">&#x23E9;</button>
-    <button data-act="mute" id="muteBtn" title="Sound" aria-label="Sound">&#x1F50A;</button>
-    <button data-act="settings" id="setBtn" title="Settings" aria-label="Settings">&#x2699;</button>
+    <button data-act="fast" id="fastBtn" title="Fast spins" aria-label="Fast spins"></button>
+    <button data-act="mute" id="muteBtn" title="Sound" aria-label="Sound"></button>
+    <button data-act="settings" id="setBtn" title="Settings" aria-label="Settings"></button>
   </header>
   <div id="dealer"><div id="face"></div><div id="say"></div><div id="result"></div><div id="rcpt"></div><div id="eyeLine"></div><div id="heatBox"></div></div>
   <main>
@@ -750,7 +751,20 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v129';
+const GAME_V='v130';
+const IC={eye:'<path d="M2 12s3.600-6 10-6 10 6 10 6-3.600 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.200"/>',
+ chips:'<ellipse cx="12" cy="7" rx="7.500" ry="3.200" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M4.500 7v5c0 1.800 3.400 3.200 7.500 3.200s7.500-1.400 7.500-3.200V7M4.500 12v5c0 1.800 3.400 3.200 7.500 3.200s7.500-1.400 7.500-3.200v-5" fill="none" stroke="currentColor" stroke-width="1.800"/>',
+ flame:'<path d="M12.500 2c.500 3.500-1 5-2.500 7C8.500 11 7 13 7 15.500a5 5 0 0 0 10 0c0-1.800-.700-3.200-1.500-4.500-.300 1.200-1 2-1.800 2.500.600-3.500-.200-8-1.200-11.500z" fill="currentColor"/>',
+ magnet:'<path d="M4 3h5v9a3 3 0 0 0 6 0V3h5v9a8 8 0 0 1-16 0z" fill="currentColor"/><path d="M4 7.500h5M15 7.500h5" stroke="#1c120a" stroke-width="1.800"/>',
+ ff:'<path d="M3 5l8.500 7L3 19zM12.500 5l8.500 7-8.500 7z" fill="currentColor"/>',
+ sound:'<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.500 8.500a5 5 0 0 1 0 7M18.200 6a8.600 8.600 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ mute:'<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ gear:'<path fill="currentColor" fill-rule="evenodd" d="M10.300 2h3.400l.500 2.600 1.600.700 2.200-1.500 2.400 2.400-1.500 2.200.700 1.600 2.600.500v3.400l-2.600.500-.700 1.600 1.500 2.200-2.400 2.400-2.200-1.500-1.600.700-.500 2.600h-3.400l-.500-2.600-1.600-.700-2.200 1.500-2.400-2.400 1.500-2.200-.700-1.600L2 13.700v-3.400l2.600-.500.700-1.600-1.500-2.200 2.400-2.400 2.200 1.500 1.600-.700zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z"/>',
+ scales:'<path d="M12 3v17M7 20.500h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"/>',
+ skull:'<path fill="currentColor" fill-rule="evenodd" d="M12 2a8 8 0 0 0-8 8c0 2.600 1.200 4.600 3 6v3a1 1 0 0 0 1 1h1.500v-2h1.500v2h2v-2h1.500v2H16a1 1 0 0 0 1-1v-3c1.800-1.400 3-3.400 3-6a8 8 0 0 0-8-8zM8.500 8.500a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400zm7 0a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400zM12 13.500l1.300 2.500h-2.600z"/>'};
+const ico=(n,sz)=>'<svg class="ico" viewBox="0 0 24 24" width="'+(sz||'1em')+'" height="'+(sz||'1em')+'" aria-hidden="true" focusable="false">'+IC[n]+'</svg>';
+const icoG=(n,x,y,sz)=>'<g transform="translate('+(x-sz/2).toFixed(1)+' '+(y-sz/2).toFixed(1)+') scale('+(sz/24).toFixed(3)+')">'+IC[n]+'</g>';
 const SAVE_KEY='dmw_save',NAME_KEY='dmw_name',SAVE_V=1;
 const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
 const HAS_LS=(()=>{try{return typeof localStorage!=='undefined'&&!!localStorage;}catch(e){return false;}})();
@@ -1114,7 +1128,7 @@ function activeMods(){
   if(has('devil'))a('Heat capped at 99','good',gear,"Devil's Bargain");
   if(G.tabAdd>0)a('Curse: tab +'+fmt(G.tabAdd),'bad',sh('zeros'),'tab goes up');
   if(locked())a('Tricks locked (Heat 75+)','bad',sh('heat'),'75:');else if(G.heat>=50)a('Silas is watching','bad',sh('heat'),'50:');
-  if(G.watch.length&&G.mode!=='shop')a('👁 '+watchTxt()+' pay half','bad',sh('eye'),'Watching now');
+  if(G.watch.length&&G.mode!=='shop')a(ico('eye')+' '+watchTxt()+' pay half','bad',sh('eye'),'Watching now');
   if(G.magnet>=0&&G.wheel[G.magnet])a('Magnet on '+(G.wheel[G.magnet].void?'Void':lab(G.wheel[G.magnet].num)),'good',sh('tricks'),'Magnet (');
   if(G.useBall)a('+'+G.useBall+' Extra Ball'+(G.useBall>1?'s':''),'good',sh('tricks'),'Extra Ball (');
   if(!G.bets.luck&&G.cls==='lucky'&&G.mode!=='shop')a('Lucky Draw: a star wins a trick','good',sh('lucky'),'free');
@@ -1313,7 +1327,7 @@ function peek(target){
   clearTimeout(peek.t);peek.t=setTimeout(()=>{o.classList.remove('peek');el.classList.remove('peekhl');},2300);
 }
 const CURSE_LIST=['Lose 10% of your chips','A dark pocket opens in the wheel','Lose one trick','Tonight\'s tab goes up 15%','A gold pocket loses its gold','Another zero grows on the wheel','Your next win is halved','Lose a spin'];
-const ICONS={'Trade':'\u21C4','Pardoned':'\u2696','Left early':'\u{1F4B0}','Tab paid':'\u{1F4B0}','Lucky Draw':'\u2605','Zero curse':'\u2620','Heat':'\u{1F525}'};
+const ICONS={'Trade':'\u21C4','Pardoned':ico('scales'),'Left early':ico('chips'),'Tab paid':ico('chips'),'Lucky Draw':'\u2605','Zero curse':ico('skull'),'Heat':ico('flame')};
 function dealerSay(lines,btn,title,info){
   const o=$('overlay'),sp=(lines||[]).filter(Boolean).map(callYou),inf=(info||[]).filter(Boolean);
   o.innerHTML='<div class="modal dlg">'+(sp.length?'<div class="portrait">'+dealerSVG(G.night)+'</div>':'<div class="nicon">'+(ICONS[title]||'\u2726')+'</div>')+'<h3>'+(title||dealerName())+'</h3>'+
@@ -1894,21 +1908,21 @@ function renderWheel(){
   if(G.mode!=='shop')G.watch.forEach(i=>{if(i>=n)return;const f=v=>v.toFixed(1),a0=i*seg,a1=a0+seg,A=polar(192,a0),B=polar(192,a1),C=polar(92,a1),D=polar(92,a0);
     s+='<path class="eyeov" d="M'+f(A[0])+' '+f(A[1])+'A192 192 0 '+large+' 1 '+f(B[0])+' '+f(B[1])+'L'+f(C[0])+' '+f(C[1])+'A92 92 0 '+large+' 0 '+f(D[0])+' '+f(D[1])+'Z"/>';});
   if(G.mode!=='shop'&&G.watch.length&&G.watch[0]<n){const f=v=>v.toFixed(1),mid=G.watch[Math.floor(G.watch.length/2)],M=polar(183,(mid+0.5)*seg);
-    s+='<text class="magic up" data-x="'+f(M[0])+'" data-y="'+f(M[1])+'" x="'+f(M[0])+'" y="'+f(M[1])+'" transform="rotate('+(-G.wAngle).toFixed(1)+' '+f(M[0])+' '+f(M[1])+')">👁</text>';}
+    s+='<g class="magic up eyei" data-x="'+f(M[0])+'" data-y="'+f(M[1])+'" transform="rotate('+(-G.wAngle).toFixed(1)+' '+f(M[0])+' '+f(M[1])+')"><circle cx="'+f(M[0])+'" cy="'+f(M[1])+'" r="12" fill="rgba(10,6,3,.7)"/>'+icoG('eye',M[0],M[1],19)+'</g>';}
   if(G.mode!=='shop'&&nrNum()!=null)G.wheel.forEach((p,i)=>{if(p.void||p.num!==nrNum())return;const f=v=>v.toFixed(1),a0=i*seg,a1=a0+seg,A=polar(172,a0),B=polar(172,a1),C=polar(92,a1),D=polar(92,a0),M=polar(132,a0+seg/2);
     s+='<path class="hnov" d="M'+f(A[0])+' '+f(A[1])+'A172 172 0 '+large+' 1 '+f(B[0])+' '+f(B[1])+'L'+f(C[0])+' '+f(C[1])+'A92 92 0 '+large+' 0 '+f(D[0])+' '+f(D[1])+'Z"/><text class="hnxw up" style="font-size:'+Math.max(13,Math.min(22,seg*1.6)).toFixed(1)+'px" data-x="'+f(M[0])+'" data-y="'+f(M[1])+'" x="'+f(M[0])+'" y="'+f(M[1])+'" transform="rotate('+(-G.wAngle).toFixed(1)+' '+f(M[0])+' '+f(M[1])+')">\u2716</text>';});
   {const mkn=G.mode!=='shop'?markNum():null;if(mkn!=null)G.wheel.forEach((p,i)=>{if(p.void||p.num!==mkn)return;const f=v=>v.toFixed(1),a0=i*seg,a1=a0+seg,A=polar(172,a0),B=polar(172,a1),C=polar(92,a1),D=polar(92,a0),M=polar(132,a0+seg/2);
-    s+='<path class="markov" d="M'+f(A[0])+' '+f(A[1])+'A172 172 0 '+large+' 1 '+f(B[0])+' '+f(B[1])+'L'+f(C[0])+' '+f(C[1])+'A92 92 0 '+large+' 0 '+f(D[0])+' '+f(D[1])+'Z"/><text class="mskull up" style="font-size:'+Math.max(13,Math.min(22,seg*1.6)).toFixed(1)+'px" data-x="'+f(M[0])+'" data-y="'+f(M[1])+'" x="'+f(M[0])+'" y="'+f(M[1])+'" transform="rotate('+(-G.wAngle).toFixed(1)+' '+f(M[0])+' '+f(M[1])+')">\u2620</text>';});}
+    s+='<path class="markov" d="M'+f(A[0])+' '+f(A[1])+'A172 172 0 '+large+' 1 '+f(B[0])+' '+f(B[1])+'L'+f(C[0])+' '+f(C[1])+'A92 92 0 '+large+' 0 '+f(D[0])+' '+f(D[1])+'Z"/><text class="mskull up" style="font-size:'+Math.max(13,Math.min(22,seg*1.6)).toFixed(1)+'px" data-x="'+f(M[0])+'" data-y="'+f(M[1])+'" x="'+f(M[0])+'" y="'+f(M[1])+'" transform="rotate('+(-G.wAngle).toFixed(1)+' '+f(M[0])+' '+f(M[1])+')">\u2620\uFE0E</text>';});}
   if(G.magnet>=0&&G.magnet<n){
     const a0=G.magnet*seg,a1=a0+seg,f=v=>v.toFixed(1),A=polar(192,a0),B=polar(192,a1),C=polar(92,a1),D=polar(92,a0),M=polar(183,a0+seg/2);
     s+='<path class="magov" d="M'+f(A[0])+' '+f(A[1])+'A192 192 0 '+large+' 1 '+f(B[0])+' '+f(B[1])+'L'+f(C[0])+' '+f(C[1])+'A92 92 0 '+large+' 0 '+f(D[0])+' '+f(D[1])+'Z"/>';
-    s+='<text class="magic up" data-x="'+f(M[0])+'" data-y="'+f(M[1])+'" x="'+f(M[0])+'" y="'+f(M[1])+'" transform="rotate('+(-G.wAngle).toFixed(1)+' '+f(M[0])+' '+f(M[1])+')">\u{1F9F2}</text>';
+    s+='<g class="magic up magi" data-x="'+f(M[0])+'" data-y="'+f(M[1])+'" transform="rotate('+(-G.wAngle).toFixed(1)+' '+f(M[0])+' '+f(M[1])+')"><circle cx="'+f(M[0])+'" cy="'+f(M[1])+'" r="12" fill="rgba(10,6,3,.7)"/>'+icoG('magnet',M[0],M[1],16)+'</g>';
   }
   s+='</g><circle r="90" class="hub"/><circle r="62" class="hub2"/>';
   const d=dread(),arm=armText();
   if(d>=0.4&&!arm){const open=Math.min(1,(d-0.3)/0.5);
     s+='<ellipse rx="48" ry="'+(8+22*open).toFixed(1)+'" fill="#e9e4d0" stroke="#000" stroke-width="2"/><g id="iris"><circle r="'+(10+8*open).toFixed(1)+'" fill="#6a2bd9"/><circle r="'+(4+4*open).toFixed(1)+'" fill="#000"/></g>';
-  }else if(!arm)s+='<text y="4" text-anchor="middle" dominant-baseline="central" style="font-size:26px;fill:var(--accent)">\u2620</text>';
+  }else if(!arm)s+='<text y="4" text-anchor="middle" dominant-baseline="central" style="font-size:26px;fill:var(--accent)">\u2620\uFE0E</text>';
   if(arm){const L2=arm.split('|');s+='<circle r="61" fill="var(--bg)"/>'+L2.map((t,j)=>'<text class="hubt" y="'+((j-(L2.length-1)/2)*20)+'" style="font-size:15px">'+t+'</text>').join('');}
   G.balls.forEach((b,j)=>{const P=polar(b.r,b.ang);s+='<circle id="b'+j+'" class="ball" r="'+Math.max(3.5,Math.min(7,132*seg*Math.PI/180*0.45)).toFixed(1)+'" cx="'+P[0].toFixed(1)+'" cy="'+P[1].toFixed(1)+'"/>';});
   const w=$('wheel');w.innerHTML=s;
@@ -1928,7 +1942,7 @@ function boardHTML(){
   const V=isVert(),N=G.N,W=N/3+1,f=v=>v.toFixed(3)+'%';
   const rect=(x,y,w,h)=>V?'left:'+f((3-y-h)/3*100)+';top:'+f(x/W*100)+';width:'+f(h/3*100)+';height:'+f(w/W*100):'left:'+f(x/W*100)+';top:'+f(y/3*100)+';width:'+f(w/W*100)+';height:'+f(h/3*100);
   const wn=new Set(G.watch.map(i=>G.wheel[i]).filter(q=>q&&!q.void).map(q=>q.num)),ln=new Set(G.lucky.map(i=>G.wheel[i]).filter(q=>q&&!q.void).map(q=>q.num));
-  const mkn=markNum(),cell=(k,label,cls,st8)=>{const st=G.bets[k],w=wn.has(+k.slice(1)),lk=ln.has(+k.slice(1)),mk=mkn!=null&&+k.slice(1)===mkn,hn=nrNum()!=null&&+k.slice(1)===nrNum();return '<button class="spot '+cls+(st?' bet':'')+(w?' watched':'')+(lk?' lucky':'')+(mk?' marked':'')+(hn?' housenum':'')+'" data-bet="'+k+'" style="'+st8+'"'+(deadBet(k)||G.mode!=='bet'?' disabled':'')+'><span class="l">'+(hn?'<i class="hnx">\u2716</i>':'')+(mk?'<i class="msk">\u2620</i>':'')+(lk?'<i class="ls">★</i>':'')+(w?'👁 ':'')+label+(mk?'<i class="mx">x'+(1+cnt('marked'))+'</i>':'')+'</span>'+(st?'<span class="stake">'+abbr(st)+'</span>':'')+spotOutcome(k,st)+'</button>';};
+  const mkn=markNum(),cell=(k,label,cls,st8)=>{const st=G.bets[k],w=wn.has(+k.slice(1)),lk=ln.has(+k.slice(1)),mk=mkn!=null&&+k.slice(1)===mkn,hn=nrNum()!=null&&+k.slice(1)===nrNum();return '<button class="spot '+cls+(st?' bet':'')+(w?' watched':'')+(lk?' lucky':'')+(mk?' marked':'')+(hn?' housenum':'')+'" data-bet="'+k+'" style="'+st8+'"'+(deadBet(k)||G.mode!=='bet'?' disabled':'')+'><span class="l">'+(hn?'<i class="hnx">\u2716</i>':'')+(mk?'<i class="msk">'+ico('skull')+'</i>':'')+(lk?'<i class="ls">★</i>':'')+(w?ico('eye')+' ':'')+label+(mk?'<i class="mx">x'+(1+cnt('marked'))+'</i>':'')+'</span>'+(st?'<span class="stake">'+abbr(st)+'</span>':'')+spotOutcome(k,st)+'</button>';};
   const hot=(k,x,y)=>{const st=G.bets[k];return '<button class="hot'+(k[0]==='c'?' cn':'')+(st?' has':'')+'" data-bet="'+k+'" style="left:'+f(V?(3-y)/3*100:x/W*100)+';top:'+f(V?x/W*100:y/3*100)+'"'+(deadBet(k)||G.mode!=='bet'?' disabled':'')+'>'+(st?abbr(st):'')+'</button>';};
   let h='<div class="board'+(V?' vert':'')+(totalBets()>0?' live':'')+(G.mode==='bet'&&G.armed==='magnet'?' magarm':'')+'"'+(V?' style="height:'+W*44+'px"':'')+'>';
   const zs=G.zeros.slice().sort((a,b)=>b-a),zh=3/zs.length;
@@ -2040,7 +2054,7 @@ function renderLower(){
   if(G.mode==='intro'||G.mode==='over'){L.innerHTML='';return;}
   const chips=[5,25,100,500,'half','all','custom'];
   const inFs=!!(G.fs&&G.mode==='bet'&&!G.fsHold&&G.armed===null);
-  let h='<div class="felt'+(G.remove?' removing':'')+(G.night===8?' mouth':'')+'">'+(G.boss?'<div class="bossbar"><div class="bfill" style="width:'+(100*G.boss.hp/G.boss.max).toFixed(1)+'%"></div><span>THE HOUSE · '+fmt(G.boss.hp)+' / '+fmt(G.boss.max)+' · phase '+G.boss.phase+'</span></div>'+bossRuleHTML():'')+nrList().map(r=>'<button class="nrule" data-act="sheet" data-t="house"><b>House rule: '+NRULES[r.id].n+'.</b> '+nrDesc(r)+'</button>').join('')+'<div class="fsinfo"><b>'+fmt(G.chips)+'</b> chips · tab <b>'+fmt(toll())+'</b> · <b>'+G.spins+'</b> spin'+(G.spins===1?'':'s')+' left'+(heatOn()?' · Heat <b>'+G.heat+'</b>/100':'')+(G.watch.length?' · 👁 on <b>'+watchTxt()+'</b>':'')+(G.res?'<span>'+G.res+'</span>':'')+'</div>'+'<div class="tipline tfix"><span>'+(G.tip||(G.mode==='bet'&&G.night===1&&!store.get('dmw_coach')?'Tap a number or color to bet the selected chip. The dots between numbers bet on 2 or 4 at once.':G.mode==='bet'?'Tap a box to bet. Tap a pocket on the wheel to see what it does.':'&nbsp;'))+'</span></div><button class="placard" data-act="sheet" data-t="bet" title="Table minimum and maximum"><span>MIN <b>'+fmt(tableMin())+'</b></span><i>\u2666</i><span>MAX <b>'+fmt(tableLimit())+'</b></span></button><div class="betbar"><div class="chips">'+chips.map(c=>'<button data-chip="'+c+'" class="'+(G.chip===c?'on':'')+'">'+(c==='half'?'Half':c==='all'?'All in':c==='custom'?'Custom':c)+'</button>').join('')+
+  let h='<div class="felt'+(G.remove?' removing':'')+(G.night===8?' mouth':'')+'">'+(G.boss?'<div class="bossbar"><div class="bfill" style="width:'+(100*G.boss.hp/G.boss.max).toFixed(1)+'%"></div><span>THE HOUSE · '+fmt(G.boss.hp)+' / '+fmt(G.boss.max)+' · phase '+G.boss.phase+'</span></div>'+bossRuleHTML():'')+nrList().map(r=>'<button class="nrule" data-act="sheet" data-t="house"><b>House rule: '+NRULES[r.id].n+'.</b> '+nrDesc(r)+'</button>').join('')+'<div class="fsinfo"><b>'+fmt(G.chips)+'</b> chips · tab <b>'+fmt(toll())+'</b> · <b>'+G.spins+'</b> spin'+(G.spins===1?'':'s')+' left'+(heatOn()?' · Heat <b>'+G.heat+'</b>/100':'')+(G.watch.length?' · '+ico('eye')+' on <b>'+watchTxt()+'</b>':'')+(G.res?'<span>'+G.res+'</span>':'')+'</div>'+'<div class="tipline tfix"><span>'+(G.tip||(G.mode==='bet'&&G.night===1&&!store.get('dmw_coach')?'Tap a number or color to bet the selected chip. The dots between numbers bet on 2 or 4 at once.':G.mode==='bet'?'Tap a box to bet. Tap a pocket on the wheel to see what it does.':'&nbsp;'))+'</span></div><button class="placard" data-act="sheet" data-t="bet" title="Table minimum and maximum"><span>MIN <b>'+fmt(tableMin())+'</b></span><i>\u2666</i><span>MAX <b>'+fmt(tableLimit())+'</b></span></button><div class="betbar"><div class="chips">'+chips.map(c=>'<button data-chip="'+c+'" class="'+(G.chip===c?'on':'')+'">'+(c==='half'?'Half':c==='all'?'All in':c==='custom'?'Custom':c)+'</button>').join('')+
     '</div><div class="tools"><button data-act="fs" class="'+(inFs?'on':'')+'" title="Full screen table"><span class="tl">'+(inFs?'Normal view':'Full screen')+'</span><span class="ti">'+(inFs?'\u2715':'\u26F6')+'</span></button><button data-act="remove" class="'+(G.remove?'rm':'')+'"'+(G.mode==='bet'&&totalBets()>0?'':' disabled')+'>'+(G.remove?'Removing':'Remove')+'</button><button data-act="rebet"'+(G.last&&G.mode==='bet'?'':' disabled')+'>Rebet</button><button data-act="clear"'+(G.mode==='bet'?'':' disabled')+'>Clear</button><button data-act="help" title="How to bet" class="qbtn">?</button></div></div>';
   {const N=G.N,hf=Math.floor(N/2),t=N/3;
   h+=boardHTML()+'<div class="outs">'+spot('red','Red','red')+spot('black','Black','black')+spot('odd','Odd')+spot('even','Even')+spot('low','1-'+hf)+spot('high',(hf+1)+'-'+N)+luckSpot()+spot('t1','1-'+t,'s3')+spot('t2',(t+1)+'-'+2*t,'s3')+spot('t3',(2*t+1)+'-'+N,'s3')+spot('k1','1·4·7…','s3')+spot('k2','2·5·8…','s3')+spot('k3','3·6·9…','s3')+(has('unwritten')?spot('void','The Void','voidspot'):'')+'</div>';}
@@ -2048,7 +2062,7 @@ function renderLower(){
   if(G.mode==='bet'){
     {const proj=heatOn()?Math.round(heatPlan()):0,mg=G.magnet>=0&&!locked(),cool=heatOn()&&proj===0&&!mg&&G.heat>0&&totalBets()>0;
     h+='<button class="big spinb'+(heatOn()&&G.heat+proj>=100?' danger':'')+'" data-act="spin">Spin<span class="tag">Bet '+fmt(totalBets())+'</span>'+(compOn()?'<span class="tag cool">Purse +'+fmt(compAmt())+'</span>':'')+(proj>0?'<span class="tag up">Heat +'+proj+'</span>':cool?'<span class="tag cool">Heat -'+coolAmt()+'</span>':'')+(heatTier()?'<span class="tag cool">Wins +'+heatPct()+'%</span>':'')+(mg?'<span class="tag up">Magnet +'+HEAT.mag+' if it hits</span>':'')+'</button>';}
-    if(G.fs){const lk=locked();h+='<button data-act="magnet" class="'+(G.magnet>=0?'on':'')+'"'+(G.charges.magnet>0&&!lk&&!noMagBall()?'':' disabled')+'>'+(lk?'\u{1F512} ':'')+(G.magnet>=0&&G.wheel[G.magnet]?'Magnet on '+(G.wheel[G.magnet].void?'Void':lab(G.wheel[G.magnet].num)):'Magnet ('+G.charges.magnet+')')+'</button><button data-act="ball" class="'+(G.useBall?'on':'')+'"'+(G.charges.ball>0&&!lk&&!noMagBall()?'':' disabled')+'>'+(lk?'\u{1F512} ':'')+(G.useBall?'+'+G.useBall+' ball'+(G.useBall>1?'s':''):'Extra Ball ('+G.charges.ball+')')+'</button>';}
+    if(G.fs){const lk=locked();h+='<button data-act="magnet" class="'+(G.magnet>=0?'on':'')+'"'+(G.charges.magnet>0&&!lk&&!noMagBall()?'':' disabled')+'>'+(lk?ico('lock')+' ':'')+(G.magnet>=0&&G.wheel[G.magnet]?'Magnet on '+(G.wheel[G.magnet].void?'Void':lab(G.wheel[G.magnet].num)):'Magnet ('+G.charges.magnet+')')+'</button><button data-act="ball" class="'+(G.useBall?'on':'')+'"'+(G.charges.ball>0&&!lk&&!noMagBall()?'':' disabled')+'>'+(lk?ico('lock')+' ':'')+(G.useBall?'+'+G.useBall+' ball'+(G.useBall>1?'s':''):'Extra Ball ('+G.charges.ball+')')+'</button>';}
     if(G.heat>=10&&!(G.boss&&G.boss.phase>=2)&&!nRule('dry')){const dc=drinkCost();h+='<button data-act="drink" class="payok"'+(G.chips>=dc?'':' disabled')+'><span>Buy Silas a drink</span> <span class="bon">('+(dc?fmt(dc)+' chips':'free')+', Heat -25)</span></button>';}
     if(G.night<7&&G.chips+totalBets()>=toll()&&G.spins<5+cnt('watch')){const sh=leaveShort();h+='<button data-act="settle" class="payok'+(sh?' short':'')+'"><span>'+(sh&&G.leaveWarn?'Leave anyway':'Pay '+fmt(toll())+' and leave')+'</span> <span class="bon">'+(sh?'(short for night '+(G.night+1)+': '+fmt(sh.after)+' vs '+fmt(sh.next)+')':'(+'+fmt(earlyBonus(toll()))+' bonus'+(has('bounty')&&G.spins>0?', +'+pls(cnt('bounty'),'trick'):'')+')')+'</span></button>';}
   }else if(G.mode==='nudge'){
@@ -2121,16 +2135,16 @@ function render(){try{Promise.resolve().then(()=>{try{coachUI();}catch(e){}});}c
   {const sh=G.mode==='shop'&&G.night<8;$('stats').innerHTML='<div><b>'+fmt(G.chips)+'</b><small>Chips</small></div><div><b>'+fmt(sh?nextTab():toll())+'</b><small>'+(sh?(G.night===7?'House health':'Next tab'):G.boss?'House health':'Tab due')+'</small>'+(!sh&&!G.boss&&G.mode!=='intro'?(()=>{const d=G.chips+totalBets()-toll();return '<small class="goal '+(d>=0?'good':'bad')+'">'+(d>=0?'covered, +'+fmt(d)+' spare':'need '+fmt(-d)+' more')+'</small>';})():'')+'</div><div><b>'+(sh?5+cnt('watch'):G.spins)+'</b><small>'+(sh?'Spins next':'Spins left')+'</small></div><div><b>'+G.wheel.length+'</b><small>Pockets</small></div>';}
   renderActive();
   const bet=G.mode==='bet'&&!locked();
-  $('eyeLine').innerHTML=(G.watch.length&&G.mode!=='shop'?'<button class="tapbox eyebtn" data-act="sheet" data-t="eye">👁 <b>'+watchTxt()+'</b> pay half<span class="qi">?</span></button>':'');
+  $('eyeLine').innerHTML=(G.watch.length&&G.mode!=='shop'?'<button class="tapbox eyebtn" data-act="sheet" data-t="eye">'+ico('eye')+' <b>'+watchTxt()+'</b> pay half<span class="qi">?</span></button>':'');
   $('heatBox').innerHTML=heatOn()?'<button class="tapbox" data-act="sheet" data-t="heat"><span class="heatlbl" style="display:block">Heat <b>'+G.heat+'</b> / 100'+(heatTier()?' · wins +'+heatPct()+'%':'')+(locked()?' · tricks locked':'')+'<span class="qi">?</span></span><span class="heatbar" style="display:block"><i style="width:'+Math.min(100,G.heat)+'%"></i><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u>'+(()=>{const pj=G.mode==='bet'?Math.round(heatPlan()*heatGain()+(G.magnet>=0?HEAT.mag*heatGain():0)):0;return pj>0?'<em style="left:'+Math.min(100,G.heat)+'%;width:'+Math.min(100-Math.min(100,G.heat),pj)+'%"></em>':'';})()+'</span><span class="hz"><b'+(G.heat<25?' class="on"':'')+'>Calm</b><b'+(G.heat>=25&&G.heat<50?' class="on"':'')+'>Wins +'+(G.cls==='cheat'?20:10)+'%</b><b'+(G.heat>=50&&G.heat<75?' class="on"':'')+'>Wins +'+(G.cls==='cheat'?40:20)+'%</b><b'+(G.heat>=75?' class="on"':'')+'>+'+(G.cls==='cheat'?60:30)+'%, locked</b></span></button>':'';
-  $('powers').innerHTML=G.mode==='nudge'?nudgeBtns():'<button data-act="magnet" class="'+(G.armed==='magnet'||G.magnet>=0?'on':'')+'"'+(bet&&G.charges.magnet>0&&!noMagBall()?'':' disabled')+' title="Pick a pocket. It is much more likely this spin.">'+(locked()?'\u{1F512} ':'')+(G.armed==='magnet'?'Magnet: tap a number':G.magnet>=0&&G.wheel[G.magnet]?'Magnet: '+(G.wheel[G.magnet].void?'Void':lab(G.wheel[G.magnet].num))+' \u2715':'Magnet ('+G.charges.magnet+')')+'<small>Heat +'+Math.round(HEAT.mag*heatGain())+' if it hits</small></button>'+
-    '<button data-act="ball" class="'+(G.useBall?'on':'')+'"'+(bet&&G.charges.ball>0&&!noMagBall()?'':' disabled')+' title="Spin extra balls. Tap again to add more.">'+(locked()?'\u{1F512} ':'')+(G.useBall?'+'+G.useBall+' ball'+(G.useBall>1?'s':'')+' this spin':'Extra Ball ('+G.charges.ball+')')+'<small>Heat +'+Math.round(HEAT.ball*heatGain())+' each</small></button>'+
-    '<button disabled title="After the ball lands, move it to a nearby pocket.">'+(locked()?'\u{1F512} ':'')+'Nudge ('+G.charges.nudge+')<small>after the ball lands</small></button>'+
+  $('powers').innerHTML=G.mode==='nudge'?nudgeBtns():'<button data-act="magnet" class="'+(G.armed==='magnet'||G.magnet>=0?'on':'')+'"'+(bet&&G.charges.magnet>0&&!noMagBall()?'':' disabled')+' title="Pick a pocket. It is much more likely this spin.">'+(locked()?ico('lock')+' ':'')+(G.armed==='magnet'?'Magnet: tap a number':G.magnet>=0&&G.wheel[G.magnet]?'Magnet: '+(G.wheel[G.magnet].void?'Void':lab(G.wheel[G.magnet].num))+' \u2715':'Magnet ('+G.charges.magnet+')')+'<small>Heat +'+Math.round(HEAT.mag*heatGain())+' if it hits</small></button>'+
+    '<button data-act="ball" class="'+(G.useBall?'on':'')+'"'+(bet&&G.charges.ball>0&&!noMagBall()?'':' disabled')+' title="Spin extra balls. Tap again to add more.">'+(locked()?ico('lock')+' ':'')+(G.useBall?'+'+G.useBall+' ball'+(G.useBall>1?'s':'')+' this spin':'Extra Ball ('+G.charges.ball+')')+'<small>Heat +'+Math.round(HEAT.ball*heatGain())+' each</small></button>'+
+    '<button disabled title="After the ball lands, move it to a nearby pocket.">'+(locked()?ico('lock')+' ':'')+'Nudge ('+G.charges.nudge+')<small>after the ball lands</small></button>'+
     '';
   {const m=mult({gold:false});$('modBtn').textContent='Rules';$('modBtn').className=m===1?'':'hotm';}
   $('fastBtn').className=G.fast?'on':'';$('fastBtn').title='Fast spins: '+(G.fast?'on':'off');
   {const fb=$('fsBtn');if(fb){fb.style.display=STANDALONE()||!matchMedia('(pointer:coarse)').matches&&!FS_OK()?'none':'';fb.textContent=isFull()?'\u2921':'\u2922';fb.title=isFull()?'Leave full screen':'Full screen';}}
-  $('muteBtn').textContent=muted?'\u{1F507}':'\u{1F50A}';$('muteBtn').title='Sound: '+(muted?'off':'on');
+  $('muteBtn').innerHTML=ico(muted?'mute':'sound','18px');{const fb=$('fastBtn'),sb=$('setBtn');if(fb&&!fb.firstChild)fb.innerHTML=ico('ff','18px');if(sb&&!sb.firstChild)sb.innerHTML=ico('gear','18px');}$('muteBtn').title='Sound: '+(muted?'off':'on');
   {const bn=$('banner');bn.className='';}
   if(G.watch.length&&G.mode!=='spinning'&&G.mode!=='shop'){const n=G.wheel.length,mid=G.watch[Math.floor(G.watch.length/2)];setTimeout(()=>lookAt(G.wAngle+(mid+0.5)*360/n),0);}
   document.body.classList.toggle('fs',!!(G.fs&&G.mode==='bet'&&!G.fsHold&&G.armed===null));
