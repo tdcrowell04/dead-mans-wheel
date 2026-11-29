@@ -454,6 +454,9 @@ body.coaching #app{padding-bottom:170px}
 .ledger h4{font-family:'Rye',serif;font-weight:400;color:var(--accent);margin:14px 0 6px;font-size:15px;text-align:left}
 .ledt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}.ledt th,.ledt td{padding:7px 4px;border-bottom:1px solid rgba(217,164,65,.22);text-align:center}.ledt th[scope=row],.ledt thead th:first-child{text-align:left}.ledt thead th{font-weight:400;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}.ledt th[scope=row]{font-weight:400}.ledt tr.lk{opacity:.5}
 .pips{display:inline-flex;gap:3px}.pips i{width:9px;height:9px;border-radius:50%;border:1px solid var(--accent);display:block}.pips i.on{background:var(--accent)}
+.ledger .featl{padding:0;margin:0}.featl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}.featl li{border:1px solid rgba(217,164,65,.22);border-radius:8px;padding:7px 8px;opacity:.62}.featl li.on{opacity:1;border-color:var(--accent);background:rgba(217,164,65,.12)}.featl b{display:block;font-weight:400;font-family:'Rye',serif;font-size:13.5px;color:var(--accent)}.featl span{display:block;font-size:12px;line-height:1.3;margin-top:2px}
+@media (max-width:420px){.featl{grid-template-columns:1fr}}
+.unl.feats{border-color:#9be3a8;background:rgba(155,227,168,.1)}
 .ledl{margin:0;padding-left:22px;text-align:left;font-size:13.5px;line-height:1.5}
 .settings{text-align:left}.settings h3{text-align:center}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:10px 12px;margin:0 0 8px;border:1px solid rgba(217,164,65,.35);border-radius:8px;background:rgba(0,0,0,.18);color:var(--ink);text-align:left;font:inherit;min-height:56px}
@@ -680,7 +683,7 @@ const CLSFEAT={streak:[10,'Win 10 spins in a row.','run'],gold:[5,'Have 5 gold p
 const featLine=c=>(CLSFEAT[c][2]==='run'?'Best run: ':'So far: ')+featHave(c)+' of '+CLSFEAT[c][0];
 const winClasses=m=>Object.keys(m.wins||{}).filter(c=>m.wins[c]>=1).length;
 const featHave=c=>Math.min(CLSFEAT[c][0],(META.prog&&META.prog[c])||0);
-function loadMeta(){let m=null;try{m=JSON.parse(store.get(META_KEY)||'null');}catch(e){}if(!m||typeof m!=='object')m={};m.cls=Array.isArray(m.cls)?m.cls:[];m.wins=m.wins&&typeof m.wins==='object'?m.wins:{};m.pick=m.pick&&typeof m.pick==='object'?m.pick:{};m.prog=m.prog&&typeof m.prog==='object'?m.prog:{};ledInit(m);if(m.fv!==3){m.cls=[];m.prog={};m.fv=3;}m.prog.wreck=Math.max(m.prog.wreck||0,winClasses(m));if(m.prog.wreck>=3&&!m.cls.includes('wreck'))m.cls.push('wreck');try{if(/[?&]unlock=all/.test(location.search)||store.get('dmw_all')==='1')m.all=true;}catch(e){}return m;}
+function loadMeta(){let m=null;try{m=JSON.parse(store.get(META_KEY)||'null');}catch(e){}if(!m||typeof m!=='object')m={};m.cls=Array.isArray(m.cls)?m.cls:[];m.wins=m.wins&&typeof m.wins==='object'?m.wins:{};m.pick=m.pick&&typeof m.pick==='object'?m.pick:{};m.prog=m.prog&&typeof m.prog==='object'?m.prog:{};m.feat=m.feat&&typeof m.feat==='object'?m.feat:{};ledInit(m);if(m.fv!==3){m.cls=[];m.prog={};m.fv=3;}m.prog.wreck=Math.max(m.prog.wreck||0,winClasses(m));if(m.prog.wreck>=3&&!m.cls.includes('wreck'))m.cls.push('wreck');try{if(/[?&]unlock=all/.test(location.search)||store.get('dmw_all')==='1')m.all=true;}catch(e){}return m;}
 let META=loadMeta();
 const saveMeta=()=>{const c=Object.assign({},META);delete c.all;store.set(META_KEY,JSON.stringify(c));};
 const clsOpen=c=>!!META.all||START_CLS.includes(c)||META.cls.includes(c);
@@ -689,11 +692,30 @@ const tierMax=c=>META.all?5:Math.min(5,tierWon(c)+1);
 const legIdx=x=>RELICS.filter(y=>y.b===x.b&&y.r===3).indexOf(x);
 const relOpen=x=>{if(META.all||x.r===1)return true;const w=tierWon(x.b);return x.r===2?(w>=1||START_RARE[x.b]===x.id):w>=2+legIdx(x);};
 const tierGift=(c,t)=>RELICS.filter(x=>x.b===c&&(t===1?x.r===2&&START_RARE[c]!==x.id:x.r===3&&legIdx(x)===t-2)).map(x=>x.name);
-function toast(t){if(typeof SIM_SKILL==='function')return;try{let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e);}e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.className='';},5000);}catch(e){}}
-function featDone(c){if(META.prog[c]>=CLSFEAT[c][0]&&!META.cls.includes(c)){META.cls.push(c);(G.newUnl=G.newUnl||[]).push(c);toast('New class open: '+CLASSES[c].n);}(G.runProg=G.runProg||{})[c]=1;saveMeta();}
+function toast(t){if(typeof SIM_SKILL==='function')return;try{toast.q=toast.q||[];toast.q.push(t);if(toast.on)return;const next=()=>{const m=toast.q.shift();if(!m){toast.on=false;return;}toast.on=true;let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e);}e.textContent=m;e.className='show';setTimeout(()=>{e.className='';setTimeout(next,380);},toast.q.length?2200:4200);};next();}catch(e){}}
+function featDone(c){if(META.prog[c]>=CLSFEAT[c][0]&&!META.cls.includes(c)){META.cls.push(c);(G.newUnl=G.newUnl||[]).push(c);toast('New class open: '+CLASSES[c].n);if(Object.keys(CLASSES).every(clsOpen)&&!META.all)earn('full_table');}(G.runProg=G.runProg||{})[c]=1;saveMeta();}
 function feat(c,n){if(!CLSFEAT[c]||clsOpen(c)||!(n===undefined||n>0))return;META.prog[c]=(META.prog[c]||0)+(n===undefined?1:n);featDone(c);}
 function featMax(c,v){if(!CLSFEAT[c]||clsOpen(c)||!(v>(META.prog[c]||0)))return;META.prog[c]=v;featDone(c);}
 const goldCheck=()=>featMax('gold',G.wheel.filter(p=>p.gold&&!p.void).length);
+/* ---------- feats ---------- */
+const FEATS=[
+ ['first_tab','First Tab','Pay the tab on night 1.'],['halfway','Halfway There','Reach night 5.'],['doors','Out the Door','Beat the House.'],['three_out','Regular','Beat the House 3 times.'],['ten_runs','Back Again','Play 10 runs.'],
+ ['all_start','Three Chairs','Beat the House as the Painter, the Sharpshooter and the Banker.'],['full_table','Full Table','Open every class.'],['tier2','Harder Felt','Beat tier 2 with any class.'],['tier5','Top Shelf','Beat tier 5 with any class.'],['eight_wins','Every Chair','Beat the House with all eight classes.'],
+ ['straight','On the Nose','Win a bet on a single number.'],['bigwin','A Good Night','Win 5 times the night\'s tab in one spin.'],['streak5','On a Tear','Win 5 spins in a row.'],['clean','Honest Night','Pay a tab on night 3 or later with at least 3 spins and no tricks.'],['allin','Last Chip','Win a spin with every chip you own on the table.'],['comeback','Off the Floor','Pay a tab after falling to 10 chips or fewer that night.'],
+ ['magnet','Pulled','Win a spin where your Magnet caught the ball.'],['nudge','A Little Push','Win a spin you nudged.'],['hot','Running Hot','Win a spin at 75 Heat or more.'],['caught','Red-Handed','Get caught by Silas.'],['cool','Never Saw It','Beat the House using tricks without being caught once.'],['threeball','Crowded Wheel','Spin 3 balls at once.'],
+ ['relics8','Deep Pockets','Hold 8 relics at once.'],['legendary','One of a Kind','Hold a Legendary relic.'],['dupe3','Three of a Kind','Hold 3 copies of the same relic.'],['smallwheel','Whittled Down','Start a night after the first with 10 pockets or fewer.'],['gold3','Gold Fever','Have 3 gold pockets at once.'],['lucky','Lucky Break','Win a relic from the Lucky Draw.'],['trade','Horse Trader','Make a trade with the peddler.'],['rich','House Money','Hold 10,000 chips.']];
+function earn(id){try{const f=FEATS.find(x=>x[0]===id);if(!f)return;META.feat=META.feat&&typeof META.feat==='object'?META.feat:{};if(META.feat[id])return;META.feat[id]=1;saveMeta();if(G)(G.newFeat=G.newFeat||[]).push(id);toast('Feat: '+f[1]);}catch(e){}}
+const featCount=()=>FEATS.filter(f=>META.feat&&META.feat[f[0]]).length;
+function featSpin(net,sp,heat0,caught){try{
+  if(caught)earn('caught');if(G.balls.length>=3)earn('threeball');if(net>0&&G.streak+1>=5)earn('streak5');
+  if(net>0&&!caught){if(G.balls.some(b=>{const p=G.wheel[b.idx];return p&&!p.void&&G.bets['n'+p.num]>0;}))earn('straight');if(net>=5*toll())earn('bigwin');if(G.chips===0)earn('allin');if(sp.magHit)earn('magnet');if(sp.nudged)earn('nudge');if(heat0>=75)earn('hot');}}catch(e){}}
+function featNight(){try{if(G.chips<toll())return;if(G.night===1)earn('first_tab');const n=(G.log&&G.log.spins||[]).filter(x=>x.n===G.night).length;if(G.night>=3&&n>=3&&!G.trickN)earn('clean');if(G.nLow!=null&&G.nLow<=10)earn('comeback');}catch(e){}}
+function featHold(){try{if(!G||!G.cls||!G.relics||typeof SIM_SKILL==='function')return;if(G.relics.length>=8)earn('relics8');const c={};let mx=0;G.relics.forEach(id=>{c[id]=(c[id]||0)+1;if(c[id]>mx)mx=c[id];});if(mx>=3)earn('dupe3');
+  if(G.relics.some(id=>{const r=RELICS.find(x=>x.id===id);return r&&r.r===3;}))earn('legendary');if(G.chips>=10000)earn('rich');if(G.wheel.filter(p=>p.gold&&!p.void).length>=3)earn('gold3');}catch(e){}}
+function featEnd(won,st){try{const L=ledInit(META);if(won){earn('doors');if(st.caught===0&&st.tricks>0)earn('cool');}if(L.wins>=3)earn('three_out');if(L.runs>=10)earn('ten_runs');
+  if(['painter','sharp','bank'].every(c=>tierWon(c)>=1))earn('all_start');if(winClasses(META)>=8)earn('eight_wins');const tw=Math.max(0,...Object.keys(META.wins).map(tierWon));if(tw>=2)earn('tier2');if(tw>=5)earn('tier5');
+  if(Object.keys(CLASSES).every(clsOpen)&&!META.all)earn('full_table');}catch(e){}
+  const nf=(G.newFeat||[]).map(id=>FEATS.find(f=>f[0]===id)).filter(Boolean);return nf.length?'<div class="unl feats"><p>Feats earned this run: '+nf.map(f=>'<b>'+f[1]+'</b>').join(', ')+'.</p></div>':'';}
 /* ---------- Silas's ledger ---------- */
 function ledInit(m){const L=m.led&&typeof m.led==='object'?m.led:{};['runs','wins','deep','chips','bigWin','streak'].forEach(k=>{L[k]=+L[k]||0;});L.cls=L.cls&&typeof L.cls==='object'?L.cls:{};L.last=Array.isArray(L.last)?L.last:[];m.led=L;return L;}
 function runStats(){const sp=(G.log&&G.log.spins)||[];let won=0,big=0,tricks=0,caught=0;sp.forEach(x=>{if(x.net>0)won++;if(x.net>big)big=x.net;tricks+=(x.magnet?1:0)+(x.nudged?1:0)+Math.max(0,(x.balls||1)-1);if(x.caught!==undefined)caught++;});return{spins:sp.length,won,big,tricks,caught,streak:G.bestStreak||0,night:G.night};}
@@ -711,7 +733,7 @@ function showLedger(){const o=$('overlay');if(!showLedger.open){showLedger.prev=
   o.innerHTML='<div class="modal sheet ledger"><h3>Silas\'s Ledger</h3>'+(nm&&nm!=='Stranger'?'<p class="lede">Signed, <b>'+nm+'</b></p>':'')+
    (L.runs?'<div class="runsum">'+t(L.runs,'Runs')+t(L.wins,'Walked out')+t(L.deep,'Deepest night')+t(L.chips?fmt(L.chips):'0','Most chips out')+t(fmt(L.bigWin),'Biggest win')+t(L.streak,'Longest streak')+'</div>':'<p class="lede">No runs on the books yet. Finish one and it shows up here.</p>')+
    '<table class="ledt"><thead><tr><th scope="col">Class</th><th scope="col">Runs</th><th scope="col">Wins</th><th scope="col">Tier beaten</th><th scope="col">Best chips</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-   (last?'<h4>Last runs</h4><ol class="ledl">'+last+'</ol>':'')+'<div class="btns"><button class="big" data-act="ledgerBack">Close the book</button></div></div>';
+   (last?'<h4>Last runs</h4><ol class="ledl">'+last+'</ol>':'')+'<h4>Feats, '+featCount()+' of '+FEATS.length+'</h4><ul class="featl">'+FEATS.map(f=>{const on=META.feat&&META.feat[f[0]];return '<li'+(on?' class="on"':'')+'><b>'+(on?'\u2713 ':'')+f[1]+'</b><span>'+f[2]+'</span></li>';}).join('')+'</ul><div class="btns"><button class="big" data-act="ledgerBack">Close the book</button></div></div>';
   o.className='show';try{o.scrollTop=0;}catch(e){}}
 function metaWin(won){const out=[],tail=[];
   if(won&&G.cls&&CLASSES[G.cls]){const t=G.tier||1;if(t>tierWon(G.cls)){const before=RELICS.filter(relOpen).map(x=>x.id);META.wins[G.cls]=t;saveMeta();featMax('wreck',winClasses(META));const nw=RELICS.filter(x=>relOpen(x)&&!before.includes(x.id));tail.push('You beat tier '+t+' as '+CLASSES[G.cls].n+'.');if(nw.length)tail.push('Now in the back room for every class: '+nw.map(x=>'<b>'+x.name+'</b>').join(', ')+'.');if(t<5)tail.push('Tier '+(t+1)+' is open for '+CLASSES[G.cls].n+': '+TIERS[t+1]);}}
@@ -751,7 +773,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v130';
+const GAME_V='v131';
 const IC={eye:'<path d="M2 12s3.600-6 10-6 10 6 10 6-3.600 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.200"/>',
  chips:'<ellipse cx="12" cy="7" rx="7.500" ry="3.200" fill="none" stroke="currentColor" stroke-width="1.800"/><path d="M4.500 7v5c0 1.800 3.400 3.200 7.500 3.200s7.500-1.400 7.500-3.200V7M4.500 12v5c0 1.800 3.400 3.200 7.500 3.200s7.500-1.400 7.500-3.200v-5" fill="none" stroke="currentColor" stroke-width="1.800"/>',
@@ -971,7 +993,7 @@ function tradeDo(kind,b){const T=G.tr;if(!T||G.mode!=='shop'||tradesLeft()<=0)re
     const pl=tradePool(b,R0[0].r+(kind==='up'?1:0),ids);if(!pl.length){sfx.bad();return;}
     got=pl[Math.floor(Math.random()*pl.length)];drop();G.relics.push(got.id);tip('');
     dealerSay([],'Take it','Trade',['You hand '+R0.map(r=>'<b>'+r.name+'</b>').join(' and ')+' to the peddler.','He digs through his coat and hands you <b>'+got.name+'</b> ('+rarTxt(got)+').','<span class="tinfo">'+rdesc(got)+'</span>']);}
-  G.trades=(G.trades||0)+1;G.tr={sel:[],act:null};G.log.buys.push({n:G.night,trade:kind,gave:ids,got:got?got.id:undefined});repriceShop();sfx.buy();render();}
+  G.trades=(G.trades||0)+1;earn('trade');G.tr={sel:[],act:null};G.log.buys.push({n:G.night,trade:kind,gave:ids,got:got?got.id:undefined});repriceShop();sfx.buy();render();}
 function tradeHTML(){const T=G.tr||(G.tr={sel:[],act:null});T.sel=T.sel.filter(i=>i<G.relics.length);const sel=T.sel,left=tradesLeft(),R0=sel.map(i=>RELICS.find(x=>x.id===G.relics[i])),ids=sel.map(i=>G.relics[i]);
   let top='';
   if(left<=0)top='<div class="trbox">The peddler has packed up for tonight.</div>';
@@ -1223,7 +1245,7 @@ function grantItem(tier){
   if(tier===1){const n=ch();const ax=ex?(1+ex)+' ':ck==='ball'?'another ':'an extra ';return{name:ax+n,html:ax+'<b>'+n+'</b>',desc:termText('t:'+ck)};}
   const cos=G.night>=4;let pool=RELICS.filter(r=>relOpen(r)&&!(r.u&&has(r.id))&&(!r.cosmic||cos));
   {const rr=tier===2?1:Math.random()<0.1?3:2;let pl=pool.filter(r=>r.r===rr);if(!pl.length)pl=pool.filter(r=>r.r<rr);if(pl.length)pool=pl;}
-  const r=pool[Math.floor(Math.random()*pool.length)];G.relics.push(r.id);feat('lucky');
+  const r=pool[Math.floor(Math.random()*pool.length)];G.relics.push(r.id);feat('lucky');earn('lucky');
   if(tier===3){const c=ch();const ax=ex?' and '+(1+ex)+' ':ck==='ball'?' and another ':' and an extra ';return{name:r.name+ax+c,html:termBtn('r:'+r.id,r.name)+ax+termBtn('t:'+ck,c),desc:termText('r:'+r.id)};}
   return{name:r.name,html:'<b>'+r.name+'</b>',desc:termText('r:'+r.id)};
 }
@@ -1363,7 +1385,7 @@ function grow(){
 }
 function hungerEat(){let t='';for(let h=0;h<cnt('hunger');h++){const c=G.wheel.map((p,i)=>p.void?-1:i).filter(i=>i>=0);if(c.length>1&&G.wheel.length>8){const i=c[Math.floor(Math.random()*c.length)];const gone=G.wheel.splice(i,1)[0];G.hunger++;t+=' The Hunger ate '+pname(gone)+'.';}}return t;}
 function startNight(){
-  G.spins=5+cnt('watch')+(G.night===1?(G.kitSpin||0):0);G.encoreUsed=0;G.ticketUsed=false;G.prevKeys=[];G.nr=nrNextList().length?nrNextList():drawNRules(G.night);G.nrNext=null;G.nrFirst=false;G.trickN=0;if(nRule('short'))G.spins=Math.max(3,G.spins-1);G.rcpt=null;G.fsHold=false;G.pardonUsed=false;G.drinks=0;G.freeDrinks=0;G.windUsed=0;G.snakeUsed=0;G.barrelUsed=0;G.skRetry=0;G.tabAdd=0;G.bets={};G.balls=[];G.hits=[];G.magnet=-1;G.useBall=0;G.armed=null;
+  G.spins=5+cnt('watch')+(G.night===1?(G.kitSpin||0):0);G.encoreUsed=0;G.ticketUsed=false;G.prevKeys=[];G.nr=nrNextList().length?nrNextList():drawNRules(G.night);G.nrNext=null;G.nrFirst=false;G.trickN=0;G.nLow=null;if(G.night>=5)earn('halfway');if(nRule('short'))G.spins=Math.max(3,G.spins-1);G.rcpt=null;G.fsHold=false;G.pardonUsed=false;G.drinks=0;G.freeDrinks=0;G.windUsed=0;G.snakeUsed=0;G.barrelUsed=0;G.skRetry=0;G.tabAdd=0;G.bets={};G.balls=[];G.hits=[];G.magnet=-1;G.useBall=0;G.armed=null;
   for(const k of ['nudge','magnet','ball'])G.charges[k]+=perNight(k);
   let extra=grow();
   extra+=hungerEat();
@@ -1376,6 +1398,7 @@ function startNight(){
   G.reck=null;G.tabFloor=0;G.boss=null;
   if(G.night===7){G.tabFloor=r5(G.chips*0.4);const e=Object.entries(G.staked||{}).filter(x=>!deadBet(x[0])).sort((a,b)=>b[1]-a[1]);G.reck=e.length?e[0][0]:null;if(G.last&&G.reck)delete G.last[G.reck];}
   if(G.night===8){const hp=G.bossPre||Math.max(TOLLS[7],r5(G.chips*0.6));G.boss={hp,max:hp,phase:1,rules:[]};G.spins=Math.max(1,G.spins-1);bossRules();}
+  if(G.night>=2&&G.wheel.length<=10)earn('smallwheel');
   if(nRule('housenum')){const c=[...new Set(G.wheel.filter(p=>!p.void&&p.color!=='green').map(p=>p.num))];nrGet('housenum').num=c.length?c[Math.floor(Math.random()*c.length)]:null;}
   if(has('marked')){G.markNight=0;const mn=markNum();if(mn!=null)extra+=" Tonight's marked number is "+lab(mn)+'.';}
   if(has('dividend')){const g=r5(TOLLS[G.night-1]*0.03*G.relics.length)*cnt('dividend');G.chips+=g;G.earn=G.earn||{};G.earn.dividend=(G.earn.dividend||0)+g;extra+=' Dividend: +'+fmt(g)+' chips for the '+pls(G.relics.length,'relic')+' you carry.';}
@@ -1561,7 +1584,7 @@ function resolve(){
   {const rate=(G.cls==='bank'?0.05:0)+0.02*cnt('bond');if(rate>0&&G.chips>0){const g=Math.min(Math.round(G.chips*rate),r5(TOLLS[G.night-1]*0.2));if(g>0){income+=g;rc.push([cnt('bond')?'Savings Bond':'Banker interest',g,'r']);notes.push('Interest on the chips you held back: +'+fmt(g)+'.');}}}
   if(has('partner')){const g=Math.max(5,r5(TOLLS[G.night-1]*0.05))*cnt('partner');income+=g;rc.push(['Silent Partner',g,'r']);notes.push('Silent Partner: +'+fmt(g)+'.');}
   if(compOn()){const g2=compAmt();income+=g2;rc.push(["Miser's Purse",g2,'r']);notes.push("Miser's Purse: +"+fmt(g2)+' for the small bet.');}
-  const sp=G.spinInfo||{};let tampered=false,eyed=false;
+  const sp=G.spinInfo||{};let tampered=false,eyed=false;const heat0=G.heat;G.trickN=(G.trickN||0)+(sp.magnet?1:0)+(sp.nudged?1:0)+Math.max(0,G.balls.length-1);
   
   G.balls.forEach(b=>{const p=G.wheel[b.idx],seen=G.watch.includes(b.idx);
     if(seen){eyed=true;notes.push('The Eye was watching '+(p.void?'that pocket':lab(p.num))+'. '+(has('blinders')?'Horse Blinders: your bets off the numbers paid in full.':'It paid only half.'));}
@@ -1635,8 +1658,8 @@ function resolve(){
   const gross=caught?net+caught.took+caught.cut:net;
   G.spinInfo=null;
   {const hd=G.heat-(typeof wasH==='number'?wasH:G.heat);rc.forEach(x=>{if(x[2]==='r'){const r=RELICS.find(q=>q.name===x[0]);if(r){G.earn=G.earn||{};G.earn[r.id]=(G.earn[r.id]||0)+x[1];}}});G.rcpt={where:G.balls.map(b=>pname(G.wheel[b.idx])).join(' and ').replace(/^./,c=>c.toUpperCase()),lines:rc,total:net+income,prize:prize?prize.name:''};if(ls>0&&rc.length){rc[0][1]+=ls;rc.splice(1,0,['Lucky Draw ticket',-ls]);}}
-  G.prevKeys=Object.keys(G.bets).filter(k=>k!=='luck');
-  G.chips+=back+income;G.bets={};
+  G.prevKeys=Object.keys(G.bets).filter(k=>k!=='luck');featSpin(net,sp,heat0,caught);
+  G.chips+=back+income;G.bets={};G.nLow=Math.min(G.nLow==null?1e9:G.nLow,G.chips);
   goldCheck();
   if(net>0){G.streak++;G.lstreak=0;featMax('streak',G.streak);G.bestStreak=Math.max(G.bestStreak||0,G.streak);sfx.win();}else{if(net<0&&G.streak>0&&(G.windUsed||0)<cnt('wind')){G.windUsed=(G.windUsed||0)+1;notes.push('Second Wind: your streak of '+G.streak+' holds.');}else G.streak=0;if(net<0)G.lstreak=(G.lstreak||0)+1;sfx.lose();}
   if(net>0&&has('encore')&&G.streak>=3&&(G.encoreUsed||0)<cnt('encore')){G.encoreUsed=(G.encoreUsed||0)+1;G.spins++;notes.push('Encore: '+G.streak+' wins in a row. You get 1 more spin.');}
@@ -1667,7 +1690,7 @@ function endNight(){
   if(G.fine)fineSettle(null);
   if(G.night===8&&G.boss){if(G.mode==='bet'){G.chips+=totalBets();G.bets={};}gameOver(G.boss.hp<=0);return;}
   if(G.mode==='bet'){G.chips+=totalBets();G.bets={};}
-  if(G.log)G.log.nights.push({n:G.night,tab:toll(),chipsStart:G.nightStart,chipsBeforeTab:G.chips,spinsLeft:G.spins,paid:G.chips>=toll(),wheel:G.wheel.length,house:G.house,rule:nrList().map(r=>r.id).join('+')||undefined,relics:G.relics.slice()});
+  if(G.log)G.log.nights.push({n:G.night,tab:toll(),chipsStart:G.nightStart,chipsBeforeTab:G.chips,spinsLeft:G.spins,paid:G.chips>=toll(),wheel:G.wheel.length,house:G.house,rule:nrList().map(r=>r.id).join('+')||undefined,relics:G.relics.slice()});featNight();
   if(G.chips<toll()){gameOver(false);return;}
   const t=toll();G.chips-=t;
   let notes='Tab paid: '+fmt(t)+'.';const bon=[],early=G.spins>0;
@@ -1750,7 +1773,7 @@ function sendFeedback(auto){
   const bt=$('fbBtn');if(bt){bt.textContent='Sent. Thank you.';bt.disabled=true;}
 }
 function gameOver(won){
-  G.mode='over';render();logRun(won?'won':'lost');const led=ledgerRecord(won),unl=metaWin(won);
+  G.mode='over';render();logRun(won?'won':'lost');const led=ledgerRecord(won),unl=metaWin(won)+featEnd(won,led.s);
   const o=$('overlay');o.className='show';
   o.innerHTML='<div class="modal"><div class="portrait">'+dealerSVG(G.night)+'</div><h1>'+(won?(G.boss?'The House Falls':'The Tab Is Paid'):'The House Collects')+'</h1><p>'+
    (won?(G.boss?'The House screams through every floorboard. Then quiet. ':'')+'You set the last chip down and the wheel stops breathing. When you step outside there is only desert, a hitching post, and a sunrise that looks almost right. You walked out with <b>'+fmt(G.chips)+'</b> chips.'
@@ -2125,7 +2148,7 @@ function coachUI(){
   if(bar.dataset.h!==html){bar.innerHTML=html;bar.dataset.h=html;}
   bar.className='show';
 }
-function render(){try{Promise.resolve().then(()=>{try{coachUI();}catch(e){}});}catch(e){}
+function render(){try{Promise.resolve().then(()=>{try{coachUI();}catch(e){}featHold();});}catch(e){}
   try{renderScene();}catch(e){}
   try{$('wheelPane').classList.toggle('spin',G.mode==='spinning');}catch(e){}
   $('place').textContent=PLACES[G.night-1];
@@ -2269,6 +2292,9 @@ function splash(){try{
   d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();out();});d.addEventListener('click',e=>{e.stopPropagation();});
   setTimeout(out,5200);
 }catch(e){}}
+/* ---------- crash notes: the first few script errors ride along with the run report ---------- */
+function noteErr(m,where){try{if(!G||!G.log)return;const E=G.log.errs=G.log.errs||[];if(E.length>=5)return;E.push({m:String(m||'').slice(0,200),w:String(where||'').slice(0,80),n:G.night,mode:G.mode,v:GAME_V});G.log.updated=new Date().toISOString();postRun();}catch(e){}}
+try{window.addEventListener('error',e=>noteErr(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));window.addEventListener('unhandledrejection',e=>noteErr('promise: '+(e.reason&&e.reason.message||e.reason),''));}catch(e){}
 applyPrefs();newGame();applyDread();render();intro();splash();
 </script>
 </body>
