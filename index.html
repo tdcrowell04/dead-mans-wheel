@@ -743,6 +743,24 @@ body.fs .placard{font-size:11px;padding:1px 10px;margin:0 auto 3px}
 body.fs .outs .spot{min-height:34px;padding:2px}
 }
 body.noodds .outs .spot small:not(.oc),body.noodds .outs .spot .rt{display:none}
+
+/* the little wheel on the bar (phones), and win and loss moments on the wheel */
+#miniW{display:none;position:absolute;right:3%;bottom:5%;width:31%;aspect-ratio:1/1;padding:0;border:0;background:none;box-shadow:none;border-radius:50%;z-index:2;cursor:pointer;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7))}
+#miniW svg{display:block;width:100%;height:100%;transform:perspective(420px) rotateX(28deg);overflow:visible}
+#miniW::after{content:'Wheel';position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:rgba(20,10,4,.85);border:1px solid var(--accent);border-radius:8px;padding:1px 7px;color:var(--accent);white-space:nowrap}
+@media (max-width:899px),(max-height:520px){#stage:not(.down) #miniW{display:block}#stage:not(.down) #lookBtn{display:none}}
+#miniW:active svg{transform:perspective(420px) rotateX(18deg) scale(.95)}
+#stage.wwin #wheel,#stage.wwin #miniW svg{animation:wPulse .9s cubic-bezier(.3,1.6,.5,1)}
+#stage.wbig #wheel,#stage.wbig #miniW svg{animation:wPulse .9s cubic-bezier(.3,1.6,.5,1) 2}
+#stage.wlose #wheel,#stage.wlose #miniW svg{animation:wLose .75s ease-out}
+@keyframes wPulse{0%{scale:1;filter:none}30%{scale:1.05;filter:drop-shadow(0 0 26px color-mix(in srgb,var(--accent) 90%,#fff)) brightness(1.15)}100%{scale:1;filter:none}}
+@keyframes wLose{0%{translate:0;filter:none}15%{translate:-5px 0;filter:brightness(.55) saturate(.4)}35%{translate:5px 0}55%{translate:-3px 0}75%{translate:2px 0;filter:brightness(.75) saturate(.6)}100%{translate:0;filter:none}}
+.lring{fill:none;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:lRing 1.1s ease-out both}
+.lring.wwin,.lring.wbig{stroke:#fff3c4;stroke-width:4}
+.lring.wlose{stroke:#ff5a4a;stroke-width:3;animation-duration:.7s}
+@keyframes lRing{0%{transform:scale(.4);opacity:1}100%{transform:scale(3.4);opacity:0}}
+body.lessmotion #stage #wheel,body.lessmotion #stage #miniW svg{animation:none!important}
+@media (prefers-reduced-motion:reduce){#stage #wheel,#stage #miniW svg{animation:none!important}}
 </style>
 </head>
 <body>
@@ -772,7 +790,7 @@ body.noodds .outs .spot small:not(.oc),body.noodds .outs .spot .rt{display:none}
    <rect id="scGlow" width="1920" height="1080" fill="url(#scLg)" style="mix-blend-mode:soft-light;pointer-events:none"/>
    <rect width="1920" height="1080" fill="url(#scLg)" opacity=".35" style="pointer-events:none"/>
    <g class="lamp"><path d="M960 -10v70" stroke="#1a0d06" stroke-width="6"/><path d="M880 100q80 -70 160 0z" fill="#3d2614" stroke="#1a0d06" stroke-width="6"/><ellipse cx="960" cy="104" rx="60" ry="12" fill="#ffd27a"/></g>
-  <rect id="scDark" width="1920" height="1080" fill="#12062a" opacity="0" style="pointer-events:none"/></svg></div><div class="pane" id="wheelPane"><svg id="wheel" viewBox="-200 -200 400 400"></svg></div></div><button data-act="look" id="lookBtn"></button></div>
+  <rect id="scDark" width="1920" height="1080" fill="#12062a" opacity="0" style="pointer-events:none"/></svg><button id="miniW" data-act="look" aria-label="Show the wheel"><svg viewBox="-200 -200 400 400" aria-hidden="true"><use href="#wAll"/></svg></button></div><div class="pane" id="wheelPane"><svg id="wheel" viewBox="-200 -200 400 400"></svg></div></div><button data-act="look" id="lookBtn"></button></div>
       <div id="powers"></div>
     </section>
     <section>
@@ -1026,7 +1044,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v140';
+const GAME_V='v141';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1317,6 +1335,7 @@ const SNDS={
  caught:()=>{tone(98,0.95,{v:0.16,a:0.01});tone(196,0.75,{type:'sawtooth',v:0.05,a:0.02});tone(207.65,0.75,{type:'sawtooth',v:0.05,a:0.02});hiss(0.2,{f:180,type:'lowpass',v:0.1});},
  prize:()=>[1046.5,1318.5,1568,2093].forEach((f,k)=>bell(f,0.5,0.06,k*0.09)),
  feat:()=>{bell(880,0.55,0.07);bell(1318.5,0.75,0.07,0.13);},
+ ding:()=>{bell(1568,0.9,0.07);bell(2093,0.7,0.04,0.08);},
  door:()=>{hiss(0.4,{f:240,to:520,q:3,v:0.05,a:0.15});bell(659.25,1.1,0.05,0.25);}
 };
 function play(k){if(muted||PREFS.vol<=0||typeof SIM_SKILL==='function')return;const a=ac();if(!a||!OUTG)return;try{if(SBUF[k]){const src=a.createBufferSource();src.buffer=SBUF[k];src.connect(OUTG);src.start();}else if(SNDS[k])SNDS[k]();}catch(e){}}
@@ -1963,6 +1982,7 @@ function resolve(){
   G.prevKeys=Object.keys(G.bets).filter(k=>k!=='luck');featSpin(net,sp,heat0,caught);if(caught)sfx.caught();
   G.chips+=back+income;G.bets={};G.nLow=Math.min(G.nLow==null?1e9:G.nLow,G.chips);
   goldCheck();
+  {const fk=caught?'wlose':net>=3*toll()?'wbig':net>0?'wwin':net<0?'wlose':'';if(fk)setTimeout(()=>wheelFx(fk),30);}
   if(net>0){G.streak++;G.lstreak=0;featMax('streak',G.streak);G.bestStreak=Math.max(G.bestStreak||0,G.streak);(net>=3*toll()?sfx.bigwin:sfx.win)();G.flashWin=true;G.flashT=Date.now();}else{G.flashWin=false;G.flashT=Date.now();if(net<0&&G.streak>0&&(G.windUsed||0)<cnt('wind')){G.windUsed=(G.windUsed||0)+1;notes.push('Second Wind: your streak of '+G.streak+' holds.');}else G.streak=0;if(net<0)G.lstreak=(G.lstreak||0)+1;sfx.lose();}
   if(net>0&&has('encore')&&G.streak>=3&&(G.encoreUsed||0)<cnt('encore')){G.encoreUsed=(G.encoreUsed||0)+1;G.spins++;notes.push('Encore: '+G.streak+' wins in a row. You get 1 more spin.');}
   let where=G.balls.map(b=>pname(G.wheel[b.idx])).join(' and ');
@@ -2218,6 +2238,13 @@ function applyDread(){
 }
 const WDEFS='<defs>'+'<radialGradient id="dwSh"><stop offset=".88" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'+'<radialGradient id="dwRim" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="194"><stop offset=".88" style="stop-color:var(--wood)"/><stop offset=".915" style="stop-color:color-mix(in srgb,var(--edge) 78%,#ffd9a0)"/><stop offset=".965" style="stop-color:var(--edge)"/><stop offset=".99" style="stop-color:var(--wood)"/><stop offset="1" style="stop-color:var(--brassd)"/></radialGradient>'+'<radialGradient id="dwPk" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="172"><stop offset=".53" stop-color="#000" stop-opacity=".5"/><stop offset=".64" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#fff" stop-opacity=".07"/><stop offset=".97" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>'+'<radialGradient id="dwHub" gradientUnits="userSpaceOnUse" cx="-25" cy="-35" r="125"><stop offset="0" style="stop-color:var(--brass)"/><stop offset=".55" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--brassd)"/></radialGradient>'+'<radialGradient id="dwHub2" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="62"><stop offset="0" style="stop-color:color-mix(in srgb,var(--bg) 65%,var(--edge))"/><stop offset="1" style="stop-color:var(--bg)"/></radialGradient>'+'<radialGradient id="dwBall" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#f3ecd8"/><stop offset="1" stop-color="#9c9480"/></radialGradient>'+'<linearGradient id="dwGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8" stop-opacity=".75"/><stop offset=".45" stop-color="#e0b23a" stop-opacity=".55"/><stop offset="1" stop-color="#8a5d1c" stop-opacity=".7"/></linearGradient>'+'<filter id="dwBs" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="1" dy="2" stdDeviation="1.3" flood-opacity=".6"/></filter></defs>'+'<circle r="199" cy="5" fill="url(#dwSh)"/>';
 const WDIA=(()=>{let s='';for(let k=0;k<8;k++){const a=k*45+22.5;s+='<path class="dwd" transform="rotate('+a+') translate(0,-184)" d="M0 -5L3 0L0 5L-3 0Z"/>';}return s;})();
+function wheelFx(k){try{if(typeof SIM_SKILL==='function')return;const st=$('stage'),w=$('wheel');if(!st||!w)return;
+  st.classList.remove('wwin','wbig','wlose');void st.offsetWidth;st.classList.add(k);clearTimeout(wheelFx.t);wheelFx.t=setTimeout(()=>st.classList.remove(k),k==='wbig'?2000:1400);
+  if(k!=='wlose')setTimeout(()=>play('ding'),60);
+  const g=w.querySelector('#wAll');if(!g)return;
+  G.balls.forEach((b,j)=>{const P=polar(b.r,b.ang),NS='http://www.w3.org/2000/svg';
+    [0,1].forEach(n=>{if(k==='wlose'&&n)return;const c=document.createElementNS(NS,'circle');c.setAttribute('cx',P[0].toFixed(1));c.setAttribute('cy',P[1].toFixed(1));c.setAttribute('r','14');c.setAttribute('class','lring '+k);c.style.animationDelay=(n*0.25)+'s';g.appendChild(c);setTimeout(()=>{try{c.remove();}catch(e){}},1600);});});
+}catch(e){}}
 function renderWheel(){
   const n=G.wheel.length,seg=360/n,large=seg>180?1:0;let s=WDEFS+'<circle r="194" class="rim"/>'+WDIA+'<g id="wg" transform="rotate('+G.wAngle.toFixed(2)+')">';
   const showOc=totalBets()>0&&G.mode!=='shop';
@@ -2260,7 +2287,7 @@ function renderWheel(){
   }else if(!arm)s+='<text y="4" text-anchor="middle" dominant-baseline="central" style="font-size:26px;fill:var(--accent)">\u2620\uFE0E</text>';
   if(arm){const L2=arm.split('|');s+='<circle r="61" fill="var(--bg)"/>'+L2.map((t,j)=>'<text class="hubt" y="'+((j-(L2.length-1)/2)*20)+'" style="font-size:15px">'+t+'</text>').join('');}
   G.balls.forEach((b,j)=>{const P=polar(b.r,b.ang);s+='<circle id="b'+j+'" class="ball" filter="url(#dwBs)" r="'+Math.max(3.5,Math.min(7,132*seg*Math.PI/180*0.45)).toFixed(1)+'" cx="'+P[0].toFixed(1)+'" cy="'+P[1].toFixed(1)+'"/>';});
-  const w=$('wheel');w.innerHTML=s;
+  const w=$('wheel');w.innerHTML='<g id="wAll">'+s+'</g>';
   w.setAttribute('class',((G.armed!==null&&(G.mode==='bet'||G.mode==='shop'||G.mode==='nudge'))?'arming':'')+(n>40?' bigw':''));
 }
 function armText(){
