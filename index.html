@@ -762,6 +762,13 @@ body.noodds .outs .spot small:not(.oc),body.noodds .outs .spot .rt{display:none}
 body.lessmotion #stage #wheel,body.lessmotion #stage #miniW svg{animation:none!important}
 @media (prefers-reduced-motion:reduce){#stage #wheel,#stage #miniW svg{animation:none!important}}
 #powers .nchoice{display:flex!important}.felt .nudgeb .nchoice,.felt .nudgeb:has(.nchoice)+.hint{display:none}
+.felt .nudgeb .nchoice{display:none!important}#powers .nchoice.many,.nchoice.many{display:grid!important;grid-template-columns:repeat(var(--nc),minmax(0,1fr));gap:6px}.nchoice.many .keep{grid-column:1/-1}.nchoice.many .nfar{display:block;font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.nudgeov.soft{fill-opacity:.22;stroke:#8dff9a;stroke-width:2;animation:none}
+@media (max-width:600px) and (orientation:portrait){
+body.spinning #wheelSec{position:fixed;left:0;right:0;top:env(safe-area-inset-top);z-index:6;margin:0;padding:6px 10px 8px;background:linear-gradient(180deg,var(--bg) 85%,color-mix(in srgb,var(--bg) 0%,transparent));box-shadow:0 10px 22px -6px rgba(0,0,0,.85)}
+body.spinning main{padding-top:var(--wsH,0px)}
+body.spinning #wheelSec #stage.down{width:min(84vw,46vh,340px)}
+}
 </style>
 </head>
 <body>
@@ -1045,7 +1052,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v143';
+const GAME_V='v144';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -2061,7 +2068,7 @@ function showPick(i){const n=G.wheel.length,it=G.shop.tools[G.armed],T=TOOLS[it.
   o.innerHTML='<div class="modal dlg"><h3>'+T.name+'</h3><p class="hint">These pockets sit side by side on the wheel. Tap the one you mean.</p><div class="pickrow">'+idx.map(j=>{const p=G.wheel[j];return '<button class="pickp '+(p.void?'void':p.color)+(p.gold?' gold':'')+(j===i?' mid':'')+'" data-act="pickP" data-i="'+j+'"><b>'+plab(p)+'</b><small>'+(p.void?'Void':p.gold?'gold':p.copy?'copy':'&nbsp;')+'</small></button>';}).join('')+'</div><button data-act="pickNo" style="margin-top:12px">Cancel</button></div>';o.className='show';}
 function pocketClick(i){
   if(G.mode==='nudge'){
-    if(G.armed!=='nudge')return;
+    if(G.armed!=='nudge'&&!(G.balls.length===1&&G.charges.nudge>0))return;
     const n=G.wheel.length,R=reach();let best=null;
     G.balls.forEach((b,j)=>{let d=((i-b.idx)%n+n)%n;if(d>n/2)d-=n;if(d!==0&&Math.abs(d)<=R&&(!best||Math.abs(d)<Math.abs(best.d)))best={d,j};});
     if(best){nudge(best.d,best.j);return;}
@@ -2261,10 +2268,10 @@ function renderWheel(){
     if(showOc&&(n<=20||outcome(i)>0)){const v=outcome(i),am=a0+seg/2,O=polar(116,am),ab=((am+G.wAngle)%360+360)%360,rot=ab>180?am+90:am-90;
       const ct=wouldCatch(i);s+='<text class="ocw '+(ct?'c':v>0?'w':v<0?'l':'')+'" style="font-size:'+ofs+'px" x="'+f(O[0])+'" y="'+f(O[1])+'" transform="rotate('+rot.toFixed(1)+' '+f(O[0])+' '+f(O[1])+')">'+(ct?'caught':n>20?shortW(v):short(v))+'</text>';}
   });
-  if(G.mode==='nudge'&&G.armed==='nudge'){
+  if(G.mode==='nudge'&&(G.armed==='nudge'||(G.balls.length===1&&G.charges.nudge>0))){
     const f=v=>v.toFixed(1),tg=new Set();G.balls.forEach(b=>{for(let d=1;d<=reach();d++){tg.add((b.idx+d)%n);tg.add(((b.idx-d)%n+n)%n);}});G.balls.forEach(b=>tg.delete(b.idx));
     tg.forEach(i=>{const a0=i*seg,a1=a0+seg,A=polar(192,a0),B=polar(192,a1),C=polar(92,a1),D=polar(92,a0);
-      s+='<path class="nudgeov" d="M'+f(A[0])+' '+f(A[1])+'A192 192 0 '+large+' 1 '+f(B[0])+' '+f(B[1])+'L'+f(C[0])+' '+f(C[1])+'A92 92 0 '+large+' 0 '+f(D[0])+' '+f(D[1])+'Z"/>';});
+      s+='<path class="nudgeov'+(G.armed==='nudge'?'':' soft')+'" d="M'+f(A[0])+' '+f(A[1])+'A192 192 0 '+large+' 1 '+f(B[0])+' '+f(B[1])+'L'+f(C[0])+' '+f(C[1])+'A92 92 0 '+large+' 0 '+f(D[0])+' '+f(D[1])+'Z"/>';});
   }
   if(G.mode!=='shop')G.lucky.forEach(i=>{if(i>=n)return;const f=v=>v.toFixed(1),a0=i*seg,a1=a0+seg,A=polar(192,a0),B=polar(192,a1),C=polar(173,a1),D=polar(173,a0),M=polar(183,a0+seg/2);
     s+='<path class="luckov'+(bossRule('stars')?' burn':'')+'" d="M'+f(A[0])+' '+f(A[1])+'A192 192 0 '+large+' 1 '+f(B[0])+' '+f(B[1])+'L'+f(C[0])+' '+f(C[1])+'A173 173 0 '+large+' 0 '+f(D[0])+' '+f(D[1])+'Z"/><text class="lstar" x="'+f(M[0])+'" y="'+f(M[1])+'" style="font-size:'+Math.max(7,Math.min(14,seg*1.1)).toFixed(1)+'px">★</text>';});
@@ -2367,7 +2374,8 @@ function tentacles(){
   const box=$('tentBox');if(box&&box.style){const tr='translate('+r.left.toFixed(1)+'px,'+r.top.toFixed(1)+'px)';if(box.dataset.tr!==tr){box.dataset.tr=tr;box.style.transform=tr;}const wh=Math.round(r.width)+'x'+Math.round(r.height);if(box.dataset.wh!==wh){box.dataset.wh=wh;box.style.width=r.width+'px';box.style.height=r.height+'px';}}
   tentPlay(!PREFS.calm&&G.mode!=='spinning'&&r.bottom>0&&r.top<window.innerHeight);
 }
-function nudgeBtns(){if(G.balls&&G.balls.length===1&&G.charges.nudge>0&&G.armed!=='nudge'){const n=G.wheel.length,i=G.balls[0].idx,nm=j=>{const p=G.wheel[j];return p.void?'Void':lab(p.num);},v=j=>{const o=outcome(j);return '<b class="'+(o>0?'good':o<0?'bad':'')+'">'+(o>0?'+'+fmt(o):o<0?'-'+fmt(-o):'even')+'</b>';},L=(i-1+n)%n,R=(i+1)%n,h=Math.round(HEAT.nudge*heatGain());
+function nudgeBtns(){if(G.balls&&G.balls.length===1&&G.charges.nudge>0&&G.armed!=='nudge'){const n=G.wheel.length,i=G.balls[0].idx,nm=j=>{const p=G.wheel[j];return p.void?'Void':lab(p.num);},v=j=>{const o=outcome(j);return '<b class="'+(o>0?'good':o<0?'bad':'')+'">'+(o>0?'+'+fmt(o):o<0?'-'+fmt(-o):'even')+'</b>';},L=(i-1+n)%n,R=(i+1)%n,h=Math.round(HEAT.nudge*heatGain()),RR=Math.min(reach(),Math.floor((n-1)/2));
+    if(RR>1){let s='<span class="nchoice many" style="--nc:'+Math.min(RR*2,4)+'"><button class="big keep" data-act="n0">Keep '+nm(i)+' '+v(i)+'</button>';for(let d=-RR;d<=RR;d++){if(!d)continue;const j=((i+d)%n+n)%n;s+='<button data-act="nudgeDir" data-d="'+d+'">'+(Math.abs(d)>1?'<i class="nfar">'+Math.abs(d)+' over</i>':'')+'Nudge to '+nm(j)+' '+v(j)+'<small>Heat +'+h+'</small></button>';}return s+'</span>';}
     return '<span class="nchoice"><button data-act="nudgeDir" data-d="-1">Nudge to '+nm(L)+' '+v(L)+'<small>Heat +'+h+'</small></button><button class="big" data-act="n0">Keep '+nm(i)+' '+v(i)+'</button><button data-act="nudgeDir" data-d="1">Nudge to '+nm(R)+' '+v(R)+'<small>Heat +'+h+'</small></button></span>';}
   return '<button class="big" data-act="nudgeArm">'+(G.armed==='nudge'?'Tap a glowing pocket (or tap here to cancel)':'Nudge the ball ('+G.charges.nudge+' left) \u00B7 Heat +'+Math.round(HEAT.nudge*heatGain()))+'</button><button data-act="n0">Leave it</button>';}
 function showWheel(spin){try{if(spin&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){setTimeout(()=>{try{const w=$('wheel').getBoundingClientRect();if(w.bottom<40||w.top>innerHeight-40)$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}},60);return;}$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}}
@@ -2494,7 +2502,7 @@ function coachUI(){
 }
 function ovMenuSync(){try{if(G&&G.coach)Promise.resolve().then(()=>{try{coachUI();}catch(e){}});const on=$('overlay').classList.contains('show')&&!!document.querySelector('#splash:not(.out)');document.body.classList.toggle('ovmenu',on);}catch(e){}}
 try{new MutationObserver(ovMenuSync).observe(document.getElementById('overlay'),{attributes:true,attributeFilter:['class']});}catch(e){}
-function render(){try{if(G&&G.cls&&G.mode==='bet'&&!G.fsSeen&&matchMedia('(orientation:landscape) and (max-height:520px)').matches){G.fsSeen=true;G.fs=true;}}catch(e){}try{document.body.classList.toggle('spinning',G.mode==='spinning'||G.mode==='nudge'||(G.mode==='bet'&&Date.now()<(G.lookUntil||0)));document.body.classList.toggle('shopping',G.mode==='shop');}catch(e){}try{Promise.resolve().then(()=>{try{coachUI();}catch(e){}featHold();});}catch(e){}
+function render(){try{if(G&&G.cls&&G.mode==='bet'&&!G.fsSeen&&matchMedia('(orientation:landscape) and (max-height:520px)').matches){G.fsSeen=true;G.fs=true;}}catch(e){}try{{const sp=G.mode==='spinning'||G.mode==='nudge'||(G.mode==='bet'&&Date.now()<(G.lookUntil||0));if(!sp&&!document.body.classList.contains('spinning')){const ws=$('wheelSec');if(ws)document.body.style.setProperty('--wsH',ws.offsetHeight+'px');}document.body.classList.toggle('spinning',sp);}document.body.classList.toggle('shopping',G.mode==='shop');}catch(e){}try{Promise.resolve().then(()=>{try{coachUI();}catch(e){}featHold();});}catch(e){}
   try{renderScene();}catch(e){}
   try{$('wheelPane').classList.toggle('spin',G.mode==='spinning');}catch(e){}
   $('place').textContent=PLACES[G.night-1];
