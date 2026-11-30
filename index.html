@@ -865,7 +865,8 @@ const RELICS=[
  {id:'credit',b:'bank',name:'Saloon Credit',base:55,cap:3,desc:'Every tab is 10% lower.'},
  {id:'tinstar',b:'cheat',name:'Tin Star',base:45,u:true,desc:'When Silas catches you, there is no fine. He still takes that spin\'s winnings.'},
  {id:'bounty',b:'bank',name:'Bounty Poster',base:35,desc:'Each time you pay the tab with spins to spare, gain a random trick.'},
- {id:'wanted',b:'cheat',name:'Wanted Poster',base:45,desc:'All Heat you gain is 50% higher, but every win pays 20% more.'},
+ {id:'ring',b:'cheat',name:'Gaudy Ring',base:30,desc:'All Heat you gain is 25% higher. Run hot on purpose: higher Heat makes every win pay more.'},
+{id:'wanted',b:'cheat',name:'Wanted Poster',base:45,desc:'All Heat you gain is 50% higher, but every win pays 20% more.'},
  {id:'pardon',b:'cheat',name:"Sheriff's Pardon",base:60,u:true,desc:'Once a night, when Silas would catch you, he looks the other way. You keep your winnings, pay no fine, and your Heat drops to 90.'},
  {id:'devil',b:'cheat',name:"Devil's Bargain",base:65,cosmic:true,u:true,desc:'Your Heat can never pass 99, so Silas can never catch you. All Heat you gain is doubled.'},
  {id:'jailbird',b:'cheat',name:'Jailbird',base:35,cap:3,desc:'When Silas catches you, your next tab is 25% lower.'},
@@ -1057,7 +1058,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v145';
+const GAME_V='v146';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1537,7 +1538,7 @@ const heatFree=()=>Math.max(5,Math.floor(TOLLS[G.night-1]*freeMult()/5)*5);
 const betHeat=total=>Math.max(0,(total/TOLLS[G.night-1]-freeMult())*HEAT.bet);
 const streakHeat=net=>net>0&&G.streak>=2?HEAT.streak*(G.streak-1):0;
 const heatLine=()=>G.heat<75?74:99;
-const heatGain=()=>(1+0.5*cnt('wanted'))*(has('devil')?2:1),pardonReady=()=>has('pardon')&&!G.pardonUsed;
+const heatGain=()=>(1+0.5*cnt('wanted')+0.25*cnt('ring'))*(has('devil')?2:1),pardonReady=()=>has('pardon')&&!G.pardonUsed;
 const heatNext=(up,st,down)=>{let h=G.heat+up*heatGain();if(st)h=up>0?h+st:Math.max(h,Math.min(h+st,heatLine()));h=Math.max(0,Math.round(h-down));return has('devil')?Math.min(h,99):h;};
 const locked=()=>(heatOn()&&G.heat>=75)||bossRule('handsoff');
 // the Magnet only draws Heat if the ball lands on its pocket
@@ -2171,7 +2172,7 @@ const SHEETS={
    sec('What raises it',['<b>Magnet</b> +'+HEAT.mag+' (only if the ball lands on its pocket) · <b>Nudge</b> +'+HEAT.nudge+' · <b>Extra Ball</b> +'+HEAT.ball+' each. A good sleight check cuts that to half or nothing.','Winning on a <b>rigged pocket</b> (gold, or a branded copy) +'+HEAT.tamper+'.','<b>Big wins</b>, cheating or not: every tab\'s worth you win in one spin past '+fmt(winFreeChips())+' adds '+Math.round(winMult()*HONEST_WIN)+', up to +30 a spin.','On a spin with no trick, a big win cannot push your Heat past '+CLEAN_CAP+'.','A win of '+fmt(winFreeChips())+' or less with no trick and no rigged pocket never raises it. When you run hot, win small.'])+
    sec('How to cool it',['A clean spin (no tricks): -'+coolAmt()+'.','A losing spin: -'+HEAT.lose+'.','<b>Buy Silas a drink:</b> -25 right now, for '+fmt(drinkCost())+' chips. Each drink in a night costs more.','Each new night cuts it in half.'])+
    sec('Getting caught (100)',['Silas takes the winnings from that spin. Your other chips and your relics are safe.','He also wants a fine of '+fmt(r5(TOLLS[G.night-1]*0.25))+' chips. Pay it, or try to talk your way out with a sleight check: gold is no fine, green is half, a miss is double.','Heat drops back to 50.'])+
-   (has('wanted')||has('pardon')||has('devil')?sec('Your relics',[has('wanted')?'<b>Wanted Poster:</b> Heat you gain is '+50*cnt('wanted')+'% higher.':'',has('devil')?"<b>Devil's Bargain:</b> Heat stops at 99 and every gain is doubled.":'',has('pardon')?"<b>Sheriff's Pardon:</b> "+(G.pardonUsed?'spent tonight.':'ready. The first catch tonight is forgiven.'):''].filter(Boolean)):'')},
+   (has('wanted')||has('ring')||has('pardon')||has('devil')?sec('Your relics',[has('ring')?'<b>Gaudy Ring:</b> Heat you gain is '+25*cnt('ring')+'% higher.':'',has('wanted')?'<b>Wanted Poster:</b> Heat you gain is '+50*cnt('wanted')+'% higher.':'',has('devil')?"<b>Devil's Bargain:</b> Heat stops at 99 and every gain is doubled.":'',has('pardon')?"<b>Sheriff's Pardon:</b> "+(G.pardonUsed?'spent tonight.':'ready. The first catch tonight is forgiven.'):''].filter(Boolean)):'')},
  pay:{t:'Payouts',d:'What each bet pays tonight, and your bonuses',f:()=>{const m=mult({gold:false}),num=v=>(Math.round(v*100)/100).toString(),parts=[];
    if(has('streak')){const c=cnt('streak'),st=Math.min(G.streak,5);parts.push('Hot Streak: '+G.streak+' in a row, +'+st*10*c+'%.');}
    if(has('sore')){const c=cnt('sore'),st=Math.min(G.lstreak||0,5);parts.push('Sore Loser: '+(G.lstreak||0)+' loss'+((G.lstreak||0)===1?'':'es')+' in a row, +'+st*15*c+'%.');}
@@ -2384,7 +2385,7 @@ function nudgeBtns(){if(G.balls&&G.balls.length===1&&G.charges.nudge>0&&G.armed!
     return '<span class="nchoice"><button data-act="nudgeDir" data-d="-1">Nudge to '+nm(L)+' '+v(L)+'<small>Heat +'+h+'</small></button><button class="big" data-act="n0">Keep '+nm(i)+' '+v(i)+'</button><button data-act="nudgeDir" data-d="1">Nudge to '+nm(R)+' '+v(R)+'<small>Heat +'+h+'</small></button></span>';}
   return '<button class="big" data-act="nudgeArm">'+(G.armed==='nudge'?'Tap a glowing pocket (or tap here to cancel)':'Nudge the ball ('+G.charges.nudge+' left) \u00B7 Heat +'+Math.round(HEAT.nudge*heatGain()))+'</button><button data-act="n0">Leave it</button>';}
 function showWheel(spin){try{if(matchMedia('(max-width:600px) and (orientation:portrait)').matches)return;if(spin&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){setTimeout(()=>{try{const w=$('wheel').getBoundingClientRect();if(w.bottom<40||w.top>innerHeight-40)$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}},60);return;}$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}}
-const LINK={horseshoe:['surething','eye','streak','heavy'],preacher:['eye','horseshoe','snake','undertaker'],eye:['preacher','horseshoe','surething','streak'],surething:['horseshoe','eye','heavy','spade'],blinders:['horseshoe','surething','streak','wind'],
+const LINK={ring:['wanted','devil','pardon','tinstar'],horseshoe:['surething','eye','streak','heavy'],preacher:['eye','horseshoe','snake','undertaker'],eye:['preacher','horseshoe','surething','streak'],surething:['horseshoe','eye','heavy','spade'],blinders:['horseshoe','surething','streak','wind'],
  longshot:['notch','pull','closecall','tooth'],reach:['closecall','ace','pan','rabbit'],pull:['fools','longshot','notch','ace'],notch:['longshot','pull','closecall','barrel'],closecall:['reach','longshot','notch','snake'],
  outlaw:['wanted','devil','tooth','pardon'],gloves:['ace','hourglass','tongue','pull'],hourglass:['gloves','ace','deck','reach'],deck:['gloves','hourglass','ace','pull'],tongue:['ace','gloves','hourglass','bartab'],sleeve:['deck','gloves','wanted','reach'],tinstar:['jailbird','pardon','wanted','deed'],wanted:['outlaw','devil','tongue','streak'],pardon:['jailbird','tinstar','wanted','credit'],devil:['outlaw','wanted','tooth','assay'],jailbird:['tinstar','pardon','credit','wanted'],ace:['gloves','hourglass','pull','reach'],
  tooth:['pan','assay','claim','longshot'],pan:['fools','tooth','assay','reach'],assay:['tooth','pan','claim','devil'],fools:['pull','pan','tooth','ace'],claim:['heavy','tooth','pan','undertaker'],
