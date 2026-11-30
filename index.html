@@ -471,6 +471,20 @@ body.coaching #app{padding-bottom:170px}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (orientation:portrait),(min-height:521px){.lbtns button{min-height:32px}}
 @media (orientation:landscape) and (max-height:520px){.outs .luckwrap{min-width:0}.lbtns{min-width:0}.lbtns{gap:2px}.lbtns button{font-size:9.5px;line-height:1.1;padding:3px 1px;white-space:normal;overflow:hidden}}
+.srpick{display:flex;align-items:center;gap:8px;margin:0 2px 12px;font-size:12.5px;color:var(--accent);letter-spacing:.04em}.srpick select,#feltSel{flex:1;min-height:36px;background:#1c120a;color:var(--ink);border:1px solid var(--accent);border-radius:6px;font:inherit;font-size:14px;padding:4px 6px;letter-spacing:0}
+#feltSel{flex:0 1 50%}
+.lstars{color:var(--accent);letter-spacing:1px}
+.lorel{display:grid;grid-template-columns:1fr;gap:6px;text-align:left}.lorebox{border:1px solid var(--accent);border-radius:8px;padding:9px 11px;background:rgba(0,0,0,.25)}.lorebox b{display:block;font-family:'Rye',serif;font-weight:400;color:var(--accent);font-size:15px;margin-bottom:3px}.lorebox p{margin:0;font-size:14px;line-height:1.45}.lorebox.unk{opacity:.45;text-align:center;font-family:'Rye',serif;font-size:18px;padding:7px}
+.lorefind .lorebox{margin:8px 0 14px;text-align:left}
+.portrait.farewell{position:relative;overflow:visible}
+.portrait.farewell .face{animation:sbye 6.5s ease-in-out .6s forwards;transform-origin:50% 70%}
+.portrait.farewell .face image{animation:stip 1.6s ease-in-out .6s;transform-box:fill-box;transform-origin:50% 75%}
+@keyframes stip{0%{transform:none}35%{transform:rotate(-9deg) translateY(5px)}60%{transform:rotate(-9deg) translateY(5px)}100%{transform:none}}
+@keyframes sbye{0%,32%{opacity:1;filter:none}100%{opacity:0;filter:blur(7px) brightness(1.4)}}
+.portrait .mote{position:absolute;left:50%;top:55%;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:0;pointer-events:none}
+.portrait.farewell .mote{animation:smote 3.6s ease-out forwards}
+@keyframes smote{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(var(--mx),var(--my)) scale(.3)}}
+body.lessmotion .portrait.farewell .face{animation:sbye2 3s ease .6s forwards}@keyframes sbye2{to{opacity:0}}
 .settings{text-align:left}.settings h3{text-align:center}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:10px 12px;margin:0 0 8px;border:1px solid rgba(217,164,65,.35);border-radius:8px;background:rgba(0,0,0,.18);color:var(--ink);text-align:left;font:inherit;min-height:56px}
 .setrow span{display:block;flex:1;min-width:0}.setrow b{display:block;font-weight:400;font-family:'Rye',serif;color:var(--accent);font-size:15px}.setrow small{display:block;font-size:12.5px;line-height:1.35;opacity:.85;margin-top:2px}
@@ -719,6 +733,29 @@ function featDone(c){if(META.prog[c]>=CLSFEAT[c][0]&&!META.cls.includes(c)){META
 function feat(c,n){if(!CLSFEAT[c]||clsOpen(c)||!(n===undefined||n>0))return;META.prog[c]=(META.prog[c]||0)+(n===undefined?1:n);featDone(c);}
 function featMax(c,v){if(!CLSFEAT[c]||clsOpen(c)||!(v>(META.prog[c]||0)))return;META.prog[c]=v;featDone(c);}
 const goldCheck=()=>featMax('gold',G.wheel.filter(p=>p.gold&&!p.void).length);
+/* ---------- Silas's belongings (lore) ----------
+   Ten items. Each needs a name and a text, written by Triston. An item with no text never appears in the game.
+   from: 'luck' = Lucky Draw prize, 'room' = found in the back room, 'feat' = earned with the feat named in featId,
+         't4' = first tier 4 win with any class, 't5' = first tier 5 win with any class. */
+const LORE=[
+ {id:'l1',from:'luck',name:'',text:''},{id:'l2',from:'luck',name:'',text:''},{id:'l3',from:'luck',name:'',text:''},
+ {id:'r1',from:'room',name:'',text:''},{id:'r2',from:'room',name:'',text:''},{id:'r3',from:'room',name:'',text:''},
+ {id:'f1',from:'feat',featId:'halfway',name:'',text:''},{id:'f2',from:'feat',featId:'three_out',name:'',text:''},
+ {id:'t4',from:'t4',name:'',text:''},{id:'t5',from:'t5',name:'',text:''}];
+const loreLive=()=>LORE.filter(x=>x.name&&x.text);
+const loreHave=id=>!!(META.lore&&META.lore[id]);
+function loreGive(x){if(!x||!x.name||!x.text||loreHave(x.id))return false;META.lore=META.lore&&typeof META.lore==='object'?META.lore:{};META.lore[x.id]=1;saveMeta();if(G)(G.newLore=G.newLore||[]).push(x.id);sfx.prize();
+  const show=()=>{const o=$('overlay');if(o.classList.contains('show')){setTimeout(show,700);return;}o.innerHTML='<div class="modal lorefind"><div class="lorebox"><b>'+x.name+'</b><p>'+x.text+'</p></div><div class="btns"><button class="big" data-act="closeItems">Keep it</button></div></div>';o.className='show';};
+  if(typeof SIM_SKILL!=='function')setTimeout(show,350);return true;}
+function loreRoll(from,chance){if(DEMO||typeof SIM_SKILL==='function')return;const pool=loreLive().filter(x=>x.from===from&&!loreHave(x.id));if(!pool.length)return;if(Math.random()<chance)loreGive(pool[Math.floor(Math.random()*pool.length)]);}
+const loreFor=from=>loreLive().find(x=>x.from===from&&!loreHave(x.id));
+/* ---------- tier rewards ---------- */
+const FELTS={painter:['Rose felt','#5a2638'],sharp:['Gunmetal felt','#2b3640'],bank:['Ledger blue felt','#1f3557'],streak:['Ember felt','#5a2a16'],gold:['Gold rush felt','#4f4317'],cheat:['Midnight felt','#1d1a3a'],lucky:['Clover felt','#2f5a1e'],wreck:['Grave moss felt','#2c3a2a']};
+const feltOpen=c=>!!META.all||tierWon(c)>=5;
+function applyFelt(){try{const c=PREFS.felt;PAL.felt[0]=c&&FELTS[c]&&feltOpen(c)?FELTS[c][1]:'#24503a';applyDread();}catch(e){}}
+const starCount=()=>Object.keys(CLASSES).filter(c=>tierWon(c)>=5).length;
+const pickable=c=>RELICS.filter(x=>x.b===c&&x.r<=2&&relOpen(x));
+const startRelicOf=c=>{const p=META.startPick&&META.startPick[c];return !DEMO&&tierWon(c)>=4&&p&&pickable(c).some(x=>x.id===p)?p:CLASSES[c].relic;};
 /* ---------- feats ---------- */
 const FEATS=[
  ['first_tab','First Tab','Pay the tab on night 1.'],['halfway','Halfway There','Reach night 5.'],['doors','Out the Door','Beat the House.'],['three_out','Regular','Beat the House 3 times.'],['ten_runs','Back Again','Play 10 runs.'],
@@ -726,7 +763,7 @@ const FEATS=[
  ['straight','On the Nose','Win a bet on a single number.'],['bigwin','A Good Night','Win 5 times the night\'s tab in one spin.'],['streak5','On a Tear','Win 5 spins in a row.'],['clean','Honest Night','Pay a tab on night 3 or later with at least 3 spins and no tricks.'],['allin','Last Chip','Win a spin with every chip you own on the table.'],['comeback','Off the Floor','Pay a tab after falling to 10 chips or fewer that night.'],
  ['magnet','Pulled','Win a spin where your Magnet caught the ball.'],['nudge','A Little Push','Win a spin you nudged.'],['hot','Running Hot','Win a spin at 75 Heat or more.'],['caught','Red-Handed','Get caught by Silas.'],['cool','Never Saw It','Beat the House using tricks without being caught once.'],['threeball','Crowded Wheel','Spin 3 balls at once.'],
  ['relics8','Deep Pockets','Hold 8 relics at once.'],['legendary','One of a Kind','Hold a Legendary relic.'],['dupe3','Three of a Kind','Hold 3 copies of the same relic.'],['smallwheel','Whittled Down','Start a night after the first with 10 pockets or fewer.'],['gold3','Gold Fever','Have 3 gold pockets at once.'],['lucky','Lucky Break','Win a relic from the Lucky Draw.'],['trade','Horse Trader','Make a trade with the peddler.'],['rich','House Money','Hold 10,000 chips.']];
-function earn(id){try{const f=FEATS.find(x=>x[0]===id);if(!f)return;META.feat=META.feat&&typeof META.feat==='object'?META.feat:{};if(META.feat[id])return;META.feat[id]=1;saveMeta();if(G)(G.newFeat=G.newFeat||[]).push(id);toast('Feat: '+f[1]);sfx.feat();}catch(e){}}
+function earn(id){try{const f=FEATS.find(x=>x[0]===id);if(!f)return;META.feat=META.feat&&typeof META.feat==='object'?META.feat:{};if(META.feat[id])return;META.feat[id]=1;saveMeta();if(G)(G.newFeat=G.newFeat||[]).push(id);toast('Feat: '+f[1]);sfx.feat();{const lx=loreLive().find(x=>x.from==='feat'&&x.featId===id);if(lx)loreGive(lx);}}catch(e){}}
 const featCount=()=>FEATS.filter(f=>META.feat&&META.feat[f[0]]).length;
 function featSpin(net,sp,heat0,caught){try{
   if(caught)earn('caught');if(G.balls.length>=3)earn('threeball');if(net>0&&G.streak+1>=5)earn('streak5');
@@ -750,15 +787,18 @@ function runSummaryHTML(led){const s=led.s,t=(v,l)=>'<div class="rs"><b>'+v+'</b
   return '<p class="hint" style="margin:10px 0 6px">'+(CLASSES[G.cls]?CLASSES[G.cls].n+', tier '+(G.tier||1):'This run')+'</p><div class="runsum">'+t(s.night,'Night reached')+t(s.won+' of '+s.spins,'Spins won')+t(fmt(s.big),'Biggest win')+t(s.streak,'Best win streak')+t(s.tricks,'Tricks used')+t(s.caught,'Times caught')+'</div>'+(led.rec.length?'<p class="newrec">New record: '+led.rec.join(', ')+'.</p>':'');}
 function showLedger(){const o=$('overlay');if(!showLedger.open){showLedger.prev=o.classList.contains('show')?o.innerHTML:null;showLedger.vals=[...o.querySelectorAll('textarea,input')].map(e=>[e.id,e.value]);showLedger.open=true;}
   const L=ledInit(META),order=['painter','sharp','bank','streak','gold','cheat','lucky','wreck'].filter(c=>CLASSES[c]),t=(v,l)=>'<div class="rs"><b>'+v+'</b><span>'+l+'</span></div>',nm=playerName();
-  const rows=order.map(c=>{const C=L.cls[c]||{r:0,w:0,deep:0,chips:0},w=tierWon(c),op=clsOpen(c);return '<tr'+(op?'':' class="lk"')+'><th scope="row">'+CLASSES[c].n.replace(/^The /,'')+'</th><td>'+(op?C.r:'')+'</td><td>'+(op?C.w:'')+'</td><td>'+(op?'<span class="pips" aria-label="Highest tier beaten: '+w+'">'+[1,2,3,4,5].map(n=>'<i'+(n<=w?' class="on"':'')+'></i>').join('')+'</span>':'locked')+'</td><td>'+(op&&C.chips?fmt(C.chips):'')+'</td></tr>';}).join('');
+  const rows=order.map(c=>{const C=L.cls[c]||{r:0,w:0,deep:0,chips:0},w=tierWon(c),op=clsOpen(c);return '<tr'+(op?'':' class="lk"')+'><th scope="row">'+CLASSES[c].n.replace(/^The /,'')+(w>=5?' <span class="lstars">\u2605</span>':'')+'</th><td>'+(op?C.r:'')+'</td><td>'+(op?C.w:'')+'</td><td>'+(op?'<span class="pips" aria-label="Highest tier beaten: '+w+'">'+[1,2,3,4,5].map(n=>'<i'+(n<=w?' class="on"':'')+'></i>').join('')+'</span>':'locked')+'</td><td>'+(op&&C.chips?fmt(C.chips):'')+'</td></tr>';}).join('');
   const last=L.last.slice(0,8).map(r=>'<li>'+(CLASSES[r.c]?CLASSES[r.c].n:'Unknown')+', tier '+r.t+': '+(r.w?'walked out with <b>'+fmt(r.ch)+'</b> chips':r.d?'finished the demo with <b>'+fmt(r.ch)+'</b> chips':'fell on night '+r.n)+'</li>').join('');
-  o.innerHTML='<div class="modal sheet ledger"><h3>Silas\'s Ledger</h3>'+(nm&&nm!=='Stranger'?'<p class="lede">Signed, <b>'+nm+'</b></p>':'')+
+  o.innerHTML='<div class="modal sheet ledger"><h3>Silas\'s Ledger</h3>'+(nm&&nm!=='Stranger'?'<p class="lede">Signed, <b>'+nm+'</b>'+(starCount()?' <span class="lstars" aria-label="'+starCount()+' classes beaten at tier 5">'+'\u2605'.repeat(starCount())+'</span>':'')+'</p>':'')+
    (L.runs?'<div class="runsum">'+t(L.runs,'Runs')+t(L.wins,'Walked out')+t(L.deep,'Deepest night')+t(L.chips?fmt(L.chips):'0','Most chips out')+t(fmt(L.bigWin),'Biggest win')+t(L.streak,'Longest streak')+'</div>':'<p class="lede">No runs on the books yet. Finish one and it shows up here.</p>')+
    '<table class="ledt"><thead><tr><th scope="col">Class</th><th scope="col">Runs</th><th scope="col">Wins</th><th scope="col">Tier beaten</th><th scope="col">Best chips</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-   (last?'<h4>Last runs</h4><ol class="ledl">'+last+'</ol>':'')+'<h4>Feats, '+featCount()+' of '+FEATS.length+'</h4><ul class="featl">'+FEATS.map(f=>{const on=META.feat&&META.feat[f[0]];return '<li'+(on?' class="on"':'')+'><b>'+(on?'\u2713 ':'')+f[1]+'</b><span>'+f[2]+'</span></li>';}).join('')+'</ul><div class="btns"><button class="big" data-act="ledgerBack">Close the book</button></div></div>';
+   (last?'<h4>Last runs</h4><ol class="ledl">'+last+'</ol>':'')+(loreLive().length?'<h4>Belongings, '+loreLive().filter(x=>loreHave(x.id)).length+' of '+loreLive().length+'</h4><div class="lorel">'+loreLive().map(x=>loreHave(x.id)?'<div class="lorebox"><b>'+x.name+'</b><p>'+x.text+'</p></div>':'<div class="lorebox unk">?</div>').join('')+'</div>':'')+'<h4>Feats, '+featCount()+' of '+FEATS.length+'</h4><ul class="featl">'+FEATS.map(f=>{const on=META.feat&&META.feat[f[0]];return '<li'+(on?' class="on"':'')+'><b>'+(on?'\u2713 ':'')+f[1]+'</b><span>'+f[2]+'</span></li>';}).join('')+'</ul><div class="btns"><button class="big" data-act="ledgerBack">Close the book</button></div></div>';
   o.className='show';try{o.scrollTop=0;}catch(e){}}
 function metaWin(won){const out=[],tail=[];
   if(won&&G.cls&&CLASSES[G.cls]){const t=G.tier||1;if(t>tierWon(G.cls)){const before=RELICS.filter(relOpen).map(x=>x.id);META.wins[G.cls]=t;saveMeta();featMax('wreck',winClasses(META));const nw=RELICS.filter(x=>relOpen(x)&&!before.includes(x.id));tail.push('You beat tier '+t+' as '+CLASSES[G.cls].n+'.');if(nw.length)tail.push('Now in the back room for every class: '+nw.map(x=>'<b>'+x.name+'</b>').join(', ')+'.');if(t<5)tail.push('Tier '+(t+1)+' is open for '+CLASSES[G.cls].n+': '+TIERS[t+1]);}}
+  if(won&&!DEMO){if((G.tier||1)>=4)loreGive(loreFor('t4'));if((G.tier||1)>=5)loreGive(loreFor('t5'));}
+  if(won&&G.cls&&(G.tier||1)===4&&tail.length)tail.push('You can now pick your starting relic for '+CLASSES[G.cls].n+' on the class screen.');
+  if(won&&G.cls&&(G.tier||1)===5&&tail.length)tail.push('New table felt for '+CLASSES[G.cls].n+': <b>'+FELTS[G.cls][0]+'</b>. Pick it in Settings.');
   (G.newUnl||[]).forEach(c=>out.push('New class open: <b>'+CLASSES[c].n+'</b>.'));out.push(...tail);
   Object.keys(G.runProg||{}).forEach(c=>{if(!clsOpen(c))out.push(CLASSES[c].n+': '+featHave(c)+' of '+CLSFEAT[c][0]+(CLSFEAT[c][2]==='run'?' in your best run.':' so far.'));});
   return out.length?'<div class="unl">'+out.map(x=>'<p>'+x+'</p>').join('')+'</div>':'';}
@@ -795,7 +835,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v134';
+const GAME_V='v135';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1044,7 +1084,7 @@ function newGame(){
 
 /* ---------- audio ---------- */
 const PREF_KEY='dmw_prefs';
-const PREFS=(()=>{let p=null;try{p=JSON.parse(store.get(PREF_KEY)||'null');}catch(e){}p=p&&typeof p==='object'?p:{};return{vol:typeof p.vol==='number'?Math.max(0,Math.min(1,p.vol)):1,mute:!!p.mute,fast:!!p.fast,calm:!!p.calm,log:p.log!==false};})();
+const PREFS=(()=>{let p=null;try{p=JSON.parse(store.get(PREF_KEY)||'null');}catch(e){}p=p&&typeof p==='object'?p:{};return{felt:typeof p.felt==='string'?p.felt:'',vol:typeof p.vol==='number'?Math.max(0,Math.min(1,p.vol)):1,mute:!!p.mute,fast:!!p.fast,calm:!!p.calm,log:p.log!==false};})();
 const savePrefs=()=>store.set(PREF_KEY,JSON.stringify(PREFS));
 /* ---------- sound ----------
    Every sound is built in code, so the game ships with no audio files.
@@ -1309,7 +1349,7 @@ function grantItem(tier){
   if(tier===1){const n=ch();const ax=ex?(1+ex)+' ':ck==='ball'?'another ':'an extra ';return{name:ax+n,html:ax+'<b>'+n+'</b>',desc:termText('t:'+ck)};}
   const cos=G.night>=4;let pool=RELICS.filter(r=>relOpen(r)&&!(r.u&&has(r.id))&&(!r.cosmic||cos));
   {const rr=tier===2?1:Math.random()<0.1?3:2;let pl=pool.filter(r=>r.r===rr);if(!pl.length)pl=pool.filter(r=>r.r<rr);if(pl.length)pool=pl;}
-  const r=pool[Math.floor(Math.random()*pool.length)];G.relics.push(r.id);feat('lucky');earn('lucky');sfx.prize();
+  const r=pool[Math.floor(Math.random()*pool.length)];G.relics.push(r.id);feat('lucky');earn('lucky');sfx.prize();loreRoll('luck',0.25);
   if(tier===3){const c=ch();const ax=ex?' and '+(1+ex)+' ':ck==='ball'?' and another ':' and an extra ';return{name:r.name+ax+c,html:termBtn('r:'+r.id,r.name)+ax+termBtn('t:'+ck,c),desc:termText('r:'+r.id)};}
   return{name:r.name,html:'<b>'+r.name+'</b>',desc:termText('r:'+r.id)};
 }
@@ -1766,7 +1806,7 @@ function endNight(){
     for(let i=0;i<cnt('bounty');i++){const k=['nudge','magnet','ball'][Math.floor(Math.random()*3)],kn=k==='ball'?'Extra Ball':k==='magnet'?'Magnet':'Nudge';G.charges[k]++;notes+=' Bounty Poster: +1 '+kn+'.';bon.push('<span class="bonl"><b>+1 '+termBtn('t:'+k,kn)+'</b> from your Bounty Poster</span>');}}
   if(has('deed')){const i=Math.min(Math.round(G.chips*0.15),Math.round(t*0.25));G.chips+=i;notes+=' Claim Deed interest: +'+fmt(i)+'.';bon.push('<span class="bonl"><b>+'+fmt(i)+' chips</b> of Claim Deed interest</span>');}
   if(G.night>=8){gameOver(true);return;}
-  G.mode='shop';G.rerolls=0;G.balls=[];G.hits=[];G.watch=[];G.lucky=[];G.bought={r:0,t:0,s:0};if(G.heat>=75){G.hotNights=(G.hotNights||0)+1;featMax('cheat',G.hotNights);}G.nrNext=drawNRules(G.night+1);G.limBought=false;G.trades=0;G.tr=null;G.res=notes;G.tip='';G.shopTab='r';G.shopSel=null;if(G.night===7)G.bossPre=Math.max(TOLLS[7],r5(G.chips*0.6));G.freeLeft=1+cnt('spade')+(G.kitFree>0?1:0)+(G.cls==='wreck'?1:0);if(G.kitFree>0)G.kitFree--;rollShop();
+  G.mode='shop';G.rerolls=0;G.balls=[];G.hits=[];G.watch=[];G.lucky=[];G.bought={r:0,t:0,s:0};if(G.night>=2)loreRoll('room',0.1);if(G.heat>=75){G.hotNights=(G.hotNights||0)+1;featMax('cheat',G.hotNights);}G.nrNext=drawNRules(G.night+1);G.limBought=false;G.trades=0;G.tr=null;G.res=notes;G.tip='';G.shopTab='r';G.shopSel=null;if(G.night===7)G.bossPre=Math.max(TOLLS[7],r5(G.chips*0.6));G.freeLeft=1+cnt('spade')+(G.kitFree>0?1:0)+(G.cls==='wreck'?1:0);if(G.kitFree>0)G.kitFree--;rollShop();
   say(dread()<0.4?'"Have a look at the back room before you go. Cash only."':'The back room is larger than the building. The shelves go down.');
   render();
   if(bon.length){dealerSay([],'To the back room',early?'Left early':'Tab paid',['Tab paid: '+fmt(t)+'.'].concat(bon));try{const cb=document.querySelector('#stats b');if(cb){cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');}}catch(e){}}
@@ -1843,7 +1883,7 @@ function gameOver(won){
   const demo=won==='demo';if(demo)won=false;
   G.mode='over';render();logRun(demo?'demo':won?'won':'lost');const led=ledgerRecord(won,demo),unl=metaWin(won)+featEnd(won,led.s);
   const o=$('overlay');o.className='show';
-  o.innerHTML='<div class="modal"><div class="portrait">'+dealerSVG(G.night)+'</div><h1>'+(demo?'End of the Demo':won?(G.boss?'The House Falls':'The Tab Is Paid'):'The House Collects')+'</h1><p>'+
+  const bye=won&&!!G.boss;o.innerHTML='<div class="modal"><div class="portrait'+(bye?' farewell':'')+'">'+dealerSVG(G.night)+(bye?Array.from({length:16},(_,k)=>{const a=k/16*6.283+Math.random()*0.4,d=50+Math.random()*60;return '<i class="mote" style="--mx:'+(Math.cos(a)*d).toFixed(0)+'px;--my:'+(Math.sin(a)*d*0.6-40-Math.random()*40).toFixed(0)+'px;margin-left:'+(Math.cos(a)*22).toFixed(0)+'px;margin-top:'+(Math.sin(a)*22).toFixed(0)+'px;animation-delay:'+(2.7+Math.random()*1.8).toFixed(2)+'s"></i>';}).join(''):'')+'</div><h1>'+(demo?'End of the Demo':won?(G.boss?'The House Falls':'The Tab Is Paid'):'The House Collects')+'</h1><p>'+
    (demo?'Four nights, four tabs paid. You still hold <b>'+fmt(G.chips)+'</b> chips, and Silas is still smiling.</p><p>The full game runs eight nights. The wheel keeps growing, and on the last night the House itself sits down to play.'+(STORE_URL?'</p><p><a class="storelink" href="'+STORE_URL+'" target="_blank" rel="noopener">Get the full game</a>':''):won?(G.boss?'The House screams through every floorboard. Then quiet. ':'')+'You set the last chip down and the wheel stops breathing. When you step outside there is only desert, a hitching post, and a sunrise that looks almost right. You walked out with <b>'+fmt(G.chips)+'</b> chips.'
        :'You came up short on night '+G.night+'. Silas smiles with too many teeth and writes '+(playerName()&&playerName()!=='Stranger'?'<b>'+playerName()+'</b>':'your name')+' in the ledger, right under his own.</p><p class="speech">"We\'ve been short a pianist for a long while now. Don\'t worry. You\'ll have all the time in the world to learn."')+
    '</p>'+runSummaryHTML(led)+unl+'<p class="hint">Relics held: '+(G.relics.map(id=>RELICS.find(r=>r.id===id).name).join(', ')||'none')+'. Wheel size: '+G.wheel.length+' pockets.</p><p class="hint" id="saveNote">'+(!PREFS.log?'Run reports are off, so this run was not sent anywhere.':DB?'This run was saved so Claude can review it with you.':SHEET_URL?'Playtest build: this run was sent to the developer. Thank you for playing.':'This run was not sent anywhere. Use Copy run summary to share it.')+'</p>'+(SHEET_URL&&PREFS.log?'<div class="fb"><p class="hint" style="margin:4px 0 6px">Optional: help the developer. What did you enjoy most and least this run?</p><textarea id="fbMost" maxlength="500" placeholder="Enjoyed most..."></textarea><textarea id="fbLeast" maxlength="500" placeholder="Enjoyed least..."></textarea><button data-act="sendFb" id="fbBtn">Send</button></div>':'')+'<button class="big" data-act="restart">Play again</button> <button data-act="ledger">Silas\'s ledger</button> <button data-act="menu">Main menu</button>'+(SHEET_URL?'':' <button data-act="copyRun">Copy run summary</button>')+'<textarea id="runBox" style="display:none;width:100%;height:90px;margin-top:10px" readonly></textarea></div>';
@@ -1942,6 +1982,7 @@ function showSettings(keep){const o=$('overlay'),m0=o.querySelector('.modal'),y=
    row('mute','Mute','Turn all sound off.')+row('fast','Fast spins','The ball settles sooner.')+row('calm','Less motion','Stops the room and the table from moving on their own.')+
    (SHEET_URL||DB?row('log','Send my runs to the developer','Playtest build. Your name and how each run goes (bets, purchases, results) help balance the game. Turn this off and nothing leaves your device.'):'')+
    '<div class="setrow"><span><b>Full screen</b><small>Not available on every phone.</small></span><button data-act="fullscr">Switch</button></div>'+
+   (Object.keys(FELTS).some(feltOpen)?'<div class="setrow"><span><b>Table felt</b><small>Earned by beating tier 5 with a class.</small></span><select id="feltSel" aria-label="Table felt"><option value="">Saloon green</option>'+Object.keys(FELTS).filter(feltOpen).map(c=>'<option value="'+c+'"'+(PREFS.felt===c?' selected':'')+'>'+FELTS[c][0]+'</option>').join('')+'</select></div>':'')+
    (G&&G.cls&&!document.querySelector('#splash:not(.out)')?'<div class="setrow"><span><b>Main menu</b><small>'+(G.mode==='over'?'Back to the title screen.':'Your run is saved. Pick it up again with Continue.')+'</small></span><button data-act="menu">Go</button></div>':'')+
    '<div class="setrow"><span><b>Walkthrough</b><small>'+(seen?'Play the first-night walkthrough again on your next new run.':'It plays on your next new run.')+'</small></span><button data-act="coachAgain"'+(seen?'':' disabled')+'>'+(seen?'Replay':'Ready')+'</button></div>'+
    '<div class="setrow"><span><b>Erase my save</b><small>Wipes your unlocks, tier wins, records and the run in progress. This cannot be undone.</small></span><button class="warn" data-act="wipe">'+(showSettings.arm?'Tap again to erase':'Erase')+'</button></div>'+
@@ -1958,12 +1999,12 @@ function intro(){
 function pickStart(){
   const opts=['painter','sharp','bank','streak','gold','cheat','lucky','wreck'].filter(c=>CLASSES[c]);
   $('overlay').innerHTML='<div class="modal"><h3>Who pushes through the doors tonight?</h3><p class="hint">Pick who you are. Three are open on a new save. The rest take real work to open: some in one run, some across many. '+(DEMO?'This demo runs nights 1 to 4.':'Every win opens a harder tier and new relics.')+'</p><p style="text-align:center;margin:0 0 12px"><button data-act="menu">Main menu</button> <button data-act="ledger">Silas\'s ledger</button></p><div class="shop">'+
-   opts.map(c=>{const C=CLASSES[c],r=RELICS.find(x=>x.id===C.relic);
+   opts.map(c=>{const C=CLASSES[c],r=RELICS.find(x=>x.id===startRelicOf(c));
     if(!clsOpen(c))return '<div class="card clscard locked"><b>'+C.n+'</b><i class="bld">'+BUILDS[c][1]+'</i><span class="clsk"><u>Locked. To open:</u>'+CLSFEAT[c][1]+(DEMO&&c==='wreck'?' Needs the full game.':'')+' <em>'+featLine(c)+'</em></span><span class="fbar"><i style="width:'+Math.round(100*featHave(c)/CLSFEAT[c][0])+'%"></i></span></div>';
     const mx=tierMax(c),won=tierWon(c),t=Math.max(1,Math.min(mx,META.pick[c]||mx)),gift=t>won?tierGift(c,t):[];
     return '<div class="clswrap"><button class="card clscard" data-act="start" data-cls="'+c+'" data-tier="'+t+'"><b>'+C.n+'</b><i class="bld">'+BUILDS[c][1]+'</i><span class="clsp"><u>Passive ability</u>'+C.p+'</span><span class="clsk"><u>Starts with</u><em>'+r.name+':</em> '+bdesc(r)+' Also '+KITS[c][0]+'.</span></button>'+
      (DEMO?'':'<div class="tiers"><span>Tier</span>'+[1,2,3,4,5].map(n=>'<button data-act="tier" data-cls="'+c+'" data-t="'+n+'"'+(n>mx?' disabled':'')+' class="'+(n===t?'on':'')+(n<=won?' won':'')+'">'+(n<=won?'\u2713 ':'')+n+'</button>').join('')+'</div>'+
-     '<p class="tdesc"><b>Tier '+t+':</b> '+TIERS[t]+(t>1?' Lower tier rules stay on.':'')+(t<=won?' You have beaten this.':t>=5?'':gift.length?' Win to add more items to the pool and unlock tier '+(t+1)+'.':' Win to unlock tier '+(t+1)+'.')+'</p>')+'</div>';}).join('')+'</div>'+(BUILD_RELEASE?'':'<p class="hint" style="text-align:center;margin-top:10px"><button data-act="openAll" style="font-size:12px;min-height:32px;opacity:.8">'+(META.all?'Playtest: go back to my own unlocks':'Playtest: open everything')+'</button></p>')+'</div>';
+     '<p class="tdesc"><b>Tier '+t+':</b> '+TIERS[t]+(t>1?' Lower tier rules stay on.':'')+(t<=won?' You have beaten this.':t>=5?'':gift.length?' Win to add more items to the pool and unlock tier '+(t+1)+'.':' Win to unlock tier '+(t+1)+'.')+'</p>')+(!DEMO&&tierWon(c)>=4?'<label class="srpick">Starting relic <select data-cls="'+c+'" class="srsel">'+pickable(c).map(x=>'<option value="'+x.id+'"'+(x.id===startRelicOf(c)?' selected':'')+'>'+x.name+(x.id===C.relic?' (default)':'')+'</option>').join('')+'</select></label>':'')+'</div>';}).join('')+'</div>'+(BUILD_RELEASE?'':'<p class="hint" style="text-align:center;margin-top:10px"><button data-act="openAll" style="font-size:12px;min-height:32px;opacity:.8">'+(META.all?'Playtest: go back to my own unlocks':'Playtest: open everything')+'</button></p>')+'</div>';
 }
 
 /* ---------- rendering ---------- */
@@ -2251,7 +2292,7 @@ document.addEventListener('keydown',e=>{try{const o=$('overlay'),open=o.classLis
   if(e.key==='Escape'&&open){const b=o.querySelector('[data-act="ledgerBack"],[data-act="closeItems"]');if(b){e.preventDefault();b.click();}return;}
   if((e.key===' '||e.key==='Enter')&&!open&&!/^(BUTTON|INPUT|TEXTAREA|SELECT|A)$/.test(tag)&&!document.querySelector('#splash:not(.out)')){const b=document.querySelector('[data-act="spin"]:not([disabled])');if(b&&G&&G.mode==='bet'&&totalBets()>0){e.preventDefault();b.click();}}}catch(x){}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='volR'){PREFS.vol=Math.max(0,Math.min(1,(+e.target.value||0)/100));savePrefs();applyPrefs();}});
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='volR'){try{sfx.chip&&sfx.chip();}catch(x){}}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='feltSel'){PREFS.felt=e.target.value;savePrefs();applyFelt();return;}if(e.target&&e.target.classList&&e.target.classList.contains('srsel')){META.startPick=META.startPick&&typeof META.startPick==='object'?META.startPick:{};META.startPick[e.target.dataset.cls]=e.target.value;saveMeta();const m=document.querySelector('#overlay .modal'),y=$('overlay').scrollTop;pickStart();$('overlay').scrollTop=y;return;}if(e.target&&e.target.id==='volR'){try{sfx.chip&&sfx.chip();}catch(x){}}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(['sheet','mods','items','invTab','shopTab','settings','ledger','ledgerBack','closeItems','menu','tier','pref','help','coachOk','coachSkip','ok'].includes(b.dataset.act))sfx.click();
@@ -2275,7 +2316,7 @@ document.addEventListener('click',e=>{
     case'coachSkip':coachEnd();render();break;
     case'coachShow':{const s=G.coach&&COACH[G.coach.i],el=s&&document.querySelector(s.sel);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});break;}
     case'tier':{META.pick[b.dataset.cls]=+b.dataset.t;saveMeta();const m=document.querySelector('#overlay .modal'),y=m?m.scrollTop:0,y2=$('overlay').scrollTop;pickStart();const m2=document.querySelector('#overlay .modal');if(m2)m2.scrollTop=y;$('overlay').scrollTop=y2;break;}
-    case'start':G.fast=!!PREFS.fast;if(!store.get(COACH_KEY))G.coach={i:0,n0:0,seen:-1};G.tier=Math.max(1,Math.min(tierMax(b.dataset.cls),+b.dataset.tier||1));G.log.tier=G.tier;applyClass(b.dataset.cls,true);G.log.startRelic=CLASSES[b.dataset.cls].relic;$('overlay').className='';startNight();break;
+    case'start':G.fast=!!PREFS.fast;if(!store.get(COACH_KEY))G.coach={i:0,n0:0,seen:-1};G.tier=Math.max(1,Math.min(tierMax(b.dataset.cls),+b.dataset.tier||1));G.log.tier=G.tier;{const sr=startRelicOf(b.dataset.cls);applyClass(b.dataset.cls,false);G.relics.push(sr);G.log.startRelic=sr;}$('overlay').className='';startNight();break;
     case'sendFb':sendFeedback();break;
     case'restart':sendFeedback(true);newGame();$('overlay').className='';applyDread();render();pickStart();$('overlay').className='show';break;
     case'luckSet':{if(G.mode!=='bet')break;const stp=luckSteps(),want=stp[+b.dataset.v],old=G.bets.luck||0;if(old===want){G.chips+=old;delete G.bets.luck;}else if(G.chips+old<want){sfx.bad();tip('Not enough chips for that Lucky Draw prize.');}else{G.chips+=old-want;G.bets.luck=want;sfx.chip();tip('Lucky Draw: a star wins '+TIERN[luckTier(want)]+'.');}render();}break;
@@ -2380,7 +2421,7 @@ function noteErr(m,where){try{if(!G||!G.log)return;const E=G.log.errs=G.log.errs
 try{window.addEventListener('error',e=>noteErr(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));window.addEventListener('unhandledrejection',e=>noteErr('promise: '+(e.reason&&e.reason.message||e.reason),''));}catch(e){}
 /* art slots: ASSETS.art.portrait (Silas in dialogs), .body and .head (Silas in the bar scene) */
 try{const A=ASSETS.art,sw=(sel,u)=>{const e=u&&document.querySelector(sel);if(e)e.setAttribute('href',u);};sw('#gBody image',A.body);sw('#gHead image',A.head);}catch(e){}
-applyPrefs();newGame();applyDread();render();if(!splash())intro();
+applyPrefs();newGame();applyFelt();render();if(!splash())intro();
 </script>
 </body>
 </html>
