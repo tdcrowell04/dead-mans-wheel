@@ -782,6 +782,7 @@ body.spinning #dealer #say{display:block}
 .bragbtns button{padding:5px 3px;font-size:12px;line-height:1.2;border-color:#ff8a4a;color:#ffd9c2}
 .bragbtns button b{display:block;font-family:'Rye',Rockwell,Georgia,serif;font-weight:400;font-size:14px;color:#ffb07a}
 .bragbtns button.on{background:#ff8a4a;color:#2a0e04;box-shadow:0 0 12px rgba(255,120,60,.6)}.bragbtns button.on b{color:#2a0e04}
+.bragbtns .bwarn{display:block;font-size:10px;line-height:1.15;margin-top:2px;color:#ff9a8a}.bragbtns button.warn{border-color:#e0503a}.bragbtns button.on .bwarn{color:#5a0e04}
 </style>
 </head>
 <body>
@@ -1061,13 +1062,13 @@ const TOOLS={
 };
 let G;
 let DB=null,dbQ=Promise.resolve(),dbTries=0;
-(function getDb(){try{if(window.claude&&window.claude.use){window.claude.use('db').then(d=>{DB=d||null;}).catch(()=>{});return;}}catch(e){}
+(function getDb(){try{if(window.claude&&window.claude.use){window.claude.use('db').then(d=>{DB=d||null;if(DB)cloudInit();}).catch(()=>{});return;}}catch(e){}
   if(++dbTries<20)setTimeout(getDb,500);})();
 function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.num]||0)+1;});const miss=[],dup=[];G.zeros.concat(Array.from({length:G.N},(_,i)=>i+1)).forEach(v=>{if(!cn[v])miss.push(lab(v));else if(cn[v]>1)dup.push(lab(v)+'x'+cn[v]);});
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v147';
+const GAME_V='v148';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1086,6 +1087,22 @@ const ico=(n,sz)=>'<svg class="ico" viewBox="0 0 24 24" width="'+(sz||'1em')+'" 
 const icoG=(n,x,y,sz)=>'<g transform="translate('+(x-sz/2).toFixed(1)+' '+(y-sz/2).toFixed(1)+') scale('+(sz/24).toFixed(3)+')">'+IC[n]+'</g>';
 const SAVE_KEY='dmw_save',NAME_KEY='dmw_name',SAVE_V=1;
 const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
+/* ---------- cloud copy of progress (only inside Claude, where page storage can be reset between versions) ---------- */
+const SYNC_KEYS=['dmw_meta','dmw_name','dmw_prefs','dmw_coach','dmw_coach2','dmw_cosmic','dmw_actc','dmw_save','dmw_save_b'];
+const CLOUD={ref:null,ready:false,busy:false,again:false,t:0};
+{const _set=store.set,_del=store.del;store.set=(k,v)=>{const r=_set(k,v);if(SYNC_KEYS.includes(k))cloudTouch();return r;};store.del=k=>{_del(k);if(SYNC_KEYS.includes(k))cloudTouch();};}
+function cloudTouch(){if(!CLOUD.ready)return;try{localStorage.setItem('dmw_ts',String(Date.now()));}catch(e){}clearTimeout(CLOUD.t);CLOUD.t=setTimeout(cloudPush,1200);}
+async function cloudPush(){if(!CLOUD.ref)return;if(CLOUD.busy){CLOUD.again=true;return;}CLOUD.busy=true;
+  try{const v={};SYNC_KEYS.forEach(k=>{const x=store.get(k);if(x!=null)v[k]=x;});await CLOUD.ref.set({v,ts:+(store.get('dmw_ts')||Date.now()),ver:GAME_V});}catch(e){}
+  CLOUD.busy=false;if(CLOUD.again){CLOUD.again=false;cloudPush();}}
+async function cloudInit(){if(CLOUD.ref||typeof SIM_SKILL==='function')return;try{
+  const u=await window.claude.use('user');if(!u)return;const id=await u.id();if(!id)return;
+  CLOUD.ref=DB.doc('data/users/'+id+'/save');const s=await CLOUD.ref.get();const d=s&&s.exists?s.data():null;
+  const lt=+(store.get('dmw_ts')||0),ct=d?+(d.ts||0):0,atMenu=!!document.querySelector('#splash:not(.out)');
+  if(d&&d.v&&ct>lt&&atMenu){Object.keys(d.v).forEach(k=>{if(SYNC_KEYS.includes(k)&&typeof d.v[k]==='string'){try{localStorage.setItem(k,d.v[k]);}catch(e){}}});try{localStorage.setItem('dmw_ts',String(ct));}catch(e){}cloudApply();CLOUD.ready=true;return;}
+  CLOUD.ready=true;if(!d||lt>ct||!atMenu){if(!lt){try{localStorage.setItem('dmw_ts',String(Date.now()));}catch(e){}}cloudPush();}
+}catch(e){}}
+function cloudApply(){try{META=loadMeta();}catch(e){}try{const p=JSON.parse(store.get('dmw_prefs')||'null');if(p&&typeof p==='object')Object.assign(PREFS,p);applyPrefs();}catch(e){}try{applyFelt();}catch(e){}try{menuRefresh();}catch(e){}}
 const HAS_LS=(()=>{try{return typeof localStorage!=='undefined'&&!!localStorage;}catch(e){return false;}})();
 const BADN=[/n+i+g+(g|a+h?s?$|e+r+(?!i))/,/f+a+g+(s?$|g*[oi]+t)/,/k+i+k+e+s?$/,/^s+p+i+c+k?s?$/,/c+h+i+n+k/,/^g+o{2,}k+s?$/,/wetback/,/^c+o{2,}n+s?$/,/tran+(y|ie)/,/retard/,/beaner/,/^pakis?$/,/raghead|towelhead/,/^dykes?$/,/cunt(?!horpe)/,/k{3}/,/hitler/,/nazi/];
 function cleanName(n){n=(n||'').trim();if(!n)return n;
@@ -2345,7 +2362,7 @@ function spot(k,label,cls,style){
   return '<button class="spot '+(cls||'')+(st?' bet':'')+'" data-bet="'+k+'"'+(style?' style="'+style+'"':'')+(dead||G.mode!=='bet'?' disabled':'')+'><span class="l">'+label+'</span><small><span class="od">'+oddsTxt(k)+' · </span>'+pct(chance(k))+'</small>'+(dead?'':(()=>{const rt=Math.round(chance(k)*(baseOdds(k)*mult({gold:false})+1)*100);const e=rt-100;return '<small class="rt '+(e>1?'good':e<-1?'bad':'')+'" title="Who the odds favor on this bet, on your wheel right now">'+(e>1?'your edge +'+e+'%':e<-1?'house edge '+(-e)+'%':'even bet')+'</small>';})())+(st?'<span class="stake">'+fmt(st)+'</span>':'')+spotOutcome(k,st)+'</button>';
 }
 function bragSpot(){if(!has('cuff'))return '';
-  return '<div class="bragwrap"><div class="spot bragspot'+(G.brag?' bet':'')+'"><span class="l">Brag</span><small>Pay chips to raise your Heat before this spin.</small></div><div class="bragbtns">'+[1,2,3].map(l=>'<button data-act="bragSet" data-v="'+l+'" class="'+(G.brag===l?'on':'')+'"'+(G.mode!=='bet'?' disabled':'')+'>Heat +'+Math.round(BRAG[l-1]*heatGain())+' <b>'+fmt(bragCost(l))+'</b></button>').join('')+'</div></div>';}
+  return '<div class="bragwrap"><div class="spot bragspot'+(G.brag?' bet':'')+'"><span class="l">Brag</span><small>Pay chips to raise your Heat before this spin.</small></div><div class="bragbtns">'+[1,2,3].map(l=>{const base=heatPlan()-(G.brag?BRAG[G.brag-1]:0),ha=G.heat+Math.round((base+BRAG[l-1])*heatGain()),w=!has('devil')&&ha>=100?(pardonReady()?'uses your Pardon':'Silas catches you'):G.heat<75&&ha>=75?'locks your tricks':'';return '<button data-act="bragSet" data-v="'+l+'" class="'+(G.brag===l?'on':'')+(w?' warn':'')+'"'+(G.mode!=='bet'?' disabled':'')+'>Heat +'+Math.round(BRAG[l-1]*heatGain())+' <b>'+fmt(bragCost(l))+'</b>'+(w?'<small class="bwarn">'+w+'</small>':'')+'</button>';}).join('')+'</div></div>';}
 function luckSpot(){
   const st=G.bets.luck||0,s=luckSteps(),t=luckTier(st);
   const nm=['','a trick','a common relic','a rare relic'],nx=t<3?'<span class="lnext">'+fmt(s[t]-st)+' more for '+nm[t+1]+'</span>':'';
