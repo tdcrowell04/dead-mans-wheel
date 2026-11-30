@@ -875,7 +875,7 @@ const RELICS=[
  {id:'tinstar',b:'cheat',name:'Tin Star',base:45,u:true,desc:'When Silas catches you, there is no fine. He still takes that spin\'s winnings.'},
  {id:'bounty',b:'bank',name:'Bounty Poster',base:35,desc:'Each time you pay the tab with spins to spare, gain a random trick.'},
  {id:'ring',b:'cheat',name:'Gaudy Ring',base:30,desc:'All Heat you gain is 25% higher.'},
-{id:'cuff',b:'cheat',name:"Bragger's Cuff",base:35,u:true,desc:'Adds a Brag bet to the table. Before a spin, pay chips to raise your Heat on purpose, at one of three levels.'},
+{id:'cuff',b:'cheat',name:"Bragger's Cuff",base:35,u:true,desc:'Adds a Brag bet to the table. Before a spin, pay chips to raise your Heat on purpose, at one of three levels. Win the spin and you get those chips back.'},
 {id:'wanted',b:'cheat',name:'Wanted Poster',base:45,desc:'All Heat you gain is 50% higher, but every win pays 20% more.'},
  {id:'pardon',b:'cheat',name:"Sheriff's Pardon",base:60,u:true,desc:'Once a night, when Silas would catch you, he looks the other way. You keep your winnings, pay no fine, and your Heat drops to 90.'},
  {id:'devil',b:'cheat',name:"Devil's Bargain",base:65,cosmic:true,u:true,desc:'Your Heat can never pass 99, so Silas can never catch you. All Heat you gain is doubled.'},
@@ -1069,7 +1069,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v149';
+const GAME_V='v150';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1971,7 +1971,7 @@ function resolve(){
     const mS=sp.skS?skMult(sp.skS):1,mM=sp.skM?skMult(sp.skM):1,mN=sp.skN?skMult(sp.skN):1;
     let up=betHeat(staked)+(sp.magHit?HEAT.mag*mM:0)+(sp.nudged?HEAT.nudge*mN:0)+HEAT.ball*(G.balls.length-1)*mS;
     if(sp.magnet&&!sp.magHit)notes.push('The Magnet missed its pocket, so it drew no Heat.'+(has('hound')?' Bloodhound: the Magnet is still yours.':''));
-    if(sp.brag){up+=sp.brag;add('Brag',sp.brag);notes.push('You bragged for '+fmt(sp.bragPaid)+' chips.');}
+    if(sp.brag){up+=sp.brag;add('Brag',sp.brag);if(net>0)sp.bragBack=sp.bragPaid;}
     add('big bet',betHeat(staked));if(sp.magHit)add('Magnet',HEAT.mag*mM);if(sp.nudged)add('Nudge',HEAT.nudge*mN);if(G.balls.length>1)add('Extra Ball',HEAT.ball*(G.balls.length-1)*mS);
     {const qs=q=>q==='perfect'?'perfect':q==='clean'?'clean':'fumbled',pt=[];if(sp.skS)pt.push('Extra Ball '+qs(sp.skS));if(sp.magHit&&sp.skM)pt.push('Magnet '+qs(sp.skM));if(sp.nudged&&sp.skN)pt.push('Nudge '+qs(sp.skN));if(pt.length)notes.push('Sleight: '+pt.join(', ')+'.');}
     const trick=tampered||sp.nudged||(sp.magIdx!=null&&G.balls.some(b=>magSame(b.idx,sp.magIdx)));let bigClean=false;
@@ -2023,6 +2023,7 @@ function resolve(){
   G.spinInfo=null;
   {const hd=G.heat-(typeof wasH==='number'?wasH:G.heat);rc.forEach(x=>{if(x[2]==='r'){const r=RELICS.find(q=>q.name===x[0]);if(r){G.earn=G.earn||{};G.earn[r.id]=(G.earn[r.id]||0)+x[1];}}});G.rcpt={where:G.balls.map(b=>pname(G.wheel[b.idx])).join(' and ').replace(/^./,c=>c.toUpperCase()),lines:rc,total:net+income,prize:prize?prize.name:''};if(ls>0&&rc.length){rc[0][1]+=ls;rc.splice(1,0,['Lucky Draw ticket',-ls]);}}
   G.prevKeys=Object.keys(G.bets).filter(k=>k!=='luck');featSpin(net,sp,heat0,caught);if(caught)sfx.caught();
+  if(sp.bragBack&&!caught){G.chips+=sp.bragBack;notes.push('Your brag paid off: the '+fmt(sp.bragBack)+' chips come back.');}else if(sp.brag)notes.push('You bragged for '+fmt(sp.bragPaid)+' chips.');
   G.chips+=back+income;G.bets={};G.nLow=Math.min(G.nLow==null?1e9:G.nLow,G.chips);
   goldCheck();
   {const fk=caught?'wlose':net>=3*toll()?'wbig':net>0?'wwin':net<0?'wlose':'';if(fk)setTimeout(()=>wheelFx(fk),30);}
@@ -2363,7 +2364,7 @@ function spot(k,label,cls,style){
   return '<button class="spot '+(cls||'')+(st?' bet':'')+'" data-bet="'+k+'"'+(style?' style="'+style+'"':'')+(dead||G.mode!=='bet'?' disabled':'')+'><span class="l">'+label+'</span><small><span class="od">'+oddsTxt(k)+' · </span>'+pct(chance(k))+'</small>'+(dead?'':(()=>{const rt=Math.round(chance(k)*(baseOdds(k)*mult({gold:false})+1)*100);const e=rt-100;return '<small class="rt '+(e>1?'good':e<-1?'bad':'')+'" title="Who the odds favor on this bet, on your wheel right now">'+(e>1?'your edge +'+e+'%':e<-1?'house edge '+(-e)+'%':'even bet')+'</small>';})())+(st?'<span class="stake">'+fmt(st)+'</span>':'')+spotOutcome(k,st)+'</button>';
 }
 function bragSpot(){if(!has('cuff'))return '';
-  return '<div class="bragwrap"><div class="spot bragspot'+(G.brag?' bet':'')+'"><span class="l">Brag</span><small>Pay chips to raise your Heat before this spin.</small></div><div class="bragbtns">'+[1,2,3].map(l=>{const base=heatPlan()-(G.brag?BRAG[G.brag-1]:0),ha=G.heat+Math.round((base+BRAG[l-1])*heatGain()),w=!has('devil')&&ha>=100?(pardonReady()?'uses your Pardon':'Silas catches you'):G.heat<75&&ha>=75?'locks your tricks':'';return '<button data-act="bragSet" data-v="'+l+'" class="'+(G.brag===l?'on':'')+(w?' warn':'')+'"'+(G.mode!=='bet'?' disabled':'')+'>Heat +'+Math.round(BRAG[l-1]*heatGain())+' <b>'+fmt(bragCost(l))+'</b>'+(w?'<small class="bwarn">'+w+'</small>':'')+'</button>';}).join('')+'</div></div>';}
+  return '<div class="bragwrap"><div class="spot bragspot'+(G.brag?' bet':'')+'"><span class="l">Brag</span><small>Pay chips to raise your Heat. Win the spin and you get them back.</small></div><div class="bragbtns">'+[1,2,3].map(l=>{const base=heatPlan()-(G.brag?BRAG[G.brag-1]:0),ha=G.heat+Math.round((base+BRAG[l-1])*heatGain()),w=!has('devil')&&ha>=100?(pardonReady()?'uses your Pardon':'Silas catches you'):G.heat<75&&ha>=75?'locks your tricks':'';return '<button data-act="bragSet" data-v="'+l+'" class="'+(G.brag===l?'on':'')+(w?' warn':'')+'"'+(G.mode!=='bet'?' disabled':'')+'>Heat +'+Math.round(BRAG[l-1]*heatGain())+' <b>'+fmt(bragCost(l))+'</b>'+(w?'<small class="bwarn">'+w+'</small>':'')+'</button>';}).join('')+'</div></div>';}
 function luckSpot(){
   const st=G.bets.luck||0,s=luckSteps(),t=luckTier(st);
   const nm=['','a trick','a common relic','a rare relic'],nx=t<3?'<span class="lnext">'+fmt(s[t]-st)+' more for '+nm[t+1]+'</span>':'';
@@ -2599,7 +2600,7 @@ document.addEventListener('click',e=>{
     case'start':G.fast=!!PREFS.fast;if(!store.get(COACH_KEY))G.coach={i:0,n0:0,seen:-1};G.tier=Math.max(1,Math.min(tierMax(b.dataset.cls),+b.dataset.tier||1));G.log.tier=G.tier;{const sr=startRelicOf(b.dataset.cls);applyClass(b.dataset.cls,false);G.relics.push(sr);G.log.startRelic=sr;}$('overlay').className='';startNight();break;
     case'sendFb':sendFeedback();break;
     case'restart':sendFeedback(true);newGame();$('overlay').className='';applyDread();render();pickStart();$('overlay').className='show';break;
-    case'bragSet':{if(G.mode!=='bet')break;const l=+b.dataset.v,old=G.bragPaid||0;if(G.brag===l){G.chips+=old;G.brag=0;G.bragPaid=0;sfx.click();}else{const need=bragCost(l);if(G.chips+old<need){sfx.bad();tip('Not enough chips for that brag.');}else{G.chips+=old-need;G.brag=l;G.bragPaid=need;sfx.chip();tip('Brag: Heat +'+Math.round(BRAG[l-1]*heatGain())+' on this spin, for '+fmt(need)+' chips. Those chips are spent.');}}render();break;}
+    case'bragSet':{if(G.mode!=='bet')break;const l=+b.dataset.v,old=G.bragPaid||0;if(G.brag===l){G.chips+=old;G.brag=0;G.bragPaid=0;sfx.click();}else{const need=bragCost(l);if(G.chips+old<need){sfx.bad();tip('Not enough chips for that brag.');}else{G.chips+=old-need;G.brag=l;G.bragPaid=need;sfx.chip();tip('Brag: Heat +'+Math.round(BRAG[l-1]*heatGain())+' on this spin, for '+fmt(need)+' chips. Win the spin and you get them back.');}}render();break;}
     case'luckSet':{if(G.mode!=='bet')break;const stp=luckSteps(),want=stp[+b.dataset.v],old=G.bets.luck||0;if(old===want){G.chips+=old;delete G.bets.luck;}else if(G.chips+old<want){sfx.bad();tip('Not enough chips for that Lucky Draw prize.');}else{G.chips+=old-want;G.bets.luck=want;sfx.chip();tip('Lucky Draw: a star wins '+TIERN[luckTier(want)]+'.');}render();}break;
     case'cls':if(G.cls&&CLASSES[G.cls])dealerSay([],'Got it',CLASSES[G.cls].n,['<b>Passive ability:</b> '+CLASSES[G.cls].p,'<b>You started with:</b> '+RELICS.find(x=>x.id===CLASSES[G.cls].relic).name+', and '+KITS[G.cls][0]+'.','Relics that suit your class show up more often.']);break;
     case'spin':spin();break;
