@@ -718,7 +718,32 @@ body.calm .spot.landed.flash,body.calm #overlay.show .modal{animation:none}
 @media (max-width:420px){.tools .tl{display:none}.tools .ti{display:inline}}
 .clsgo{margin-top:auto;align-self:stretch;text-align:center;padding:9px 10px;margin-top:12px;border-radius:7px;color:#1a1008;background:linear-gradient(180deg,#f3cf7c,var(--accent) 50%,#a87a26);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(0,0,0,.5);text-decoration:none!important}.clswrap .clscard{display:flex;flex-direction:column}
 @media (max-width:600px){body.coaching .felt>.act{bottom:var(--coachH,0px)}}
-</style></head>
+</style><style id="safearea">
+/* iPhone notch and Dynamic Island: keep everything below the status bar */
+body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#overlay{padding-top:max(16px,calc(env(safe-area-inset-top) + 8px));padding-bottom:max(16px,env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#splash{padding-top:env(safe-area-inset-top)}
+@media (max-width:899px){#toast{top:calc(14px + env(safe-area-inset-top))}}
+.shopbar,body.spinning #wheelSec{top:env(safe-area-inset-top)}
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:rgba(12,6,3,.94);z-index:25;pointer-events:none}
+/* class picker header on phones: buttons on one row, title under them */
+@media (max-width:600px){.clshead{flex-wrap:wrap}.clshead h3{order:3;flex-basis:100%;font-size:22px;margin-top:6px}.clshead button:last-child{margin-left:auto}}
+.clswrap .clscard{box-shadow:none;background-image:none}
+@media (orientation:landscape) and (max-height:420px){
+body.fs .outs .spot small:not(.oc),body.fs .outs .spot .rt{display:none}
+body.fs .felt>.act{flex-wrap:nowrap;gap:6px}
+body.fs .felt>.act button{font-size:12px;padding:4px 8px;line-height:1.15}
+body.fs .felt>.act .payok .bon{display:none}
+body.fs .felt>.act .spinb .tag{font-size:10px}
+body.fs .nrule{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;padding:2px 6px;margin-bottom:3px}
+header button{min-height:30px;min-width:40px}
+.chips button{min-height:30px}
+body.fs .tipline{display:none}
+body.fs .placard{font-size:11px;padding:1px 10px;margin:0 auto 3px}
+body.fs .outs .spot{min-height:34px;padding:2px}
+}
+</style>
+</head>
 <body>
 <div id="app">
   <header>
@@ -1000,7 +1025,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v138';
+const GAME_V='v139';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
