@@ -769,6 +769,11 @@ body.spinning #wheelSec{position:fixed;left:0;right:0;top:env(safe-area-inset-to
 body.spinning main{padding-top:var(--wsH,0px)}
 body.spinning #wheelSec #stage.down{width:min(84vw,46vh,340px)}
 }
+@media (max-width:600px) and (orientation:portrait){
+body.shake #app{animation:none}body.shake #stage,body.shake #lower{animation:shk .5s}
+body.spinning #cam{transition:none}body.spinning #wheelSec{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+body.spinning #dealer #say{display:block}
+}
 </style>
 </head>
 <body>
@@ -1052,7 +1057,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v144';
+const GAME_V='v145';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -2378,7 +2383,7 @@ function nudgeBtns(){if(G.balls&&G.balls.length===1&&G.charges.nudge>0&&G.armed!
     if(RR>1){let s='<span class="nchoice many" style="--nc:'+Math.min(RR*2,4)+'"><button class="big keep" data-act="n0">Keep '+nm(i)+' '+v(i)+'</button>';for(let d=-RR;d<=RR;d++){if(!d)continue;const j=((i+d)%n+n)%n;s+='<button data-act="nudgeDir" data-d="'+d+'">'+(Math.abs(d)>1?'<i class="nfar">'+Math.abs(d)+' over</i>':'')+'Nudge to '+nm(j)+' '+v(j)+'<small>Heat +'+h+'</small></button>';}return s+'</span>';}
     return '<span class="nchoice"><button data-act="nudgeDir" data-d="-1">Nudge to '+nm(L)+' '+v(L)+'<small>Heat +'+h+'</small></button><button class="big" data-act="n0">Keep '+nm(i)+' '+v(i)+'</button><button data-act="nudgeDir" data-d="1">Nudge to '+nm(R)+' '+v(R)+'<small>Heat +'+h+'</small></button></span>';}
   return '<button class="big" data-act="nudgeArm">'+(G.armed==='nudge'?'Tap a glowing pocket (or tap here to cancel)':'Nudge the ball ('+G.charges.nudge+' left) \u00B7 Heat +'+Math.round(HEAT.nudge*heatGain()))+'</button><button data-act="n0">Leave it</button>';}
-function showWheel(spin){try{if(spin&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){setTimeout(()=>{try{const w=$('wheel').getBoundingClientRect();if(w.bottom<40||w.top>innerHeight-40)$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}},60);return;}$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}}
+function showWheel(spin){try{if(matchMedia('(max-width:600px) and (orientation:portrait)').matches)return;if(spin&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){setTimeout(()=>{try{const w=$('wheel').getBoundingClientRect();if(w.bottom<40||w.top>innerHeight-40)$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}},60);return;}$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}}
 const LINK={horseshoe:['surething','eye','streak','heavy'],preacher:['eye','horseshoe','snake','undertaker'],eye:['preacher','horseshoe','surething','streak'],surething:['horseshoe','eye','heavy','spade'],blinders:['horseshoe','surething','streak','wind'],
  longshot:['notch','pull','closecall','tooth'],reach:['closecall','ace','pan','rabbit'],pull:['fools','longshot','notch','ace'],notch:['longshot','pull','closecall','barrel'],closecall:['reach','longshot','notch','snake'],
  outlaw:['wanted','devil','tooth','pardon'],gloves:['ace','hourglass','tongue','pull'],hourglass:['gloves','ace','deck','reach'],deck:['gloves','hourglass','ace','pull'],tongue:['ace','gloves','hourglass','bartab'],sleeve:['deck','gloves','wanted','reach'],tinstar:['jailbird','pardon','wanted','deed'],wanted:['outlaw','devil','tongue','streak'],pardon:['jailbird','tinstar','wanted','credit'],devil:['outlaw','wanted','tooth','assay'],jailbird:['tinstar','pardon','credit','wanted'],ace:['gloves','hourglass','pull','reach'],
