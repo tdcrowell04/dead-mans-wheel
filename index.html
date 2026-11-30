@@ -742,6 +742,7 @@ body.fs .tipline{display:none}
 body.fs .placard{font-size:11px;padding:1px 10px;margin:0 auto 3px}
 body.fs .outs .spot{min-height:34px;padding:2px}
 }
+body.noodds .outs .spot small:not(.oc),body.noodds .outs .spot .rt{display:none}
 </style>
 </head>
 <body>
@@ -1025,7 +1026,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v139';
+const GAME_V='v140';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1277,7 +1278,7 @@ function newGame(){
 
 /* ---------- audio ---------- */
 const PREF_KEY='dmw_prefs';
-const PREFS=(()=>{let p=null;try{p=JSON.parse(store.get(PREF_KEY)||'null');}catch(e){}p=p&&typeof p==='object'?p:{};return{felt:typeof p.felt==='string'?p.felt:'',vol:typeof p.vol==='number'?Math.max(0,Math.min(1,p.vol)):1,mute:!!p.mute,fast:!!p.fast,calm:!!p.calm,log:p.log!==false};})();
+const PREFS=(()=>{let p=null;try{p=JSON.parse(store.get(PREF_KEY)||'null');}catch(e){}p=p&&typeof p==='object'?p:{};return{felt:typeof p.felt==='string'?p.felt:'',vol:typeof p.vol==='number'?Math.max(0,Math.min(1,p.vol)):1,mute:!!p.mute,fast:!!p.fast,calm:!!p.calm,log:p.log!==false,odds:p.odds!==false};})();
 const savePrefs=()=>store.set(PREF_KEY,JSON.stringify(PREFS));
 /* ---------- sound ----------
    Every sound is built in code, so the game ships with no audio files.
@@ -1286,7 +1287,7 @@ const savePrefs=()=>store.set(PREF_KEY,JSON.stringify(PREFS));
 const ASSETS={snd:{},music:'',art:{}};
 let AC=null,muted=PREFS.mute,droneG=null,OUTG=null,NOISE=null,MUSIC=null;const SBUF={};
 function outLevel(){try{if(OUTG&&AC)OUTG.gain.setTargetAtTime(muted?0:PREFS.vol,AC.currentTime,0.03);if(MUSIC){MUSIC.volume=muted?0:Math.min(1,PREFS.vol*0.5);}}catch(e){}}
-function applyPrefs(){muted=PREFS.mute;try{document.body.classList.toggle('lessmotion',PREFS.calm);}catch(e){}outLevel();try{if(AC)setDrone();}catch(e){}}
+function applyPrefs(){muted=PREFS.mute;try{document.body.classList.toggle('lessmotion',PREFS.calm);document.body.classList.toggle('noodds',!PREFS.odds);}catch(e){}outLevel();try{if(AC)setDrone();}catch(e){}}
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();OUTG=AC.createGain();OUTG.gain.value=muted?0:PREFS.vol;
     const cmp=AC.createDynamicsCompressor();cmp.threshold.value=-16;cmp.ratio.value=5;cmp.attack.value=0.003;cmp.release.value=0.2;OUTG.connect(cmp);cmp.connect(AC.destination);
     const n=AC.sampleRate,buf=AC.createBuffer(1,n,n),d=buf.getChannelData(0);for(let k=0;k<n;k++)d[k]=Math.random()*2-1;NOISE=buf;
@@ -2176,7 +2177,7 @@ function showSettings(keep){const o=$('overlay'),m0=o.querySelector('.modal'),y=
   row=(k,t,d)=>'<button class="setrow" data-act="pref" data-k="'+k+'" aria-pressed="'+(PREFS[k]?'true':'false')+'"><span><b>'+t+'</b><small>'+d+'</small></span><i class="tg'+(PREFS[k]?' on':'')+'">'+(PREFS[k]?'On':'Off')+'</i></button>',seen=!!store.get(COACH_KEY);
   o.innerHTML='<div class="modal sheet settings"><h3>Settings</h3>'+
    '<div class="setrow"><span><b>Volume</b><small>The wheel, the chips and the room.</small></span><input type="range" id="volR" min="0" max="100" step="5" value="'+Math.round(PREFS.vol*100)+'" aria-label="Volume"></div>'+
-   row('mute','Mute','Turn all sound off.')+row('fast','Fast spins','The ball settles sooner.')+row('calm','Less motion','Stops the room and the table from moving on their own.')+
+   row('mute','Mute','Turn all sound off.')+row('fast','Fast spins','The ball settles sooner.')+row('calm','Less motion','Stops the room and the table from moving on their own.')+row('odds','Show odds','Payout, chance and edge on each outside bet. Turn off for a cleaner table.')+
    (SHEET_URL||DB?row('log','Send my runs to the developer','Playtest build. Your name and how each run goes (bets, purchases, results) help balance the game. Turn this off and nothing leaves your device.'):'')+
    '<div class="setrow"><span><b>Full screen</b><small>Not available on every phone.</small></span><button data-act="fullscr">Switch</button></div>'+
    (Object.keys(FELTS).some(feltOpen)?'<div class="setrow"><span><b>Table felt</b><small>Earned by beating tier 5 with a class.</small></span><select id="feltSel" aria-label="Table felt"><option value="">Saloon green</option>'+Object.keys(FELTS).filter(feltOpen).map(c=>'<option value="'+c+'"'+(PREFS.felt===c?' selected':'')+'>'+FELTS[c][0]+'</option>').join('')+'</select></div>':'')+
