@@ -785,6 +785,13 @@ body.spinning #dealer #say{display:block}
 .bragbtns .bwarn{display:block;font-size:10px;line-height:1.15;margin-top:2px;color:#ff9a8a}.bragbtns button.warn{border-color:#e0503a}.bragbtns button.on .bwarn{color:#5a0e04}
 .featl em.frew{display:block;font-style:normal;font-size:11.5px;margin-top:5px;padding-top:4px;border-top:1px dashed rgba(217,164,65,.3);color:var(--accent);letter-spacing:.02em}.featl li.on em.frew{color:#8fe3a0}
 *{touch-action:manipulation}#splash{touch-action:none}input,textarea,select{font-size:max(16px,1em)}
+#say{display:none!important}
+#bubble{position:absolute;left:2.5%;top:4%;max-width:38%;z-index:3;background:#f4e6c4;color:#2a1a0e;border:2px solid #2a1a0e;border-radius:14px;padding:7px 10px;font-size:13px;line-height:1.3;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 16px rgba(0,0,0,.4);opacity:0;transform:scale(.6) translate(10px,10px);transform-origin:85% 100%;transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+#bubble.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+#bubble::after{content:'';position:absolute;right:-13px;bottom:10px;width:18px;height:14px;background:#f4e6c4;border:2px solid #2a1a0e;border-left:0;border-top:0;clip-path:polygon(0 0,100% 100%,0 100%);transform:skewY(-20deg)}
+@media (max-width:899px){#bubble{font-size:11.5px;line-height:1.25;padding:6px 8px}}
+@media (min-width:900px) and (min-height:521px){#bubble{font-size:15px;padding:10px 14px;max-width:min(39%,300px);left:3%;top:6%}}
+body.lessmotion #bubble{transition:opacity .2s}
 </style>
 </head>
 <body>
@@ -814,7 +821,7 @@ body.spinning #dealer #say{display:block}
    <rect id="scGlow" width="1920" height="1080" fill="url(#scLg)" style="mix-blend-mode:soft-light;pointer-events:none"/>
    <rect width="1920" height="1080" fill="url(#scLg)" opacity=".35" style="pointer-events:none"/>
    <g class="lamp"><path d="M960 -10v70" stroke="#1a0d06" stroke-width="6"/><path d="M880 100q80 -70 160 0z" fill="#3d2614" stroke="#1a0d06" stroke-width="6"/><ellipse cx="960" cy="104" rx="60" ry="12" fill="#ffd27a"/></g>
-  <rect id="scDark" width="1920" height="1080" fill="#12062a" opacity="0" style="pointer-events:none"/></svg><button id="miniW" data-act="look" aria-label="Show the wheel"><svg viewBox="-200 -200 400 400" aria-hidden="true"><use href="#wAll"/></svg></button></div><div class="pane" id="wheelPane"><svg id="wheel" viewBox="-200 -200 400 400"></svg></div></div><button data-act="look" id="lookBtn"></button></div>
+  <rect id="scDark" width="1920" height="1080" fill="#12062a" opacity="0" style="pointer-events:none"/></svg><div id="bubble" data-act="bubble" aria-live="polite" role="status"></div><button id="miniW" data-act="look" aria-label="Show the wheel"><svg viewBox="-200 -200 400 400" aria-hidden="true"><use href="#wAll"/></svg></button></div><div class="pane" id="wheelPane"><svg id="wheel" viewBox="-200 -200 400 400"></svg></div></div><button data-act="look" id="lookBtn"></button></div>
       <div id="powers"></div>
     </section>
     <section>
@@ -1071,7 +1078,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v151';
+const GAME_V='v152';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -2291,6 +2298,12 @@ function wheelFx(k){try{if(typeof SIM_SKILL==='function')return;const st=$('stag
   G.balls.forEach((b,j)=>{const P=polar(b.r,b.ang),NS='http://www.w3.org/2000/svg';
     [0,1].forEach(n=>{if(k==='wlose'&&n)return;const c=document.createElementNS(NS,'circle');c.setAttribute('cx',P[0].toFixed(1));c.setAttribute('cy',P[1].toFixed(1));c.setAttribute('r','14');c.setAttribute('class','lring '+k);c.style.animationDelay=(n*0.25)+'s';g.appendChild(c);setTimeout(()=>{try{c.remove();}catch(e){}},1600);});});
 }catch(e){}}
+/* Silas's speech bubble: shows in the bar scene, and waits while the wheel has the screen */
+const BUB={t:'',pending:false,hide:0};
+function bubbleVisible(){const st=$('stage');if(!st)return false;if($('overlay').classList.contains('show')||document.querySelector('#splash:not(.out)'))return false;if(matchMedia('(min-width:900px) and (min-height:521px)').matches)return true;return !st.classList.contains('down');}
+function bubbleSet(t){if(typeof SIM_SKILL==='function')return;t=(t||'').trim();if(t===BUB.t)return;BUB.t=t;const b=$('bubble');if(!b)return;clearTimeout(BUB.hide);b.classList.remove('on');if(!t){BUB.pending=false;return;}BUB.pending=true;bubbleTick();}
+function bubbleTick(){if(!BUB.pending||!bubbleVisible())return;const b=$('bubble');BUB.pending=false;b.textContent=BUB.t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(BUB.hide);BUB.hide=setTimeout(()=>b.classList.remove('on'),Math.max(5000,BUB.t.length*70));}
+if(typeof document!=='undefined'&&typeof SIM_SKILL!=='function')setInterval(()=>{try{bubbleTick();}catch(e){}},350);
 function renderWheel(){
   const n=G.wheel.length,seg=360/n,large=seg>180?1:0;let s=WDEFS+'<circle r="194" class="rim"/>'+WDIA+'<g id="wg" transform="rotate('+G.wAngle.toFixed(2)+')">';
   const showOc=totalBets()>0&&G.mode!=='shop';
@@ -2547,7 +2560,7 @@ function render(){try{if(G&&G.cls&&G.mode==='bet'&&!G.fsSeen&&matchMedia('(orien
   try{$('wheelPane').classList.toggle('spin',G.mode==='spinning');}catch(e){}
   $('place').textContent=PLACES[G.night-1];
   $('nightLbl').textContent='Night '+G.night+' of '+LAST_NIGHT;
-  $('say').textContent=G.msg;$('result').textContent=G.res;{const rb=$('rcpt');if(rb)rb.innerHTML=rcptHTML();}
+  $('say').textContent=G.msg;bubbleSet(G.msg);$('result').textContent=G.res;{const rb=$('rcpt');if(rb)rb.innerHTML=rcptHTML();}
   if(G.faceStage!==G.night){G.faceStage=G.night;$('face').innerHTML=dealerSVG(G.night);}
   {const sh=G.mode==='shop'&&G.night<8;$('stats').innerHTML='<div><b>'+fmt(G.chips)+'</b><small>Chips</small></div><div><b>'+fmt(sh?nextTab():toll())+'</b><small>'+(sh?(G.night===7?'House health':'Next tab'):G.boss?'House health':'Tab due')+'</small>'+(!sh&&!G.boss&&G.mode!=='intro'?(()=>{const d=G.chips+totalBets()-toll(),d0=G.chips-toll(),tb=totalBets()>0;return '<small class="goal '+(tb?(d0>=0?'good':d>=0?'warn':'bad'):(d>=0?'good':'bad'))+'">'+(tb?(d0>=0?'covered even if you lose':d>=0?'short '+fmt(-d0)+' if you lose':'need '+fmt(-d)+' more'):(d>=0?'covered, +'+fmt(d)+' spare':'need '+fmt(-d)+' more'))+'</small>';})():'')+'</div><div><b>'+(sh?5+cnt('watch'):G.spins)+'</b><small>'+(sh?'Spins next':'Spins left')+'</small></div><div><b>'+G.wheel.length+'</b><small>Pockets</small></div>';}
   renderActive();
@@ -2639,6 +2652,7 @@ document.addEventListener('click',e=>{
     case'mods':showItems('mods');break;
     case'peek':peek(b.dataset.target);break;
     case'tinfo':tinfo(b);break;
+    case'bubble':{const bb=$('bubble');if(bb)bb.classList.remove('on');break;}
     case'look':G.look=!G.look;renderScene();break;
     case'amtOk':amtOk();break;
     case'amtNo':amtNo();break;
