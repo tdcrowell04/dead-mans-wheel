@@ -761,6 +761,7 @@ body.noodds .outs .spot small:not(.oc),body.noodds .outs .spot .rt{display:none}
 @keyframes lRing{0%{transform:scale(.4);opacity:1}100%{transform:scale(3.4);opacity:0}}
 body.lessmotion #stage #wheel,body.lessmotion #stage #miniW svg{animation:none!important}
 @media (prefers-reduced-motion:reduce){#stage #wheel,#stage #miniW svg{animation:none!important}}
+#powers .nchoice{display:flex!important}.felt .nudgeb .nchoice,.felt .nudgeb:has(.nchoice)+.hint{display:none}
 </style>
 </head>
 <body>
@@ -1044,7 +1045,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v142';
+const GAME_V='v143';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1890,7 +1891,7 @@ function popResult(net,caught,prize){
   if(caught||big){document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600);}
 }
 function resolve(){
-  if(typeof SIM_SKILL!=='function'){G.lookUntil=Date.now()+1700;setTimeout(()=>{try{if(G&&G.mode!=='over')renderScene();}catch(e){}},1750);}
+  if(typeof SIM_SKILL!=='function'){G.lookUntil=Date.now()+1900;setTimeout(()=>{try{if(G&&G.mode!=='over'){renderScene();document.body.classList.toggle('spinning',G.mode==='spinning'||G.mode==='nudge');}}catch(e){}},1950);}
   const n=G.wheel.length,hits=[];
   G.balls.forEach(b=>hits.push(...hitsFor(b.idx)));
   G.hits=hits.map(h=>h.i);
@@ -2493,7 +2494,7 @@ function coachUI(){
 }
 function ovMenuSync(){try{if(G&&G.coach)Promise.resolve().then(()=>{try{coachUI();}catch(e){}});const on=$('overlay').classList.contains('show')&&!!document.querySelector('#splash:not(.out)');document.body.classList.toggle('ovmenu',on);}catch(e){}}
 try{new MutationObserver(ovMenuSync).observe(document.getElementById('overlay'),{attributes:true,attributeFilter:['class']});}catch(e){}
-function render(){try{if(G&&G.cls&&G.mode==='bet'&&!G.fsSeen&&matchMedia('(orientation:landscape) and (max-height:520px)').matches){G.fsSeen=true;G.fs=true;}}catch(e){}try{document.body.classList.toggle('spinning',G.mode==='spinning'||G.mode==='nudge');document.body.classList.toggle('shopping',G.mode==='shop');}catch(e){}try{Promise.resolve().then(()=>{try{coachUI();}catch(e){}featHold();});}catch(e){}
+function render(){try{if(G&&G.cls&&G.mode==='bet'&&!G.fsSeen&&matchMedia('(orientation:landscape) and (max-height:520px)').matches){G.fsSeen=true;G.fs=true;}}catch(e){}try{document.body.classList.toggle('spinning',G.mode==='spinning'||G.mode==='nudge'||(G.mode==='bet'&&Date.now()<(G.lookUntil||0)));document.body.classList.toggle('shopping',G.mode==='shop');}catch(e){}try{Promise.resolve().then(()=>{try{coachUI();}catch(e){}featHold();});}catch(e){}
   try{renderScene();}catch(e){}
   try{$('wheelPane').classList.toggle('spin',G.mode==='spinning');}catch(e){}
   $('place').textContent=PLACES[G.night-1];
