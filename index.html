@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2a1a10">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -783,6 +783,8 @@ body.spinning #dealer #say{display:block}
 .bragbtns button b{display:block;font-family:'Rye',Rockwell,Georgia,serif;font-weight:400;font-size:14px;color:#ffb07a}
 .bragbtns button.on{background:#ff8a4a;color:#2a0e04;box-shadow:0 0 12px rgba(255,120,60,.6)}.bragbtns button.on b{color:#2a0e04}
 .bragbtns .bwarn{display:block;font-size:10px;line-height:1.15;margin-top:2px;color:#ff9a8a}.bragbtns button.warn{border-color:#e0503a}.bragbtns button.on .bwarn{color:#5a0e04}
+.featl em.frew{display:block;font-style:normal;font-size:11.5px;margin-top:5px;padding-top:4px;border-top:1px dashed rgba(217,164,65,.3);color:var(--accent);letter-spacing:.02em}.featl li.on em.frew{color:#8fe3a0}
+*{touch-action:manipulation}#splash{touch-action:none}input,textarea,select{font-size:max(16px,1em)}
 </style>
 </head>
 <body>
@@ -916,7 +918,7 @@ const RELICS=[
  {id:'hound',b:'sharp',name:'Bloodhound',base:55,u:true,desc:'A Magnet that misses is not used up.'},
  {id:'fever',b:'gold',name:'Gold Fever',base:55,u:true,desc:'Whenever the ball lands on a gold pocket, a pocket next to it turns gold too.'},
  {id:'lamp',b:'gold',name:"Miner's Lamp",base:45,desc:'Every gold pocket on your wheel makes all your wins pay 3% more.'},
- {id:'paydirt',b:'gold',name:'Pay Dirt',base:35,desc:"When the gold flakes off a pocket, collect 20% of tonight's tab."},
+ {id:'paydirt',b:'gold',name:'Pay Dirt',base:35,desc:"When gold flakes off of a gilded pocket, collect 20% of tonight's tab."},
  {id:'dust',b:'gold',name:'Gold Dust',base:40,u:true,desc:'Wins on gold pockets no longer add Heat.'},
  {id:'strike',b:'gold',name:'Lucky Strike',base:45,u:true,desc:'Gold pockets are always starred for the Lucky Draw.'},
  {id:'lastcall',b:'streak',name:'Last Call',base:40,desc:'Your last spin each night pays 50% more.'},
@@ -1026,7 +1028,7 @@ function showLedger(){const o=$('overlay');if(!showLedger.open){showLedger.prev=
   o.innerHTML='<div class="modal sheet ledger"><h3>Silas\'s Ledger</h3>'+(nm&&nm!=='Stranger'?'<p class="lede">Signed, <b>'+nm+'</b>'+(starCount()?' <span class="lstars" aria-label="'+starCount()+' classes beaten at tier 5">'+'\u2605'.repeat(starCount())+'</span>':'')+'</p>':'')+
    (L.runs?'<div class="runsum">'+t(L.runs,'Runs')+t(L.wins,'Walked out')+t(L.deep,'Deepest night')+t(L.chips?fmt(L.chips):'0','Most chips out')+t(fmt(L.bigWin),'Biggest win')+t(L.streak,'Longest streak')+'</div>':'<p class="lede">No runs on the books yet. Finish one and it shows up here.</p>')+
    '<table class="ledt"><thead><tr><th scope="col">Class</th><th scope="col">Runs</th><th scope="col">Wins</th><th scope="col">Tier beaten</th><th scope="col">Best chips</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-   (last?'<h4>Last runs</h4><ol class="ledl">'+last+'</ol>':'')+(loreLive().length?'<h4>Belongings, '+loreLive().filter(x=>loreHave(x.id)).length+' of '+loreLive().length+'</h4><div class="lorel">'+loreLive().map(x=>loreHave(x.id)?'<div class="lorebox"><b>'+x.name+'</b><p>'+x.text+'</p></div>':'<div class="lorebox unk">?</div>').join('')+'</div>':'')+'<h4>Feats, '+featCount()+' of '+FEATS.length+'</h4><ul class="featl">'+FEATS.map(f=>{const on=META.feat&&META.feat[f[0]];return '<li'+(on?' class="on"':'')+'><b>'+(on?'\u2713 ':'')+f[1]+'</b><span>'+f[2]+'</span></li>';}).join('')+'</ul><div class="btns stick"><button class="big" data-act="ledgerBack">Close the book</button></div></div>';
+   (last?'<h4>Last runs</h4><ol class="ledl">'+last+'</ol>':'')+(loreLive().length?'<h4>Belongings, '+loreLive().filter(x=>loreHave(x.id)).length+' of '+loreLive().length+'</h4><div class="lorel">'+loreLive().map(x=>loreHave(x.id)?'<div class="lorebox"><b>'+x.name+'</b><p>'+x.text+'</p></div>':'<div class="lorebox unk">?</div>').join('')+'</div>':'')+(()=>{const cs=Object.keys(CLSFEAT).filter(c=>CLASSES[c]);if(!cs.length||META.all)return '';return '<h4>Class challenges, '+cs.filter(clsOpen).length+' of '+cs.length+'</h4><ul class="featl">'+cs.map(c=>{const on=clsOpen(c);return '<li'+(on?' class="on"':'')+'><b>'+(on?'\u2713 ':'')+CLASSES[c].n+'</b><span>'+CLSFEAT[c][1]+'</span><em class="frew">'+(on?'Opened: '+CLASSES[c].n:'Opens: '+CLASSES[c].n+' \u00B7 '+featLine(c))+'</em></li>';}).join('')+'</ul>';})()+'<h4>Feats, '+featCount()+' of '+FEATS.length+'</h4><ul class="featl">'+FEATS.map(f=>{const on=META.feat&&META.feat[f[0]],lr=LORE.find(x=>x.featId===f[0]&&x.name&&x.text),rw=lr?'<em class="frew">'+(on&&loreHave(lr.id)?'Unlocked: '+lr.name:'Unlocks: one of Silas\'s belongings')+'</em>':'';return '<li'+(on?' class="on"':'')+'><b>'+(on?'\u2713 ':'')+f[1]+'</b><span>'+f[2]+'</span>'+rw+'</li>';}).join('')+'</ul><div class="btns stick"><button class="big" data-act="ledgerBack">Close the book</button></div></div>';
   o.className='show';try{o.scrollTop=0;}catch(e){}}
 function metaWin(won){const out=[],tail=[];
   if(won&&G.cls&&CLASSES[G.cls]){const t=G.tier||1;if(t>tierWon(G.cls)){const before=RELICS.filter(relOpen).map(x=>x.id);META.wins[G.cls]=t;saveMeta();featMax('wreck',winClasses(META));const nw=RELICS.filter(x=>relOpen(x)&&!before.includes(x.id));tail.push('You beat tier '+t+' as '+CLASSES[G.cls].n+'.');if(nw.length)tail.push('Now in the back room for every class: '+nw.map(x=>'<b>'+x.name+'</b>').join(', ')+'.');if(t<5)tail.push('Tier '+(t+1)+' is open for '+CLASSES[G.cls].n+': '+TIERS[t+1]);}}
@@ -1069,7 +1071,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v150';
+const GAME_V='v151';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -2416,7 +2418,7 @@ function nudgeBtns(){if(G.balls&&G.balls.length===1&&G.charges.nudge>0&&G.armed!
     if(RR>1){let s='<span class="nchoice many" style="--nc:'+Math.min(RR*2,4)+'"><button class="big keep" data-act="n0">Keep '+nm(i)+' '+v(i)+'</button>';for(let d=-RR;d<=RR;d++){if(!d)continue;const j=((i+d)%n+n)%n;s+='<button data-act="nudgeDir" data-d="'+d+'">'+(Math.abs(d)>1?'<i class="nfar">'+Math.abs(d)+' over</i>':'')+'Nudge to '+nm(j)+' '+v(j)+'<small>Heat +'+h+'</small></button>';}return s+'</span>';}
     return '<span class="nchoice"><button data-act="nudgeDir" data-d="-1">Nudge to '+nm(L)+' '+v(L)+'<small>Heat +'+h+'</small></button><button class="big" data-act="n0">Keep '+nm(i)+' '+v(i)+'</button><button data-act="nudgeDir" data-d="1">Nudge to '+nm(R)+' '+v(R)+'<small>Heat +'+h+'</small></button></span>';}
   return '<button class="big" data-act="nudgeArm">'+(G.armed==='nudge'?'Tap a glowing pocket (or tap here to cancel)':'Nudge the ball ('+G.charges.nudge+' left) \u00B7 Heat +'+Math.round(HEAT.nudge*heatGain()))+'</button><button data-act="n0">Leave it</button>';}
-function showWheel(spin){try{if(matchMedia('(max-width:600px) and (orientation:portrait)').matches)return;if(spin&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){setTimeout(()=>{try{const w=$('wheel').getBoundingClientRect();if(w.bottom<40||w.top>innerHeight-40)$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}},60);return;}$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}}
+function showWheel(spin){try{if(spin&&matchMedia('(max-width:600px) and (orientation:portrait)').matches)return;if(spin&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){setTimeout(()=>{try{const w=$('wheel').getBoundingClientRect();if(w.bottom<40||w.top>innerHeight-40)$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}},60);return;}$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}}
 const LINK={cuff:['ring','wanted','devil','tinstar'],ring:['wanted','devil','pardon','tinstar'],horseshoe:['surething','eye','streak','heavy'],preacher:['eye','horseshoe','snake','undertaker'],eye:['preacher','horseshoe','surething','streak'],surething:['horseshoe','eye','heavy','spade'],blinders:['horseshoe','surething','streak','wind'],
  longshot:['notch','pull','closecall','tooth'],reach:['closecall','ace','pan','rabbit'],pull:['fools','longshot','notch','ace'],notch:['longshot','pull','closecall','barrel'],closecall:['reach','longshot','notch','snake'],
  outlaw:['wanted','devil','tooth','pardon'],gloves:['ace','hourglass','tongue','pull'],hourglass:['gloves','ace','deck','reach'],deck:['gloves','hourglass','ace','pull'],tongue:['ace','gloves','hourglass','bartab'],sleeve:['deck','gloves','wanted','reach'],tinstar:['jailbird','pardon','wanted','deed'],wanted:['outlaw','devil','tongue','streak'],pardon:['jailbird','tinstar','wanted','credit'],devil:['outlaw','wanted','tooth','assay'],jailbird:['tinstar','pardon','credit','wanted'],ace:['gloves','hourglass','pull','reach'],
