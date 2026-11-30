@@ -953,6 +953,7 @@ const featLine=c=>(CLSFEAT[c][2]==='run'?'Best run: ':'So far: ')+featHave(c)+' 
 const winClasses=m=>Object.keys(m.wins||{}).filter(c=>m.wins[c]>=1).length;
 const featHave=c=>Math.min(CLSFEAT[c][0],(META.prog&&META.prog[c])||0);
 function loadMeta(){let m=null;try{m=JSON.parse(store.get(META_KEY)||'null');}catch(e){}if(!m||typeof m!=='object')m={};m.cls=Array.isArray(m.cls)?m.cls:[];m.wins=m.wins&&typeof m.wins==='object'?m.wins:{};m.pick=m.pick&&typeof m.pick==='object'?m.pick:{};m.prog=m.prog&&typeof m.prog==='object'?m.prog:{};m.feat=m.feat&&typeof m.feat==='object'?m.feat:{};ledInit(m);if(m.fv!==3){m.cls=[];m.prog={};m.fv=3;}m.prog.wreck=Math.max(m.prog.wreck||0,winClasses(m));if(m.prog.wreck>=3&&!m.cls.includes('wreck'))m.cls.push('wreck');try{if(/[?&]unlock=all/.test(location.search)||store.get('dmw_all')==='1')m.all=true;}catch(e){}return m;}
+const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
 let META=loadMeta();
 const saveMeta=()=>{const c=Object.assign({},META);delete c.all;store.set(META_KEY,JSON.stringify(c));};
 const clsOpen=c=>!!META.all||START_CLS.includes(c)||META.cls.includes(c);
@@ -1068,7 +1069,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v148';
+const GAME_V='v149';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1086,7 +1087,7 @@ const IC={eye:'<path d="M2 12s3.600-6 10-6 10 6 10 6-3.600 6-10 6S2 12 2 12z" fi
 const ico=(n,sz)=>'<svg class="ico" viewBox="0 0 24 24" width="'+(sz||'1em')+'" height="'+(sz||'1em')+'" aria-hidden="true" focusable="false">'+IC[n]+'</svg>';
 const icoG=(n,x,y,sz)=>'<g transform="translate('+(x-sz/2).toFixed(1)+' '+(y-sz/2).toFixed(1)+') scale('+(sz/24).toFixed(3)+')">'+IC[n]+'</g>';
 const SAVE_KEY='dmw_save',NAME_KEY='dmw_name',SAVE_V=1;
-const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
+/* store is defined above, before the ledger loads */
 /* ---------- cloud copy of progress (only inside Claude, where page storage can be reset between versions) ---------- */
 const SYNC_KEYS=['dmw_meta','dmw_name','dmw_prefs','dmw_coach','dmw_coach2','dmw_cosmic','dmw_actc','dmw_save','dmw_save_b'];
 const CLOUD={ref:null,ready:false,busy:false,again:false,t:0};
