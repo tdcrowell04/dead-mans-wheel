@@ -803,6 +803,10 @@ body.lessmotion #bubble{transition:opacity .2s}
 #heatBox.flare{animation:hFlare .9s ease-out}
 @keyframes hFlare{0%{box-shadow:0 0 0 0 rgba(255,120,60,0)}25%{box-shadow:0 0 18px 4px rgba(255,120,60,.75)}100%{box-shadow:0 0 0 0 rgba(255,120,60,0)}}
 body.lessmotion .outs .bragwrap.l3 .bragspot{animation:none}
+#mbub{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-150%);z-index:30;max-width:min(92vw,520px);display:flex;gap:8px;align-items:flex-start;text-align:left;background:#f4e6c4;color:#2a1a0e;border:2px solid #2a1a0e;border-radius:14px;padding:7px 12px;font-size:13px;line-height:1.3;box-shadow:0 4px 0 rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.3,1.4,.5,1);visibility:hidden}
+#mbub.on{transform:translate(-50%,0);visibility:visible}
+#mbub i{font-style:normal;font-family:'Rye',Rockwell,Georgia,serif;color:#7a2a12;white-space:nowrap}
+#mbub i::after{content:' \25B4';font-size:10px;opacity:.7}
 </style>
 </head>
 <body>
@@ -1089,7 +1093,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v154';
+const GAME_V='v155';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -2319,7 +2323,12 @@ function wheelFx(k){try{if(typeof SIM_SKILL==='function')return;const st=$('stag
 const BUB={t:'',pending:false,hide:0};
 function bubbleVisible(){const st=$('stage');if(!st)return false;if($('overlay').classList.contains('show')||document.querySelector('#splash:not(.out)'))return false;if(matchMedia('(min-width:900px) and (min-height:521px)').matches)return true;return !st.classList.contains('down');}
 function bubbleSet(t){if(typeof SIM_SKILL==='function')return;t=(t||'').trim();if(t===BUB.t)return;BUB.t=t;const b=$('bubble');if(!b)return;clearTimeout(BUB.hide);b.classList.remove('on');if(!t){BUB.pending=false;return;}BUB.pending=true;bubbleTick();}
-function bubbleTick(){if(!BUB.pending||!bubbleVisible())return;const b=$('bubble');BUB.pending=false;b.textContent=BUB.t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(BUB.hide);BUB.hide=setTimeout(()=>b.classList.remove('on'),Math.max(5000,BUB.t.length*70));}
+function bubbleTick(){if(!BUB.pending||!bubbleVisible())return;const b=$('bubble');BUB.pending=false;b.textContent=BUB.t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(BUB.hide);const dur=Math.max(5000,BUB.t.length*70);BUB.hide=setTimeout(()=>{b.classList.remove('on');mbubHide();},dur+(sceneOff()?3000:0));mbubSync();}
+function sceneOff(){const s=$('scenePane');if(!s)return false;const r=s.getBoundingClientRect();return r.bottom<70||r.top>innerHeight-40;}
+function mbubSync(){let m=$('mbub');if(!m){m=document.createElement('button');m.id='mbub';m.setAttribute('data-act','toSilas');document.body.appendChild(m);}
+  const b=$('bubble');if(b&&b.classList.contains('on')&&sceneOff()){m.innerHTML='<i>Silas</i><span></span>';m.querySelector('span').textContent=BUB.t;m.classList.add('on');}else m.classList.remove('on');}
+function mbubHide(){const m=$('mbub');if(m)m.classList.remove('on');}
+if(typeof document!=='undefined'&&typeof SIM_SKILL!=='function')addEventListener('scroll',()=>{try{const m=$('mbub');if(m&&m.classList.contains('on')&&!sceneOff())m.classList.remove('on');}catch(e){}},{passive:true});
 if(typeof document!=='undefined'&&typeof SIM_SKILL!=='function')setInterval(()=>{try{bubbleTick();}catch(e){}},350);
 function renderWheel(){
   const n=G.wheel.length,seg=360/n,large=seg>180?1:0;let s=WDEFS+'<circle r="194" class="rim"/>'+WDIA+'<g id="wg" transform="rotate('+G.wAngle.toFixed(2)+')">';
@@ -2669,6 +2678,7 @@ document.addEventListener('click',e=>{
     case'mods':showItems('mods');break;
     case'peek':peek(b.dataset.target);break;
     case'tinfo':tinfo(b);break;
+    case'toSilas':{mbubHide();const s=$('scenePane');if(s)s.scrollIntoView({block:'center',behavior:'smooth'});break;}
     case'bubble':{const bb=$('bubble');if(bb)bb.classList.remove('on');break;}
     case'look':G.look=!G.look;renderScene();break;
     case'amtOk':amtOk();break;
