@@ -1134,7 +1134,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v159';
+const GAME_V='v160';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1907,7 +1907,7 @@ function rebet(){
   render();
 }
 function tellQ(){if(!has('tell')||G.tell==null)return null;const n=G.wheel.length,q=Math.max(1,Math.round(n/4)),s=new Set();for(let d=0;d<q;d++)s.add((G.tell+d)%n);return s;}
-function tellRoll(){if(!has('tell')){G.tell=null;return;}const key=G.night+':'+G.spins;if(G.tellKey===key&&G.tell!=null)return;G.tellKey=key;G.tell=Math.floor(Math.random()*G.wheel.length);}
+function tellRoll(){if(!has('tell')){G.tell=null;return;}const key=G.night+':'+(G.spins+(G.mode==='bet'?0:1));if(G.tellKey===key&&G.tell!=null)return;G.tellKey=key;G.tell=Math.floor(Math.random()*G.wheel.length);}
 function tellScale(w){const Q=tellQ();if(!Q)return w;let a=0,b=0;w.forEach((x,i)=>{if(Q.has(i))a+=x;else b+=x;});if(a<=0||b<=0||a/(a+b)>=0.6)return w;const k=0.6*b/(0.4*a);return w.map((x,i)=>Q.has(i)?x*k:x);}
 function pick(){
   tellRoll();
@@ -2517,10 +2517,10 @@ function tentacles(){
   tentPlay(!PREFS.calm&&G.mode!=='spinning'&&r.bottom>0&&r.top<window.innerHeight);
 }
 const secondReady=()=>has('second')&&!G.secondUsed&&G.balls&&G.balls.length===1;
-function secondUI(){if(!G.balls||!G.balls.length)return '';const nm=j=>{const p=G.wheel[j];return p.void?'Void':lab(p.num);},v=j=>{const o=outcome(j);return '<b class="'+(o>0?'good':o<0?'bad':'')+'">'+(o>0?'+'+fmt(o):o<0?'-'+fmt(-o):'even')+'</b>';},i=G.balls[0].idx;
+function secondUI(){if(!G.balls||!G.balls.length)return '';const nm=j=>{const p=G.wheel[j];return p.void?'Void':p.color==='green'?lab(p.num)+' (zero)':lab(p.num);},v=j=>{const o=outcome(j);return '<b class="'+(o>0?'good':o<0?'bad':'')+'">'+(o>0?'+'+fmt(o):o<0?'-'+fmt(-o):'even')+'</b>';},i=G.balls[0].idx;
   if(G.secondAlt!=null)return '<span class="second"><button class="big" data-act="secondTake">Take the second look: '+nm(G.secondAlt)+' '+v(G.secondAlt)+'</button><button data-act="secondStay">Stay on '+nm(i)+' '+v(i)+'</button></span>';
   if(secondReady())return '<span class="second"><button data-act="second">Second Look <small>re-spin the ball, then choose · once a night</small></button></span>';return '';}
-function nudgeBtns(){if(G.secondAlt!=null)return secondUI();const sx=secondUI();if(!(G.charges.nudge>0&&!locked()))return sx+'<span class="nchoice"><button class="big keep" data-act="n0">Keep it</button></span>';return sx+nudgeBtns0();}
+function nudgeBtns(){if(G.secondAlt!=null)return secondUI();const sx=secondUI();if(!(G.charges.nudge>0&&!locked())){const i=G.balls&&G.balls[0]?G.balls[0].idx:-1,o=i>=0?outcome(i):0,p=i>=0?G.wheel[i]:null;return sx+'<span class="nchoice"><button class="big keep" data-act="n0">Keep '+(p?(p.void?'Void':lab(p.num))+' ':'it ')+(i>=0?'<b class="'+(o>0?'good':o<0?'bad':'')+'">'+(o>0?'+'+fmt(o):o<0?'-'+fmt(-o):'even')+'</b>':'')+'</button></span>';}return sx+nudgeBtns0();}
 function nudgeBtns0(){if(G.balls&&G.balls.length===1&&G.charges.nudge>0&&G.armed!=='nudge'){const n=G.wheel.length,i=G.balls[0].idx,nm=j=>{const p=G.wheel[j];return p.void?'Void':lab(p.num);},v=j=>{const o=outcome(j);return '<b class="'+(o>0?'good':o<0?'bad':'')+'">'+(o>0?'+'+fmt(o):o<0?'-'+fmt(-o):'even')+'</b>';},L=(i-1+n)%n,R=(i+1)%n,h=Math.round(HEAT.nudge*heatGain()),RR=Math.min(reach(),Math.floor((n-1)/2));
     if(RR>1){let s='<span class="nchoice many" style="--nc:'+Math.min(RR*2,4)+'"><button class="big keep" data-act="n0">Keep '+nm(i)+' '+v(i)+'</button>';for(let d=-RR;d<=RR;d++){if(!d)continue;const j=((i+d)%n+n)%n;s+='<button data-act="nudgeDir" data-d="'+d+'">'+(Math.abs(d)>1?'<i class="nfar">'+Math.abs(d)+' over</i>':'')+'Nudge to '+nm(j)+' '+v(j)+'<small>Heat +'+h+'</small></button>';}return s+'</span>';}
     return '<span class="nchoice"><button data-act="nudgeDir" data-d="-1">Nudge to '+nm(L)+' '+v(L)+'<small>Heat +'+h+'</small></button><button class="big" data-act="n0">Keep '+nm(i)+' '+v(i)+'</button><button data-act="nudgeDir" data-d="1">Nudge to '+nm(R)+' '+v(R)+'<small>Heat +'+h+'</small></button></span>';}
