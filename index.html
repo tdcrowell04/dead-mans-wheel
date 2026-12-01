@@ -723,7 +723,8 @@ body.calm .spot.landed.flash,body.calm #overlay.show .modal{animation:none}
 body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 #overlay{padding-top:max(16px,calc(env(safe-area-inset-top) + 8px));padding-bottom:max(16px,env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 #splash{padding-top:env(safe-area-inset-top)}
-@media (max-width:899px){#toast{top:calc(14px + env(safe-area-inset-top))}}
+@media (max-width:899px){#toast{top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 40px - env(safe-area-inset-top)))}#toast.show{transform:translate(-50%,0)}}
+#toast:not(.show){visibility:hidden;transition:transform .35s,visibility 0s .35s}#toast.show{visibility:visible}
 .shopbar,body.spinning #wheelSec{top:env(safe-area-inset-top)}
 body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:rgba(12,6,3,.94);z-index:25;pointer-events:none}
 /* class picker header on phones: buttons on one row, title under them */
@@ -1088,7 +1089,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v153';
+const GAME_V='v154';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
