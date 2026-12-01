@@ -1134,7 +1134,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v158';
+const GAME_V='v159';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1216,7 +1216,7 @@ function readSave(k){try{const d=JSON.parse(store.get(k)||'null');if(!d||d.v!==S
 function loadSave(){const a=SAVE_KEYS.map(readSave).filter(Boolean).sort((x,y)=>(y.at||0)-(x.at||0));return a.length?a[0].g:null;}
 function resumeGame(){
   const g=loadSave();if(!g){pickStart();return;}
-  G=g;G.relics=G.relics.map(x=>x==='deadman'?'outlaw':x);if(!G.wheel.some(p=>p.copy)&&G.brands){const sn={};for(let k=G.wheel.length-1;k>=0;k--){const p=G.wheel[k];if(p.void||p.color==='green')continue;if(sn[p.num])p.copy=true;sn[p.num]=1;}}if(G.shop&&G.shop.relics)G.shop.relics.forEach(r=>{if(r.id==='deadman')r.id='outlaw';});G.armed=G.mode==='shop'?G.armed:null;G.fsHold=false;G.log.resumes=(G.log.resumes||0)+1;sentAt='';
+  G=g;G.relics=G.relics.map(x=>x==='deadman'?'outlaw':x);if(!G.wheel.some(p=>p.copy)&&G.brands){const sn={};for(let k=G.wheel.length-1;k>=0;k--){const p=G.wheel[k];if(p.void||p.color==='green')continue;if(sn[p.num])p.copy=true;sn[p.num]=1;}}if(G.shop&&G.shop.relics)G.shop.relics.forEach(r=>{if(r.id==='deadman')r.id='outlaw';});G.armed=G.mode==='shop'?G.armed:null;G.fsHold=false;G.log.resumes=(G.log.resumes||0)+1;sentAt='';if(LINES[G.night-1])say(LINES[G.night-1]);
   $('overlay').className='';
   if(G.mode==='spinning'||G.mode==='nudge'){
     // the ball already landed while you were away: no do-overs
