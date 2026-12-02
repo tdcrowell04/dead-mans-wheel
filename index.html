@@ -856,6 +856,11 @@ body.shopping #lower{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .specl{border-style:dashed!important;border-radius:999px!important;padding:5px 12px!important;font-size:13.5px!important}
 .halfb{position:absolute;bottom:1px;left:3px;font:700 10px/1 system-ui,sans-serif;color:#d9c2ff;font-style:normal;pointer-events:none}
 .chrow{display:flex;gap:10px;justify-content:center;margin-top:8px}.chrow .pickp{min-width:96px;padding:12px 8px}
+</style><style id="v164">.payok.noleave{border-color:#8a7a66!important;color:#cdbfa8!important;opacity:.8}.payok.noleave svg{width:.9em;height:.9em;vertical-align:-1px}</style><style id="v165">
+.brules.weakb{border:1.5px solid #ff5a6e;background:rgba(150,20,40,.22);border-radius:10px;padding:8px 10px;text-align:center}.weakb .brh{font-size:16px;color:#ffd0d6}.weakb .brh b{color:#fff}.weakb .brn{font-size:12.5px;opacity:.9;margin-top:2px}
+.spot.weak{outline:2px solid #ff5a6e;outline-offset:-2px}
+.wkx{position:absolute;top:2px;left:3px;background:#ff5a6e;color:#1a0508;font:700 9.5px/1 system-ui,sans-serif;padding:2px 4px;border-radius:8px;font-style:normal;z-index:3;pointer-events:none}
+.weakov{fill:none;stroke:#ff5a6e;stroke-width:5;stroke-linecap:round;pointer-events:none;opacity:.9}
 </style></head>
 <body>
 <div id="app">
@@ -948,7 +953,7 @@ const RELICS=[
  {id:'bounty',b:'bank',name:'Bounty Poster',base:35,desc:'Each time you pay the tab with spins to spare, gain a random trick.'},
  {id:'ring',b:'cheat',name:'Gaudy Ring',base:30,desc:'All Heat you gain is 25% higher.'},
 {id:'second',b:'feat',feat:'cool',u:true,name:'Second Look',base:90,desc:'Once a night, after the ball lands, re-spin it and choose which landing to keep.'},
-{id:'lastword',b:'feat',feat:'tier5',u:true,name:'The Last Word',base:100,desc:"Night 8: a win can take up to 60% of the House's health instead of 40%. Twice that night, throw out the House's rule and pick a new one from three."},
+{id:'lastword',b:'feat',feat:'tier5',u:true,name:'The Last Word',base:100,desc:"Night 8: a win can take up to 60% of the House's health instead of 40%. Twice that night, move the House's weak spot: pick a new one from three."},
 {id:'tell',b:'feat',feat:'eight_wins',u:true,name:"Silas's Tell",base:90,desc:'Twice a night, read Silas before a spin. He glances at 25% of the wheel, and the ball lands there 70% of the time.'},
 {id:'catbone',b:'feat',feat:'all_start',u:true,name:'Black Cat Bone',base:80,desc:'Once a night, play one spin unseen: no Heat, no House rule, no Eye, and no table max.'},
 {id:'ringer',b:'feat',feat:'full_table',u:true,name:'Dead Ringer',base:80,desc:'Once a night, after a spin, call the ball back. The next spin has a 50% chance to land in the very same pocket.'},
@@ -1158,7 +1163,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v163';
+const GAME_V='v165';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1295,7 +1300,7 @@ const nearVoid=i=>{const n=G.wheel.length;return n>2&&[(i+1)%n,(i+n-1)%n].some(j
 const goldN=()=>G.wheel.filter(p=>p.gold).length;
 const limMult=()=>1+0.25*(G.limUps||0)+0.5*Math.min(3,cnt('pin'))+0.1*cnt('roll')*Math.min(G.streak||0,5);
 const limBase=()=>G.night===8&&G.boss?Math.max(TOLLS[7],G.boss.max*0.25):TOLLS[G.night-1];
-const tableLimit=()=>G.unseen?Math.max(r5(limBase()*limMult()),G.chips+totalBets()):r5(limBase()*limMult());const bossCap=()=>has('lastword')?0.6:0.4;
+const tableLimit=()=>G.unseen?Math.max(r5(limBase()*limMult()),G.chips+totalBets()):r5(limBase()*limMult());const bossCap=()=>has('lastword')?0.6:0.33;
 const tableMin=()=>Math.max(5,G.minBet||0);
 const limW=k=>k==='luck'?0:(k[0]==='n'&&has('backroom')?0.5:1);
 const limUsed=()=>Object.entries(G.bets).reduce((a,x)=>a+x[1]*limW(x[0]),0);
@@ -1338,7 +1343,7 @@ const NRULES={
  color:{n:'Closed color',d:r=>(r&&r.color==='red'?'Red':'Black')+' is closed. No chips on that color box.'},
  norepeat:{n:'No repeats',d:()=>'You cannot make the same bet two spins in a row. The Lucky Draw does not count.'},
  spread:{n:'Spread thin',d:()=>'Every spin needs at least 3 different bets. The Lucky Draw does not count.'},
- first:{n:"The House's cut",d:()=>'Your first winning spin tonight pays nothing. You only get your bets back, and it does not start a streak.'},
+ first:{n:"The House's cut",d:()=>'Your first winning spin tonight pays nothing. You only get your bets back, and it does not start a streak. A spin that only breaks even does not count.'},
  handsoff:{n:'Hands off',d:()=>'No Magnet and no Extra Ball. Nudge still works.'},
  eyes:{n:'Every eye open',d:()=>'The Eye watches twice as many pockets. Watched pockets pay half.'},
  short:{n:'Short night',d:()=>'One spin fewer than usual.'},
@@ -1365,15 +1370,16 @@ const reckOn=k=>G.night===7&&G.reck&&k===G.reck;
 const BRULES={number:{n:'Feed it a number',d:'Your biggest bet must be on a single number.'},dark:{n:'The dark opens',d:'Void pockets are 4 times as likely to be hit this spin.'},eye:{n:'Every eye open',d:'The Eye watches half the wheel this spin. Watched pockets pay half.'},
  spread:{n:'Spread thin',d:'Make at least 4 different bets (Lucky Draw does not count). No single bet can be more than 33% of your total.'},allin:{n:'All or nothing',d:'Put at least half of all your chips on the table, or the full table max if that is less.'},inside:{n:'Inside only',d:'You can only bet on numbers and the dots between them. Colors and the other big boxes are closed.'},
  handsoff:{n:'Hands off',d:'No Magnet, Nudge or Extra Ball this spin.'},double:{n:'Double or nothing',d:'Wins hurt the House twice as much. Losses heal it twice as much, up to 35% of its health.'},stars:{n:'Burning stars',d:'If the ball lands on a starred pocket, every bet loses, Lucky Draw included.'}};
-function bossRuleHTML(){const B=G.boss;if(!B)return '';const e=Object.entries(G.bets).filter(x=>x[0]!=='luck'),tot=e.reduce((a,x)=>a+x[1],0),all=G.chips+totalBets();
-  const st=r=>{if(G.mode!=='bet')return null;
-    if(r==='number'){const sm=Math.max(0,...e.filter(x=>x[0][0]==='n').map(x=>x[1])),ot=Math.max(0,...e.filter(x=>x[0][0]!=='n').map(x=>x[1]));return !e.length?['','Tap one number and make it your biggest bet.']:sm>0&&sm>=ot?['ok','Good. Your biggest bet is on a number.']:['no','Not yet. Your biggest bet is not on a single number.'];}
-    if(r==='spread'){const v=e.map(x=>x[1]),mx=Math.max(0,...v);return v.length>=4&&mx<=tot/3+0.01?['ok','Good. '+v.length+' bets, none over 33%.']:['no','Not yet. '+v.length+' of 4 bets'+(v.length&&mx>tot/3+0.01?', and one bet is over 33% ('+fmt(Math.floor(tot/3))+' is the most)':'')+'.'];}
-    if(r==='allin'){const need=Math.min(Math.ceil(all/2),tableLimit());return totalBets()>=need?['ok','Good. '+fmt(totalBets())+' on the table.']:['no','Not yet. '+fmt(totalBets())+' on the table, you need '+fmt(need)+'.'];}
-    if(r==='inside')return ['','The closed boxes are greyed out.'];
-    return null;};
-  if(G.unseen)return '<div class="brules"><div class="brh">Unseen <i>the House has no rule for this spin</i></div><div class="brn">'+(G.spins>1&&B.next&&B.next.length?'Next spin: <b>'+B.next.map(r=>BRULES[r].n).join('</b> and <b>')+'</b>':'This is your last spin.')+'</div></div>';
-  return '<div class="brules"><div class="brh">The House\'s rule'+(B.rules.length>1?'s':'')+' for this spin <i>a new one every spin, no repeats until all nine have come up</i></div>'+(has('lastword')&&G.mode==='bet'&&!G.unseen?(B.offer?'<div class="lwpick"><b>The Last Word:</b> pick the rule you will play instead.<div class="lwgrid">'+B.offer.map(r=>'<button data-act="lwPick" data-r="'+r+'"><b>'+BRULES[r].n+'</b><small>'+BRULES[r].d+'</small></button>').join('')+'</div></div>':'<div class="lwpick"><button data-act="lwUse"'+(B.lw>0&&B.rules.length?'':' disabled')+'>The Last Word ('+(B.lw||0)+' left)<small>throw out '+(B.rules.length?BRULES[B.rules[0]].n:'the rule')+' and pick from three</small></button></div>'):'')+B.rules.map(r=>{const x=st(r);return '<div class="brl"><b>'+BRULES[r].n+'</b><span>'+BRULES[r].d+'</span>'+(x?'<em class="'+x[0]+'">'+(x[0]==='ok'?'\u2713 ':x[0]==='no'?'\u2717 ':'')+x[1]+'</em>':'')+'</div>';}).join('')+'<div class="brn">'+(G.spins>1&&B.next&&B.next.length?'Next spin: <b>'+B.next.map(r=>BRULES[r].n).join('</b> and <b>')+'</b>':'This is your last spin.')+'</div></div>';}
+function weakName(w){w=w||(G.boss&&G.boss.weak)||[];if(!w.length)return 'none';return w[0][0]==='n'?'numbers '+w.map(k=>betName(k)).join(', '):w.map(k=>betName(k)).join(', ');}
+function weakOpts(n,avoid){const B=G.boss,ph=B.phase,same=(x,y)=>x.join()===y.join(),out=[];let pool;
+  if(ph===1)pool=['red','black','odd','even'].filter(k=>!deadBet(k)).map(k=>[k]);
+  else if(ph===2)pool=['t1','t2','t3','k1','k2','k3'].map(k=>[k]);
+  else{const nums=[...new Set(G.wheel.filter(p=>!p.void&&p.color!=='green').map(p=>p.num))];pool=[];for(let t=0;t<8;t++){const c=nums.slice().sort(()=>Math.random()-0.5).slice(0,5).sort((x,y)=>x-y).map(x=>'n'+x);pool.push(c);}}
+  pool=pool.filter(c=>c.every(k=>G.wheel.some(p=>!p.void&&hitOdds(k,p)>0)));
+  pool=pool.sort(()=>Math.random()-0.5);for(const c of pool){if(out.length>=n)break;if(avoid&&same(c,avoid))continue;if(out.some(o=>same(o,c)))continue;out.push(c);}return out;}
+function weakBonus(hits){const B=G.boss;if(!B||!B.weak)return 0;const sv=G.bets,bb=G.last||{};let t=0;try{B.weak.forEach(k=>{const st=bb[k];if(!st)return;G.bets={[k]:st};const r=payout(hits),g=r.back-r.staked;if(g>0)t+=g;});}catch(e){}finally{G.bets=sv;}return t;}
+function bossRuleHTML(){const B=G.boss;if(!B)return '';if(!B.weak)bossRules();
+  return '<div class="brules weakb"><div class="brh">\u2620 Weak spot: <b>'+weakName()+'</b></div><div class="brn">Wins on it deal <b>double damage</b>. It moves when the House changes phase.</div>'+(has('lastword')&&G.mode==='bet'?(B.offer?'<div class="lwpick"><b>The Last Word:</b> pick the new weak spot.<div class="lwgrid">'+B.offer.map((w,i)=>'<button data-act="lwPick" data-i="'+i+'"><b>'+weakName(w)+'</b></button>').join('')+'</div></div>':'<div class="lwpick"><button data-act="lwUse"'+(B.lw>0?'':' disabled')+'>The Last Word ('+(B.lw||0)+' left)<small>move the weak spot: pick from three</small></button></div>'):'')+'</div>';}
 const watchTxt=()=>{const w=watchNames();return w.length>6?w.slice(0,5).join(', ')+' and '+(w.length-5)+' more':w.join(', ');};
 const bossRule=r=>!!(G.night===8&&G.boss&&G.boss.rules.includes(r));
 const BRESTRICT=['number','spread','allin','inside'];
@@ -1382,8 +1388,8 @@ function bossDraw(want,have,avoid){const B=G.boss,ok=r=>!(avoid||[]).includes(r)
     const i=B.deck.findIndex(r=>ok(r)&&!out.includes(r)&&!(BRESTRICT.includes(r)&&out.some(x=>BRESTRICT.includes(x))));
     if(i<0){B.deck=[];continue;}out.push(B.deck.splice(i,1)[0]);}
   return out;}
-function bossRules(){const B=G.boss;if(!B)return;const want=B.phase>=3?2:1;B.offer=null;delete B.rulesSave;B.rules=bossDraw(want,(B.next||[]).slice(0,want));B.next=bossDraw(want,[],B.rules);}
-function bossCheck(net){const B=G.boss;if(!B)return null;let dn=bossRule('double')?net*2:net;if(dn>0){const dc=has('lastword')?0.6:0.4;B.armored=dn>B.max*dc;dn=Math.min(dn,r5(B.max*dc));}else{B.armored=false;const hc=r5(B.max*(bossRule('double')?0.35:0.3));B.healCapped=-dn>hc;dn=-Math.min(-dn,hc);}B.hp=Math.min(B.max,Math.max(0,B.hp-dn));
+function bossRules(){const B=G.boss;if(!B)return;B.rules=[];B.next=[];delete B.rulesSave;if(B.weakPhase!==B.phase||!B.weak){B.weakPhase=B.phase;B.offer=null;B.weak=weakOpts(1,B.weak)[0]||[];}}
+function bossCheck(net){const B=G.boss;if(!B)return null;let dn=bossRule('double')?net*2:net;if(dn>0){const dc=bossCap();B.armored=dn>B.max*dc;dn=Math.min(dn,r5(B.max*dc));}else{B.armored=false;const hc=r5(B.max*(bossRule('double')?0.35:0.3));B.healCapped=-dn>hc;dn=-Math.min(-dn,hc);}B.hp=Math.min(B.max,Math.max(0,B.hp-dn));
   if(B.hp<=0)return 'dead';let up=null;
   if(B.phase===1&&B.hp<=B.max*2/3){B.phase=2;G.spins+=2;up=2;}
   if(B.phase===2&&B.hp<=B.max/3){B.phase=3;G.spins+=2;up=3;}
@@ -1415,7 +1421,7 @@ function tradeHTML(){const T=G.tr||(G.tr={sel:[],act:null});T.sel=T.sel.filter(i
     else top='<div class="trbox">Offered: <b>'+R0.map(r=>r.name).join('</b> and <b>')+'</b>. Choose a deal at the bottom of the screen.</div>';}
   const ord=G.relics.map((id,i)=>i).sort((a,b)=>RELICS.find(x=>x.id===G.relics[a]).r-RELICS.find(x=>x.id===G.relics[b]).r);let lastR=0;
   return top+(G.relics.length?ord.map(i=>{const id=G.relics[i];const r=RELICS.find(x=>x.id===id),on=sel.includes(i),hd=r.r!==lastR?(lastR=r.r,'<div class="trgrp">'+RARN[r.r]+'</div>'):'';return hd+'<button class="card q'+r.r+(r.cosmic?' cosmic':'')+(on?' on':'')+'" data-act="trSel" data-i="'+i+'"'+(left<=0?' disabled':'')+'><b>'+r.name+'</b>'+bTag(r)+bdesc(r)+'<span class="p">'+(on?'<b class="buy">Offered</b>':'Sells for '+fmt(sellVal(id)))+'</span></button>';}).join(''):'<div class="hint">You carry no relics to trade.</div>');}
-const toolPrice=k=>{const b=k==='brand'?r5(price(TOOLS.brand.base)*Math.pow(1.5,G.brands||0)):price(TOOLS[k].base);return has('hardware')&&TOOLS[k].target?r5(b/2):b;};
+const toolPrice=k=>{const b=k==='brand'?r5(price(TOOLS.brand.base)*Math.pow(1.5,G.brands||0)):TOOLS[k].target?r5(price(TOOLS[k].base)*Math.pow(1.25,(G.toolUses||{})[k]||0)):price(TOOLS[k].base);return has('hardware')&&TOOLS[k].target?r5(b/2):b;};
 const dread=()=>(G.night-1)/7;
 
 function newGame(){
@@ -1876,7 +1882,7 @@ function startNight(){
   const stakesUp=G.minBet>(G.prevMin||5)?'<b>Stakes rise:</b> the table minimum is now '+fmt(G.minBet)+'. Your chips are bigger to match.':'';G.prevMin=G.minBet||5;
   moveEye(null);moveLucky();specRoll();
   G.mode='bet';G.res='';G.tip=extra.trim();say(LINES[G.night-1]);applyDread();render();
-  dealerSay([G.night===1?'Min and max are posted on the felt. Win small and I don\'t care how often. Win big, or cheat, and I start watchin\'.':''],'Place your bets',null,[stakesUp,G.night===8?'':extra.trim(),nrList().map(r=>'<b>House rule tonight: '+NRULES[r.id].n+'.</b> '+nrDesc(r)).join('<br>'),G.night===eyeNight()?'<b>The Eye has opened.</b> Before every spin it watches a few pockets, marked in violet on the wheel and the table. A ball that lands on one pays only half.':'',G.night===8?'<div class="facts"><div class="rs"><b>'+fmt(G.boss.max)+'</b><span>House health</span></div><div class="rs"><b>'+G.spins+'</b><span>Spins</span></div><div class="rs"><b>'+fmt(r5(G.boss.max*bossCap()))+'</b><span>Max hit a spin</span></div></div>':'<div class="facts"><div class="rs"><b>'+fmt(toll())+'</b><span>Chips due</span></div><div class="rs"><b>'+G.spins+'</b><span>Spins</span></div><div class="rs"><b>'+fmt(tableLimit())+'</b><span>Table max</span></div>'+(G.minBet?'<div class="rs"><b>'+fmt(G.minBet)+'</b><span>Table min</span></div>':'')+'</div>'+(G.night>=7?'No leaving early.':''),G.night===8?'<b>Break the House before your spins run out.</b> Win to hurt it. Lose and it heals.':''],1);
+  dealerSay([G.night===1?'Min and max are posted on the felt. Win small and I don\'t care how often. Win big, or cheat, and I start watchin\'.':''],'Place your bets',null,[stakesUp,G.night===8?'':extra.trim(),nrList().map(r=>'<b>House rule tonight: '+NRULES[r.id].n+'.</b> '+nrDesc(r)).join('<br>'),G.night===eyeNight()?'<b>The Eye has opened.</b> Before every spin it watches a few pockets, marked in violet on the wheel and the table. A ball that lands on one pays only half.':'',G.night===8?'<div class="facts"><div class="rs"><b>'+fmt(G.boss.max)+'</b><span>House health</span></div><div class="rs"><b>'+G.spins+'</b><span>Spins</span></div><div class="rs"><b>'+fmt(r5(G.boss.max*bossCap()))+'</b><span>Max hit a spin</span></div></div>':'<div class="facts"><div class="rs"><b>'+fmt(toll())+'</b><span>Chips due</span></div><div class="rs"><b>'+G.spins+'</b><span>Spins</span></div><div class="rs"><b>'+fmt(tableLimit())+'</b><span>Table max</span></div>'+(G.minBet?'<div class="rs"><b>'+fmt(G.minBet)+'</b><span>Table min</span></div>':'')+'</div>'+(G.night>=7?'No leaving early.':''),G.night===8?'<b>Break the House before your spins run out.</b> Win to hurt it. Lose and it heals. Wins on its <b>weak spot</b> deal double damage.':''],1);
   if(G.night===3)NEXT_DLG=()=>dealerSay([],'Understood','Zero curse',['From tonight, the zeros bite.','Land on a zero and the House lays a curse on you. It will be one of these:','<ul class="clist">'+CURSE_LIST.map(c=>'<li>'+c+'</li>').join('')+'</ul>','This list is always in Rules, under Zeros.',has('preacher')?"<b>Your Preacher's Coin grows warm.</b> It shields you from every zero curse.":'']);
   if(G.night===7&&(G.reck||G.tabFloor>tabFor(7)))NEXT_DLG=()=>dealerSay(['"Let\'s see what you\'ve been up to."'],'Understood','The Reckoning',['Silas opens his ledger and reads your whole run back to you.',G.reck?'You have put the most chips on <b>'+betName(G.reck)+'</b>. Tonight that bet is closed: it pays nothing.':'',G.tabFloor>tabFor(7)?'Tonight\'s tab is 40% of your chips: <b>'+fmt(toll())+'</b>.':'']);
   G.nightStart=G.chips;logRun(null,true);
@@ -1936,7 +1942,7 @@ function rebet(){
   if(sk.length)nope(Object.keys(G.bets).length?'Rebet skipped '+sk.map(betName).join(', ')+'. '+deadWhy(sk[0]):deadWhy(sk[0])+' Rebet had nothing else to place.');
   render();
 }
-function unseenArm(sim){if(G.mode!=='bet'||!has('catbone'))return;if(G.boss&&G.boss.offer){nope('The Last Word: pick one of the three rules first.');render();return;}
+function unseenArm(sim){if(G.mode!=='bet'||!has('catbone'))return;if(G.boss&&G.boss.offer){nope('The Last Word: pick the new weak spot first.');render();return;}
   if(G.unseen){G.unseen=false;G.unseenUsed=false;G.watch=G.watchSave||[];G.watchSave=null;if(G.nrSave){G.nr=G.nrSave;G.nrSave=null;}if(G.boss&&G.boss.rulesSave){G.boss.rules=G.boss.rulesSave;delete G.boss.rulesSave;}const tb=totalBets();if(tb>0){G.chips+=tb;G.bets={};}tip('Black Cat Bone is back in your pocket.'+(tb>0?' Your bets are back in your hand.':''));render();return;}
   if(G.unseenUsed){nope('Black Cat Bone works once a night.');render();return;}
   G.unseen=true;G.unseenUsed=true;G.watchSave=G.watch||[];G.watch=[];G.nrSave=G.nr;G.nr=[];if(G.boss){G.boss.rulesSave=G.boss.rules;G.boss.rules=[];}
@@ -1988,7 +1994,7 @@ function skFinish(timeout){
 }
 function spin(){
   if(G.mode!=='bet')return;if(G.fine)fineSettle(null);
-  if(G.boss&&G.boss.offer){nope('The Last Word: pick one of the three rules first.');render();return;}
+  if(G.boss&&G.boss.offer){nope('The Last Word: pick the new weak spot first.');render();return;}
   if(typeof SIM_SKILL==='function'){if(has('catbone')&&!G.unseenUsed&&!G.unseen)unseenArm(true);if(has('ringer')&&!G.ringerUsed&&G.ringer==null&&G.balls&&G.balls.length&&(G.streak||0)>0)ringerArm();}
   if(totalBets()<=0){say('Silas taps the felt. "Chips on the table first, stranger."');nope('Put chips on a bet first.');render();return;}
   if(G.minBet&&totalBets()<G.minBet&&G.chips>0){nope('Table minimum tonight: '+fmt(G.minBet)+' a spin. You have '+fmt(totalBets())+' down.'+(G.chips+totalBets()<G.minBet?' Put everything you have on the table.':''));sfx.bad();render();return;}
@@ -2164,8 +2170,8 @@ function resolve(){
     if(!title)title='Zero curse';dlg.push('The ball landed on <b>'+zl+'</b>.');cz.forEach(c=>dlg.push('<b class="cursel">Curse:</b> '+c.text));}
   if(shielded){notes.push("Preacher's Coin shielded you from the zero curse.");if(!title)title='Zero curse';dlg.push('The ball landed on <b>'+zl+'</b>.',"Your Preacher's Coin burns hot in your pocket. The curse slides off you.");}
   if(has('hunger')&&G.spins>0&&G.chips>0){const ht=hungerEat();if(ht){notes.push(ht.trim());G.balls=[];G.hits=[];changed=true;if(G.magnet>=G.wheel.length)G.magnet=-1;}}
-  let bst=null;if(G.boss){bst=bossCheck(net);if(G.boss&&G.log&&G.log.spins.length)G.log.spins[G.log.spins.length-1].hp=G.boss.hp;if(bst!=='dead'){if(G.boss.armored)notes.push('The House\'s hide held: it can only lose '+fmt(r5(G.boss.max*(has('lastword')?0.6:0.4)))+' in one spin.');if(G.boss&&G.boss.healCapped)notes.push('The House can only heal '+fmt(r5(G.boss.max*(bossRule('double')?0.35:0.3)))+' in one spin.');if(G.boss.phase===3&&bst!==3&&G.spins>0){const g=Math.min(G.boss.max-G.boss.hp,r5(G.boss.max*0.05));if(g>0){G.boss.hp+=g;notes.push('The House regrows '+fmt(g)+'.');}}bossRules();notes.push('The House: '+fmt(G.boss.hp)+' health left.');
-      if(bst){title=bst===2?'The House wakes':'The House is desperate';dlg.push(bst===2?'The House is down to 66%. The walls lean in.':'The House is down to 33%. It stops pretending to be a saloon.',bst===2?'From now on, Heat never cools and Silas takes no drinks.':'From now on it plays two rules every spin, and it heals 5% of its health after every spin.','You get 2 more spins.');}}}
+  let bst=null;if(G.boss){{const wb=weakBonus(hits);if(wb>0)notes.push('Weak spot hit: +'+fmt(wb)+' damage.');bst=bossCheck(net+wb);}if(G.boss&&G.log&&G.log.spins.length)G.log.spins[G.log.spins.length-1].hp=G.boss.hp;if(bst!=='dead'){if(G.boss.armored)notes.push('The House\'s hide held: it can only lose '+fmt(r5(G.boss.max*(has('lastword')?0.6:0.4)))+' in one spin.');if(G.boss&&G.boss.healCapped)notes.push('The House can only heal '+fmt(r5(G.boss.max*(bossRule('double')?0.35:0.3)))+' in one spin.');if(G.boss.phase===3&&bst!==3&&G.spins>0){const g=Math.min(G.boss.max-G.boss.hp,r5(G.boss.max*0.05));if(g>0){G.boss.hp+=g;notes.push('The House regrows '+fmt(g)+'.');}}bossRules();notes.push('The House: '+fmt(G.boss.hp)+' health left.');
+      if(bst){title=bst===2?'The House wakes':'The House is desperate';dlg.push(bst===2?'The House is down to 66%. The walls lean in.':'The House is down to 33%. It stops pretending to be a saloon.',bst===2?'From now on, Heat never cools and Silas takes no drinks.':'From now on it heals 5% of its health after every spin.','You get 2 more spins.');dlg.push('Its weak spot moves: <b>'+weakName()+'</b>.');}}}
   moveEye(net>0&&!changed?landed:null);moveLucky();
   const head=(prize?'Lucky Draw hit: you won '+prize.name+'. ':'')+(caught?(caught.took>0?'Won '+fmt(caught.took)+', but Silas caught you. Winnings gone.':'Silas caught you.'):net>0?'Won '+fmt(net)+'.':net===0?'Even.':'Lost '+fmt(-net)+'.');
   where=where.charAt(0).toUpperCase()+where.slice(1);
@@ -2221,7 +2227,7 @@ function buyRelic(i){const it=G.shop.relics[i];if(it.sold)return;if(G.chips<it.p
 function buyTool(i){
   const it=G.shop.tools[i];if(it.sold)return;if(!(it.left>0)&&G.chips<it.price){nope('Not enough chips: '+fmt(it.price)+' needed, you have '+fmt(G.chips)+'.');render();return;}
   const T=TOOLS[it.type];if(!(it.left>0)&&!(T.target&&it.price===0&&freeFor(it))&&!canBuy(T.target?'t':'s')){nope('You can buy '+buyMax(T.target?'t':'s')+' '+(T.target?'wheel tools':'tricks')+' a night. Come back tomorrow.');render();return;}
-  if(T.target){G.armed=G.armed===i?null:i;if(G.armed!==null){tip(T.name+': tap a pocket on the wheel.');}render();if(G.armed!==null)showWheel();return;}
+  if(T.target){if(G.armed===i&&Date.now()-(G.armT||0)<900)return;G.armT=Date.now();G.armed=G.armed===i?null:i;if(G.armed!==null){tip(T.name+': tap a pocket on the wheel.');}render();if(G.armed!==null)showWheel();return;}
   G.chips-=it.price;it.sold=true;G.bought.s++;G.charges[it.type==='sball'?'ball':it.type==='smag'?'magnet':'nudge']++;G.log.buys.push({n:G.night,supply:it.type,price:it.price});sfx.buy();render();
 }
 const buyMax=k=>k==='t'&&has('hardware')?3:2;
@@ -2250,6 +2256,7 @@ function pocketClick(i){
     if(G.wheel.length>24&&!PICK_OK&&typeof SIM_SKILL!=='function'){showPick(i);return;}
     if(it.type==='chisel'&&G.chiselDir==null&&typeof SIM_SKILL!=='function'){const q=G.wheel[i];if(q.void||q.color==='green'){nope('The Chisel only works on numbered pockets.');render();return;}chiselAsk(i);return;}
     const first=!(it.left>0),free=first&&it.price===0&&freeFor(it);if(first&&!free&&G.chips<it.price){nope('Not enough chips for another '+TOOLS[it.type].name+': '+fmt(it.price)+' needed, you have '+fmt(G.chips)+'.');render();return;}if(first&&!free&&!canBuy('t')){nope('You can buy '+buyMax('t')+' wheel tools a night, and you have. Come back tomorrow.');render();return;}
+    const capK=['red','black','odd','even','low','high'],capS=()=>capK.map(k=>G.wheel.filter(q=>!q.void&&hitOdds(k,q)>0).length/G.wheel.length),cap0=capS(),capSnap=JSON.stringify([G.wheel,G.chips,G.brands||0,G.mods||0,G.earn||null]);
     const p=G.wheel[i],n=G.wheel.length,T=TOOLS[it.type],multi=it.type==='pry'||it.type==='brand'||it.type==='paint';let ok=true,xt='';const was=plab(p);
     switch(it.type){
       case'pry':if(n<=3){ok=false;xt='The wheel needs at least 3 pockets.';}else{G.wheel.splice(i,1);if(has('scrap')){const g=r5(TOLLS[G.night-1]*0.15)*cnt('scrap');G.chips+=g;G.earn=G.earn||{};G.earn.scrap=(G.earn.scrap||0)+g;xt='Scrap Dealer: +'+fmt(g)+' chips.';}}break;
@@ -2259,12 +2266,13 @@ function pocketClick(i){
       case'gild':if(p.gold&&!(p.goldHits>0)){ok=false;xt='That pocket is already gold.';}else{p.gold=true;p.goldHits=0;goldCheck();}break;
       case'door':if(p.void){ok=false;xt='That pocket is already a Void.';}else{p.void=true;p.color='void';p.num=-1;}break;
     }
+    if(ok){const c1=capS(),bad=capK.findIndex((k,j)=>c1[j]>0.65&&c1[j]>cap0[j]+1e-9);if(bad>=0){const z=JSON.parse(capSnap);G.wheel=z[0];G.chips=z[1];G.brands=z[2];G.mods=z[3];if(z[4])G.earn=z[4];ok=false;xt='Silas stops your hand. No bet can cover more than 65% of the wheel, and that would put '+betName(capK[bad])+' at '+Math.round(c1[bad]*100)+'%.';}}
     if(!ok){nope(xt||'That will not work on this pocket.');render();return;}
-    if(first){if(free){if((it.type==='paint'||it.type==='chisel')&&G.freePaint>0)G.freePaint--;else G.freeLeft--;}else{G.chips-=it.price;G.bought.t++;}it.left=multi?span():1;}
+    if(first){if(free){if((it.type==='paint'||it.type==='chisel')&&G.freePaint>0)G.freePaint--;else G.freeLeft--;}else{G.chips-=it.price;G.bought.t++;}it.left=multi?span():1;G.toolUses=G.toolUses||{};G.toolUses[it.type]=(G.toolUses[it.type]||0)+1;}
     it.left--;G.mods=(G.mods||0)+1;G.balls=[];G.hits=[];G.log.buys.push({n:G.night,tool:it.type,on:was,price:first?it.price:0});
     if(it.left<=0){it.sold=true;G.armed=null;tip('Done. The wheel remembers.');if(window.innerHeight>window.innerWidth)setTimeout(()=>{try{$('lower').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},500);}
     else tip(T.name+': done. Heavy Hands lets you use it on '+it.left+' more pocket'+(it.left===1?'':'s')+'. Tap the next one.');
-    if(xt)G.tip=(G.tip?G.tip+' ':'')+xt;G.shop.tools.forEach(t=>{if(t.type==='brand'&&!t.sold&&!(t.left>0))t.full=t.price=toolPrice('brand');});freeSync();sfx.buy();render();return;
+    if(xt)G.tip=(G.tip?G.tip+' ':'')+xt;G.shop.tools.forEach(t=>{if(TOOLS[t.type].target&&!t.sold&&!(t.left>0))t.full=t.price=toolPrice(t.type);});freeSync();sfx.buy();render();return;
   }
   if((G.mode==='bet'||G.mode==='shop')&&G.armed===null&&G.wheel[i]){tip(pinfo(G.wheel[i],i));render();}
 }
@@ -2357,7 +2365,7 @@ const SHEETS={
    sec('Good to know',['Each use is gone for good. Buy more in the back room.','At 75 Heat your tricks are locked.','Mother Lode makes the Magnet stronger. Long Reach makes the Nudge reach further.'])},
  lucky:{t:'Lucky Draw',d:'Bet chips to win an item instead of chips',f:()=>{const st=luckSteps();return sec('How it works',['Put chips on the Lucky Draw box. If the ball lands on a starred pocket, you win a trick or a relic instead of chips.','Those chips are spent, win or lose.','The stars move every spin. On later nights an Eye watches some pockets (marked in violet), and a star it watches gives nothing.','The rare prize has a 1 in 10 chance to be Legendary instead.','The Lucky Draw takes no more than the rare relic price.'].concat(G.cls==='lucky'?['As the Lucky Devil, a starred pocket always wins you a trick with no bet. Your bets only matter for the relic prizes.']:[]))+
    sec('Tonight',['<b>'+fmt(st[0])+'</b> per '+TIERN[1].slice(2)+'.','<b>'+fmt(st[1])+'</b> per '+TIERN[2].slice(2)+'.','<b>'+fmt(st[2])+'</b> per '+TIERN[3].slice(2)+'.','Starred now: '+(luckyNames().join(', ')||'none')+' ('+pct(G.lucky.length/Math.max(1,G.wheel.length))+' to hit).']);}},
- house:{t:'House rules',d:'The rules Silas plays against you',f:()=>(G.mode!=='shop'?nrList().map(r=>'<div class="now">Tonight: <b>'+NRULES[r.id].n+'.</b> '+nrDesc(r)+'</div>').join(''):'')+nrNextList().map(r=>'<div class="now">Tomorrow: <b>'+NRULES[r.id].n+'.</b> '+nrDesc(r)+'</div>').join('')+sec('How it works',['From night '+nrFirstNight()+' to night 7, Silas plays a house rule for the whole night.'+(tierOn(4)?' On nights 6 and 7 he plays two.':''),'The back room shows tomorrow\'s rule, so you can shop and plan for it.','No rule comes up twice in a run until all ten have been played.','On night 8 the House plays a new rule every spin.'])+((G.tier||1)>1?sec('Tier '+G.tier,TIERS.slice(2,G.tier+1)):'')+sec('The ten rules',Object.keys(NRULES).map(id=>'<b>'+NRULES[id].n+':</b> '+(id==='color'?'Red or black is closed. No chips on that color box.':id==='housenum'?'One number belongs to the House. If the ball lands on it, every bet loses.':NRULES[id].d(null))))},
+ house:{t:'House rules',d:'The rules Silas plays against you',f:()=>(G.mode!=='shop'?nrList().map(r=>'<div class="now">Tonight: <b>'+NRULES[r.id].n+'.</b> '+nrDesc(r)+'</div>').join(''):'')+nrNextList().map(r=>'<div class="now">Tomorrow: <b>'+NRULES[r.id].n+'.</b> '+nrDesc(r)+'</div>').join('')+sec('How it works',['From night '+nrFirstNight()+' to night 7, Silas plays a house rule for the whole night.'+(tierOn(4)?' On nights 6 and 7 he plays two.':''),'The back room shows tomorrow\'s rule, so you can shop and plan for it.','No rule comes up twice in a run until all ten have been played.','On night 8 the House has no rules. It has a weak spot: wins on it deal double damage.'])+((G.tier||1)>1?sec('Tier '+G.tier,TIERS.slice(2,G.tier+1)):'')+sec('The ten rules',Object.keys(NRULES).map(id=>'<b>'+NRULES[id].n+':</b> '+(id==='color'?'Red or black is closed. No chips on that color box.':id==='housenum'?'One number belongs to the House. If the ball lands on it, every bet loses.':NRULES[id].d(null))))},
  zeros:{t:'Zeros and Void pockets',d:'What zeros and Void pockets do',f:()=>sec('Zeros',['A zero loses every bet except a straight bet on it'+(has('preacher')?', but your Preacher\'s Coin makes it pay every bet '+cnt('preacher')+' to 1':'')+'.',G.night>=3?'Landing on one also lays a curse on you.':'From night 3, landing on one also lays a curse on you.'])+
    sec('The curses',['Lose 10% of your chips','A Void pocket opens','Lose one trick','Tonight\'s tab goes up 15%','A gold pocket loses its gold','Another zero grows on the wheel','Your next win is halved','Lose a spin'])+
    (G.night>=4?sec('Dark pockets',[has('felt')?'With The Thing in the Felt, a ball in one gives every bet back.':'A ball that lands in one swallows every bet on the table.',has('unwritten')?'The Unwritten Square lets you bet on them, 2 to 1.':'']):'')},
@@ -2366,7 +2374,7 @@ const SHEETS={
  shop:{t:'The back room',d:'Buying relics, tools and tricks',f:()=>sec('Each night',['After you pay the tab, spend what is left.','Buy up to 2 relics, 2 wheel tools and 2 tricks.','<b>Raise the Stakes</b> (Tricks tab) lifts your table max for the rest of the run. One a night.','Restock for new offers, up to 2 times. The price doubles each time.'])+
    sec('Rarity',(()=>{const o=rarOdds(Math.max(1,G.night));return ['Every relic is <span class="rr1">Common</span>, <span class="rr2">Rare</span> or <span class="rr3">Legendary</span>. Rarer relics cost more.','Each shelf slot tonight: Common '+o[0]+'%, Rare '+o[1]+'%, Legendary '+o[2]+'%. The odds get better on later nights.','Relics from your own path and relics that work with what you carry show up twice as often.'];})())+
    sec('The peddler',['A peddler sits in the back room and takes relics you do not want. He is no friend of the House. Two trades a night.','<b>Sell:</b> 1 relic for chips.','<b>Swap:</b> 1 relic for a random relic of the same rarity, from the path you pick.','<b>Trade up:</b> 2 relics of the same rarity for 1 relic of the next rarity, from the path you pick.'])+
-   sec('Prices',['Most relics stack, but each copy you own raises the price of the next.','Each Branding Iron makes the next cost 1.5 times as much.','Prices grow with the tab.'])}
+   sec('Prices',['Most relics stack, but each copy you own raises the price of the next.','Every wheel tool costs 25% more each time you use it. The Branding Iron costs 50% more.','No bet can cover more than 65% of the wheel. Silas stops any tool that would push one past that.','Prices grow with the tab.'])}
 };
 function showSheet(k,back){
   const S=SHEETS[k];if(!S)return;const o=$('overlay');
@@ -2475,6 +2483,7 @@ function renderWheel(){
     s+='<g class="magic up magi" data-x="'+f(M[0])+'" data-y="'+f(M[1])+'" transform="rotate('+(-G.wAngle).toFixed(1)+' '+f(M[0])+' '+f(M[1])+')"><circle cx="'+f(M[0])+'" cy="'+f(M[1])+'" r="12" fill="rgba(10,6,3,.7)"/>'+icoG('magnet',M[0],M[1],16)+'</g>';
   }
   {const f=v=>v.toFixed(1);G.wheel.forEach((p,i)=>{if(!p.cat)return;const a0=i*seg,a1=a0+seg,A=polar(172,a0),B=polar(172,a1),C=polar(92,a1),D=polar(92,a0);s+='<path class="catov" d="M'+f(A[0])+' '+f(A[1])+'A172 172 0 '+large+' 1 '+f(B[0])+' '+f(B[1])+'L'+f(C[0])+' '+f(C[1])+'A92 92 0 '+large+' 0 '+f(D[0])+' '+f(D[1])+'Z"/>';});
+   if(G.boss&&G.boss.weak&&G.mode==='bet'){G.wheel.forEach((p,i)=>{if(!p.void&&G.boss.weak.some(k=>hitOdds(k,p)>0)){const A=polar(180,i*seg+seg*0.2),B=polar(180,(i+1)*seg-seg*0.2);s+='<path class="weakov" d="M'+f(A[0])+' '+f(A[1])+'A180 180 0 0 1 '+f(B[0])+' '+f(B[1])+'"/>';}});}
    if(G.spec&&G.mode==='bet'){G.wheel.forEach((p,i)=>{if(!p.void&&hitOdds(G.spec,p)>0){const A=polar(188,i*seg+seg*0.15),B=polar(188,(i+1)*seg-seg*0.15);s+='<path class="specov" d="M'+f(A[0])+' '+f(A[1])+'A188 188 0 0 1 '+f(B[0])+' '+f(B[1])+'"/>';}});}
    if(has('tell')&&(G.mode==='bet'||G.mode==='spinning')){tellRoll();const Q=tellQ();if(Q){const q=Q.size,a0=G.tell*seg,a1=a0+q*seg,A=polar(183,a0),B=polar(183,a1),lg=q*seg>180?1:0;s+='<path class="tellov" d="M'+f(A[0])+' '+f(A[1])+'A183 183 0 '+lg+' 1 '+f(B[0])+' '+f(B[1])+'"/>';}}}
   s+='</g><circle r="172" fill="url(#dwPk)" style="pointer-events:none"/><circle r="90" class="hub"/><g id="wsp" transform="rotate('+G.wAngle.toFixed(2)+')">'+[0,90,180,270].map(a=>'<path class="dws" transform="rotate('+a+')" d="M0 -66V-86"/>').join('')+'</g><circle r="62" class="hub2"/>';
@@ -2502,7 +2511,7 @@ function boardHTML(){
   const V=isVert(),N=G.N,W=N/3+1,f=v=>v.toFixed(3)+'%';
   const rect=(x,y,w,h)=>V?'left:'+f((3-y-h)/3*100)+';top:'+f(x/W*100)+';width:'+f(h/3*100)+';height:'+f(w/W*100):'left:'+f(x/W*100)+';top:'+f(y/3*100)+';width:'+f(w/W*100)+';height:'+f(h/3*100);
   const wn=new Set(G.watch.map(i=>G.wheel[i]).filter(q=>q&&!q.void).map(q=>q.num)),ln=new Set(G.lucky.map(i=>G.wheel[i]).filter(q=>q&&!q.void).map(q=>q.num));
-  const lnd=new Set(G.mode!=='spinning'?G.hits.map(i=>G.wheel[i]).filter(q=>q&&!q.void).map(q=>q.num):[]),fl=Date.now()-(G.flashT||0)<1400,mkn=markNum(),cell=(k,label,cls,st8)=>{const st=G.bets[k],ld=lnd.has(+k.slice(1)),w=wn.has(+k.slice(1)),lk=ln.has(+k.slice(1)),mk=mkn!=null&&+k.slice(1)===mkn,hn=nrNum()!=null&&+k.slice(1)===nrNum();return '<button class="spot '+cls+(st?' bet':'')+(deadBet(k)?' dead':'')+(G.spec===k?' special':'')+(w?' watched':'')+(lk?' lucky':'')+(mk?' marked':'')+(hn?' housenum':'')+(ld?' landed'+(fl?' flash'+(G.flashWin?'':' lost'):''):'')+'" data-bet="'+k+'" style="'+st8+'"'+(G.mode!=='bet'?' disabled':'')+'>'+(G.spec===k?'<i class="spx">\u00D72</i>':'')+(w?'<i class="halfb">\u00BD</i>':'')+'<span class="l">'+(deadBet(k)?ico('lock'):'')+(hn?'<i class="hnx">\u2716</i>':'')+(mk?'<i class="msk">'+ico('skull')+'</i>':'')+(lk?'<i class="ls">★</i>':'')+(w?ico('eye')+' ':'')+label+(mk?'<i class="mx">x'+(1+cnt('marked'))+'</i>':'')+'</span>'+(st?'<span class="stake">'+abbr(st)+'</span>':'')+spotOutcome(k,st)+'</button>';};
+  const lnd=new Set(G.mode!=='spinning'?G.hits.map(i=>G.wheel[i]).filter(q=>q&&!q.void).map(q=>q.num):[]),fl=Date.now()-(G.flashT||0)<1400,mkn=markNum(),cell=(k,label,cls,st8)=>{const st=G.bets[k],ld=lnd.has(+k.slice(1)),w=wn.has(+k.slice(1)),lk=ln.has(+k.slice(1)),mk=mkn!=null&&+k.slice(1)===mkn,hn=nrNum()!=null&&+k.slice(1)===nrNum();return '<button class="spot '+cls+(st?' bet':'')+(deadBet(k)?' dead':'')+(G.spec===k?' special':'')+(G.boss&&G.boss.weak&&G.boss.weak.includes(k)?' weak':'')+(w?' watched':'')+(lk?' lucky':'')+(mk?' marked':'')+(hn?' housenum':'')+(ld?' landed'+(fl?' flash'+(G.flashWin?'':' lost'):''):'')+'" data-bet="'+k+'" style="'+st8+'"'+(G.mode!=='bet'?' disabled':'')+'>'+(G.spec===k?'<i class="spx">\u00D72</i>':'')+(w?'<i class="halfb">\u00BD</i>':'')+'<span class="l">'+(deadBet(k)?ico('lock'):'')+(hn?'<i class="hnx">\u2716</i>':'')+(mk?'<i class="msk">'+ico('skull')+'</i>':'')+(lk?'<i class="ls">★</i>':'')+(w?ico('eye')+' ':'')+label+(mk?'<i class="mx">x'+(1+cnt('marked'))+'</i>':'')+'</span>'+(st?'<span class="stake">'+abbr(st)+'</span>':'')+spotOutcome(k,st)+'</button>';};
   const hot=(k,x,y)=>{const st=G.bets[k];return '<button class="hot'+(k[0]==='c'?' cn':'')+(st?' has':'')+'" data-bet="'+k+'" style="left:'+f(V?(3-y)/3*100:x/W*100)+';top:'+f(V?x/W*100:y/3*100)+'"'+(deadBet(k)||G.mode!=='bet'?' disabled':'')+'>'+(st?abbr(st):'')+'</button>';};
   let h='<div class="board'+(V?' vert':'')+(totalBets()>0?' live':'')+(G.mode==='bet'&&G.armed==='magnet'?' magarm':'')+'"'+(V?' style="height:'+W*44+'px"':'')+'>';
   const zs=G.zeros.slice().sort((a,b)=>b-a),zh=3/zs.length;
@@ -2514,9 +2523,9 @@ function boardHTML(){
   return h+'</div>';
 }
 function spot(k,label,cls,style){
-  const st=G.bets[k],ins=bossRule('inside')&&!numsOf(k)&&k!=='luck',dead=deadBet(k)||ins,sx=specX(k);
+  const st=G.bets[k],ins=bossRule('inside')&&!numsOf(k)&&k!=='luck',dead=deadBet(k)||ins,sx=specX(k),wk=!!(G.boss&&G.boss.weak&&G.boss.weak.includes(k));
   const e=Math.round(chance(k)*(baseOdds(k)*mult({gold:false})*sx+1)*100)-100;
-  return '<button class="spot '+(cls||'')+(st?' bet':'')+(dead?' dead':'')+(sx>1?' special':'')+'" data-bet="'+k+'"'+(style?' style="'+style+'"':'')+(G.mode!=='bet'?' disabled':'')+'><span class="l">'+label+'</span>'+(sx>1?'<i class="spx">\u00D7'+sx+'</i>':'')+(dead?'<small class="clsd">'+ico('lock')+' '+(ins&&!deadBet(k)?'Numbers only':deadShort(k))+'</small>':'<small title="Your real chance on tonight\'s wheel, and who the odds favor">'+pct(chance(k))+' \u00B7 <b class="'+(e>1?'good':e<-1?'bad':'')+'">'+(e>1?'+'+e+'%':e<-1?'\u2212'+(-e)+'%':'even')+'</b></small>')+(st?'<span class="stake">'+fmt(st)+'</span>':'')+spotOutcome(k,st)+'</button>';
+  return '<button class="spot '+(cls||'')+(st?' bet':'')+(dead?' dead':'')+(sx>1?' special':'')+(wk?' weak':'')+'" data-bet="'+k+'"'+(style?' style="'+style+'"':'')+(G.mode!=='bet'?' disabled':'')+'><span class="l">'+label+'</span>'+(sx>1?'<i class="spx">\u00D7'+sx+'</i>':'')+(wk?'<i class="wkx">2\u00D7 dmg</i>':'')+(dead?'<small class="clsd">'+ico('lock')+' '+(ins&&!deadBet(k)?'Numbers only':deadShort(k))+'</small>':'<small title="Your real chance on tonight\'s wheel, and who the odds favor">'+pct(chance(k))+' \u00B7 <b class="'+(e>1?'good':e<-1?'bad':'')+'">'+(e>1?'+'+e+'%':e<-1?'\u2212'+(-e)+'%':'even')+'</b></small>')+(st?'<span class="stake">'+fmt(st)+'</span>':'')+spotOutcome(k,st)+'</button>';
 }
 function bragSpot(){if(!has('cuff'))return '';
   return '<div class="bragwrap'+(G.brag?' l'+G.brag:'')+'"><div class="spot bragspot'+(G.brag?' bet':'')+'"><span class="l">Brag</span><small>Pay chips to raise your Heat. Win the spin and you get them back.</small></div><div class="bragbtns">'+[1,2,3].map(l=>{const base=heatPlan()-(G.brag?BRAG[G.brag-1]:0),ha=G.heat+Math.round((base+BRAG[l-1])*heatGain()),w=!has('devil')&&ha>=100?(pardonReady()?'uses your Pardon':'Silas catches you'):G.heat<75&&ha>=75?'locks your tricks':'';return '<button data-act="bragSet" data-v="'+l+'" class="'+(G.brag===l?'on':'')+(w?' warn':'')+'"'+(G.mode!=='bet'?' disabled':'')+'>Heat +'+Math.round(BRAG[l-1]*heatGain())+' <b>'+fmt(bragCost(l))+'</b>'+(w?'<small class="bwarn">'+w+'</small>':'')+'</button>';}).join('')+'</div></div>';}
@@ -2576,7 +2585,7 @@ function nudgeBtns0(){if(G.balls&&G.balls.length===1&&G.charges.nudge>0&&G.armed
     if(RR>1){let s='<span class="nchoice many" style="--nc:'+Math.min(RR*2,4)+'"><button class="big keep" data-act="n0">Keep '+nm(i)+' '+v(i)+'</button>';for(let d=-RR;d<=RR;d++){if(!d)continue;const j=((i+d)%n+n)%n;s+='<button data-act="nudgeDir" data-d="'+d+'">'+(Math.abs(d)>1?'<i class="nfar">'+Math.abs(d)+' over</i>':'')+'Nudge to '+nm(j)+' '+v(j)+'<small>Heat +'+h+'</small></button>';}return s+'</span>';}
     return '<span class="nchoice"><button data-act="nudgeDir" data-d="-1">Nudge to '+nm(L)+' '+v(L)+'<small>Heat +'+h+'</small></button><button class="big" data-act="n0">Keep '+nm(i)+' '+v(i)+'</button><button data-act="nudgeDir" data-d="1">Nudge to '+nm(R)+' '+v(R)+'<small>Heat +'+h+'</small></button></span>';}
   return '<button class="big" data-act="nudgeArm">'+(G.armed==='nudge'?'Tap a glowing pocket (or tap here to cancel)':'Nudge the ball ('+G.charges.nudge+' left) \u00B7 Heat +'+Math.round(HEAT.nudge*heatGain()))+'</button><button data-act="n0">Leave it</button>';}
-function showWheel(spin){try{if(spin&&matchMedia('(max-width:600px) and (orientation:portrait)').matches)return;if(spin&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){setTimeout(()=>{try{const w=$('wheel').getBoundingClientRect();if(w.bottom<40||w.top>innerHeight-40)$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}},60);return;}$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}}
+function showWheel(spin){try{if(spin&&matchMedia('(max-width:600px) and (orientation:portrait)').matches)return;if(spin&&!matchMedia('(orientation:landscape) and (max-height:520px)').matches){setTimeout(()=>{try{const w=$('wheel').getBoundingClientRect();if(w.bottom<40||w.top>innerHeight-40)$('wheel').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}},60);return;}const go=b=>{try{$('wheel').scrollIntoView({behavior:b,block:'center'});}catch(e){}};setTimeout(()=>go('smooth'),60);setTimeout(()=>{try{const w=$('wheel').getBoundingClientRect();if(w.top<-8||w.bottom>innerHeight+8)go('auto');}catch(e){}},700);}catch(e){}}
 const LINK={cuff:['ring','wanted','devil','tinstar'],ring:['wanted','devil','pardon','tinstar'],horseshoe:['surething','eye','streak','heavy'],preacher:['eye','horseshoe','snake','undertaker'],eye:['preacher','horseshoe','surething','streak'],surething:['horseshoe','eye','heavy','spade'],blinders:['horseshoe','surething','streak','wind'],
  longshot:['notch','pull','closecall','tooth'],reach:['closecall','ace','pan','rabbit'],pull:['fools','longshot','notch','ace'],notch:['longshot','pull','closecall','barrel'],closecall:['reach','longshot','notch','snake'],
  outlaw:['wanted','devil','tooth','pardon'],gloves:['ace','hourglass','tongue','pull'],hourglass:['gloves','ace','deck','reach'],deck:['gloves','hourglass','ace','pull'],tongue:['ace','gloves','hourglass','bartab'],sleeve:['deck','gloves','wanted','reach'],tinstar:['jailbird','pardon','wanted','deed'],wanted:['outlaw','devil','tongue','streak'],pardon:['jailbird','tinstar','wanted','credit'],devil:['outlaw','wanted','tooth','assay'],jailbird:['tinstar','pardon','credit','wanted'],ace:['gloves','hourglass','pull','reach'],
@@ -2637,6 +2646,7 @@ function renderLower(){
     if(G.fs){const lk=locked();h+='<button data-act="magnet" class="'+(G.magnet>=0?'on':'')+'"'+(G.charges.magnet>0&&!lk&&!noMagBall()?'':' disabled')+'>'+(lk?ico('lock')+' ':'')+(G.magnet>=0&&G.wheel[G.magnet]?'Magnet on '+(G.wheel[G.magnet].void?'Void':lab(G.wheel[G.magnet].num)):'Magnet ('+G.charges.magnet+')')+'</button><button data-act="ball" class="'+(G.useBall?'on':'')+'"'+(G.charges.ball>0&&!lk&&!noMagBall()?'':' disabled')+'>'+(lk?ico('lock')+' ':'')+(G.useBall?'+'+G.useBall+' ball'+(G.useBall>1?'s':''):'Extra Ball ('+G.charges.ball+')')+'</button>';}
     if(G.heat>=10&&!(G.boss&&G.boss.phase>=2)&&!nRule('dry')){const dc=drinkCost();h+='<button data-act="drink" class="payok"'+(G.chips>=dc?'':' disabled')+'><span>Buy Silas a drink</span> <span class="bon">('+(dc?fmt(dc)+' chips':'free')+', Heat -25)</span></button>';}
     if(G.night<7&&G.chips+totalBets()>=toll()&&G.spins<5+cnt('watch')){const sh=leaveShort();const kp=G.chips+totalBets()-toll()+earlyBonus(toll());h+='<button data-act="settle" class="payok'+(sh?' short':' go')+'"><span>'+(G.leaveWarn?'Tap again to leave':'Pay '+fmt(toll())+' and leave')+'</span> <span class="bon">(keep '+fmt(kp)+', incl. +'+fmt(earlyBonus(toll()))+' bonus'+(has('bounty')&&G.spins>0?', +'+pls(cnt('bounty'),'trick'):'')+')</span>'+(sh?'<span class="bon">Tomorrow\'s tab is '+fmt(sh.next)+'</span>':'')+'</button>';}
+    else if(G.night===7&&!G.boss&&G.chips+totalBets()>=toll()&&G.spins<5+cnt('watch'))h+='<button class="payok noleave" disabled><span>'+ico('lock')+' No leaving early tonight</span></button>';
   }else if(G.mode==='nudge'){
     h+='<span class="nudgeb">'+nudgeBtns()+'</span><span class="hint">Nudge moves a ball to a nearby pocket. The numbers on the wheel show what each pocket is worth.</span>';
   }else if(G.mode==='closing'){
@@ -2693,9 +2703,9 @@ function coachUI(){
   let txt='',btn='';
   if(G.mode==='nudge'&&!c.nud){c.nudShown=true;txt='The ball has stopped. You can <b>Nudge</b> it one pocket over, or <b>Keep</b> it where it landed.';}
   else if((G.mode!=='bet'&&G.mode!=='shop')||s.wait)return hide();
-  else{if(c.lastShown!==c.i){c.lastShown=c.i;c.shown=(c.shown||0)+1;}txt=s.t();btn='<span class="cn">Tip '+c.shown+'</span>'+(s.show?'<button data-act="coachShow">Show me</button>':'')+(s.ok?'<button class="big" data-act="coachOk">Got it</button>':'');
+  else{if(s.ok&&c.lastShown!==c.i&&G.mode==='bet'&&totalBets()>0)return hide();if(c.lastShown!==c.i){c.lastShown=c.i;c.shown=(c.shown||0)+1;}txt=s.t();btn='<span class="cn">Tip '+c.shown+'</span>'+(s.show||s.ok?'<button data-act="coachShow">Show me</button>':'')+(s.ok?'<button class="big" data-act="coachOk">Got it</button>':'');
     const els=[...document.querySelectorAll(s.sel)];els.forEach(e=>e.classList.add('coachhl'));
-    if(c.seen!==c.i){c.seen=c.i;if(s.go&&els[0])setTimeout(()=>{try{els[0].scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}},60);}}
+    if(c.seen!==c.i){c.seen=c.i;if(s.go&&(!s.ok||G.mode==='shop')&&els[0])setTimeout(()=>{try{els[0].scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}},60);}}
   const html='<p>'+txt+'</p><div class="cbtn">'+btn+'<button class="cskip" data-act="coachSkip">Skip the walkthrough</button></div>';
   if(bar.dataset.h!==html){bar.innerHTML=html;bar.dataset.h=html;}
   bar.className='show';try{requestAnimationFrame(()=>document.body.style.setProperty('--coachH',bar.offsetHeight+'px'));}catch(e){}
@@ -2786,8 +2796,8 @@ document.addEventListener('click',e=>{
     case'second':{if(G.mode!=='nudge'||!secondReady())break;G.secondUsed=true;G.secondAlt=pick();sfx.spin();tip('Second Look: the ball could land on '+pname(G.wheel[G.secondAlt])+' instead. Your choice.');render();break;}
     case'secondTake':{if(G.mode!=='nudge'||G.secondAlt==null)break;const n=G.wheel.length,b=G.balls[0];let d=((G.secondAlt-b.idx)%n+n)%n;if(d>n/2)d-=n;b.idx=G.secondAlt;b.ang+=d*360/n;G.secondAlt=null;sfx.nudge();if(!(G.charges.nudge>0&&!locked())){nudge(0);break;}tip('The ball sits on '+pname(G.wheel[b.idx])+' now. Nudge it, or keep it.');render();break;}
     case'secondStay':{G.secondAlt=null;if(!(G.charges.nudge>0&&!locked())){nudge(0);break;}render();break;}
-    case'lwUse':{const B=G.boss;if(!B||G.mode!=='bet'||!has('lastword')||B.offer||!(B.lw>0)||!B.rules.length||G.unseen)break;const kept=B.rules.slice(1),all=bossDraw(kept.length+3,kept,B.rules.concat(B.next||[])),off=all.slice(kept.length);if(off.length<2){(B.deck=B.deck||[]).push(...off);nope('The House has no other rules to offer right now.');render();break;}B.lw--;B.offer=off;if(totalBets()>0){G.chips+=totalBets();G.bets={};}sfx.buy();tip('The Last Word: pick one of these three. Your bets are back in your hand.');render();break;}
-    case'lwPick':{const B=G.boss;if(!B||!B.offer||G.mode!=='bet')break;const r=b.dataset.r;if(!B.offer.includes(r))break;(B.deck=B.deck||[]).push(...B.offer.filter(x=>x!==r));B.rules=[r].concat(B.rules.slice(1));B.offer=null;sfx.chip();tip('The House plays '+BRULES[r].n+' this spin.');render();break;}
+    case'lwUse':{const B=G.boss;if(!B||G.mode!=='bet'||!has('lastword')||B.offer||!(B.lw>0))break;const off=weakOpts(3,B.weak);if(off.length<2){nope('The House has no other weak spot right now.');render();break;}B.lw--;B.offer=off;sfx.buy();render();break;}
+    case'lwPick':{const B=G.boss;if(!B||!B.offer||G.mode!=='bet')break;const w=B.offer[+b.dataset.i];if(!w)break;B.weak=w;B.offer=null;sfx.chip();tip('The weak spot is now '+weakName()+'.');render();break;}
     case'unseen':unseenArm();break;
     case'ringer':ringerArm();break;
     case'tellUse':if(G.mode==='bet'&&has('tell')&&G.tell==null&&G.tellLeft>0){G.tellLeft--;G.tell=Math.floor(Math.random()*G.wheel.length);sfx.magnet();const Q=tellQ(),n=G.wheel.length;tip("Silas's Tell: the ball lands between "+pname(G.wheel[G.tell])+' and '+pname(G.wheel[(G.tell+Q.size-1)%n])+' 70% of the time this spin.');render();}break;
