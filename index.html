@@ -1192,7 +1192,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v172';
+const GAME_V='v173';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -2024,9 +2024,9 @@ function miniSleight(kind,done,opts,D){
   const o=$('overlay'),dir=opts.dir||1,title={magnet:'Palm the magnet',ball:'Slip in the extra ball',nudge:'Bump the table'}[kind],
     pc=matchMedia('(pointer:fine)').matches,
     hint={magnet:'<b>Hold</b> to pull it in. Let go in the <b>gold</b>. Green is a clean. Too early or too late is a fumble.'+(pc?' <i>Mouse or Space.</i>':''),
-          nudge:'The ball rocks in its pocket. <b>'+(pc?'Press '+(dir>0?'→':'←')+' or click':'Swipe '+(dir>0?'right':'left')+' or tap')+'</b> when it climbs onto the <b>gold</b>, toward the pocket you want.',
+          nudge:'The ball rocks in its pocket. <b>'+(pc?'Press '+(dir>0?'→':'←')+' or click':'Swipe '+(dir>0?'right':'left')+' or tap')+'</b> while the ball is on the <b>gold</b>. Green is a clean. Red is a fumble.',
           ball:'<b>'+(pc?'Click or Space':'Tap')+'</b> when <b>every eye</b> is turned away. His lids droop before he looks back: tap as they <b>shut</b> for a perfect. The dots are how many looks you get.'}[kind];
-  o.innerHTML='<div class="modal sleight"><h3>'+title+'</h3><p class="hint">'+hint+'</p><div class="mgst" id="mgst"></div><div class="skres" id="skres">'+SKLEG()+'</div></div>';
+  o.innerHTML='<div class="modal sleight"><h3>'+title+'</h3><p class="hint">'+hint+'</p><div class="mgst" id="mgst"></div><div class="skres" id="skres">'+(kind==='nudge'?SKLEG().replace('Miss:','Red:'):SKLEG())+'</div></div>';
   o.className='show';
   const st=$('mgst'),L=[],on=(t,ev,f,op)=>{t.addEventListener(ev,f,op);L.push(()=>t.removeEventListener(ev,f,op));},now=()=>performance.now();
   SK={done,kind,opts,over:false,mini:true,t0:now(),cleanup:()=>L.forEach(f=>f())};
@@ -2044,11 +2044,11 @@ function miniSleight(kind,done,opts,D){
     const P=1.65/D.speed*1000,a=D.N>=5?Math.min(0.6,0.2*(D.N-4)):0,wp=Math.min(0.2,Math.max(0.06,D.zw*0.7)),th=Math.cos(Math.PI*wp),
       xs=()=>{const ph=2*Math.PI*(now()-SK.t0)/P;return Math.sin(ph+a*Math.sin(ph));};
     const P0=[42,46],P1=[150,176],P2=[258,46],bz=u=>[(1-u)*(1-u)*P0[0]+2*(1-u)*u*P1[0]+u*u*P2[0],(1-u)*(1-u)*P0[1]+2*(1-u)*u*P1[1]+u*u*P2[1]],
-      uth=(th*dir+1)/2,seg=(u0,u1)=>{let d='';for(let k=0;k<=10;k++){const q=bz(u0+(u1-u0)*k/10);d+=(k?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1);}return d;},
+      uth=(th*dir+1)/2,ucl=(0.2*dir+1)/2,seg=(u0,u1)=>{let d='';for(let k=0;k<=10;k++){const q=bz(u0+(u1-u0)*k/10);d+=(k?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1);}return d;},
       tile=(x,lbl,col,hot)=>'<rect x="'+x+'" y="6" width="64" height="34" rx="6" fill="'+({red:'#a8322a',black:'#1c1a19',green:'#2f7a3f'}[col]||'#3a2a1c')+'" stroke="'+(hot?'#ffd66e':'#5a4630')+'" stroke-width="'+(hot?3:1.5)+'" opacity="'+(hot?1:0.45)+'"/><text x="'+(x+32)+'" y="29" text-anchor="middle" fill="#fff" font-size="16" opacity="'+(hot?1:0.5)+'">'+lbl+'</text>',
       tl=opts.tgt||'?',ol=opts.oth||'',tc=opts.tcol,oc=opts.ocol;
     st.innerHTML='<div class="bpst" id="bpst"><svg viewBox="0 0 300 150" class="bpsvg">'+tile(dir>0?226:10,tl,tc,true)+tile(dir>0?10:226,ol,oc,false)+
-      '<path d="'+seg(0,1)+'" fill="none" stroke="#5a4630" stroke-width="10" stroke-linecap="round"/><path d="'+(dir>0?seg(uth,1):seg(0,uth))+'" fill="none" stroke="#ffd66e" stroke-width="10" stroke-linecap="round" class="bpg"/>'+
+      '<path d="'+seg(0,1)+'" fill="none" stroke="#8f2f2a" stroke-width="10" stroke-linecap="round"/><path d="'+(dir>0?seg(ucl,1):seg(0,ucl))+'" fill="none" stroke="#2f8a46" stroke-width="10" stroke-linecap="round"/><path d="'+(dir>0?seg(uth,1):seg(0,uth))+'" fill="none" stroke="#ffd66e" stroke-width="10" stroke-linecap="round" class="bpg"/>'+
       '<circle id="bpball" r="13" cx="150" cy="111" fill="url(#bpgr)"/><defs><radialGradient id="bpgr" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#b9c2cc"/><stop offset="1" stop-color="#6b7480"/></radialGradient></defs>'+
       '<text x="150" y="146" text-anchor="middle" fill="#cdbfa8" font-size="12">'+(opts.cur?'on '+opts.cur:'')+'</text></svg><div class="bparr">'+(dir>0?'bump ▶':'◀ bump')+'</div></div>';
     let px=null,pt=0;const go=(d,t)=>{if(!SK||SK.over)return;if(d!==dir){end('miss');return;}const ph=2*Math.PI*(t-SK.t0)/P,v=Math.sin(ph+a*Math.sin(ph))*dir;end(v>=th?'perfect':v>0.2?'clean':'miss');};
