@@ -1192,7 +1192,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v171';
+const GAME_V='v172';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -2063,7 +2063,7 @@ function miniSleight(kind,done,opts,D){
     let ph='watch',t1=now(),dur=900+Math.random()*700,A=A0,cyc=0;
     const X=Array.from({length:nx},()=>({away:false,t:now(),d:300+Math.random()*500})),
       allX=()=>X.every(e=>e.away),gold=()=>ph==='away'&&now()-t1>=A-tell&&allX(),
-      set=(el,away,lid)=>{if(!el)return;el.classList.toggle('away',away);const b=el.querySelector('b');if(b&&lid!=null)b.style.height=(lid*64)+'%';},
+      set=(el,away,lid)=>{if(!el)return;el.classList.toggle('away',away);const b=el.querySelector('b');if(b&&lid!=null)b.style.height=(lid*102)+'%';},
       tap=e=>{if(e&&e.preventDefault)e.preventDefault();if(!SK||SK.over)return;if(!started){if(e&&e.currentTarget&&e.currentTarget.id==='slst')return;started=true;t1=now();dur=700+Math.random()*700;X.forEach(x=>{x.t=now();});const b=$('slBtn');if(b)b.textContent='Drop it';return;}if(ph!=='away'||!allX()){end('miss');return;}end(gold()?'perfect':'clean');};let feint=false,started=false;const WU=420,lidAt=tt=>{if(ph!=='away')return 0;const fin=Math.max(0,Math.min(1,(tt-(A-tell-WU))/WU));if(feint){const x=Math.abs(tt-A*0.35)/220;return Math.max(x<1?0.55*(1-x):0,fin);}return fin;};
     on($('slBtn'),'pointerdown',tap);on($('slst'),'pointerdown',tap);on(window,'keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();tap();}});
     loop(()=>{if(!started){if(now()-SK.t0>20000)end('miss');return;}const t=now()-t1;if(ph==='watch'&&t>=dur){ph='away';t1=now();feint=D.N>=3&&Math.random()<0.4;A=A0*(0.75+Math.random()*0.6)+(feint?500:0)+WU*0.6;}else if(ph==='away'&&t>=A){ph='watch';t1=now();dur=700+Math.random()*900;if(++cyc>=looks){end('miss');return;}}
