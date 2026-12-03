@@ -890,6 +890,21 @@ body.shopping #lower{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .slpips{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:9px;letter-spacing:3px;color:#cdbfa8;opacity:.8}
 .slkey{display:flex;justify-content:center;gap:10px;font-size:11px;margin:-4px 0 10px;flex-wrap:wrap}.slkey .k{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}.slkey .k.w{background:#b33}.slkey .k.a{background:#2f7a3f}.slkey .k.g{background:#ffd66e}
 .bpsvg{width:100%;height:auto;display:block}.bpst{padding:0 0 26px}.bparr{font-size:15px;bottom:2px}.bpg{filter:drop-shadow(0 0 5px #ffd66e)}.sleye b{transition:none}
+</style><style id="v174">
+body[data-felt] .felt:not(.mouth){background-color:var(--felt)}
+body[data-felt="f_billiard"] .felt:not(.mouth){background-image:radial-gradient(circle,rgba(255,255,255,.22) 0 2px,transparent 3px);background-size:46px 46px}
+body[data-felt="f_rust"] .felt:not(.mouth){background-image:repeating-linear-gradient(118deg,rgba(0,0,0,.2) 0 2px,transparent 2px 13px),repeating-linear-gradient(62deg,rgba(255,170,90,.1) 0 1px,transparent 1px 21px)}
+body[data-felt="f_four"] .felt:not(.mouth){background-image:radial-gradient(circle at 8px 8px,rgba(255,214,110,.35) 0 3px,transparent 4px),radial-gradient(circle at 16px 8px,rgba(255,214,110,.35) 0 3px,transparent 4px),radial-gradient(circle at 8px 16px,rgba(255,214,110,.35) 0 3px,transparent 4px),radial-gradient(circle at 16px 16px,rgba(255,214,110,.35) 0 3px,transparent 4px);background-size:58px 58px}
+body[data-felt="f_patch"] .felt:not(.mouth){background-image:conic-gradient(rgba(0,0,0,.26) 25%,rgba(255,220,170,.1) 0 50%,rgba(0,0,0,.26) 0 75%,rgba(255,220,170,.1) 0),repeating-linear-gradient(0deg,rgba(255,235,200,.22) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,rgba(255,235,200,.22) 0 1px,transparent 1px 44px);background-size:88px 88px,auto,auto}
+body[data-felt="f_blood"] .felt:not(.mouth){background-image:radial-gradient(ellipse at 50% 0,transparent 30%,rgba(0,0,0,.55) 100%),radial-gradient(circle at 20% 30%,rgba(255,60,60,.16) 0 30px,transparent 60px),radial-gradient(circle at 78% 62%,rgba(255,60,60,.14) 0 40px,transparent 80px)}
+body[data-felt="painter"] .felt:not(.mouth){background-image:repeating-linear-gradient(135deg,rgba(255,190,215,.13) 0 14px,transparent 14px 34px),repeating-linear-gradient(45deg,rgba(0,0,0,.14) 0 6px,transparent 6px 40px)}
+body[data-felt="sharp"] .felt:not(.mouth){background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 1px,transparent 1px 7px),repeating-linear-gradient(-45deg,rgba(0,0,0,.2) 0 1px,transparent 1px 7px)}
+body[data-felt="bank"] .felt:not(.mouth){background-image:repeating-linear-gradient(0deg,rgba(190,215,255,.2) 0 1px,transparent 1px 26px),linear-gradient(90deg,transparent 0 38px,rgba(255,120,120,.4) 38px 40px,transparent 40px)}
+body[data-felt="streak"] .felt:not(.mouth){background-image:radial-gradient(circle at 15% 85%,rgba(255,150,40,.5) 0 5px,transparent 26px),radial-gradient(circle at 60% 92%,rgba(255,110,20,.45) 0 6px,transparent 34px),radial-gradient(circle at 88% 70%,rgba(255,170,60,.4) 0 4px,transparent 24px),linear-gradient(0deg,rgba(255,90,0,.3),transparent 55%);background-size:170px 170px,210px 210px,130px 130px,auto}
+body[data-felt="gold"] .felt:not(.mouth){background-image:radial-gradient(circle,rgba(255,226,130,.75) 0 1.5px,transparent 2.5px),radial-gradient(circle,rgba(255,226,130,.5) 0 1px,transparent 2px);background-size:37px 41px,23px 29px;background-position:0 0,11px 17px}
+body[data-felt="cheat"] .felt:not(.mouth){background-image:radial-gradient(circle,rgba(255,255,255,.85) 0 1px,transparent 1.6px),radial-gradient(circle,rgba(200,190,255,.6) 0 1.4px,transparent 2.2px),radial-gradient(ellipse at 70% 20%,rgba(120,90,255,.3),transparent 60%);background-size:71px 83px,113px 97px,auto;background-position:0 0,40px 55px,0 0}
+body[data-felt="lucky"] .felt:not(.mouth){background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 22px,transparent 22px 44px)}
+body[data-felt="wreck"] .felt:not(.mouth){background-image:radial-gradient(circle at 20% 20%,rgba(150,190,120,.3) 0 12px,transparent 34px),radial-gradient(circle at 70% 60%,rgba(20,30,20,.45) 0 18px,transparent 44px),radial-gradient(circle at 45% 85%,rgba(150,190,120,.22) 0 9px,transparent 28px);background-size:140px 140px,190px 190px,110px 110px}
 </style></head>
 <body>
 <div id="app">
@@ -1098,7 +1113,7 @@ function loreGive(x){if(!x||!x.name||!x.text||loreHave(x.id))return false;META.l
 function loreRoll(from,chance){if(DEMO||typeof SIM_SKILL==='function')return;const pool=loreLive().filter(x=>x.from===from&&!loreHave(x.id));if(!pool.length)return;if(Math.random()<chance)loreGive(pool[Math.floor(Math.random()*pool.length)]);}
 const loreFor=from=>loreLive().find(x=>x.from===from&&!loreHave(x.id));
 /* ---------- tier rewards ---------- */
-const FELTS={f_billiard:['Billiard felt','#1d5c48'],f_rust:['Rust felt','#5c3216'],f_four:['Four-leaf felt','#2f6b25'],f_patch:['Patchwork felt','#4b3b2b'],f_blood:['Blood felt','#5a1212'],painter:['Rose felt','#5a2638'],sharp:['Gunmetal felt','#2b3640'],bank:['Ledger blue felt','#1f3557'],streak:['Ember felt','#5a2a16'],gold:['Gold rush felt','#4f4317'],cheat:['Midnight felt','#1d1a3a'],lucky:['Clover felt','#2f5a1e'],wreck:['Grave moss felt','#2c3a2a']};
+const FELTS={f_billiard:['Billiard felt','#0e5f73'],f_rust:['Rust felt','#8a4418'],f_four:['Four-leaf felt','#12703c'],f_patch:['Patchwork felt','#5a4630'],f_blood:['Blood felt','#7a1016'],painter:['Rose felt','#8c2d55'],sharp:['Gunmetal felt','#3a4652'],bank:['Ledger blue felt','#1b3f7a'],streak:['Ember felt','#6e2208'],gold:['Gold rush felt','#77601a'],cheat:['Midnight felt','#15123f'],lucky:['Clover felt','#5c8a16'],wreck:['Grave moss felt','#3d4d3a']};
 const FEAT_REW={first_tab:['felt','f_billiard'],nudge:['felt','f_rust'],lucky:['felt','f_four'],trade:['felt','f_patch'],caught:['felt','f_blood'],straight:['wheel','brass'],magnet:['wheel','iron'],ten_runs:['wheel','bone'],threeball:['wheel','glass'],gold3:['wheel','gilded'],halfway:['lore','f1'],three_out:['lore','f2'],clean:['lore','f3'],comeback:['lore','f4'],allin:['lore','f5'],hot:['lore','f6'],relics8:['lore','f7'],smallwheel:['lore','f8'],rich:['lore','f9'],bigwin:['lore','f10'],cool:['relic','second'],tier5:['relic','lastword'],eight_wins:['relic','tell'],all_start:['relic','catbone'],full_table:['relic','ringer'],tier2:['relic','switch']};
 const WHEELS={brass:'Brass wheel',iron:'Iron wheel',bone:'Bone wheel',glass:'Glass wheel',gilded:'Gilded wheel'};
 const featGot=id=>!!META.all||!!(META.feat&&META.feat[id]);
@@ -1108,7 +1123,7 @@ function rewName(id){const r=FEAT_REW[id];if(!r)return '';if(r[0]==='felt')retur
 function rewKind(id){const r=FEAT_REW[id];return r?{felt:'Table felt',wheel:'Wheel style',lore:'Belonging',relic:'Relic'}[r[0]]:'';}
 function applyWheel(){try{const b=document.body;Object.keys(WHEELS).forEach(w=>b.classList.remove('ws-'+w));const w=PREFS.wheel;if(w&&WHEELS[w]&&wheelOpen(w))b.classList.add('ws-'+w);}catch(e){}}
 const feltOpen=c=>{if(META.all)return true;const f=rewOf('felt',c);return f?featGot(f):tierWon(c)>=5;};
-function applyFelt(){try{const c=PREFS.felt;PAL.felt[0]=c&&FELTS[c]&&feltOpen(c)?FELTS[c][1]:'#24503a';applyDread();}catch(e){}}
+function applyFelt(){try{const c=PREFS.felt;document.body.setAttribute('data-felt',c&&FELTS[c]&&feltOpen(c)?c:'');PAL.felt[0]=c&&FELTS[c]&&feltOpen(c)?FELTS[c][1]:'#24503a';applyDread();}catch(e){}}
 const starCount=()=>Object.keys(CLASSES).filter(c=>tierWon(c)>=5).length;
 const pickable=c=>RELICS.filter(x=>x.b===c&&x.r<=2&&relOpen(x));
 const startRelicOf=c=>{const p=META.startPick&&META.startPick[c];return !DEMO&&tierWon(c)>=4&&p&&pickable(c).some(x=>x.id===p)?p:CLASSES[c].relic;};
@@ -1192,7 +1207,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v173';
+const GAME_V='v174';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
