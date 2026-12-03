@@ -889,7 +889,7 @@ body.shopping #lower{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .slst{transition:box-shadow .08s,border-color .08s}.slst.safe{border-color:#2f7a3f}.slst.gold{border-color:#ffd66e;box-shadow:0 0 18px 4px #ffd66e,inset 0 0 22px rgba(255,214,110,.5)}
 .slpips{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:9px;letter-spacing:3px;color:#cdbfa8;opacity:.8}
 .slkey{display:flex;justify-content:center;gap:10px;font-size:11px;margin:-4px 0 10px;flex-wrap:wrap}.slkey .k{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}.slkey .k.w{background:#b33}.slkey .k.a{background:#2f7a3f}.slkey .k.g{background:#ffd66e}
-.bpsvg{width:100%;height:auto;display:block}.bpst{padding:0 0 26px}.bparr{font-size:15px;bottom:2px}.bpg{filter:drop-shadow(0 0 5px #ffd66e)}.sleye b{transition:none}
+.bpsvg{width:100%;height:auto;display:block}.bpst{padding:0 0 10px}.bparr{font-size:15px;bottom:2px}.bpg{filter:drop-shadow(0 0 5px #ffd66e)}.sleye b{transition:none}
 </style><style id="v174">
 body[data-felt] .felt:not(.mouth){background-color:var(--felt)}
 body[data-felt="f_billiard"] .felt:not(.mouth){background-image:radial-gradient(circle,rgba(255,255,255,.22) 0 2px,transparent 3px);background-size:46px 46px}
@@ -905,7 +905,7 @@ body[data-felt="gold"] .felt:not(.mouth){background-image:radial-gradient(circle
 body[data-felt="cheat"] .felt:not(.mouth){background-image:radial-gradient(circle,rgba(255,255,255,.85) 0 1px,transparent 1.6px),radial-gradient(circle,rgba(200,190,255,.6) 0 1.4px,transparent 2.2px),radial-gradient(ellipse at 70% 20%,rgba(120,90,255,.3),transparent 60%);background-size:71px 83px,113px 97px,auto;background-position:0 0,40px 55px,0 0}
 body[data-felt="lucky"] .felt:not(.mouth){background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 22px,transparent 22px 44px)}
 body[data-felt="wreck"] .felt:not(.mouth){background-image:radial-gradient(circle at 20% 20%,rgba(150,190,120,.3) 0 12px,transparent 34px),radial-gradient(circle at 70% 60%,rgba(20,30,20,.45) 0 18px,transparent 44px),radial-gradient(circle at 45% 85%,rgba(150,190,120,.22) 0 9px,transparent 28px);background-size:140px 140px,190px 190px,110px 110px}
-</style></head>
+</style><style id="v177">body.shopping .stabs{position:sticky;top:0;z-index:5;background:var(--felt);padding:6px 0;margin-bottom:6px;box-shadow:0 8px 10px -8px rgba(0,0,0,.6)}</style></head>
 <body>
 <div id="app">
   <header>
@@ -1176,7 +1176,7 @@ function metaWin(won){const out=[],tail=[];
 const KITS={painter:['1 extra free Paint Bucket or Chisel after night 1',g=>{g.kitFree=1;}],sharp:['1 extra Nudge',g=>{g.charges.nudge+=1;}],cheat:['1 extra Magnet, 1 extra Nudge and an Extra Ball',g=>{g.charges.magnet+=1;g.charges.nudge+=1;g.charges.ball+=1;}],
  gold:['1 gold pocket on your wheel from the start',g=>{const c=g.wheel.filter(p=>!p.void&&p.color!=='green'),p=c[Math.floor(Math.random()*c.length)];if(p){p.gold=true;p.goldHits=0;}}],bank:['40 extra chips',g=>{g.chips+=40;}],streak:['1 extra spin on night 1',g=>{g.kitSpin=1;}],
  lucky:['1 extra Magnet and 25 extra chips',g=>{g.charges.magnet+=1;g.chips+=25;}],wreck:['25 extra chips',g=>{g.chips+=25;}]};
-const CLASSES={painter:{n:'The Painter',relic:'horseshoe',p:'Gets a free Paint Bucket or Chisel every night. From night 2, one pocket flips each night to whichever color your wheel has more of, until that color fills 75% of the wheel.'},
+const CLASSES={painter:{n:'The Painter',relic:'horseshoe',p:'Gets a free Paint Bucket or Chisel every night. From night 2, one pocket flips each night to whichever color your wheel has more of, until that color fills 65% of the wheel.'},
  sharp:{n:'The Sharpshooter',relic:'longshot',p:'Get 1 free Magnet every night.'},
  cheat:{n:'The Card Sharp',relic:'gloves',p:'Clean hands: each perfect sleight in a row adds 10% to your wins, up to 40%, and that trick adds no Heat. A clean one holds your streak. A fumble resets it.'},
  gold:{n:'The Prospector',relic:'tooth',p:'Gold vein: every night a pocket turns gold, right next to gold you already have.'},
@@ -1207,7 +1207,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v176';
+const GAME_V='v178';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1913,7 +1913,7 @@ function startNight(){
   for(const k of ['nudge','magnet','ball'])G.charges[k]+=perNight(k);
   let extra=grow();
   extra+=hungerEat();
-  if(G.cls==='painter'&&G.night>1){const c=G.wheel.filter(p=>!p.void&&p.color!=='green'),r=c.filter(p=>p.color==='red'),k=c.filter(p=>p.color==='black'),big=Math.max(r.length,k.length)/Math.max(1,c.length),from=big>=0.75?null:r.length>k.length?k:k.length>r.length?r:null;
+  if(G.cls==='painter'&&G.night>1){const c=G.wheel.filter(p=>!p.void&&p.color!=='green'),r=c.filter(p=>p.color==='red'),k=c.filter(p=>p.color==='black'),big=(Math.max(r.length,k.length)+1)/Math.max(1,G.wheel.length),from=big>0.65?null:r.length>k.length?k:k.length>r.length?r:null;
     if(from&&from.length){const p=from[Math.floor(Math.random()*from.length)];p.color=p.color==='red'?'black':'red';p.wet=true;extra+=' Your brush found one more: '+lab(p.num)+' is '+p.color+' now.';}}
   if(G.cls==='gold'){const nW=G.wheel.length,ok=p=>!p.void&&p.color!=='green'&&!p.gold;let c=G.wheel.filter((p,i)=>ok(p)&&(G.wheel[(i+1)%nW].gold||G.wheel[(i+nW-1)%nW].gold));if(!c.length)c=G.wheel.filter(ok);if(c.length){const p=c[Math.floor(Math.random()*c.length)];p.gold=true;p.goldHits=0;extra+=' You smell gold: '+lab(p.num)+' has turned.';}}
   if(G.cls==='sharp')extra+=' A fresh Magnet is in your coat.';
@@ -2065,9 +2065,9 @@ function miniSleight(kind,done,opts,D){
     st.innerHTML='<div class="bpst" id="bpst"><svg viewBox="0 0 300 150" class="bpsvg">'+tile(dir>0?226:10,tl,tc,true)+tile(dir>0?10:226,ol,oc,false)+
       '<path d="'+seg(0,1)+'" fill="none" stroke="#8f2f2a" stroke-width="10" stroke-linecap="round"/><path d="'+(dir>0?seg(ucl,1):seg(0,ucl))+'" fill="none" stroke="#2f8a46" stroke-width="10" stroke-linecap="round"/><path d="'+(dir>0?seg(uth,1):seg(0,uth))+'" fill="none" stroke="#ffd66e" stroke-width="10" stroke-linecap="round" class="bpg"/>'+
       '<circle id="bpball" r="13" cx="150" cy="111" fill="url(#bpgr)"/><defs><radialGradient id="bpgr" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#b9c2cc"/><stop offset="1" stop-color="#6b7480"/></radialGradient></defs>'+
-      '<text x="150" y="146" text-anchor="middle" fill="#cdbfa8" font-size="12">'+(opts.cur?'on '+opts.cur:'')+'</text></svg><div class="bparr">'+(dir>0?'bump ▶':'◀ bump')+'</div></div>';
+      '<text x="150" y="146" text-anchor="middle" fill="#cdbfa8" font-size="12">'+(opts.cur?'on '+opts.cur:'')+'</text></svg></div><button class="big" id="bpBtn">'+(dir>0?'Bump \u25B6':'\u25C0 Bump')+'</button>';
     let px=null,pt=0;const go=(d,t)=>{if(!SK||SK.over)return;if(d!==dir){end('miss');return;}const ph=2*Math.PI*(t-SK.t0)/P,v=Math.sin(ph+a*Math.sin(ph))*dir;end(v>=th?'perfect':v>0.2?'clean':'miss');};
-    on($('bpst'),'pointerdown',e=>{e.preventDefault();px=e.clientX;pt=now();});
+    on($('bpst'),'pointerdown',e=>{e.preventDefault();px=e.clientX;pt=now();});on($('bpBtn'),'pointerdown',e=>{e.preventDefault();go(dir,now());});
     on(window,'pointerup',e=>{if(px==null)return;const dx=e.clientX-px;px=null;go(Math.abs(dx)<18?dir:dx>0?1:-1,pt);});
     on(window,'keydown',e=>{if(e.repeat)return;const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A'){e.preventDefault();go(-1,now());}else if(k==='ArrowRight'||k==='d'||k==='D'){e.preventDefault();go(1,now());}else if(k===' '||k==='Enter'){e.preventDefault();go(dir,now());}});
     loop(()=>{const v=xs(),b=$('bpball'),s2=$('bpst');if(b){const q=bz((v+1)/2);b.setAttribute('cx',q[0].toFixed(1));b.setAttribute('cy',(q[1]-13).toFixed(1));}if(s2&&a)s2.style.transform='scale('+(1+0.035*a/0.6*Math.sin(2*Math.PI*(now()-SK.t0)/P))+')';if(now()-SK.t0>10000)end('miss');});
@@ -2830,7 +2830,7 @@ function render(){try{if(G&&G.cls&&G.mode==='bet'&&!G.fsSeen&&matchMedia('(orien
   $('nightLbl').textContent='Night '+G.night+' of '+LAST_NIGHT;
   $('say').textContent=G.msg;bubbleSet(G.msg);$('result').textContent=G.res;{const rb=$('rcpt');if(rb)rb.innerHTML=rcptHTML();}
   if(G.faceStage!==G.night){G.faceStage=G.night;$('face').innerHTML=dealerSVG(G.night);}
-  {const sh=G.mode==='shop'&&G.night<8;$('stats').innerHTML='<div><b>'+fmt(G.chips)+'</b><small>Chips</small></div><div><b>'+fmt(sh?nextTab():toll())+'</b><small>'+(sh?(G.night===7?'House health':'Next tab'):G.boss?'House health':'Tab due')+'</small>'+(!sh&&!G.boss&&G.mode!=='intro'?(()=>{const d=G.chips+totalBets()-toll(),d0=G.chips-toll(),tb=totalBets()>0;return '<small class="goal '+(tb?(d0>=0?'good':d>=0?'warn':'bad'):(d>=0?'good':'bad'))+'">'+(tb?(d0>=0?'covered even if you lose':d>=0?'short '+fmt(-d0)+' if you lose':'need '+fmt(-d)+' more'):(d>=0?'covered, +'+fmt(d)+' spare':'need '+fmt(-d)+' more'))+'</small>';})():'')+'</div><div><b>'+(sh?5+cnt('watch'):G.spins)+'</b><small>'+(sh?'Spins next':'Spins left')+'</small></div><div><b>'+G.wheel.length+'</b><small>Pockets</small></div>';}
+  {const sh=G.mode==='shop'&&G.night<8;$('stats').innerHTML='<div><b>'+fmt(G.chips)+'</b><small>Chips</small></div><div><b>'+fmt(sh?nextTab():toll())+'</b><small>'+(sh?(G.night===7?'House health':'Next tab'):G.boss?'House health':'Tab due')+'</small>'+(!sh&&!G.boss&&G.mode!=='intro'?(()=>{const d=G.chips+totalBets()-toll(),d0=G.chips-toll(),tb=totalBets()>0;return '<small class="goal '+(tb?(d0>=0?'good':d>=0?'warn':'bad'):(d>=0?'good':'bad'))+'">'+(tb?(d0>=0?'covered even if you lose':d>=0?'short '+fmt(-d0)+' if you lose':'need '+fmt(-d)+' more'):(d>=0?'covered, +'+fmt(d)+' spare':'need '+fmt(-d)+' more'))+'</small>';})():'')+'</div><div><b>'+(sh?5+cnt('watch')+(G.night===7?3:0):G.spins)+'</b><small>'+(sh?'Spins next':'Spins left')+'</small></div><div><b>'+G.wheel.length+'</b><small>Pockets</small></div>';}
   renderActive();
   const bet=G.mode==='bet'&&!locked();
   $('eyeLine').innerHTML=(has('tell')&&G.mode==='bet'?(()=>{const Q=tellQ();if(!Q)return '';const n=G.wheel.length,a=G.wheel[G.tell],z=G.wheel[(G.tell+Q.size-1)%n];return '<div class="tellline">'+ico('eye')+' Silas glances at <b>'+pname(a)+' to '+pname(z)+'</b> ('+Q.size+' pockets, lit on the wheel). The ball lands there 70% of the time this spin.</div>';})():'')+(G.watch.length&&G.mode!=='shop'?'<button class="tapbox eyebtn" data-act="sheet" data-t="eye">'+ico('eye')+' <b>'+watchTxt()+'</b> pay half<span class="qi">?</span></button>':'');
