@@ -989,9 +989,16 @@ function shuffle(a) {
 /* ---------- SETTINGS: every tunable number lives here. Rule text reads from this block, so it cannot drift. ---------- */
 const CFG = {
   modes: { standard: { nights: 8 }, demo: { nights: 4 } },
+  start: { maxExtraBalls: 3, chips: 150, nudge: 2, magnet: 1, ball: 0 },
+  brag: { heat: [10, 20, 35], tabShare: [0.05, 0.15, 0.3], minCost: [5, 10, 15] },
+  lucky: { tabShare: [0.05, 0.25, 0.6], minCost: [5, 10, 15], starShare: 0.25, legendaryChance: 0.1, luckyDevilTabMult: 0.5 },
   tabs: [60, 100, 160, 250, 390, 600, 920, 1400],
   night: { spins: 5, earlyShare: 0.1, earlyMaxSpins: 5, n7TabShare: 0.4 },
   boss: {
+    betCap: 0.4,
+    betCapLastWord: 0.6,
+    tableMaxShare: 0.25,
+    twoFacesHeal: 0.04,
     chipShare: 0.6,
     healthMult: 2.5,
     extraSpins: 3,
@@ -1004,8 +1011,25 @@ const CFG = {
     grudgeHeat: 2,
     darkVoid: 4,
   },
-  rules: { darkVoid: 2, eyesMult: 2, eyeShare: 0.1, eyePay: 0.5, curseChipCut: 0.1, curseTabUp: 0.15, fineTabShare: 0.25 },
+  rules: {
+    fineClean: 0.5,
+    fineFumble: 2,
+    specialNumberChance: 0.3,
+    coldPay: 0.5,
+    darkVoid: 2,
+    eyesMult: 2,
+    eyeShare: 0.1,
+    eyePay: 0.5,
+    curseChipCut: 0.1,
+    curseTabUp: 0.15,
+    fineTabShare: 0.25,
+  },
   shop: {
+    priceCurve: 0.6,
+    sellShare: 0.4,
+    hardwareCut: 0.5,
+    drinkTabShare: 0.1,
+    drinkGrowth: 1.5,
     limUpTabShare: 0.25,
     buys: 2,
     hardwareToolBuys: 3,
@@ -1021,6 +1045,9 @@ const CFG = {
   wheel: { biasCap: 0.65, biasCapWreck: 0.75, goldHits: 3, assayHits: 2, goldMult: 2 },
   special: { outside: 1.5, number: 2 },
   heat: {
+    cleanCap: 40,
+    winCap: 30,
+    devilMult: 2,
     early: 2,
     free: 1,
     bet: 0,
@@ -1052,6 +1079,7 @@ const CFG = {
     ],
   },
   relic: {
+    notchMax: 10,
     horseshoe: 0.25,
     outlaw: 0.25,
     longshot: 0.2,
@@ -1328,7 +1356,12 @@ const RELICS = [
     base: 65,
     cosmic: true,
     u: true,
-    desc: 'Your Heat can never pass 99, so Silas can never catch you. All Heat you gain is doubled.',
+    desc:
+      'Your Heat can never pass ' +
+      (CFG.heat.caught - 1) +
+      ', so Silas can never catch you. All Heat you gain is ' +
+      timesWord(CFG.heat.devilMult) +
+      'd.',
   },
   {
     id: 'jailbird',
@@ -1379,7 +1412,7 @@ const RELICS = [
     b: 'sharp',
     name: 'Notched Bullet',
     base: 45,
-    desc: 'Each time a straight number bet hits, straight bets pay {v} more for the rest of the run, up to 10 hits.',
+    desc: 'Each time a straight number bet hits, straight bets pay {v} more for the rest of the run, up to ' + CFG.relic.notchMax + ' hits.',
   },
   {
     id: 'closecall',
@@ -1684,12 +1717,24 @@ const featHave = (c) => Math.min(CLSFEAT[c][0], (META.prog && META.prog[c]) || 0
 const BUILD_DEMO = false,
   BUILD_RELEASE = false,
   STORE_URL = '';
-const META_V = 3; /* progress format. Progress older than this is reset once (the 2026-11 class rework); newer progress is left alone. */
+const META_V = 3;
+/* Progress upgrades, one step per old format, same idea as RUN_UPGRADES. Raising META_V never wipes anything by itself:
+   only a step listed here changes progress. Step 2 is the one-time class unlock reset from the 2026-11 class rework. */
+const META_UPGRADES = {
+  2: (m) => {
+    m.cls = [];
+    m.prog = {};
+    return m;
+  },
+};
 function loadMeta() {
   let m = null;
+  const raw = store.get(META_KEY);
   try {
-    m = JSON.parse(store.get(META_KEY) || 'null');
-  } catch (e) {}
+    m = JSON.parse(raw || 'null');
+  } catch (e) {
+    if (raw) store.set(META_KEY + '_bad', raw); // unreadable progress is kept aside, never silently overwritten
+  }
   if (!m || typeof m !== 'object') m = {};
   m.cls = Array.isArray(m.cls) ? m.cls : [];
   m.wins = m.wins && typeof m.wins === 'object' ? m.wins : {};
@@ -1697,10 +1742,13 @@ function loadMeta() {
   m.prog = m.prog && typeof m.prog === 'object' ? m.prog : {};
   m.feat = m.feat && typeof m.feat === 'object' ? m.feat : {};
   ledInit(m);
-  if (!(m.fv >= META_V)) {
-    m.cls = [];
-    m.prog = {};
-    m.fv = META_V;
+  {
+    let v = m.fv >= 0 ? m.fv | 0 : 0;
+    while (v < META_V) {
+      if (META_UPGRADES[v]) m = META_UPGRADES[v](m);
+      v++;
+    }
+    if (!(m.fv >= META_V)) m.fv = META_V;
   }
   m.prog.wreck = Math.max(m.prog.wreck || 0, winClasses(m));
   if (m.prog.wreck >= 3 && !m.cls.includes('wreck')) m.cls.push('wreck');
@@ -2534,7 +2582,7 @@ let DB = null,
       return;
     }
   } catch (e) {
-    reportErr('applyKit', e);
+    /* storage or preferences unavailable: not a game error */
   }
   if (++dbTries < 20) setTimeout(getDb, 500);
 })();
@@ -2564,7 +2612,7 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v186';
+const GAME_V = 'v187';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -2716,7 +2764,7 @@ const CLASS_FX = {
       return '';
     },
   },
-  lucky: { luckFree: true, luckTabMult: 0.5 },
+  lucky: { luckFree: true, luckTabMult: CFG.lucky.luckyDevilTabMult },
   wreck: { freeTools: 1, toolsNeverGrow: true, biasCap: CFG.wheel.biasCapWreck },
 };
 const cfx = (k, d) => {
@@ -2761,6 +2809,13 @@ function upgradeRun(d) {
   Object.keys(fresh).forEach((k) => {
     if (g[k] === undefined) g[k] = fresh[k];
   });
+  // a relic or shop item this version no longer has is dropped, so an old run always opens
+  const known = (id) => RELICS.some((r) => r.id === id);
+  g.relics = (g.relics || []).filter(known);
+  if (g.shop) {
+    if (Array.isArray(g.shop.relics)) g.shop.relics = g.shop.relics.filter((x) => x && known(x.id));
+    if (Array.isArray(g.shop.tools)) g.shop.tools = g.shop.tools.filter((t) => t && TOOLS[t.type]);
+  }
   d.g = g;
   d.v = SAVE_V;
   return d;
@@ -3230,7 +3285,8 @@ const cover = (k) => {
 const goldX = () => CFG.wheel.goldMult + RV.tooth * cnt('tooth');
 const goldLife = () => CFG.wheel.goldHits + CFG.wheel.assayHits * (G && G.relics ? cnt('assay') : 0);
 const drinkFree = () => has('bartab') && (G.freeDrinks || 0) < cnt('bartab');
-const drinkCost = () => (drinkFree() ? 0 : Math.max(5, r5(TOLLS[G.night - 1] * 0.1 * Math.pow(1.5, G.drinks || 0))));
+const drinkCost = () =>
+  drinkFree() ? 0 : Math.max(5, r5(TOLLS[G.night - 1] * CFG.shop.drinkTabShare * Math.pow(CFG.shop.drinkGrowth, G.drinks || 0)));
 function drink() {
   if (G.mode !== 'bet') return;
   if (G.heat <= 0) {
@@ -3266,7 +3322,7 @@ function fineSettle(q) {
   const f = G.fine || 0;
   if (!f) return;
   G.fine = 0;
-  const m = q == null ? 1 : q === 'perfect' ? 0 : q === 'clean' ? 0.5 : 2,
+  const m = q == null ? 1 : q === 'perfect' ? 0 : q === 'clean' ? CFG.rules.fineClean : CFG.rules.fineFumble,
     pay = Math.min(G.chips, r5(f * m));
   G.chips -= pay;
   if (G.rcpt) {
@@ -3336,9 +3392,9 @@ const limMult = () =>
   CFG.shop.limUpTabShare * (G.limUps || 0) +
   RV.pin.up * Math.min(RV.pin.max, cnt('pin')) +
   RV.roll.up * cnt('roll') * Math.min(G.streak || 0, RV.roll.max);
-const limBase = () => (G.night === 8 && G.boss ? Math.max(TOLLS[7], (G.boss.base || G.boss.max) * 0.25) : TOLLS[G.night - 1]);
+const limBase = () => (G.night === 8 && G.boss ? Math.max(TOLLS[7], (G.boss.base || G.boss.max) * CFG.boss.tableMaxShare) : TOLLS[G.night - 1]);
 const tableLimit = () => (G.unseen ? Math.max(r5(limBase() * limMult()), G.chips + totalBets()) : r5(limBase() * limMult()));
-const bossCap = () => (has('lastword') ? 0.6 : 0.4);
+const bossCap = () => (has('lastword') ? CFG.boss.betCapLastWord : CFG.boss.betCap);
 const tableMin = () => Math.max(5, G.minBet || 0);
 const limW = (k) => (k === 'luck' ? 0 : k[0] === 'n' && has('backroom') ? 0.5 : 1);
 const limUsed = () => Object.entries(G.bets).reduce((a, x) => a + x[1] * limW(x[0]), 0);
@@ -3421,7 +3477,11 @@ const TOT = {
   bartab: (c) => 'Your first ' + pls(c, 'drink') + ' for Silas each night ' + (c > 1 ? 'are' : 'is') + ' free.',
   surething: (c) => 'Any bet that covers more than half the wheel pays ' + Math.round(RV.surething * 100) * c + '% more.',
   notch: (c) =>
-    'Each straight number hit makes straight bets pay ' + Math.round(RV.notch * 100) * c + '% more for the rest of the run, up to 10 hits.',
+    'Each straight number hit makes straight bets pay ' +
+    Math.round(RV.notch * 100) * c +
+    '% more for the rest of the run, up to ' +
+    RV.notchMax +
+    ' hits.',
   pan: (c) => 'Whenever the ball lands on a gold pocket, collect ' + pcr(RV.pan) * c + "% of tonight's tab, bet or no bet.",
   assay: (c) => 'Gold lasts ' + CFG.wheel.assayHits * c + ' more hits before it flakes off.',
   partner: (c) => 'After every spin, win or lose, collect ' + pcr(RV.partner) * c + "% of tonight's tab.",
@@ -3484,7 +3544,7 @@ const curTxt = (r) => {
     undertaker: () => [rm * pcr(RV.undertaker) * c, pls(rm, 'change') + ' to the wheel'],
     hunger: () => [G.hunger * pcr(RV.hunger.pay), pls(G.hunger, 'pocket') + ' eaten'],
   }[r.id];
-  if (r.id === 'notch') return 'Current: +' + 10 * c * Math.min(G.notch || 0, 10) + '% (' + pls(G.notch || 0, 'hit') + ' so far)';
+  if (r.id === 'notch') return 'Current: +' + pcr(RV.notch) * c * Math.min(G.notch || 0, RV.notchMax) + '% (' + pls(G.notch || 0, 'hit') + ' so far)';
   if (r.id === 'wanted') return 'Current: wins +' + pcr(RV.wanted.pay) * c + '%, Heat +' + pcr(RV.wanted.heat) * c + '%';
   if (live) {
     const [v, why] = live();
@@ -3785,14 +3845,14 @@ function bossHeal(f) {
 }
 
 const r5 = (x) => Math.max(5, Math.round(x / 5) * 5);
-const price = (b) => Math.max(5, r5(b * Math.pow(TOLLS[G.night - 1] / 60, 0.6)));
+const price = (b) => Math.max(5, r5(b * Math.pow(TOLLS[G.night - 1] / 60, CFG.shop.priceCurve)));
 const relPrice = (id) => {
   const r = RELICS.find((x) => x.id === id);
   return r5(price(r.base) * RARM[r.r] * (1 + cnt(id)) * (has('standing') ? 1 - RV.standing : 1));
 };
 const sellVal = (id) => {
   const r = RELICS.find((x) => x.id === id);
-  return r5(price(r.base) * RARM[r.r] * 0.4);
+  return r5(price(r.base) * RARM[r.r] * CFG.shop.sellShare);
 };
 const tradesLeft = () => CFG.shop.trades - (G.trades || 0);
 const tradePool = (b, rr, excl) =>
@@ -3952,7 +4012,7 @@ const toolPrice = (k) => {
     k === 'brand'
       ? r5(price(TOOLS.brand.base) * Math.pow(CFG.shop.brandGrowth, G.brands || 0))
       : r5(price(TOOLS[k].base) * Math.pow(CFG.shop.toolGrowth, cfx('toolsNeverGrow') && TOOLS[k].target ? 0 : (G.toolUses || {})[k] || 0));
-  return has('hardware') && TOOLS[k].target ? r5(b / 2) : b;
+  return has('hardware') && TOOLS[k].target ? r5(b * CFG.shop.hardwareCut) : b;
 };
 const dread = () => (G.night - 1) / 7;
 
@@ -3963,9 +4023,9 @@ function freshRun(seed) {
     rng: s,
     run: { mode: DEMO ? 'demo' : 'standard' },
     night: 1,
-    chips: 150,
+    chips: CFG.start.chips,
     relics: [],
-    charges: { nudge: 2, magnet: 1, ball: 0 },
+    charges: { nudge: CFG.start.nudge, magnet: CFG.start.magnet, ball: CFG.start.ball },
     bets: {},
     last: null,
     spins: 0,
@@ -4024,7 +4084,7 @@ const PREFS = (() => {
   try {
     p = JSON.parse(store.get(PREF_KEY) || 'null');
   } catch (e) {
-    reportErr('newGame', e);
+    /* storage or preferences unavailable: not a game error */
   }
   p = p && typeof p === 'object' ? p : {};
   return {
@@ -4289,7 +4349,8 @@ function specRoll() {
   const outs = ['red', 'black', 'odd', 'even', 'low', 'high', 't1', 't2', 't3', 'k1', 'k2', 'k3'],
     nums = [...new Set(G.wheel.filter((p) => !p.void).map((p) => p.num))];
   for (let t = 0; t < 30; t++) {
-    const k = rnd() < 0.3 && nums.length ? 'n' + nums[Math.floor(rnd() * nums.length)] : outs[Math.floor(rnd() * outs.length)];
+    const k =
+      rnd() < CFG.rules.specialNumberChance && nums.length ? 'n' + nums[Math.floor(rnd() * nums.length)] : outs[Math.floor(rnd() * outs.length)];
     if (k !== G.spec && !deadBet(k)) {
       G.spec = k;
       return;
@@ -4324,7 +4385,7 @@ function baseOdds0(k) {
     c = k[0];
   if (c === 'n') {
     const v = +k.slice(1);
-    let b = RV.longshot * cnt('longshot') + RV.notch * cnt('notch') * Math.min(G.notch || 0, 10);
+    let b = RV.longshot * cnt('longshot') + RV.notch * cnt('notch') * Math.min(G.notch || 0, RV.notchMax);
     if (has('deadeye')) {
       const ks = Object.keys(G.bets).filter((x) => x !== 'luck');
       if (ks.length === 1 && ks[0] === k) b += RV.deadeye * cnt('deadeye');
@@ -4386,7 +4447,7 @@ const WIN_MULTS = [
   { from: 'relic:lamp', f: () => (has('lamp') ? 1 + RV.lamp * cnt('lamp') * goldN() : 1) },
   { from: 'relic:lastcall', f: () => (has('lastcall') && lastSpin() ? 1 + RV.lastcall * cnt('lastcall') : 1) },
   { from: 'relic:comeback', f: () => (has('comeback') && (G.lstreak || 0) > 0 ? 1 + RV.comeback * cnt('comeback') : 1) },
-  { from: 'curse:cold hands', f: () => (G.cold ? 0.5 : 1) },
+  { from: 'curse:cold hands', f: () => (G.cold ? CFG.rules.coldPay : 1) },
 ];
 function mult(p) {
   let m = 1;
@@ -4641,7 +4702,7 @@ const chance = (k) => {
     if (hitOdds(k, p) > 0) a += w;
   });
   const c0 = t ? a / t : 0;
-  if (G.ringer != null && G.wheel[G.ringer]) return 0.5 * (hitOdds(k, G.wheel[G.ringer]) > 0 ? 1 : 0) + 0.5 * c0;
+  if (G.ringer != null && G.wheel[G.ringer]) return RV.ringer * (hitOdds(k, G.wheel[G.ringer]) > 0 ? 1 : 0) + (1 - RV.ringer) * c0;
   return c0;
 };
 const oddsTxt = (k) => Math.round(baseOdds(k) * 100) / 100 + ':1';
@@ -4729,9 +4790,9 @@ function activeMods() {
   if ((G.tier || 1) > 1) a('Tier ' + G.tier, 'bad', 'data-act="sheet" data-t="house"', '');
   if (has('pardon')) a(G.pardonUsed ? 'Pardon spent tonight' : 'Pardon ready', G.pardonUsed ? 'dim' : 'good', gear, "Sheriff's Pardon");
   if (heatTier()) a('Heat: wins +' + heatPct() + '%', 'good', sh('heat'), 'What it pays');
-  if (has('devil')) a('Heat capped at 99', 'good', gear, "Devil's Bargain");
+  if (has('devil')) a('Heat capped at ' + (HEAT.caught - 1), 'good', gear, "Devil's Bargain");
   if (G.tabAdd > 0) a('Curse: tab +' + fmt(G.tabAdd), 'bad', sh('zeros'), 'tab goes up');
-  if (locked()) a('Tricks locked (Heat 75+)', 'bad', sh('heat'), '75:');
+  if (locked()) a('Tricks locked (Heat ' + HEAT.lock + '+)', 'bad', sh('heat'), HEAT.lock + ':');
   else if (G.heat >= 50) a('Silas is watching', 'bad', sh('heat'), '50:');
   if (G.watch.length && G.mode !== 'shop') a(ico('eye') + ' ' + watchTxt() + ' pay half', 'bad', sh('eye'), 'Watching now');
   if (G.magnet >= 0 && G.wheel[G.magnet])
@@ -4894,13 +4955,13 @@ const freeMult = () => (G.night <= 2 ? HEAT.early : HEAT.free);
 const winMult = () => (G.night <= 2 ? HEAT.winEarly : HEAT.win);
 const winFreeChips = () => r5(TOLLS[G.night - 1] * HEAT.winFree);
 const HONEST_WIN = 1,
-  CLEAN_CAP = 40;
+  CLEAN_CAP = HEAT.cleanCap;
 const cleanCap = (wh) => Math.min(wh, Math.max(0, CLEAN_CAP - G.heat) / heatGain());
-const winHeat = (net) => Math.min(30, Math.max(0, net / TOLLS[G.night - 1] - HEAT.winFree) * winMult());
+const winHeat = (net) => Math.min(HEAT.winCap, Math.max(0, net / TOLLS[G.night - 1] - HEAT.winFree) * winMult());
 const heatFree = () => Math.max(5, Math.floor((TOLLS[G.night - 1] * freeMult()) / 5) * 5);
 const betHeat = (total) => Math.max(0, (total / TOLLS[G.night - 1] - freeMult()) * HEAT.bet);
 const streakHeat = (net) => (net > 0 && G.streak >= 2 ? HEAT.streak * (G.streak - 1) : 0);
-const heatLine = () => (G.heat < HEAT.lock ? 74 : 99);
+const heatLine = () => (G.heat < HEAT.lock ? HEAT.lock - 1 : HEAT.caught - 1);
 /* Placeholder lines for the Bragger's Cuff, until Triston writes his own */
 const BRAG_SAY = {
   call: ['Loud money gets noticed.', "You want me watching? I'm watching.", "That's a lot of talk for one spin."],
@@ -4908,22 +4969,25 @@ const BRAG_SAY = {
   lost: ['All hat, no cattle.', 'Next time, keep it quiet.', "The wheel heard you. It didn't care."],
 };
 const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
-const BRAG = [10, 20, 35],
+const BRAG = CFG.brag.heat,
   bragCost = (l) => {
     const t = TOLLS[G.night - 1];
-    return [Math.max(5, r5(t * 0.05)), Math.max(10, r5(t * 0.15)), Math.max(15, r5(t * 0.3))][l - 1];
+    return CFG.brag.tabShare.map((s, i) => Math.max(CFG.brag.minCost[i], r5(t * s)))[l - 1];
   };
-const heatGain = () => (1 + RV.wanted.heat * cnt('wanted') + RV.ring * cnt('ring')) * (has('devil') ? 2 : 1),
+const heatGain = () => (1 + RV.wanted.heat * cnt('wanted') + RV.ring * cnt('ring')) * (has('devil') ? HEAT.devilMult : 1),
   pardonReady = () => has('pardon') && !G.pardonUsed;
 const heatNext = (up, st, down) => {
   let h = G.heat + up * heatGain();
   if (st) h = up > 0 ? h + st : Math.max(h, Math.min(h + st, heatLine()));
   h = Math.max(0, Math.round(h - down));
-  return has('devil') ? Math.min(h, 99) : h;
+  return has('devil') ? Math.min(h, HEAT.caught - 1) : h;
 };
 const locked = () => G.heat >= HEAT.lock;
 // the Magnet only draws Heat if the ball lands on its pocket
-const heatPlan = () => (G.brag ? BRAG[G.brag - 1] : 0) + betHeat(totalBets()) + HEAT.ball * Math.min(G.useBall, G.charges.ball, 3);
+const grudgeX = () => (bossRule('grudge') ? CFG.boss.grudgeHeat : 1);
+const heatSpinCap = (was) => (HEAT.spinCaps.find((c) => was < c[0]) || [0, 999])[1];
+const heatPlan = () =>
+  (G.brag ? BRAG[G.brag - 1] : 0) + betHeat(totalBets()) + HEAT.ball * Math.min(G.useBall, G.charges.ball, CFG.start.maxExtraBalls) * grudgeX();
 const doctored = (p) => !!p && !p.void && ((p.gold && !has('dust')) || p.copy);
 function heatIf(i) {
   if (!G.wheel[i]) return 0;
@@ -4934,11 +4998,11 @@ function heatIf(i) {
     trick = doctored(p);
   if (G.mode === 'nudge') {
     const stay = G.balls.some((b) => b.idx === i);
-    up = betHeat(totalBets()) + (sp.magHit ? HEAT.mag : 0) + HEAT.ball * (G.balls.length - 1) + (stay ? 0 : HEAT.nudge);
+    up = betHeat(totalBets()) + ((sp.magHit ? HEAT.mag : 0) + HEAT.ball * (G.balls.length - 1) + (stay ? 0 : HEAT.nudge)) * grudgeX();
     if (!stay || sp.nudged || sp.magIdx === i) trick = true;
   } else {
     const mh = G.magnet >= 0 && magSame(i, G.magnet);
-    up = heatPlan() + (mh ? HEAT.mag : 0);
+    up = heatPlan() + (mh ? HEAT.mag * grudgeX() : 0);
     if (mh) trick = true;
   }
   let bigClean = false;
@@ -4955,14 +5019,14 @@ function heatIf(i) {
   let down = 0;
   if (up === 0 && !bigClean && !st && !nRule('dry')) down += coolAmt();
   if (net < 0) down += HEAT.lose;
-  return heatNext(up, st, down);
+  return Math.min(heatNext(up, st, down), heatSpinCap(G.heat));
 }
 const wouldCatch = (i) => {
   if (RC) {
     const c = RC.wc.get(i);
     if (c !== undefined) return c;
   }
-  const v = G.night > 1 && !pardonReady() && outcome(i) > 0 && heatIf(i) >= 100;
+  const v = G.night > 1 && !pardonReady() && outcome(i) > 0 && heatIf(i) >= HEAT.caught;
   if (RC) RC.wc.set(i, v);
   return v;
 };
@@ -4984,7 +5048,7 @@ function moveLucky() {
     G.lucky = [];
     return;
   }
-  const c = Math.min(n - 1, Math.max(3, Math.round(n * 0.25)) + cnt('rabbit')),
+  const c = Math.min(n - 1, Math.max(3, Math.round(n * CFG.lucky.starShare)) + cnt('rabbit')),
     st = Math.floor(rnd() * n);
   {
     const w = G.watch || [];
@@ -5001,7 +5065,7 @@ function moveLucky() {
 }
 const luckSteps = () => {
   const t = TOLLS[G.night - 1] * cfx('luckTabMult', 1);
-  return [Math.max(5, r5(t * 0.05)), Math.max(10, r5(t * 0.25)), Math.max(15, r5(t * 0.6))];
+  return CFG.lucky.tabShare.map((s, i) => Math.max(CFG.lucky.minCost[i], r5(t * s)));
 };
 const luckTier = (st) => {
   const s = luckSteps();
@@ -5016,7 +5080,7 @@ const TRICKD = {
     ' of the time on this wheel. The pull weakens as the wheel grows. Heat +' +
     HEAT.mag +
     ' only if it hits.',
-  ball: () => 'Adds a ball to your next spin (up to 3 extra). Every ball pays. Heat +' + HEAT.ball + ' each.',
+  ball: () => 'Adds a ball to your next spin (up to ' + CFG.start.maxExtraBalls + ' extra). Every ball pays. Heat +' + HEAT.ball + ' each.',
   nudge: () => 'After the ball lands, move it up to ' + pls(reach(), 'pocket') + '. Heat +' + HEAT.nudge + '.',
 };
 const termBtn = (k, label) => '<button class="term" data-act="tinfo" data-k="' + k + '">' + label + '</button>';
@@ -5056,7 +5120,7 @@ function grantItem(tier) {
   const cos = G.night >= 4;
   let pool = RELICS.filter((r) => relOpen(r) && !(r.u && has(r.id)) && (!r.cosmic || cos));
   {
-    const rr = tier === 2 ? 1 : rnd() < 0.1 ? 3 : 2;
+    const rr = tier === 2 ? 1 : rnd() < CFG.lucky.legendaryChance ? 3 : 2;
     let pl = pool.filter((r) => r.r === rr);
     if (!pl.length) pl = pool.filter((r) => r.r < rr);
     if (pl.length) pool = pl;
@@ -6292,7 +6356,7 @@ function ringerArm() {
   G.ringerUsed = true;
   if (typeof SIM_SKILL !== 'function') {
     sfx.magnet();
-    tip('Dead Ringer: the next spin has a 50% chance to land on ' + pname(G.wheel[G.ringer]) + ' again.');
+    tip('Dead Ringer: the next spin has a ' + pcr(RV.ringer) + '% chance to land on ' + pname(G.wheel[G.ringer]) + ' again.');
     render();
   }
 }
@@ -6915,7 +6979,7 @@ function doSpin(skq) {
     G.useBall = 0;
     G.armed = null;
   }
-  const nb = 1 + Math.min(G.useBall, G.charges.ball, 3);
+  const nb = 1 + Math.min(G.useBall, G.charges.ball, CFG.start.maxExtraBalls);
   G.charges.ball -= nb - 1;
   const res = [];
   for (let j = 0; j < nb; j++) res.push(pick());
@@ -7197,7 +7261,7 @@ function resolve() {
         .filter((x) => x[0][0] === 'n')
         .sort((a, b) => b[1] - a[1])
         .map((x) => +x[0].slice(1));
-      if (G.aimNum != null && ns.includes(G.aimNum)) G.aim = Math.min(5, (G.aim || 0) + 1);
+      if (G.aimNum != null && ns.includes(G.aimNum)) G.aim = Math.min(RV.steady.max, (G.aim || 0) + 1);
       else {
         G.aimNum = ns.length ? ns[0] : null;
         G.aim = ns.length ? 1 : 0;
@@ -7230,7 +7294,7 @@ function resolve() {
         (b) =>
           !G.watch.includes(b.idx) && Object.keys(G.bets).some((k) => k[0] === 'n' && hitOdds(k, G.wheel[b.idx]) > 0 && matches(k, G.wheel[b.idx])),
       ) &&
-      (G.notch || 0) < 10
+      (G.notch || 0) < RV.notchMax
     ) {
       G.notch = (G.notch || 0) + 1;
       notes.push('Notched Bullet: straight bets now pay +' + Math.round(RV.notch * 100) * cnt('notch') * G.notch + '%.');
@@ -7369,7 +7433,7 @@ function resolve() {
         mS = (sp.skS ? skMult(sp.skS) : 1) * ch(sp.skS),
         mM = (sp.skM ? skMult(sp.skM) : 1) * ch(sp.skM),
         mN = (sp.skN ? skMult(sp.skN) : 1) * ch(sp.skN);
-      const gm = bossRule('grudge') ? CFG.boss.grudgeHeat : 1;
+      const gm = grudgeX();
       let up = betHeat(staked) + ((sp.magHit ? HEAT.mag * mM : 0) + (sp.nudged ? HEAT.nudge * mN : 0) + HEAT.ball * (G.balls.length - 1) * mS) * gm;
       if (sp.magnet && !sp.magHit)
         notes.push('The Magnet missed its pocket, so it drew no Heat.' + (has('hound') ? ' Bloodhound: the Magnet is still yours.' : ''));
@@ -7463,7 +7527,7 @@ function resolve() {
       }
       G.heat = heatNext(up, stk, down);
       {
-        const cap = (HEAT.spinCaps.find((c) => was < c[0]) || [0, 999])[1];
+        const cap = heatSpinCap(was);
         if (G.heat > cap) {
           G.heat = cap;
           notes.push('Heat can only climb so far in one spin: it stops at ' + cap + '.');
@@ -7474,7 +7538,8 @@ function resolve() {
         hp.length = 0;
         notes.push('Unseen: no Heat this spin.');
       }
-      if (has('devil') && G.heat === 99 && was < 99) notes.push("The Devil's Bargain holds your Heat at 99.");
+      if (has('devil') && G.heat === HEAT.caught - 1 && was < HEAT.caught - 1)
+        notes.push("The Devil's Bargain holds your Heat at " + (HEAT.caught - 1) + '.');
       if (held) notes.push('Silas does not like your streak, but with no trick to pin on you the Heat stops at ' + heatLine() + '.');
       {
         const dh0 = Math.min(G.heat, HEAT.caught) - was;
@@ -7487,16 +7552,16 @@ function resolve() {
         if (dh) notes.push('Heat ' + (dh > 0 ? '+' : '') + dh + (hp.length ? ' (' + hp.join(', ') + ')' : '') + '.');
       }
       if (G.heat >= HEAT.caught && G.night === 1) {
-        G.heat = 99;
+        G.heat = HEAT.caught - 1;
         G.taught = G.taught || {};
         G.taught.heat = true;
         if (!title) title = 'A warning';
         dlgS.push('"First night, so I\'ll let that one slide. Try it tomorrow and I take what you won, and a fine on top."');
         dlg.push(
-          "Your <b>Heat</b> hit 100. From night 2 on, that means Silas catches you: he takes that spin's winnings and wants a fine.",
-          'Your tricks are locked until Heat drops below 75. Clean spins cool it, or buy Silas a drink.',
+          'Your <b>Heat</b> hit ' + HEAT.caught + ". From night 2 on, that means Silas catches you: he takes that spin's winnings and wants a fine.",
+          'Your tricks are locked until Heat drops below ' + HEAT.lock + '. Clean spins cool it, or buy Silas a drink.',
         );
-        notes.push('Silas let it slide. Heat held at 99.');
+        notes.push('Silas let it slide. Heat held at ' + (HEAT.caught - 1) + '.');
       }
       if (G.heat >= HEAT.caught && pardonReady()) {
         G.pardonUsed = true;
@@ -7507,7 +7572,7 @@ function resolve() {
         dlg.push(
           'Silas saw that. He looks at you a long while, then looks the other way.',
           "<b>Sheriff's Pardon</b> spent for tonight. You keep your winnings and pay no fine.",
-          'Heat drops to 90. Your tricks stay locked until it falls below 75.',
+          'Heat drops to ' + HEAT.afterPardon + '. Your tricks stay locked until it falls below ' + HEAT.lock + '.',
         );
         notes.push("Sheriff's Pardon: Silas looked the other way.");
         {
@@ -7560,8 +7625,8 @@ function resolve() {
           'Heat drops back to ' + HEAT.afterCaught + '.',
         );
       } else if (was < HEAT.lock && G.heat >= HEAT.lock)
-        notes.push('Silas swaps the ball and watches your hands. Your tricks are locked until Heat drops below 75.');
-      else if (was < 50 && G.heat >= 50) notes.push('Silas is watching you closely now.');
+        notes.push('Silas swaps the ball and watches your hands. Your tricks are locked until Heat drops below ' + HEAT.lock + '.');
+      else if (was < HEAT.watch && G.heat >= HEAT.watch) notes.push('Silas is watching you closely now.');
       G.taught = G.taught || {};
       if (!caught && G.heat > was && !G.taught.heat) {
         G.taught.heat = true;
@@ -7827,7 +7892,7 @@ function resolve() {
               return q && !q.void && G.boss.weak.some((k) => hitOdds(k, q) > 0);
             })
           ) {
-            const g = bossHeal(0.04);
+            const g = bossHeal(CFG.boss.twoFacesHeal);
             if (g > 0) notes.push('Two faces: the ball missed both weak spots. The House heals ' + fmt(g) + '.');
           }
         }
@@ -7945,7 +8010,8 @@ function resolve() {
 function switchFlip(why) {
   if (!has('switch') || G.switchUsed || !G.snap) return false;
   const lg = G.log,
-    sn = G.snap;
+    sn = G.snap,
+    liveRng = G.rng; // the replay must not repeat the same ball results
   let s = null;
   try {
     s = JSON.parse(sn);
@@ -7957,6 +8023,7 @@ function switchFlip(why) {
     delete G[k];
   });
   Object.assign(G, s);
+  G.rng = liveRng;
   G.log = lg;
   G.switchUsed = true;
   G.snap = null;
@@ -8104,7 +8171,7 @@ function rollShop() {
     try {
       localStorage.setItem('dmw_cosmic', '1');
     } catch (e) {
-      reportErr('rollShop', e);
+      /* storage or preferences unavailable: not a game error */
     }
   }
   const lead = G.cls || leadBuild(),
@@ -8661,7 +8728,7 @@ const PW = () => [
       magPctTxt() +
       ' of the time on this wheel. The pull weakens as the wheel grows.',
   ],
-  ['ball', 'Extra Ball', 'Spin up to 3 extra balls. Every ball pays. Tap the button again to add another.'],
+  ['ball', 'Extra Ball', 'Spin up to ' + CFG.start.maxExtraBalls + ' extra balls. Every ball pays. Tap the button again to add another.'],
   ['nudge', 'Nudge', 'After the ball lands, move it up to ' + reach() + ' pocket' + (reach() > 1 ? 's' : '') + ' either way.'],
 ];
 const owned = () => {
@@ -8897,7 +8964,9 @@ const SHEETS = {
           fmt(winFreeChips()) +
           ' adds ' +
           Math.round(winMult() * HONEST_WIN) +
-          ', up to +30 a spin.',
+          ', up to +' +
+          HEAT.winCap +
+          ' a spin.',
         'On a spin with no trick, a big win cannot push your Heat past ' + CLEAN_CAP + '.',
         'A win of ' + fmt(winFreeChips()) + ' or less with no trick and no rigged pocket never raises it. When you run hot, win small.',
       ]) +
@@ -8921,7 +8990,9 @@ const SHEETS = {
               has('cuff') ? "<b>Bragger's Cuff:</b> pay chips at the Brag box under the table to raise your Heat before a spin." : '',
               has('ring') ? '<b>Gaudy Ring:</b> Heat you gain is ' + Math.round(RV.ring * 100) * cnt('ring') + '% higher.' : '',
               has('wanted') ? '<b>Wanted Poster:</b> Heat you gain is ' + pcr(RV.wanted.heat) * cnt('wanted') + '% higher.' : '',
-              has('devil') ? "<b>Devil's Bargain:</b> Heat stops at 99 and every gain is doubled." : '',
+              has('devil')
+                ? "<b>Devil's Bargain:</b> Heat stops at " + (HEAT.caught - 1) + ' and every gain is ' + timesWord(HEAT.devilMult) + 'd.'
+                : '',
               has('pardon') ? "<b>Sheriff's Pardon:</b> " + (G.pardonUsed ? 'spent tonight.' : 'ready. The first catch tonight is forgiven.') : '',
             ].filter(Boolean),
           )
@@ -9003,7 +9074,13 @@ const SHEETS = {
           ' of the time on this wheel. The pull weakens as the wheel grows. Heat +' +
           HEAT.mag +
           ' only if it hits.',
-        '<b>Extra Ball</b> (' + G.charges.ball + ' left): spin up to 3 more balls. Every ball pays. Heat +' + HEAT.ball + ' each.',
+        '<b>Extra Ball</b> (' +
+          G.charges.ball +
+          ' left): spin up to ' +
+          CFG.start.maxExtraBalls +
+          ' more balls. Every ball pays. Heat +' +
+          HEAT.ball +
+          ' each.',
         '<b>Nudge</b> (' + G.charges.nudge + ' left): after the ball lands, move it up to ' + pls(reach(), 'pocket') + '. Heat +' + HEAT.nudge + '.',
       ]) +
       sec('Sleight of hand', [
@@ -9030,7 +9107,7 @@ const SHEETS = {
             'Put chips on the Lucky Draw box. If the ball lands on a starred pocket, you win a trick or a relic instead of chips.',
             'Those chips are spent, win or lose.',
             'The stars move every spin. On later nights an Eye watches some pockets (marked in violet), and a star it watches gives nothing.',
-            'The rare prize has a 1 in 10 chance to be Legendary instead.',
+            'The rare prize has a 1 in ' + Math.round(1 / CFG.lucky.legendaryChance) + ' chance to be Legendary instead.',
             'The Lucky Draw takes no more than the rare relic price.',
           ].concat(
             cfx('luckFree')
@@ -9436,7 +9513,7 @@ function pickStart() {
   };
   $('overlay').innerHTML =
     '<div class="modal clsmodal"><div class="clshead"><button data-act="menu">‹ Menu</button><h3>Who pushes through the doors tonight?</h3><button data-act="ledger">Ledger</button></div><p class="hint">' +
-    (DEMO ? 'This demo runs nights 1 to 4.' : 'Win a run to open a harder tier and new relics.') +
+    (DEMO ? 'This demo runs nights 1 to ' + CFG.modes.demo.nights + '.' : 'Win a run to open a harder tier and new relics.') +
     '</p><div class="shop clsopen">' +
     open.map(card).join('') +
     '</div>' +
@@ -11453,7 +11530,7 @@ const COACH = [
     sel: '#heatBox',
     go: true,
     ok: true,
-    t: () => "Tricks raise <b>Heat</b>. At 100 Silas catches you and takes that spin's winnings. Spins with no trick cool it off.",
+    t: () => 'Tricks raise <b>Heat</b>. At ' + HEAT.caught + " Silas catches you and takes that spin's winnings. Spins with no trick cool it off.",
   },
   {
     id: 'nudge',
@@ -11710,7 +11787,9 @@ function render() {
             pname(z) +
             '</b> (' +
             Q.size +
-            ' pockets, lit on the wheel). The ball lands there 70% of the time this spin.</div>'
+            ' pockets, lit on the wheel). The ball lands there ' +
+            pcr(RV.tell.hit) +
+            '% of the time this spin.</div>'
           );
         })()
       : '') +
@@ -11806,7 +11885,7 @@ function render() {
             (G.ringer != null && G.wheel[G.ringer] ? 'Dead Ringer: ' + pname(G.wheel[G.ringer]) : 'Dead Ringer') +
             '<small>' +
             (G.ringer != null
-              ? '50% to land there again'
+              ? pcr(RV.ringer) + '% to land there again'
               : G.ringerUsed
                 ? 'used tonight'
                 : G.balls && G.balls.length && G.wheel[G.balls[0].idx]
@@ -11822,7 +11901,7 @@ function render() {
             '>' +
             (G.tell != null ? "Silas's Tell: lit" : "Silas's Tell (" + (G.tellLeft || 0) + ')') +
             '<small>' +
-            (G.tell != null ? '70% in the lit quarter' : G.tellLeft > 0 ? 'read him for this spin' : 'used tonight') +
+            (G.tell != null ? pcr(RV.tell.hit) + '% in the lit part' : G.tellLeft > 0 ? 'read him for this spin' : 'used tonight') +
             '</small></button>'
           : '') +
         '';
@@ -12419,7 +12498,9 @@ document.addEventListener('click', (e) => {
             pname(G.wheel[G.tell]) +
             ' and ' +
             pname(G.wheel[(G.tell + Q.size - 1) % n]) +
-            ' 70% of the time this spin.',
+            ' ' +
+            pcr(RV.tell.hit) +
+            '% of the time this spin.',
         );
         render();
       }
@@ -12455,7 +12536,7 @@ document.addEventListener('click', (e) => {
         render();
         break;
       }
-      G.useBall = (G.useBall + 1) % (Math.min(G.charges.ball, 3) + 1);
+      G.useBall = (G.useBall + 1) % (Math.min(G.charges.ball, CFG.start.maxExtraBalls) + 1);
       render();
       break;
     case 'relic':
