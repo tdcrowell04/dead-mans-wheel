@@ -988,12 +988,12 @@ const LINES=[
  "No more saloon. No more desert. Only the House, and what you owe It."
 ];
 const RELICS=[
- {id:'horseshoe',b:'painter',name:'Rusty Horseshoe',base:60,desc:'Color, odd/even and half bets pay 25% more.'},
+ {id:'horseshoe',b:'painter',name:'Rusty Horseshoe',base:60,v:0.25,desc:'Color, odd/even and half bets pay {v} more.'},
  {id:'snake',b:'streak',name:'Snake Oil',base:30,desc:'Your first losing spin each night gives back half of what you lost.'},
  {id:'tooth',b:'gold',name:'Gold Tooth',base:40,desc:'Wins on gold pockets pay x3 instead of x2.'},
- {id:'outlaw',b:'cheat',name:"Outlaw's Bandana",base:40,desc:'While your Heat is 50 or more, all your wins pay 25% more.'},
- {id:'longshot',b:'sharp',name:'The Long Shot',base:40,desc:'Straight number bets pay 20% more.'},
- {id:'undertaker',b:'wreck',name:"Undertaker's Ledger",base:45,desc:"Every pocket you change with a wheel tool makes all your wins pay 3% more for the rest of the run. Pockets eaten by The Hunger count too."},
+ {id:'outlaw',b:'cheat',name:"Outlaw's Bandana",base:40,v:0.25,desc:'While your Heat is 50 or more, all your wins pay {v} more.'},
+ {id:'longshot',b:'sharp',name:'The Long Shot',base:40,v:0.2,desc:'Straight number bets pay {v} more.'},
+ {id:'undertaker',b:'wreck',name:"Undertaker's Ledger",base:45,v:0.03,desc:"Every pocket you change with a wheel tool makes all your wins pay {v} more for the rest of the run. Pockets eaten by The Hunger count too."},
  {id:'reach',b:'sharp',name:'Long Reach',base:40,desc:'Your Nudge can move the ball 1 pocket further.'},
  {id:'pull',b:'sharp',name:'Mother Lode',base:40,desc:'Your Magnet pulls 75% harder.'},
  {id:'heavy',b:'wreck',name:'Heavy Hands',base:45,desc:'Pry Bar, Branding Iron and Paint Bucket each work on 1 more pocket.'},
@@ -1011,7 +1011,7 @@ const RELICS=[
  {id:'credit',b:'bank',name:'Saloon Credit',base:55,cap:3,desc:'Every tab is 10% lower.'},
  {id:'tinstar',b:'cheat',name:'Tin Star',base:45,u:true,desc:'When Silas catches you, there is no fine. He still takes that spin\'s winnings.'},
  {id:'bounty',b:'bank',name:'Bounty Poster',base:35,desc:'Each time you pay the tab with spins to spare, gain a random trick.'},
- {id:'ring',b:'cheat',name:'Gaudy Ring',base:30,desc:'All Heat you gain is 25% higher.'},
+ {id:'ring',b:'cheat',name:'Gaudy Ring',base:30,v:0.25,desc:'All Heat you gain is {v} higher.'},
 {id:'second',b:'feat',feat:'cool',u:true,name:'Second Look',base:90,desc:'Once a night, after the ball lands, re-spin it and choose which landing to keep.'},
 {id:'lastword',b:'feat',feat:'tier5',u:true,name:'The Last Word',base:100,desc:"Night 8: twice that night, pick the House's weak spot yourself from three. Hit the spot you picked and the damage carries through into the next phase."},
 {id:'tell',b:'feat',feat:'eight_wins',u:true,name:"Silas's Tell",base:90,desc:'Twice a night, read Silas before a spin. He glances at 25% of the wheel, and the ball lands there 70% of the time.'},
@@ -1020,16 +1020,16 @@ const RELICS=[
 {id:'switch',b:'feat',feat:'tier2',u:true,name:"Dead Man's Switch",base:70,desc:"Once a run, if you can't pay a tab, or the House beats you on night 8, you replay that night from the start with what you walked in with."},
 {id:'cuff',b:'cheat',name:"Bragger's Cuff",base:35,u:true,desc:'Adds a Brag bet to the table. Before a spin, pay chips to raise your Heat on purpose, at one of three levels. Win the spin and you get those chips back. At Heat 25 wins pay +10%, at 50 +20%.'},
 {id:'wanted',b:'cheat',name:'Wanted Poster',base:45,desc:'All Heat you gain is 50% higher, but every win pays 20% more.'},
- {id:'pardon',b:'cheat',name:"Sheriff's Pardon",base:60,u:true,desc:'Once a night, when Silas would catch you, he looks the other way. You keep your winnings, pay no fine, and your Heat drops to 90.'},
+ {id:'pardon',b:'cheat',name:"Sheriff's Pardon",base:60,u:true,desc:'Once a night, when Silas would catch you, he looks the other way. You keep your winnings, pay no fine, and your Heat drops to '+HEAT.afterPardon+'.'},
  {id:'devil',b:'cheat',name:"Devil's Bargain",base:65,cosmic:true,u:true,desc:'Your Heat can never pass 99, so Silas can never catch you. All Heat you gain is doubled.'},
  {id:'jailbird',b:'cheat',name:'Jailbird',base:35,cap:3,desc:'When Silas catches you, your next tab is 25% lower.'},
- {id:'sore',b:'streak',name:'Sore Loser',base:45,desc:'Each losing spin in a row adds +15% to your next win, up to 5 in a row. A win resets it.'},
+ {id:'sore',b:'streak',name:'Sore Loser',base:45,v:0.15,desc:'Each losing spin in a row adds +{v} to your next win, up to 5 in a row. A win resets it.'},
  {id:'felt',b:'wreck',name:'The Thing in the Felt',base:70,cosmic:true,u:true,desc:'If the ball lands in a Void pocket, you get all your bets back instead of losing them.'},
  {id:'unwritten',b:'wreck',name:'The Unwritten Square',base:55,cosmic:true,u:true,desc:'Allows you to bet on Void pockets at 2:1 odds.'},
  {id:'eye',b:'painter',name:'The Eye That Counts',base:65,cosmic:true,u:true,desc:'Zeros count as both red and black.'},
  {id:'noneuclid',b:'wreck',name:'Non-Euclidean Wheel',base:70,cosmic:true,u:true,desc:'The pocket straight across the wheel from the ball also pays, at half.'},
- {id:'surething',b:'painter',name:'Sure Thing',base:50,desc:'Any bet that covers more than half the wheel pays 15% more.'},
- {id:'notch',b:'sharp',name:'Notched Bullet',base:45,desc:'Each time a straight number bet hits, straight bets pay 10% more for the rest of the run, up to 10 hits.'},
+ {id:'surething',b:'painter',name:'Sure Thing',base:50,v:0.15,desc:'Any bet that covers more than half the wheel pays {v} more.'},
+ {id:'notch',b:'sharp',name:'Notched Bullet',base:45,v:0.1,desc:'Each time a straight number bet hits, straight bets pay {v} more for the rest of the run, up to 10 hits.'},
  {id:'closecall',b:'sharp',name:'Close Call',base:40,u:true,desc:'If the ball lands right next to a number you bet straight, you get that stake back.'},
  {id:'ace',b:'cheat',name:'Ace in the Hole',base:55,u:true,desc:'A perfect sleight check gives the trick back.'},
  {id:'pan',b:'gold',name:"Prospector's Pan",base:45,desc:"Whenever the ball lands on a gold pocket, collect 10% of tonight's tab, bet or no bet."},
@@ -1049,31 +1049,31 @@ const RELICS=[
  {id:'hunger',b:'wreck',name:'The Hunger',base:55,cosmic:true,desc:'Before every spin it devours a random pocket. Each pocket eaten makes all your wins pay 3% more, forever. It stops when the wheel is down to 8.'},
  {id:'brush',b:'painter',name:'Loaded Brush',base:45,u:true,desc:'Paint Bucket also paints the pocket on each side to match.'},
  {id:'fullcoat',b:'painter',name:'Full Coat',base:50,desc:'While 66% or more of your red and black pockets are one color, bets on that color pay 20% more.'},
- {id:'parlay',b:'painter',name:'Parlay Ticket',base:45,desc:'When 2 or more of your color, odd/even, half, third or column bets win on the same spin, each of them pays 20% more.'},
+ {id:'parlay',b:'painter',name:'Parlay Ticket',base:45,v:0.2,desc:'When 2 or more of your color, odd/even, half, third or column bets win on the same spin, each of them pays {v} more.'},
  {id:'wetpaint',b:'painter',name:'Wet Paint',base:35,desc:'The first time the ball lands on a pocket you painted, your color bets on it pay double.'},
  {id:'colorblind',b:'painter',name:'Colorblind Dealer',base:45,u:true,desc:'Gold pockets count as both red and black.'},
- {id:'deadeye',b:'sharp',name:'Dead Eye',base:50,desc:'When a single number is your only bet, it pays 50% more. A Lucky Draw bet on the side is fine.'},
+ {id:'deadeye',b:'sharp',name:'Dead Eye',base:50,v:0.5,desc:'When a single number is your only bet, it pays {v} more. A Lucky Draw bet on the side is fine.'},
  {id:'marked',b:'sharp',name:"Dead Man's Hand",base:40,desc:'Each night a different number is marked. Straight bets on it pay double.'},
- {id:'sawedoff',b:'sharp',name:'Sawed-Off',base:40,desc:'Split and corner bets (2 or 4 numbers) pay 30% more.'},
+ {id:'sawedoff',b:'sharp',name:'Sawed-Off',base:40,v:0.3,desc:'Split and corner bets (2 or 4 numbers) pay {v} more.'},
  {id:'steady',b:'sharp',name:'Steady Aim',base:45,desc:'Keep betting the same single number and it pays 10% more each spin, up to +50%. Change numbers and it starts over.'},
  {id:'hound',b:'sharp',name:'Bloodhound',base:55,u:true,desc:'A Magnet that misses is not used up.'},
  {id:'fever',b:'gold',name:'Gold Fever',base:55,u:true,desc:'Whenever the ball lands on a gold pocket, a pocket next to it turns gold too.'},
- {id:'lamp',b:'gold',name:"Miner's Lamp",base:45,desc:'Every gold pocket on your wheel makes all your wins pay 3% more.'},
+ {id:'lamp',b:'gold',name:"Miner's Lamp",base:45,v:0.03,desc:'Every gold pocket on your wheel makes all your wins pay {v} more.'},
  {id:'paydirt',b:'gold',name:'Pay Dirt',base:35,desc:"When gold flakes off of a gilded pocket, collect 20% of tonight's tab."},
  {id:'dust',b:'gold',name:'Gold Dust',base:40,u:true,desc:'Wins on gold pockets no longer add Heat.'},
  {id:'strike',b:'gold',name:'Lucky Strike',base:45,u:true,desc:'Gold pockets are always starred for the Lucky Draw.'},
- {id:'lastcall',b:'streak',name:'Last Call',base:40,desc:'Your last spin each night pays 50% more.'},
+ {id:'lastcall',b:'streak',name:'Last Call',base:40,v:0.5,desc:'Your last spin each night pays {v} more.'},
  {id:'encore',b:'streak',name:'Encore',base:50,desc:'The first time each night your win streak reaches 3 or more, you get 1 more spin.'},
- {id:'comeback',b:'streak',name:'Comeback Kid',base:40,desc:'A win right after a losing spin pays 40% more.'},
+ {id:'comeback',b:'streak',name:'Comeback Kid',base:40,v:0.4,desc:'A win right after a losing spin pays {v} more.'},
  {id:'lap',b:'streak',name:'Victory Lap',base:45,desc:"Every winning spin also pays 3% of tonight's tab for each win in your streak, up to 5 in a row."},
  {id:'scrap',b:'wreck',name:'Scrap Dealer',base:40,desc:"Each pocket you pry out of the wheel pays you 15% of that night's tab."},
- {id:'nails',b:'wreck',name:'Coffin Nails',base:45,cosmic:true,desc:'Wins on pockets right next to a Void pocket pay 30% more.'},
+ {id:'nails',b:'wreck',name:'Coffin Nails',base:45,cosmic:true,v:0.3,desc:'Wins on pockets right next to a Void pocket pay {v} more.'},
  {id:'hardware',b:'wreck',name:'Hardware Tab',base:50,u:true,desc:'Wheel tools cost half, and you can buy '+CFG.shop.hardwareToolBuys+' a night instead of '+CFG.shop.buys+'.'},
  {id:'early',b:'bank',name:'Early Bird',base:35,desc:'Leaving early pays double for every spin you leave unused.'},
  {id:'purse',b:'bank',name:"Miser's Purse",base:45,desc:"A spin where you bet half the table max or less pays you 8% of tonight's tab, win or lose."},
  {id:'standing',b:'bank',name:'Good Standing',base:50,u:true,desc:'Relics cost 15% less, and your first restock each night is free.'},
  {id:'dividend',b:'bank',name:'Dividend',base:50,desc:"At the start of each night, collect 3% of tonight's tab for every relic you carry."},
- {id:'star',b:'lucky',name:'Shooting Star',base:45,desc:'Wins on starred pockets pay 30% more, with or without a Lucky Draw bet.'},
+ {id:'star',b:'lucky',name:'Shooting Star',base:45,v:0.3,desc:'Wins on starred pockets pay {v} more, with or without a Lucky Draw bet.'},
  {id:'seventh',b:'lucky',name:'Seventh Son',base:50,u:true,desc:'Every 7th spin, your Lucky Draw bet wins wherever the ball lands. If you have no bet down, it waits for your next one.'},
  {id:'raffle',b:'lucky',name:'Raffle Roll',base:35,desc:'Every trick you win from the Lucky Draw comes with a second one.'},
  {id:'pity',b:'lucky',name:'Consolation Prize',base:30,u:true,desc:'Every 3rd Lucky Draw miss in a row wins you a trick anyway.'},
@@ -1082,6 +1082,7 @@ const RELICS=[
  {id:'backroom',b:'sharp',name:'Back Room Stakes',base:45,u:true,desc:'Straight number bets count only half toward the table max.'},
  {id:'ticket',b:'lucky',name:'Free Ticket',base:55,u:true,desc:'Your first Lucky Draw bet each night comes back to you, hit or miss.'}
 ];
+const RV={};RELICS.forEach(r=>{if(r.v!=null){RV[r.id]=r.v;r.desc=r.desc.replace(/\{v\}/g,Math.round(r.v*100)+'%');}});
 const RAR2=['pin','roll','backroom','blinders','brush','fullcoat','pull','notch','steady','deck','wanted','tinstar','ace','fools','dust','strike','watch','barrel','wind','felt','nails','hardware','partner','bond','purse','charm','penny','star'];
 const RAR3=['second','lastword','tell','catbone','ringer','switch','eye','colorblind','hound','deadeye','pardon','devil','fever','claim','encore','lap','hunger','noneuclid','standing','dividend','seventh','ticket'];
 RELICS.forEach(x=>{x.r=RAR3.includes(x.id)?3:RAR2.includes(x.id)?2:1;});
@@ -1223,7 +1224,7 @@ function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.n
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v179';
+const GAME_V='v180';
 /* Build switches. The release script flips these; leave them false in the working copy. */
 const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
@@ -1377,16 +1378,16 @@ function markNum(){if(!G||!has('marked'))return null;const ok=v=>v!=null&&G.whee
 const parN=p=>Object.keys(G.bets).filter(k=>k!=='luck'&&k!=='void'&&!numsOf(k)&&!reckOn(k)&&matches(k,p)).length;
 function xm(k,p,i){let m=1;
   if(p.wet&&(k==='red'||k==='black')&&has('wetpaint'))m*=1+cnt('wetpaint');
-  if(has('star')&&G.lucky.includes(i))m*=1+0.3*cnt('star');
-  if(has('nails')&&nearVoid(i))m*=1+0.3*cnt('nails');
-  if(has('parlay')&&k!=='void'&&k!=='luck'&&!numsOf(k)&&matches(k,p)&&parN(p)>=2)m*=1+0.2*cnt('parlay');
+  if(has('star')&&G.lucky.includes(i))m*=1+RV.star*cnt('star');
+  if(has('nails')&&nearVoid(i))m*=1+RV.nails*cnt('nails');
+  if(has('parlay')&&k!=='void'&&k!=='luck'&&!numsOf(k)&&matches(k,p)&&parN(p)>=2)m*=1+RV.parlay*cnt('parlay');
   return m;}
-const TOT={fullcoat:c=>'While 66% or more of your red and black pockets are one color, bets on that color pay '+20*c+'% more.',parlay:c=>'When 2 or more of your color, odd/even, half, third or column bets win on the same spin, each pays '+20*c+'% more.',wetpaint:c=>'The first time the ball lands on a pocket you painted, your color bets on it pay x'+(1+c)+'.',deadeye:c=>'When a single number is your only bet, it pays '+50*c+'% more.',marked:c=>'Straight bets on the marked number pay x'+(1+c)+'.',sawedoff:c=>'Split and corner bets pay '+30*c+'% more.',steady:c=>'Each spin in a row on the same number pays '+10*c+'% more, up to +'+50*c+'%.',lamp:c=>'Every gold pocket on your wheel makes all your wins pay '+3*c+'% more.',paydirt:c=>"When the gold flakes off a pocket, collect "+20*c+"% of tonight's tab.",lastcall:c=>'Your last spin each night pays '+50*c+'% more.',encore:c=>'The first '+c+' times each night your win streak reaches 3 or more, you get 1 more spin.',comeback:c=>'A win right after a losing spin pays '+40*c+'% more.',lap:c=>"Every winning spin also pays "+3*c+"% of tonight's tab for each win in your streak, up to 5 in a row.",scrap:c=>"Each pocket you pry out pays you "+15*c+"% of that night's tab.",nails:c=>'Wins on pockets right next to a Void pocket pay '+30*c+'% more.',early:c=>'Leaving early pays x'+(1+c)+' for every spin you leave unused.',purse:c=>"A spin where you bet half the table max or less pays you "+8*c+"% of tonight's tab, win or lose.",pin:c=>'Your table max is '+50*Math.min(3,c)+'% higher'+(c>3?' (only 3 count)':'')+'.',roll:c=>'Each win in a row raises your table max by '+10*c+'%, up to 5 in a row.',dividend:c=>"At the start of each night, collect "+3*c+"% of tonight's tab for every relic you carry.",star:c=>'Wins on starred pockets pay '+30*c+'% more.',raffle:c=>'Every trick you win from the Lucky Draw comes with '+c+' more.',bond:c=>'Every spin, earn '+2*c+'% on the chips you keep off the table, up to 20% of the tab.',charm:c=>'While you hold a Lucky Draw ticket, the ball is '+(1+c)+' times as likely to land on a starred pocket.',bartab:c=>'Your first '+pls(c,'drink')+' for Silas each night '+(c>1?'are':'is')+' free.',surething:c=>'Any bet that covers more than half the wheel pays '+15*c+'% more.',notch:c=>'Each straight number hit makes straight bets pay '+10*c+'% more for the rest of the run, up to 10 hits.',pan:c=>"Whenever the ball lands on a gold pocket, collect "+10*c+"% of tonight's tab, bet or no bet.",assay:c=>'Gold lasts '+2*c+' more hits before it flakes off.',partner:c=>"After every spin, win or lose, collect "+5*c+"% of tonight's tab.",wind:c=>'The first '+pls(c,'losing spin')+' each night do not break your win streak.',clover:c=>'A Lucky Draw hit also pays your Lucky Draw stake back '+3*c+' to 1.',spade:c=>'You get '+c+' more free wheel tools every night.',horseshoe:c=>'Color, odd/even and half bets pay '+25*c+'% more.',snake:c=>pls(c,'losing spin')+' each night give back half of what you lost.',tooth:c=>'Gold pockets pay x'+(2+c)+'.',
-  outlaw:c=>'While your Heat is 50 or more, all your wins pay '+25*c+'% more.',longshot:c=>'Straight number bets pay '+20*c+'% more.',undertaker:c=>'Every change you make to the wheel makes all your wins pay '+3*c+'% more, for the rest of the run.',
+const TOT={fullcoat:c=>'While 66% or more of your red and black pockets are one color, bets on that color pay '+20*c+'% more.',parlay:c=>'When 2 or more of your color, odd/even, half, third or column bets win on the same spin, each pays '+Math.round(RV.parlay*100)*c+'% more.',wetpaint:c=>'The first time the ball lands on a pocket you painted, your color bets on it pay x'+(1+c)+'.',deadeye:c=>'When a single number is your only bet, it pays '+Math.round(RV.deadeye*100)*c+'% more.',marked:c=>'Straight bets on the marked number pay x'+(1+c)+'.',sawedoff:c=>'Split and corner bets pay '+Math.round(RV.sawedoff*100)*c+'% more.',steady:c=>'Each spin in a row on the same number pays '+10*c+'% more, up to +'+50*c+'%.',lamp:c=>'Every gold pocket on your wheel makes all your wins pay '+Math.round(RV.lamp*100)*c+'% more.',paydirt:c=>"When the gold flakes off a pocket, collect "+20*c+"% of tonight's tab.",lastcall:c=>'Your last spin each night pays '+Math.round(RV.lastcall*100)*c+'% more.',encore:c=>'The first '+c+' times each night your win streak reaches 3 or more, you get 1 more spin.',comeback:c=>'A win right after a losing spin pays '+Math.round(RV.comeback*100)*c+'% more.',lap:c=>"Every winning spin also pays "+3*c+"% of tonight's tab for each win in your streak, up to 5 in a row.",scrap:c=>"Each pocket you pry out pays you "+15*c+"% of that night's tab.",nails:c=>'Wins on pockets right next to a Void pocket pay '+Math.round(RV.nails*100)*c+'% more.',early:c=>'Leaving early pays x'+(1+c)+' for every spin you leave unused.',purse:c=>"A spin where you bet half the table max or less pays you "+8*c+"% of tonight's tab, win or lose.",pin:c=>'Your table max is '+50*Math.min(3,c)+'% higher'+(c>3?' (only 3 count)':'')+'.',roll:c=>'Each win in a row raises your table max by '+10*c+'%, up to 5 in a row.',dividend:c=>"At the start of each night, collect "+3*c+"% of tonight's tab for every relic you carry.",star:c=>'Wins on starred pockets pay '+Math.round(RV.star*100)*c+'% more.',raffle:c=>'Every trick you win from the Lucky Draw comes with '+c+' more.',bond:c=>'Every spin, earn '+2*c+'% on the chips you keep off the table, up to 20% of the tab.',charm:c=>'While you hold a Lucky Draw ticket, the ball is '+(1+c)+' times as likely to land on a starred pocket.',bartab:c=>'Your first '+pls(c,'drink')+' for Silas each night '+(c>1?'are':'is')+' free.',surething:c=>'Any bet that covers more than half the wheel pays '+Math.round(RV.surething*100)*c+'% more.',notch:c=>'Each straight number hit makes straight bets pay '+Math.round(RV.notch*100)*c+'% more for the rest of the run, up to 10 hits.',pan:c=>"Whenever the ball lands on a gold pocket, collect "+10*c+"% of tonight's tab, bet or no bet.",assay:c=>'Gold lasts '+2*c+' more hits before it flakes off.',partner:c=>"After every spin, win or lose, collect "+5*c+"% of tonight's tab.",wind:c=>'The first '+pls(c,'losing spin')+' each night do not break your win streak.',clover:c=>'A Lucky Draw hit also pays your Lucky Draw stake back '+3*c+' to 1.',spade:c=>'You get '+c+' more free wheel tools every night.',horseshoe:c=>'Color, odd/even and half bets pay '+Math.round(RV.horseshoe*100)*c+'% more.',snake:c=>pls(c,'losing spin')+' each night give back half of what you lost.',tooth:c=>'Gold pockets pay x'+(2+c)+'.',
+  outlaw:c=>'While your Heat is 50 or more, all your wins pay '+Math.round(RV.outlaw*100)*c+'% more.',longshot:c=>'Straight number bets pay '+Math.round(RV.longshot*100)*c+'% more.',undertaker:c=>'Every change you make to the wheel makes all your wins pay '+Math.round(RV.undertaker*100)*c+'% more, for the rest of the run.',
   reach:c=>'Your Nudge can move the ball up to '+pls(1+c,'pocket')+'.',pull:c=>'Your Magnet pulls '+75*c+'% harder.',heavy:c=>'Pry Bar, Branding Iron and Paint Bucket each work on '+pls(1+c,'pocket')+'.',
   preacher:c=>'When the ball lands on a zero, every bet pays '+c+' to 1.',streak:c=>'Each win in a row adds +'+10*c+'% to payouts, up to 5 in a row.',watch:c=>'+'+pls(c,'spin')+' every night.',gloves:c=>'The green zone in a sleight check is '+30*c+'% wider.',hourglass:c=>'The needle in a sleight check moves '+Math.min(60,20*c)+'% slower.',
   deck:c=>c+' fumbled sleight checks a night can be retried.',tongue:c=>'A perfect sleight also cools Heat by '+5*c+'.',rabbit:c=>'Lucky Draw stars '+c+' more pockets every spin.',
-  barrel:c=>'Your first '+c+' winning spins each night pay double.',credit:c=>'Every tab is '+10*Math.min(3,c)+'% lower'+(c>3?' (only 3 count)':'')+'.',wanted:c=>'All Heat you gain is '+50*c+'% higher, but every win pays '+20*c+'% more.',bounty:c=>'Each time you pay the tab with spins to spare, gain '+c+' random tricks.',jailbird:c=>'When Silas catches you, your next tab is '+Math.min(75,25*c)+'% lower.',sore:c=>'Each losing spin in a row adds +'+15*c+'% to your next win, up to 5 in a row. A win resets it.',hunger:c=>'Before every spin it devours '+pls(c,'pocket')+'. Each pocket eaten makes all your wins pay 3% more, forever. It stops when the wheel is down to 8.'};
+  barrel:c=>'Your first '+c+' winning spins each night pay double.',credit:c=>'Every tab is '+10*Math.min(3,c)+'% lower'+(c>3?' (only 3 count)':'')+'.',wanted:c=>'All Heat you gain is '+50*c+'% higher, but every win pays '+20*c+'% more.',bounty:c=>'Each time you pay the tab with spins to spare, gain '+c+' random tricks.',jailbird:c=>'When Silas catches you, your next tab is '+Math.min(75,25*c)+'% lower.',sore:c=>'Each losing spin in a row adds +'+Math.round(RV.sore*100)*c+'% to your next win, up to 5 in a row. A win resets it.',hunger:c=>'Before every spin it devours '+pls(c,'pocket')+'. Each pocket eaten makes all your wins pay 3% more, forever. It stops when the wheel is down to 8.'};
 const SHIELD=' It also shields you from zero curses.',bdesc=r=>r.id==='preacher'&&G&&G.night>=3?r.desc+SHIELD:r.desc;
 const ledgerN=()=>Math.max((G.mods||0)+(G.hunger||0),G.house-G.wheel.length,0);
 const curTxt=r=>{const t=rtext(r,cnt(r.id)),p=t.match(/(\d+)% (\w+)/),x=t.match(/x(\d+)/);const c=cnt(r.id),rm=ledgerN(),ls=G.lstreak||0,st=Math.min(G.streak,5);
@@ -1429,6 +1430,7 @@ function drawNRule(next,skip){const used=G.nrUsed||(G.nrUsed=[]),ok=id=>!(skip||
 function drawNRules(next){const out=[];if(houseAlways(next))out.push({id:'housenum'});for(let q=0;q<nrCount(next);q++){const r=drawNRule(next,out.map(x=>x.id));if(r)out.push(r);}return out;}
 const reckOn=k=>G.night===7&&G.reck&&k===G.reck;
 const BRULES={hide:{n:'Thick hide',d:'Only wins on the weak spot hurt the House. Other wins still pay chips.'},double:{n:'Double or nothing',d:'Wins hurt the House twice as much. Losses heal it twice as much.'},bleed:{n:'Bleeder',d:'The House heals 5% after every spin, but weak spot hits deal triple damage.'},two:{n:'Two faces',d:'Two weak spots each spin. If the ball lands on neither, the House heals a little.'},dark:{n:'The dark opens',d:'Void pockets are 4 times as likely to be hit.'},eye:{n:'Every eye open',d:'The Eye watches half the wheel, but never the weak spot. Watched pockets pay half.'},grudge:{n:'Grudge',d:'Tricks add double Heat. A win with a trick deals 50% more damage.'}};const BOSS_K=CFG.boss.healthMult,bossHP=()=>Math.round((G.bossPre||Math.max(TOLLS[7],r5(G.chips*CFG.boss.chipShare)))*BOSS_K/15)*15;
+const bossStartHP=()=>Math.round((bossHP()+(G.debt||0))/15)*15;
 function weakName(w){w=w||(G.boss&&G.boss.weak)||[];if(!w.length)return 'none';return w[0][0]==='n'?'numbers '+w.map(k=>betName(k)).join(', '):w.map(k=>specName(k)).join(' and ');}
 function weakOpts(n,avoid){const B=G.boss,ph=B.phase,same=(x,y)=>x.join()===y.join(),out=[];let pool;
   if(ph===1)pool=['red','black','odd','even','low','high'].filter(k=>!deadBet(k)).map(k=>[k]);
@@ -1552,15 +1554,15 @@ function specRoll(){if(!G||!G.wheel)return;const outs=['red','black','odd','even
 function deadBet(k){if(reckOn(k)||nrClosed(k))return true;const ns=numsOf(k);return !!ns&&!G.wheel.some(p=>!p.void&&ns.includes(p.num));}
 const rowOf=n=>2-((n-1)%3),colOf=n=>Math.ceil(n/3);
 function baseOdds(k){if(RC){const c=RC.bo.get(k);if(c!==undefined)return c;}const o=baseOdds1(k);if(RC)RC.bo.set(k,o);return o;}
-function baseOdds1(k){let o=baseOdds0(k);if(has('surething')&&k[0]!=='n'&&k!=='luck'&&cover(k)>0.5)o*=1+0.15*cnt('surething');if((k==='red'||k==='black')&&has('fullcoat')&&colShare(k)>=2/3-1e-9)o*=1+0.2*cnt('fullcoat');return o;}
+function baseOdds1(k){let o=baseOdds0(k);if(has('surething')&&k[0]!=='n'&&k!=='luck'&&cover(k)>0.5)o*=1+RV.surething*cnt('surething');if((k==='red'||k==='black')&&has('fullcoat')&&colShare(k)>=2/3-1e-9)o*=1+0.2*cnt('fullcoat');return o;}
 function baseOdds0(k){
   const N=G.N,c=k[0];
-  if(c==='n'){const v=+k.slice(1);let b=0.2*cnt('longshot')+0.1*cnt('notch')*Math.min(G.notch||0,10);if(has('deadeye')){const ks=Object.keys(G.bets).filter(x=>x!=='luck');if(ks.length===1&&ks[0]===k)b+=0.5*cnt('deadeye');}if(has('marked')&&v===markNum())b+=cnt('marked');if(has('steady')&&G.aim>0&&v===G.aimNum)b+=0.1*cnt('steady')*Math.min(G.aim,5);return Math.round((N-1)*(1+b));}
-  if(c==='s')return Math.round((N/2-1)*(1+0.3*cnt('sawedoff'))*10)/10;
-  if(c==='c')return Math.round((N/4-1)*(1+0.3*cnt('sawedoff'))*10)/10;
+  if(c==='n'){const v=+k.slice(1);let b=RV.longshot*cnt('longshot')+RV.notch*cnt('notch')*Math.min(G.notch||0,10);if(has('deadeye')){const ks=Object.keys(G.bets).filter(x=>x!=='luck');if(ks.length===1&&ks[0]===k)b+=RV.deadeye*cnt('deadeye');}if(has('marked')&&v===markNum())b+=cnt('marked');if(has('steady')&&G.aim>0&&v===G.aimNum)b+=0.1*cnt('steady')*Math.min(G.aim,5);return Math.round((N-1)*(1+b));}
+  if(c==='s')return Math.round((N/2-1)*(1+RV.sawedoff*cnt('sawedoff'))*10)/10;
+  if(c==='c')return Math.round((N/4-1)*(1+RV.sawedoff*cnt('sawedoff'))*10)/10;
   if(c==='t'||c==='k')return 2;
   if(k==='void')return 2;
-  return 1+0.25*cnt('horseshoe');
+  return 1+RV.horseshoe*cnt('horseshoe');
 }
 function matches(k,p){
   if(p.void)return k==='void';
@@ -1589,17 +1591,17 @@ const HEATER_STEP=CFG.cls.streak.step;
 function mult(p){
   let m=p.gold?2+cnt('tooth'):1;
   m*=1+0.1*cnt('streak')*Math.min(G.streak,5);
-  m*=1+0.15*cnt('sore')*Math.min(G.lstreak||0,5);
+  m*=1+RV.sore*cnt('sore')*Math.min(G.lstreak||0,5);
   m*=1+0.03*G.hunger;
-  if(has('outlaw')&&G.heat>=50)m*=1+0.25*cnt('outlaw');
+  if(has('outlaw')&&G.heat>=50)m*=1+RV.outlaw*cnt('outlaw');
   m*=1+heatPct()/100;
   if(G.cls==='cheat'&&G.roll)m*=1+CFG.cls.cheat.step*G.roll;
   if(G.cls==='streak')m*=1+HEATER_STEP*(G.heater||0);
   m*=1+0.2*cnt('wanted');
-  m*=1+0.03*cnt('undertaker')*ledgerN();
-  if(has('lamp'))m*=1+0.03*cnt('lamp')*goldN();
-  if(has('lastcall')&&lastSpin())m*=1+0.5*cnt('lastcall');
-  if(has('comeback')&&(G.lstreak||0)>0)m*=1+0.4*cnt('comeback');
+  m*=1+RV.undertaker*cnt('undertaker')*ledgerN();
+  if(has('lamp'))m*=1+RV.lamp*cnt('lamp')*goldN();
+  if(has('lastcall')&&lastSpin())m*=1+RV.lastcall*cnt('lastcall');
+  if(has('comeback')&&(G.lstreak||0)>0)m*=1+RV.comeback*cnt('comeback');
   if(G.cold)m*=0.5;
   return m;
 }
@@ -1631,7 +1633,7 @@ function pinfo(p,i){
   if(p.gold)t+=' Gold: wins that land here pay x'+(2+cnt('tooth'))+'. The gold flakes off after '+(goldLife()-(p.goldHits||0))+' more hit'+(goldLife()-(p.goldHits||0)===1?'':'s')+'.';
   const c=G.wheel.filter(q=>!q.void&&q.num===p.num).length;if(c>1)t+=' There are '+c+' of these on the wheel.';
   if(p.wet&&has('wetpaint'))t+=' Wet paint: your next color win here pays x'+(1+cnt('wetpaint'))+'.';
-  if(has('nails')&&nearVoid(i))t+=' Next to a Void: wins here pay '+30*cnt('nails')+'% more.';
+  if(has('nails')&&nearVoid(i))t+=' Next to a Void: wins here pay '+Math.round(RV.nails*100)*cnt('nails')+'% more.';
   if(has('marked')&&p.num===markNum())t+=" Tonight's marked number: straight bets on it pay x"+(1+cnt('marked'))+'.';
   if(p.gold&&has('dust'))t+=' Gold Dust: no Heat for winning here.';
   if(nrNum()!=null&&!p.void&&p.num===nrNum())t+=" The House's number tonight: if the ball lands here, every bet loses.";
@@ -1665,10 +1667,10 @@ function activeMods(){
   if(G.cls&&CLASSES[G.cls])a(CLASSES[G.cls].n,'good','data-act="cls"');
   if(Math.abs(m-1)>0.001)a('Wins x'+m.toFixed(2),m>1?'good':'bad',null,'Your next win pays');
   if(has('streak')&&G.streak>0)a('Hot Streak: '+G.streak+' in a row','good',null,'Hot Streak:');
-  if(has('sore')&&G.lstreak>0)a('Sore Loser: +'+15*cnt('sore')*Math.min(G.lstreak,5)+'%','good',null,'Sore Loser:');
+  if(has('sore')&&G.lstreak>0)a('Sore Loser: +'+Math.round(RV.sore*100)*cnt('sore')*Math.min(G.lstreak,5)+'%','good',null,'Sore Loser:');
   if(has('jailbird')&&G.jailNight>G.night)a('Jailbird: next tab -'+jailPct()+'%','good',gear,'Jailbird');
   if(G.cold)a('Cold hands: next spin pays half','bad',null,'Cold hands');
-  if(has('outlaw'))a(G.heat>=50?"Outlaw's Bandana: +"+25*cnt('outlaw')+'%':"Outlaw's Bandana: +"+25*cnt('outlaw')+'% at Heat 50',G.heat>=50?'good':'dim',null,"Outlaw's Bandana:");
+  if(has('outlaw'))a(G.heat>=50?"Outlaw's Bandana: +"+Math.round(RV.outlaw*100)*cnt('outlaw')+'%':"Outlaw's Bandana: +"+Math.round(RV.outlaw*100)*cnt('outlaw')+'% at Heat 50',G.heat>=50?'good':'dim',null,"Outlaw's Bandana:");
   if(G.reck&&G.night===7)a('Reckoning: '+betName(G.reck)+' closed','bad',null,'');
   if(G.boss)G.boss.rules.forEach(r=>a('House rule: '+BRULES[r].n,'bad',null,''));
   if(G.mode!=='shop')nrList().forEach(r=>a('House rule: '+NRULES[r.id].n,'bad','data-act="sheet" data-t="house"',''));
@@ -1690,8 +1692,8 @@ function activeMods(){
   {const g=G.wheel.filter(p=>p.gold).length;if(g)a(pls(g,'gold pocket'),'good',null,'A win on gold');}
   if(has('marked')&&markNum()!=null)a('Marked number: '+lab(markNum()),'good',gear,rn('marked'));
   if(has('steady')&&G.aim>0&&G.aimNum!=null)a('Steady Aim: '+lab(G.aimNum)+' +'+10*cnt('steady')*Math.min(G.aim,5)+'%','good',gear,rn('steady'));
-  if(has('lastcall')&&G.mode==='bet'&&lastSpin())a('Last Call: this spin +'+50*cnt('lastcall')+'%','good',gear,rn('lastcall'));
-  if(has('comeback')&&(G.lstreak||0)>0)a('Comeback Kid: next win +'+40*cnt('comeback')+'%','good',gear,rn('comeback'));
+  if(has('lastcall')&&G.mode==='bet'&&lastSpin())a('Last Call: this spin +'+Math.round(RV.lastcall*100)*cnt('lastcall')+'%','good',gear,rn('lastcall'));
+  if(has('comeback')&&(G.lstreak||0)>0)a('Comeback Kid: next win +'+Math.round(RV.comeback*100)*cnt('comeback')+'%','good',gear,rn('comeback'));
   if(has('encore')){const l=cnt('encore')-(G.encoreUsed||0);a(l>0?'Encore ready':'Encore used tonight',l>0?'good':'dim',gear,rn('encore'));}
   if(G.mode==='bet'){if(has('purse')&&!G.boss)a(compOn()?"Miser's Purse: +"+fmt(compAmt())+' this spin':"Miser's Purse: bet "+fmt(Math.floor(tableLimit()/2/5)*5)+' or less',compOn()?'good':'dim',gear,rn('purse'));}
   if(has('wetpaint')){const w=G.wheel.filter(p=>p.wet&&!p.void).length;if(w)a(pls(w,'wet pocket'),'good',gear,rn('wetpaint'));}
@@ -1742,7 +1744,7 @@ const BRAG_SAY={
  lost:['All hat, no cattle.','Next time, keep it quiet.','The wheel heard you. It didn\'t care.']};
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 const BRAG=[10,20,35],bragCost=l=>{const t=TOLLS[G.night-1];return [Math.max(5,r5(t*0.05)),Math.max(10,r5(t*0.15)),Math.max(15,r5(t*0.3))][l-1];};
-const heatGain=()=>(1+0.5*cnt('wanted')+0.25*cnt('ring'))*(has('devil')?2:1),pardonReady=()=>has('pardon')&&!G.pardonUsed;
+const heatGain=()=>(1+0.5*cnt('wanted')+RV.ring*cnt('ring'))*(has('devil')?2:1),pardonReady=()=>has('pardon')&&!G.pardonUsed;
 const heatNext=(up,st,down)=>{let h=G.heat+up*heatGain();if(st)h=up>0?h+st:Math.max(h,Math.min(h+st,heatLine()));h=Math.max(0,Math.round(h-down));return has('devil')?Math.min(h,99):h;};
 const locked=()=>(heatOn()&&G.heat>=HEAT.lock)||bossRule('handsoff');
 // the Magnet only draws Heat if the ball lands on its pocket
@@ -1936,7 +1938,7 @@ function startNight(){
   G.heat=Math.floor((G.heat||0)*HEAT.nightKeep);
   G.reck=null;G.tabFloor=0;G.boss=null;
   if(G.night===7){G.tabFloor=r5(G.chips*CFG.night.n7TabShare);const e=Object.entries(G.staked||{}).filter(x=>!deadBet(x[0])).sort((a,b)=>b[1]-a[1]);G.reck=e.length?e[0][0]:null;if(G.last&&G.reck)delete G.last[G.reck];}
-  if(G.night===8){const hp=Math.round((bossHP()+(G.debt||0))/15)*15;G.boss={hp,max:hp,base:bossHP()/BOSS_K,phase:1,rules:[],lw:has('lastword')?2:0};G.spins=G.spins+CFG.boss.extraSpins;bossRules();extra+=' Win to hurt the House. Lose and it heals.';}
+  if(G.night===8){const hp=bossStartHP();G.boss={hp,max:hp,base:bossHP()/BOSS_K,phase:1,rules:[],lw:has('lastword')?2:0};G.spins=G.spins+CFG.boss.extraSpins;bossRules();extra+=' Win to hurt the House. Lose and it heals.';}
   if(G.night>=2&&G.wheel.length<=10)earn('smallwheel');
   if(nRule('housenum')){const c=[...new Set(G.wheel.filter(p=>!p.void&&p.color!=='green').map(p=>p.num))];nrGet('housenum').num=c.length?c[Math.floor(Math.random()*c.length)]:null;}
   if(has('marked')){G.markNight=0;const mn=markNum();if(mn!=null)extra+=" Tonight's marked number is "+lab(mn)+'.';}
@@ -2201,7 +2203,7 @@ function resolve(){
   if(has('steady')){const ns=Object.entries(G.bets).filter(x=>x[0][0]==='n').sort((a,b)=>b[1]-a[1]).map(x=>+x[0].slice(1));if(G.aimNum!=null&&ns.includes(G.aimNum))G.aim=Math.min(5,(G.aim||0)+1);else{G.aimNum=ns.length?ns[0]:null;G.aim=ns.length?1:0;}}
   if(has('closecall')){const nW=G.wheel.length;for(const [k,stv] of Object.entries(G.bets)){if(k[0]!=='n')continue;const v=+k.slice(1);if(G.balls.some(b=>!G.wheel[b.idx].void&&G.wheel[b.idx].num===v))continue;
     if(G.balls.some(b=>[1,nW-1].some(d=>{const q=G.wheel[(b.idx+d)%nW];return q&&!q.void&&q.num===v;}))){back+=stv;net+=stv;rc.push(['Close Call',stv,'r']);notes.push('Close Call: the ball stopped next to '+lab(v)+'. Stake back (+'+fmt(stv)+').');}}}
-  if(has('notch')&&G.balls.some(b=>!G.watch.includes(b.idx)&&Object.keys(G.bets).some(k=>k[0]==='n'&&hitOdds(k,G.wheel[b.idx])>0&&matches(k,G.wheel[b.idx])))&&(G.notch||0)<10){G.notch=(G.notch||0)+1;notes.push('Notched Bullet: straight bets now pay +'+10*cnt('notch')*G.notch+'%.');}
+  if(has('notch')&&G.balls.some(b=>!G.watch.includes(b.idx)&&Object.keys(G.bets).some(k=>k[0]==='n'&&hitOdds(k,G.wheel[b.idx])>0&&matches(k,G.wheel[b.idx])))&&(G.notch||0)<10){G.notch=(G.notch||0)+1;notes.push('Notched Bullet: straight bets now pay +'+Math.round(RV.notch*100)*cnt('notch')*G.notch+'%.');}
   {const rate=0.02*cnt('bond');if(rate>0&&G.chips>0){const g=Math.min(Math.round(G.chips*rate),r5(TOLLS[G.night-1]*0.2));if(g>0){income+=g;rc.push([cnt('bond')?'Savings Bond':'Banker interest',g,'r']);notes.push('Interest on the chips you held back: +'+fmt(g)+'.');}}}
   if(has('partner')){const g=Math.max(5,r5(TOLLS[G.night-1]*0.05))*cnt('partner');income+=g;rc.push(['Silent Partner',g,'r']);notes.push('Silent Partner: +'+fmt(g)+'.');}
   if(compOn()){const g2=compAmt();income+=g2;rc.push(["Miser's Purse",g2,'r']);notes.push("Miser's Purse: +"+fmt(g2)+' for the small bet.');}
@@ -2468,20 +2470,20 @@ const SHEETS={
    sec('Table min and max',['The brass plate on the felt shows tonight\'s <b>min</b> and <b>max</b>. Right now: '+fmt(tableMin())+' and '+fmt(tableLimit())+'.','The max is the most you can have on the table for one spin. It grows with the tab. The Lucky Draw is extra.','Raise the max for good in the back room (Tricks tab), or with relics.'])+
    sec('The night',['You get '+(CFG.night.spins+cnt('watch'))+' spins to cover the tab. Pay it at closing time or the run ends.','Covered early? Pay and leave, and get '+pctOf(CFG.night.earlyShare)+' of the tab back for each unused spin (up to '+CFG.night.earlyMaxSpins+').'])},
  heat:{t:'Heat',d:'What it pays, what it costs, and how to cool it',f:()=>'<p class="lede">How sure Silas is that you are cheating. The hotter you run, the more every win pays, and the closer you are to getting caught.</p>'+
-   '<div class="tldr"><b>In short</b><span>Tricks and big wins raise Heat.</span><span>Higher Heat makes every win pay more.</span><span>At 100 Silas catches you and takes that spin.</span><span>One spin can\u2019t take you from calm to caught: under 60 it stops at 75, under 75 it stops at 90.</span></div>'+'<div class="now">Heat now: <b>'+G.heat+'</b> / 100. Wins pay <b>+'+heatPct()+'%</b>.</div>'+
-   sec('What it pays',['<b>25:</b> all wins +'+10+'%.','<b>50:</b> all wins +'+20+'%.','<b>75:</b> all wins +'+30+'%, but your tricks lock until it drops below 75.','The Spin button shows the bonus you have right now.'])+
-   sec('What raises it',['<b>Magnet</b> +'+HEAT.mag+' (only if the ball lands on its pocket) · <b>Nudge</b> +'+HEAT.nudge+' · <b>Extra Ball</b> +'+HEAT.ball+' each. A good sleight check cuts that to half or nothing.','Winning on a <b>rigged pocket</b> (gold, or a branded copy) +'+HEAT.tamper+'.','<b>Big wins</b>, cheating or not: every tab\'s worth you win in one spin past '+fmt(winFreeChips())+' adds '+Math.round(winMult()*HONEST_WIN)+', up to +30 a spin.','On a spin with no trick, a big win cannot push your Heat past '+CLEAN_CAP+'.','A win of '+fmt(winFreeChips())+' or less with no trick and no rigged pocket never raises it. When you run hot, win small.'])+
+   '<div class="tldr"><b>In short</b><span>Tricks and big wins raise Heat.</span><span>Higher Heat makes every win pay more.</span><span>At '+HEAT.caught+' Silas catches you and takes that spin.</span><span>One spin can\u2019t take you from calm to caught: '+HEAT.spinCaps.map(c=>'under '+c[0]+' it stops at '+c[1]).join(', ')+'.</span></div>'+'<div class="now">Heat now: <b>'+G.heat+'</b> / '+HEAT.caught+'. Wins pay <b>+'+heatPct()+'%</b>.</div>'+
+   sec('What it pays',[1,2,3].filter(t=>t<=HEAT.maxTier).map(t=>'<b>'+HEAT.tier*t+':</b> all wins +'+HEAT.payPerTier*t+'%'+(HEAT.tier*t>=HEAT.lock&&HEAT.tier*(t-1)<HEAT.lock?', but your tricks lock until it drops below '+HEAT.lock:'')+'.').concat(['The Spin button shows the bonus you have right now.']))+
+   sec('What raises it',['<b>Magnet</b> +'+HEAT.mag+' (only if the ball lands on its pocket) · <b>Nudge</b> +'+HEAT.nudge+' · <b>Extra Ball</b> +'+HEAT.ball+' each. A good sleight check cuts that to '+(HEAT.cleanMult===0.5?'half':pctOf(HEAT.cleanMult))+' or nothing.','Winning on a <b>rigged pocket</b> (gold, or a branded copy) +'+HEAT.tamper+'.','<b>Big wins</b>, cheating or not: every tab\'s worth you win in one spin past '+fmt(winFreeChips())+' adds '+Math.round(winMult()*HONEST_WIN)+', up to +30 a spin.','On a spin with no trick, a big win cannot push your Heat past '+CLEAN_CAP+'.','A win of '+fmt(winFreeChips())+' or less with no trick and no rigged pocket never raises it. When you run hot, win small.'])+
    sec('How to cool it',['A clean spin (no tricks): -'+coolAmt()+'.','A losing spin: -'+HEAT.lose+'.','<b>Buy Silas a drink:</b> -'+HEAT.drink+' right now, for '+fmt(drinkCost())+' chips. Each drink in a night costs more.',(HEAT.nightKeep===0.5?'Each new night cuts it in half.':'Each new night keeps '+pctOf(HEAT.nightKeep)+' of it.')])+
    sec('Getting caught ('+HEAT.caught+')',['Silas takes the winnings from that spin. Your other chips and your relics are safe.','He also wants a fine of '+fmt(r5(TOLLS[G.night-1]*0.25))+' chips. Pay it, or try to talk your way out with a sleight check: gold is no fine, green is half, a miss is double.','Heat drops back to '+HEAT.afterCaught+'.'])+
-   (has('wanted')||has('ring')||has('cuff')||has('pardon')||has('devil')?sec('Your relics',[has('cuff')?"<b>Bragger's Cuff:</b> pay chips at the Brag box under the table to raise your Heat before a spin.":'',has('ring')?'<b>Gaudy Ring:</b> Heat you gain is '+25*cnt('ring')+'% higher.':'',has('wanted')?'<b>Wanted Poster:</b> Heat you gain is '+50*cnt('wanted')+'% higher.':'',has('devil')?"<b>Devil's Bargain:</b> Heat stops at 99 and every gain is doubled.":'',has('pardon')?"<b>Sheriff's Pardon:</b> "+(G.pardonUsed?'spent tonight.':'ready. The first catch tonight is forgiven.'):''].filter(Boolean)):'')},
+   (has('wanted')||has('ring')||has('cuff')||has('pardon')||has('devil')?sec('Your relics',[has('cuff')?"<b>Bragger's Cuff:</b> pay chips at the Brag box under the table to raise your Heat before a spin.":'',has('ring')?'<b>Gaudy Ring:</b> Heat you gain is '+Math.round(RV.ring*100)*cnt('ring')+'% higher.':'',has('wanted')?'<b>Wanted Poster:</b> Heat you gain is '+50*cnt('wanted')+'% higher.':'',has('devil')?"<b>Devil's Bargain:</b> Heat stops at 99 and every gain is doubled.":'',has('pardon')?"<b>Sheriff's Pardon:</b> "+(G.pardonUsed?'spent tonight.':'ready. The first catch tonight is forgiven.'):''].filter(Boolean)):'')},
  pay:{t:'Payouts',d:'What each bet pays tonight, and your bonuses',f:()=>{const m=mult({gold:false}),num=v=>(Math.round(v*100)/100).toString(),parts=[];
    if(has('streak')){const c=cnt('streak'),st=Math.min(G.streak,5);parts.push('Hot Streak: '+G.streak+' in a row, +'+st*10*c+'%.');}
    if(has('sore')){const c=cnt('sore'),st=Math.min(G.lstreak||0,5);parts.push('Sore Loser: '+(G.lstreak||0)+' loss'+((G.lstreak||0)===1?'':'es')+' in a row, +'+st*15*c+'%.');}
    if(G.cold)parts.push('Cold hands: your next spin pays half.');
-   if(has('outlaw'))parts.push("Outlaw's Bandana: +"+25*cnt('outlaw')+'% to all wins while your Heat is 50 or more. '+(G.heat>=50?'On now.':'Off now (Heat '+G.heat+').'));
+   if(has('outlaw'))parts.push("Outlaw's Bandana: +"+Math.round(RV.outlaw*100)*cnt('outlaw')+'% to all wins while your Heat is 50 or more. '+(G.heat>=50?'On now.':'Off now (Heat '+G.heat+').'));
    if(G.hunger>0)parts.push('The Hunger: +'+G.hunger*3+'%.');
    if(has('wanted'))parts.push('Wanted Poster: +'+20*cnt('wanted')+'%.');
-   if(has('undertaker')){const k=ledgerN();parts.push("Undertaker's Ledger: "+pls(k,'change')+' to the wheel, +'+k*3*cnt('undertaker')+'%.');}
+   if(has('undertaker')){const k=ledgerN();parts.push("Undertaker's Ledger: "+pls(k,'change')+' to the wheel, +'+k*Math.round(RV.undertaker*100)*cnt('undertaker')+'%.');}
    const rules=['preacher','eye','felt','unwritten','noneuclid','deed','snake'].filter(has).map(id=>{const r=RELICS.find(x=>x.id===id);return '<b>'+r.name+':</b> '+rtext(r,cnt(id));});
    return '<div class="now">'+(m===1?'No bonuses right now. Wins pay plain table odds.':'Your next win pays <b>x'+m.toFixed(2)+'</b>.')+'</div>'+(parts.length?li(parts):'')+
    sec('Tonight\'s table ('+G.N+' numbers)',['<b>Straight</b> (1 number): '+baseOdds('n2')+' to 1'+'. Relic bonuses to number bets add together: +20% and +50% make +70%.','<b>Split</b> (2): '+baseOdds('s1_2')+' to 1. <b>Corner</b> (4): '+baseOdds('c1_2_4_5')+' to 1.','<b>Thirds and columns:</b> 2 to 1.','<b>Red, black, odd, even, halves:</b> '+num(baseOdds('red'))+' to 1.',has('unwritten')?'<b>The Void:</b> 2 to 1.':'','Payouts grow as the table grows.'])+
@@ -2737,7 +2739,7 @@ const SYN=(()=>{const m={};for(const a in SYN0)SYN0[a].forEach(b=>{(m[a]=m[a]||n
 function synTag(kind,id){return '';const own=[...new Set(G.relics)];
   if(kind==='r'){if(own.some(o=>o!==id&&direct(o,id)))return '<span class="syn">\u2726 Something you carry pairs with this</span>';if(own.some(o=>o!==id&&linked(o,id)))return '<span class="syn fit">\u2727 This would help something you carry</span>';return '';}
   return own.some(o=>(TSYN[id]||[]).includes(o))?'<span class="syn fit">\u2727 Something you carry could use this</span>':'';}
-function limCard(sel){const p=limUpPrice(),nb=nextLimBase(),now=r5(nb*limMult()),nx=r5(nb*(limMult()+0.25)),a=G.chips-p,nxt=nextTab();return '<button class="card perm'+(G.limBought?' sold':'')+(sel==='lim'?' on':'')+'" data-act="limUp"'+(G.limBought?' disabled':'')+'><b>Raise the Stakes</b><i class="bld">Table max</i>Silas raises your table max by 25% of the tab, for the rest of the run. One a night. Each raise costs 1.5 times the last. <i class="hint">Tomorrow: '+fmt(now)+' becomes '+fmt(nx)+' a spin.</i><span class="p">'+(G.limBought?'Raised tonight':sel==='lim'?'<b class="buy">Tap again to buy \u00B7 '+fmt(p)+'</b><span class="lv'+(a<nxt&&G.night<7?' bad':'')+'">leaves '+fmt(a)+'</span>':fmt(p)+' chips')+'</span></button>';}
+function limCard(sel){const p=limUpPrice(),nb=nextLimBase(),now=r5(nb*limMult()),nx=r5(nb*(limMult()+0.25)),a=G.chips-p,nxt=nextTab();return '<button class="card perm'+(G.limBought?' sold':'')+(sel==='lim'?' on':'')+'" data-act="limUp"'+(G.limBought?' disabled':'')+'><b>Raise the Stakes</b><i class="bld">Table max</i>Silas raises your table max by 25% of the tab, for the rest of the run. One a night. Each raise costs '+xN(CFG.shop.limGrowth)+' times the last. <i class="hint">Tomorrow: '+fmt(now)+' becomes '+fmt(nx)+' a spin.</i><span class="p">'+(G.limBought?'Raised tonight':sel==='lim'?'<b class="buy">Tap again to buy \u00B7 '+fmt(p)+'</b><span class="lv'+(a<nxt&&G.night<7?' bad':'')+'">leaves '+fmt(a)+'</span>':fmt(p)+' chips')+'</span></button>';}
 function shopHTML(){
   const rc=restockCost(),nx=nextTab(),short=nx-G.chips,tab=G.armed!==null?'t':(G.shopTab||'r'),sel=G.shopSel||'';
   const left=p=>{const a=G.chips-p;return '<span class="lv'+(a<nx&&G.night<7?' bad':'')+'">leaves '+fmt(a)+(a<nx&&G.night<7?' \u00B7 '+fmt(nx-a)+' short of tomorrow':'')+'</span>';};
@@ -2747,7 +2749,7 @@ function shopHTML(){
   const tl=G.shop.tools.map((it,i)=>{const T=TOOLS[it.type];if(!T.target)return '';const fr=!it.sold&&!(it.left>0)&&it.price===0&&freeFor(it),cap=!it.sold&&!(it.left>0)&&!fr&&!canBuy('t');return '<button class="card'+(T.cosmic?' cosmic':'')+(it.sold||cap?' sold':'')+(G.armed===i?' on':'')+'" data-act="tool" data-i="'+i+'"'+(it.sold||cap?' disabled':'')+'><b>'+T.name+'</b>'+T.desc+(it.sold?'':synTag('t',it.type))+pr(it,cap,'x',it.left>0?'Paid. '+it.left+' more use'+(it.left===1?'':'s'):fr?'<b class="good" style="display:inline;font-family:inherit;font-size:inherit">Free ('+(n=>n>1?n+' free picks left':'1 free pick')(G.freeLeft+((it.type==='paint'||it.type==='chisel')?(G.freePaint||0):0))+')</b>':G.armed===i?'<b class="buy">Now tap a pocket on the wheel \u2191</b><span class="lv">Tap this card again to cancel</span>':'')+'</button>';}).join('');
   const tr=G.shop.tools.map((it,i)=>{const T=TOOLS[it.type];if(T.target)return '';const cap=!it.sold&&!canBuy('s'),k='s'+i,hv={nudge:'nudge',magnet:'magnet',ball:'ball'}[it.type];return '<button class="card'+(it.sold||cap?' sold':'')+(poor(it)&&!cap?' short':'')+(sel===k?' on':'')+'" data-act="tool" data-i="'+i+'"'+(it.sold||cap?' disabled':'')+'><b>'+T.name+'</b>'+T.desc+(hv?'<i class="have">You have '+(G.charges[hv]||0)+'</i>':'')+(it.sold?'':synTag('t',it.type))+pr(it,cap,k)+'</button>';}).join('');
   const tb=(k,l,n)=>'<button data-act="shopTab" data-t="'+k+'" class="'+(tab===k?'on':'')+'">'+l+(n?' <i>'+n+'</i>':'')+'</button>';
-  return '<div class="felt"><div class="nexttab shopbar'+(short>0&&G.night<7?' bad':'')+'">'+(G.night===7?'Night 8: no tab. The House itself sits down at the table, with about <b>'+fmt(nx+(G.debt||0))+'</b> health ('+pctOf(CFG.boss.chipShare*CFG.boss.healthMult)+' of the chips you walked in here with'+(G.debt>0?', plus your loan of '+fmt(G.debt):'')+').':'You have <b>'+fmt(G.chips)+'</b> \u00B7 Tomorrow\'s tab <b>'+fmt(nx)+'</b>'+(G.night===6?' ('+pctOf(CFG.night.n7TabShare)+' of your chips, or '+fmt(tabFor(7))+' if that is more)':'')+' \u00B7 '+(short>0?'<b class="bad">'+fmt(short)+' short</b>, so you will have to win it at the table'+(G.relics.length?'. Or sell a relic in <button class="linkbtn" data-act="shopTab" data-t="x">Trade</button>':''):'<b class="good">covered, +'+fmt(-short)+' spare</b>'))+'</div>'+nrNextList().map(r=>'<button class="nrule next" data-act="sheet" data-t="house"><b>Tomorrow\'s house rule: '+NRULES[r.id].n+'.</b> '+nrDesc(r)+'</button>').join('')+(G.tip?'<div class="tipline">'+G.tip+'</div>':'')+
+  return '<div class="felt"><div class="nexttab shopbar'+(short>0&&G.night<7?' bad':'')+'">'+(G.night===7?'Night 8: no tab. The House itself sits down at the table, with about <b>'+fmt(bossStartHP())+'</b> health ('+pctOf(CFG.boss.chipShare*CFG.boss.healthMult)+' of the chips you walked in here with'+(G.debt>0?', plus your loan of '+fmt(G.debt):'')+').':'You have <b>'+fmt(G.chips)+'</b> \u00B7 Tomorrow\'s tab <b>'+fmt(nx)+'</b>'+(G.night===6?' ('+pctOf(CFG.night.n7TabShare)+' of your chips, or '+fmt(tabFor(7))+' if that is more)':'')+' \u00B7 '+(short>0?'<b class="bad">'+fmt(short)+' short</b>, so you will have to win it at the table'+(G.relics.length?'. Or sell a relic in <button class="linkbtn" data-act="shopTab" data-t="x">Trade</button>':''):'<b class="good">covered, +'+fmt(-short)+' spare</b>'))+'</div>'+nrNextList().map(r=>'<button class="nrule next" data-act="sheet" data-t="house"><b>Tomorrow\'s house rule: '+NRULES[r.id].n+'.</b> '+nrDesc(r)+'</button>').join('')+(G.tip?'<div class="tipline">'+G.tip+'</div>':'')+
     (G.debt>0?'<div class="debtrow"><span>You owe <b>'+fmt(G.debt)+'</b>. It grows '+morePct(CFG.cls.bank.debtGrowth)+' a night'+(G.night===7?', and tomorrow it is added to the House\'s health':'')+'.</span><button data-act="repay">Pay '+fmt(Math.min(G.chips,G.debt,Math.max(5,r5(G.debt/4))))+'</button><button data-act="repay" data-all="1">Pay all</button></div>':'')+
     (G.night===6?'<div class="shwarn">'+ico('eye')+' <b>Tomorrow:</b> Silas closes the bet you have put the most chips on this run'+(()=>{const e=Object.entries(G.staked||{}).sort((a,b)=>b[1]-a[1]);return e.length?' (right now: <b>'+betName(e[0][0])+'</b>)':'';})()+'.</div>':'')+'<div class="stabs">'+tb('r','Relics',capTxt(G.bought.r))+tb('t','Wheel tools',G.freeLeft+(G.freePaint||0)>0?(G.freeLeft+(G.freePaint||0))+' free':capTxt(G.bought.t,'t'))+tb('s','Tricks',capTxt(G.bought.s))+tb('x','Trade',tradesLeft()>0?tradesLeft()+' left':'done')+'</div>'+
     (tab==='r'?(()=>{const o=rarOdds(G.night);const ds=G.shop.relics.map(it=>(RELICS.find(x=>x.id===it.id)||{}).desc||'').join(' '),gl=[/\bVoid\b/.test(ds)?'<b>Void:</b> a pocket that swallows every bet.':'',/\bEye\b/.test(ds)?'<b>The Eye:</b> pockets it watches pay half.':''].filter(Boolean);return '<div class="hint" style="margin-bottom:6px">On the shelves tonight: <span class="rr1">Common '+o[0]+'%</span> \u00B7 <span class="rr2">Rare '+o[1]+'%</span> \u00B7 <span class="rr3">Legendary '+o[2]+'%</span>'+(gl.length?'<br>'+gl.join(' '):'')+'</div>';})():tab==='x'?'<div class="hint" style="margin-bottom:6px">A peddler in the back room takes relics in trade, twice a night.</div>':tab==='s'?'<div class="hint" style="margin-bottom:6px">Tricks are one-time use and do not come back each night. Raise the Stakes lasts the whole run.</div>':tab==='t'?'<div class="hint" style="margin-bottom:6px">Change the wheel for good. Pick a tool, then tap a pocket on the wheel.</div>':'')+
