@@ -985,6 +985,7 @@ function shuffle(a) {
   }
   return a;
 }
+
 /* ---------- SETTINGS: every tunable number lives here. Rule text reads from this block, so it cannot drift. ---------- */
 const CFG = {
   modes: { standard: { nights: 8 }, demo: { nights: 4 } },
@@ -2563,7 +2564,7 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v185';
+const GAME_V = 'v186';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -2606,6 +2607,123 @@ const icoG = (n, x, y, sz) =>
 const SAVE_KEY = 'dmw_save',
   NAME_KEY = 'dmw_name',
   SAVE_V = 2;
+
+/* ---------- class powers ----------
+   Everything a class does differently lives here, in one entry per class. The rest of the game never asks "which class is this";
+   it asks cfx('name', fallback). To add a class power: add a key here and read it with cfx where it applies. */
+const CLASS_FX = {
+  painter: {
+    freePaintTool: 1, // one free Paint Bucket or Chisel each night
+    nightStart() {
+      if (G.night <= 1) return '';
+      const c = G.wheel.filter((p) => !p.void && p.color !== 'green'),
+        r = c.filter((p) => p.color === 'red'),
+        k = c.filter((p) => p.color === 'black'),
+        big = (Math.max(r.length, k.length) + 1) / Math.max(1, G.wheel.length),
+        from = big > CFG.wheel.biasCap ? null : r.length > k.length ? k : k.length > r.length ? r : null;
+      if (from && from.length) {
+        const p = from[Math.floor(rnd() * from.length)];
+        p.color = p.color === 'red' ? 'black' : 'red';
+        p.wet = true;
+        return ' Your brush found one more: ' + lab(p.num) + ' is ' + p.color + ' now.';
+      }
+      return '';
+    },
+  },
+  sharp: {
+    nightly: { magnet: 1 }, // tricks handed out at the start of every night
+    nightStart: () => ' A fresh Magnet is in your coat.',
+  },
+  cheat: {
+    perfectNoHeat: true,
+    winMult: () => (G.roll ? 1 + CFG.cls.cheat.step * G.roll : 1),
+    trackSpin() {
+      const si = G.spinInfo || {},
+        qs = [];
+      if (G.balls.length > 1 && si.skS) qs.push(si.skS);
+      if (si.magHit && si.skM) qs.push(si.skM);
+      if (si.nudged && si.skN) qs.push(si.skN);
+      qs.forEach((q) => {
+        if (q === 'perfect') G.roll = Math.min(CFG.cls.cheat.maxSteps, (G.roll || 0) + 1);
+        else if (q !== 'clean') G.roll = 0;
+      });
+    },
+    panel: () =>
+      '<button class="rollb" disabled>Clean hands ×' +
+      (G.roll || 0) +
+      '<small>' +
+      (G.roll ? '+' + pcr(CFG.cls.cheat.step) * G.roll + '% wins. A fumble resets it' : 'a perfect sleight starts it') +
+      '</small></button>',
+  },
+  streak: {
+    winMult: () => 1 + HEATER_STEP * (G.heater || 0),
+    trackSpin() {
+      const wk = Object.keys(G.bets).filter(
+        (k) =>
+          k !== 'luck' &&
+          G.balls.some((b) => {
+            const q = G.wheel[b.idx];
+            return q && !q.void && hitOdds(k, q) > 0;
+          }),
+      );
+      if (wk.length) {
+        if (wk.some((k) => !(G.heatK || []).includes(k))) G.heater = Math.min(CFG.cls.streak.maxSteps, (G.heater || 0) + 1);
+        G.heatK = wk;
+      } else {
+        G.heater = 0;
+        G.heatK = [];
+      }
+    },
+    panel: () =>
+      '<button class="rollb" disabled>Heater ×' +
+      (G.heater || 0) +
+      '<small>' +
+      (G.heater ? '+' + Math.round(HEATER_STEP * 100 * G.heater) + '% wins. ' : '') +
+      ((G.heatK || []).length
+        ? 'Win on something other than ' + G.heatK.map(betName).slice(0, 2).join(', ') + ' to build it'
+        : 'win on a new bet to build it') +
+      '</small></button>',
+  },
+  bank: {
+    credit: true,
+    tabCut: CFG.cls.bank.tabCut,
+    limUp: CFG.cls.bank.limUp,
+    panel: () =>
+      G.night < 8
+        ? '<button data-act="borrow"' +
+          (debtRoom() > 0 ? '' : ' disabled') +
+          '>Borrow ' +
+          fmt(Math.min(debtRoom(), Math.max(5, r5(tabFor(G.night) / 4)))) +
+          '<small>owe ' +
+          fmt(G.debt || 0) +
+          ' of ' +
+          fmt(tabFor(G.night)) +
+          '</small></button>'
+        : '',
+  },
+  gold: {
+    nightStart() {
+      const nW = G.wheel.length,
+        ok = (p) => !p.void && p.color !== 'green' && !p.gold;
+      let c = G.wheel.filter((p, i) => ok(p) && (G.wheel[(i + 1) % nW].gold || G.wheel[(i + nW - 1) % nW].gold));
+      if (!c.length) c = G.wheel.filter(ok);
+      if (c.length) {
+        const p = c[Math.floor(rnd() * c.length)];
+        p.gold = true;
+        p.goldHits = 0;
+        return ' You smell gold: ' + lab(p.num) + ' has turned.';
+      }
+      return '';
+    },
+  },
+  lucky: { luckFree: true, luckTabMult: 0.5 },
+  wreck: { freeTools: 1, toolsNeverGrow: true, biasCap: CFG.wheel.biasCapWreck },
+};
+const cfx = (k, d) => {
+  const c = G && CLASS_FX[G.cls];
+  return c && c[k] !== undefined ? c[k] : d;
+};
+const biasCap = () => cfx('biasCap', CFG.wheel.biasCap);
 
 /* ---------- save upgrades ----------
    A save is never thrown away for being old. Each entry upgrades a run save from that version to the next.
@@ -3211,9 +3329,9 @@ const nearVoid = (i) => {
   return n > 2 && [(i + 1) % n, (i + n - 1) % n].some((j) => G.wheel[j] && G.wheel[j].void);
 };
 const goldN = () => G.wheel.filter((p) => p.gold).length;
-const debtRoom = () => (G.cls === 'bank' && G.night < 8 ? Math.max(0, tabFor(G.night) - (G.debt || 0)) : 0);
+const debtRoom = () => (cfx('credit') && G.night < 8 ? Math.max(0, tabFor(G.night) - (G.debt || 0)) : 0);
 const limMult = () =>
-  (G.cls === 'bank' ? CFG.cls.bank.limUp : 0) +
+  cfx('limUp', 0) +
   1 +
   CFG.shop.limUpTabShare * (G.limUps || 0) +
   RV.pin.up * Math.min(RV.pin.max, cnt('pin')) +
@@ -3384,7 +3502,7 @@ const jailPct = () => G.jailPctV || pcr(RV.jailbird.cut);
 const tabFor = (n) => {
   const c = Math.min(RV.credit.max, cnt('credit'));
   let t = c ? r5(TOLLS[n - 1] * (1 - RV.credit.cut * c)) : TOLLS[n - 1];
-  if (G.cls === 'bank') t = r5(t * (1 - CFG.cls.bank.tabCut));
+  if (cfx('tabCut')) t = r5(t * (1 - cfx('tabCut')));
   if (G.jailNight === n) t = r5(t * (1 - jailPct() / 100));
   return t;
 };
@@ -3833,7 +3951,7 @@ const toolPrice = (k) => {
   const b =
     k === 'brand'
       ? r5(price(TOOLS.brand.base) * Math.pow(CFG.shop.brandGrowth, G.brands || 0))
-      : r5(price(TOOLS[k].base) * Math.pow(CFG.shop.toolGrowth, G.cls === 'wreck' && TOOLS[k].target ? 0 : (G.toolUses || {})[k] || 0));
+      : r5(price(TOOLS[k].base) * Math.pow(CFG.shop.toolGrowth, cfx('toolsNeverGrow') && TOOLS[k].target ? 0 : (G.toolUses || {})[k] || 0));
   return has('hardware') && TOOLS[k].target ? r5(b / 2) : b;
 };
 const dread = () => (G.night - 1) / 7;
@@ -4171,8 +4289,7 @@ function specRoll() {
   const outs = ['red', 'black', 'odd', 'even', 'low', 'high', 't1', 't2', 't3', 'k1', 'k2', 'k3'],
     nums = [...new Set(G.wheel.filter((p) => !p.void).map((p) => p.num))];
   for (let t = 0; t < 30; t++) {
-    const k =
-      rnd() < 0.3 && nums.length ? 'n' + nums[Math.floor(rnd() * nums.length)] : outs[Math.floor(rnd() * outs.length)];
+    const k = rnd() < 0.3 && nums.length ? 'n' + nums[Math.floor(rnd() * nums.length)] : outs[Math.floor(rnd() * outs.length)];
     if (k !== G.spec && !deadBet(k)) {
       G.spec = k;
       return;
@@ -4253,21 +4370,27 @@ function hitOdds(k, p) {
   return 0;
 }
 const HEATER_STEP = CFG.cls.streak.step;
+/* ---------- win multipliers ----------
+   Every "all your wins pay more" effect is one entry here, applied in this order. mult(p) is the product for pocket p.
+   To add one: add an entry. Each returns 1 when it does not apply. Order is kept fixed so results never shift by rounding. */
+const WIN_MULTS = [
+  { from: 'gold pocket', f: (p) => (p.gold ? goldX() : 1) },
+  { from: 'relic:streak', f: () => 1 + RV.streak.step * cnt('streak') * Math.min(G.streak, RV.streak.max) },
+  { from: 'relic:sore', f: () => 1 + RV.sore * cnt('sore') * Math.min(G.lstreak || 0, RV.sorecap) },
+  { from: 'relic:hunger', f: () => 1 + RV.hunger.pay * G.hunger },
+  { from: 'relic:outlaw', f: () => (has('outlaw') && G.heat >= RV.outlawHeat ? 1 + RV.outlaw * cnt('outlaw') : 1) },
+  { from: 'heat', f: () => 1 + heatPct() / 100 },
+  { from: 'class', f: () => (cfx('winMult') ? cfx('winMult')() : 1) },
+  { from: 'relic:wanted', f: () => 1 + RV.wanted.pay * cnt('wanted') },
+  { from: 'relic:undertaker', f: () => 1 + RV.undertaker * cnt('undertaker') * ledgerN() },
+  { from: 'relic:lamp', f: () => (has('lamp') ? 1 + RV.lamp * cnt('lamp') * goldN() : 1) },
+  { from: 'relic:lastcall', f: () => (has('lastcall') && lastSpin() ? 1 + RV.lastcall * cnt('lastcall') : 1) },
+  { from: 'relic:comeback', f: () => (has('comeback') && (G.lstreak || 0) > 0 ? 1 + RV.comeback * cnt('comeback') : 1) },
+  { from: 'curse:cold hands', f: () => (G.cold ? 0.5 : 1) },
+];
 function mult(p) {
-  let m = p.gold ? goldX() : 1;
-  m *= 1 + RV.streak.step * cnt('streak') * Math.min(G.streak, RV.streak.max);
-  m *= 1 + RV.sore * cnt('sore') * Math.min(G.lstreak || 0, RV.sorecap);
-  m *= 1 + RV.hunger.pay * G.hunger;
-  if (has('outlaw') && G.heat >= RV.outlawHeat) m *= 1 + RV.outlaw * cnt('outlaw');
-  m *= 1 + heatPct() / 100;
-  if (G.cls === 'cheat' && G.roll) m *= 1 + CFG.cls.cheat.step * G.roll;
-  if (G.cls === 'streak') m *= 1 + HEATER_STEP * (G.heater || 0);
-  m *= 1 + RV.wanted.pay * cnt('wanted');
-  m *= 1 + RV.undertaker * cnt('undertaker') * ledgerN();
-  if (has('lamp')) m *= 1 + RV.lamp * cnt('lamp') * goldN();
-  if (has('lastcall') && lastSpin()) m *= 1 + RV.lastcall * cnt('lastcall');
-  if (has('comeback') && (G.lstreak || 0) > 0) m *= 1 + RV.comeback * cnt('comeback');
-  if (G.cold) m *= 0.5;
+  let m = 1;
+  for (const w of WIN_MULTS) m *= w.f(p);
   return m;
 }
 function payout(hits) {
@@ -4523,7 +4646,7 @@ const chance = (k) => {
 };
 const oddsTxt = (k) => Math.round(baseOdds(k) * 100) / 100 + ':1';
 const totalBets = () => Object.values(G.bets).reduce((a, b) => a + b, 0);
-const perNight = (k) => (k === 'magnet' && G.cls === 'sharp' ? 1 : 0);
+const perNight = (k) => cfx('nightly', {})[k] || 0;
 const pname = (p) => (p.void ? 'the Void' : lab(p.num) + ' ' + p.color + (p.gold ? ' (gold)' : '') + (p.copy ? ' (branded copy)' : ''));
 
 /* ---------- flow ---------- */
@@ -4614,7 +4737,7 @@ function activeMods() {
   if (G.magnet >= 0 && G.wheel[G.magnet])
     a('Magnet on ' + (G.wheel[G.magnet].void ? 'Void' : lab(G.wheel[G.magnet].num)), 'good', sh('tricks'), 'Magnet (');
   if (G.useBall) a('+' + G.useBall + ' Extra Ball' + (G.useBall > 1 ? 's' : ''), 'good', sh('tricks'), 'Extra Ball (');
-  if (!G.bets.luck && G.cls === 'lucky' && G.mode !== 'shop') a('Lucky Draw: a star wins a trick', 'good', sh('lucky'), 'free');
+  if (!G.bets.luck && cfx('luckFree') && G.mode !== 'shop') a('Lucky Draw: a star wins a trick', 'good', sh('lucky'), 'free');
   if (G.bets.luck) {
     const t = luckTier(G.bets.luck);
     a('Lucky Draw: ' + (t ? 'a star wins ' + TIERN[t] : 'stake too small'), t ? 'good' : 'dim', sh('lucky'), 'per ' + TIERN[t || 1].slice(2));
@@ -4877,7 +5000,7 @@ function moveLucky() {
     });
 }
 const luckSteps = () => {
-  const t = TOLLS[G.night - 1] * (G.cls === 'lucky' ? 0.5 : 1);
+  const t = TOLLS[G.night - 1] * cfx('luckTabMult', 1);
   return [Math.max(5, r5(t * 0.05)), Math.max(10, r5(t * 0.25)), Math.max(15, r5(t * 0.6))];
 };
 const luckTier = (st) => {
@@ -5706,32 +5829,10 @@ function startNight() {
   for (const k of ['nudge', 'magnet', 'ball']) G.charges[k] += perNight(k);
   let extra = grow();
   extra += hungerEat();
-  if (G.cls === 'painter' && G.night > 1) {
-    const c = G.wheel.filter((p) => !p.void && p.color !== 'green'),
-      r = c.filter((p) => p.color === 'red'),
-      k = c.filter((p) => p.color === 'black'),
-      big = (Math.max(r.length, k.length) + 1) / Math.max(1, G.wheel.length),
-      from = big > CFG.wheel.biasCap ? null : r.length > k.length ? k : k.length > r.length ? r : null;
-    if (from && from.length) {
-      const p = from[Math.floor(rnd() * from.length)];
-      p.color = p.color === 'red' ? 'black' : 'red';
-      p.wet = true;
-      extra += ' Your brush found one more: ' + lab(p.num) + ' is ' + p.color + ' now.';
-    }
+  {
+    const ns = cfx('nightStart');
+    if (ns) extra += ns();
   }
-  if (G.cls === 'gold') {
-    const nW = G.wheel.length,
-      ok = (p) => !p.void && p.color !== 'green' && !p.gold;
-    let c = G.wheel.filter((p, i) => ok(p) && (G.wheel[(i + 1) % nW].gold || G.wheel[(i + nW - 1) % nW].gold));
-    if (!c.length) c = G.wheel.filter(ok);
-    if (c.length) {
-      const p = c[Math.floor(rnd() * c.length)];
-      p.gold = true;
-      p.goldHits = 0;
-      extra += ' You smell gold: ' + lab(p.num) + ' has turned.';
-    }
-  }
-  if (G.cls === 'sharp') extra += ' A fresh Magnet is in your coat.';
   if (G.last) {
     for (const k in G.last) if (deadBet(k)) delete G.last[k];
   }
@@ -7018,777 +7119,828 @@ function popResult(net, caught, prize) {
     setTimeout(() => document.body.classList.remove('shake'), 600);
   }
 }
+/* One spin, settled in stages. Each stage is a named step; they share the values declared here and run in this order. */
 function resolve() {
-  if (typeof SIM_SKILL !== 'function') {
-    G.lookUntil = Date.now() + 1900;
-    setTimeout(() => {
-      try {
-        if (G && G.mode !== 'over') {
-          renderScene();
-          document.body.classList.toggle('spinning', G.mode === 'spinning' || G.mode === 'nudge');
+  let n,
+    hits,
+    staked,
+    back,
+    net,
+    notes,
+    dlg,
+    dlgS,
+    title,
+    income,
+    rc,
+    sp,
+    tampered,
+    eyed,
+    heat0,
+    caught,
+    prize,
+    ls,
+    lfree,
+    curses,
+    shielded,
+    gross,
+    where,
+    landed,
+    zl,
+    cz,
+    changed,
+    bst,
+    head;
+  // what the ball hit, and class streak tracking
+  function resolveSetup() {
+    if (typeof SIM_SKILL !== 'function') {
+      G.lookUntil = Date.now() + 1900;
+      setTimeout(() => {
+        try {
+          if (G && G.mode !== 'over') {
+            renderScene();
+            document.body.classList.toggle('spinning', G.mode === 'spinning' || G.mode === 'nudge');
+          }
+        } catch (e) {
+          reportErr('resolve', e);
         }
-      } catch (e) {
-        reportErr('resolve', e);
-      }
-    }, 1950);
-  }
-  const n = G.wheel.length,
+      }, 1950);
+    }
+    n = G.wheel.length;
     hits = [];
-  G.balls.forEach((b) => hits.push(...hitsFor(b.idx)));
-  G.hits = hits.map((h) => h.i);
-  if (G.cls === 'cheat') {
-    const si = G.spinInfo || {},
-      qs = [];
-    if (G.balls.length > 1 && si.skS) qs.push(si.skS);
-    if (si.magHit && si.skM) qs.push(si.skM);
-    if (si.nudged && si.skN) qs.push(si.skN);
-    qs.forEach((q) => {
-      if (q === 'perfect') G.roll = Math.min(CFG.cls.cheat.maxSteps, (G.roll || 0) + 1);
-      else if (q !== 'clean') G.roll = 0;
-    });
-  }
-  if (G.cls === 'streak') {
-    const wk = Object.keys(G.bets).filter(
-      (k) =>
-        k !== 'luck' &&
-        G.balls.some((b) => {
-          const q = G.wheel[b.idx];
-          return q && !q.void && hitOdds(k, q) > 0;
-        }),
-    );
-    if (wk.length) {
-      if (wk.some((k) => !(G.heatK || []).includes(k))) G.heater = Math.min(CFG.cls.streak.maxSteps, (G.heater || 0) + 1);
-      G.heatK = wk;
-    } else {
-      G.heater = 0;
-      G.heatK = [];
+    G.balls.forEach((b) => hits.push(...hitsFor(b.idx)));
+    G.hits = hits.map((h) => h.i);
+    {
+      const track = cfx('trackSpin');
+      if (track) track();
     }
   }
-  let { staked, back } = payout(hits);
-  let net = back - staked;
-  const notes = [],
-    dlg = [],
+  // payout, receipt, and relic income from the spin itself
+  function resolvePayout() {
+    ({ staked, back } = payout(hits));
+    net = back - staked;
+    notes = [];
+    dlg = [];
     dlgS = [];
-  let title = '',
+    title = '';
     income = 0;
-  const rc = receipt(hits, staked);
-  if (has('wetpaint'))
-    G.balls.forEach((b) => {
-      const p = G.wheel[b.idx];
-      if (p && p.wet) {
-        p.wet = false;
-        if ((G.bets.red || G.bets.black) && !p.void) notes.push('Wet Paint: color bets on ' + lab(p.num) + ' paid x' + (1 + cnt('wetpaint')) + '.');
-      }
-    });
-  if (has('steady')) {
-    const ns = Object.entries(G.bets)
-      .filter((x) => x[0][0] === 'n')
-      .sort((a, b) => b[1] - a[1])
-      .map((x) => +x[0].slice(1));
-    if (G.aimNum != null && ns.includes(G.aimNum)) G.aim = Math.min(5, (G.aim || 0) + 1);
-    else {
-      G.aimNum = ns.length ? ns[0] : null;
-      G.aim = ns.length ? 1 : 0;
-    }
-  }
-  if (has('closecall')) {
-    const nW = G.wheel.length;
-    for (const [k, stv] of Object.entries(G.bets)) {
-      if (k[0] !== 'n') continue;
-      const v = +k.slice(1);
-      if (G.balls.some((b) => !G.wheel[b.idx].void && G.wheel[b.idx].num === v)) continue;
-      if (
-        G.balls.some((b) =>
-          [1, nW - 1].some((d) => {
-            const q = G.wheel[(b.idx + d) % nW];
-            return q && !q.void && q.num === v;
-          }),
-        )
-      ) {
-        back += stv;
-        net += stv;
-        rc.push(['Close Call', stv, 'r']);
-        notes.push('Close Call: the ball stopped next to ' + lab(v) + '. Stake back (+' + fmt(stv) + ').');
+    rc = receipt(hits, staked);
+    if (has('wetpaint'))
+      G.balls.forEach((b) => {
+        const p = G.wheel[b.idx];
+        if (p && p.wet) {
+          p.wet = false;
+          if ((G.bets.red || G.bets.black) && !p.void) notes.push('Wet Paint: color bets on ' + lab(p.num) + ' paid x' + (1 + cnt('wetpaint')) + '.');
+        }
+      });
+    if (has('steady')) {
+      const ns = Object.entries(G.bets)
+        .filter((x) => x[0][0] === 'n')
+        .sort((a, b) => b[1] - a[1])
+        .map((x) => +x[0].slice(1));
+      if (G.aimNum != null && ns.includes(G.aimNum)) G.aim = Math.min(5, (G.aim || 0) + 1);
+      else {
+        G.aimNum = ns.length ? ns[0] : null;
+        G.aim = ns.length ? 1 : 0;
       }
     }
-  }
-  if (
-    has('notch') &&
-    G.balls.some(
-      (b) =>
-        !G.watch.includes(b.idx) && Object.keys(G.bets).some((k) => k[0] === 'n' && hitOdds(k, G.wheel[b.idx]) > 0 && matches(k, G.wheel[b.idx])),
-    ) &&
-    (G.notch || 0) < 10
-  ) {
-    G.notch = (G.notch || 0) + 1;
-    notes.push('Notched Bullet: straight bets now pay +' + Math.round(RV.notch * 100) * cnt('notch') * G.notch + '%.');
-  }
-  {
-    const rate = RV.bond.rate * cnt('bond');
-    if (rate > 0 && G.chips > 0) {
-      const g = Math.min(Math.round(G.chips * rate), r5(TOLLS[G.night - 1] * RV.bond.cap));
-      if (g > 0) {
-        income += g;
-        rc.push(['Savings Bond', g, 'r']);
-        notes.push('Interest on the chips you held back: +' + fmt(g) + '.');
+    if (has('closecall')) {
+      const nW = G.wheel.length;
+      for (const [k, stv] of Object.entries(G.bets)) {
+        if (k[0] !== 'n') continue;
+        const v = +k.slice(1);
+        if (G.balls.some((b) => !G.wheel[b.idx].void && G.wheel[b.idx].num === v)) continue;
+        if (
+          G.balls.some((b) =>
+            [1, nW - 1].some((d) => {
+              const q = G.wheel[(b.idx + d) % nW];
+              return q && !q.void && q.num === v;
+            }),
+          )
+        ) {
+          back += stv;
+          net += stv;
+          rc.push(['Close Call', stv, 'r']);
+          notes.push('Close Call: the ball stopped next to ' + lab(v) + '. Stake back (+' + fmt(stv) + ').');
+        }
       }
     }
-  }
-  if (has('partner')) {
-    const g = Math.max(5, r5(TOLLS[G.night - 1] * RV.partner)) * cnt('partner');
-    income += g;
-    rc.push(['Silent Partner', g, 'r']);
-    notes.push('Silent Partner: +' + fmt(g) + '.');
-  }
-  if (compOn()) {
-    const g2 = compAmt();
-    income += g2;
-    rc.push(["Miser's Purse", g2, 'r']);
-    notes.push("Miser's Purse: +" + fmt(g2) + ' for the small bet.');
-  }
-  const sp = G.spinInfo || {};
-  let tampered = false,
-    eyed = false;
-  const heat0 = G.heat;
-  G.trickN = (G.trickN || 0) + (sp.magnet ? 1 : 0) + (sp.nudged ? 1 : 0) + Math.max(0, G.balls.length - 1);
-
-  G.balls.forEach((b) => {
-    const p = G.wheel[b.idx],
-      seen = G.watch.includes(b.idx);
-    if (seen) {
-      eyed = true;
-      notes.push(
-        'The Eye was watching ' +
-          (p.void ? 'that pocket' : lab(p.num)) +
-          '. ' +
-          (has('blinders') ? 'Horse Blinders: your bets off the numbers paid in full.' : 'It paid only half.'),
-      );
+    if (
+      has('notch') &&
+      G.balls.some(
+        (b) =>
+          !G.watch.includes(b.idx) && Object.keys(G.bets).some((k) => k[0] === 'n' && hitOdds(k, G.wheel[b.idx]) > 0 && matches(k, G.wheel[b.idx])),
+      ) &&
+      (G.notch || 0) < 10
+    ) {
+      G.notch = (G.notch || 0) + 1;
+      notes.push('Notched Bullet: straight bets now pay +' + Math.round(RV.notch * 100) * cnt('notch') * G.notch + '%.');
     }
-    if (!p.void && nrNum() != null && p.num === nrNum()) notes.push("That is the House's number tonight. Every bet lost.");
-    if (p.void) notes.push(has('felt') ? 'The Thing in the Felt gave your bets back.' : 'The Void swallowed every bet.');
-    else {
-      if (p.color === 'green' && has('preacher') && !seen) notes.push("Preacher's Coin made the zero pay every bet " + cnt('preacher') + ' to 1.');
-      if (p.copy) tampered = true;
-      if (p.gold) {
-        if (!has('dust')) tampered = true;
-        if (!seen) notes.push('Gold pocket: wins there paid x' + goldX() + '.');
-        p.goldHits = (p.goldHits || 0) + 1;
-        if (has('pan')) {
-          const g = r5(TOLLS[G.night - 1] * RV.pan) * cnt('pan');
+    {
+      const rate = RV.bond.rate * cnt('bond');
+      if (rate > 0 && G.chips > 0) {
+        const g = Math.min(Math.round(G.chips * rate), r5(TOLLS[G.night - 1] * RV.bond.cap));
+        if (g > 0) {
           income += g;
-          rc.push(["Prospector's Pan", g, 'r']);
-          notes.push("Prospector's Pan: +" + fmt(g) + ' chips from the gold.');
+          rc.push(['Savings Bond', g, 'r']);
+          notes.push('Interest on the chips you held back: +' + fmt(g) + '.');
         }
-        if (has('fever')) {
-          const nW = G.wheel.length,
-            cd = [(b.idx + 1) % nW, (b.idx + nW - 1) % nW].filter((j) => {
-              const q = G.wheel[j];
-              return q && q !== p && !q.void && !q.gold;
-            });
-          if (cd.length) {
-            const q = G.wheel[cd[Math.floor(rnd() * cd.length)]];
-            q.gold = true;
-            q.goldHits = 0;
-            notes.push('Gold Fever: ' + lab(q.num) + ' turned gold.');
-          }
-        }
-        if (p.goldHits >= goldLife()) {
-          p.gold = false;
-          p.goldHits = 0;
-          notes.push('The last of the gold flaked off ' + lab(p.num) + '.');
-          toast('Gold flaked off: ' + lab(p.num));
-          if (has('paydirt')) {
-            const g = r5(TOLLS[G.night - 1] * RV.paydirt) * cnt('paydirt');
-            income += g;
-            rc.push(['Pay Dirt', g, 'r']);
-            notes.push('Pay Dirt: +' + fmt(g) + '.');
-          }
-        } else notes.push('The gold is wearing thin: ' + (goldLife() - p.goldHits) + ' more hit' + (goldLife() - p.goldHits === 1 ? '' : 's') + '.');
       }
     }
-    if (has('noneuclid')) notes.push('Non-Euclidean Wheel also scored ' + pname(G.wheel[(b.idx + Math.floor(n / 2)) % n]) + ' at half pay.');
-  });
-  if (net > 0 && nRule('first') && !G.nrFirst) {
-    G.nrFirst = true;
-    rc.push(["The House's cut", -net, 'r']);
-    notes.push("House rule: the first win tonight is the House's. You got your bets back and nothing more.");
-    back -= net;
-    net = 0;
+    if (has('partner')) {
+      const g = Math.max(5, r5(TOLLS[G.night - 1] * RV.partner)) * cnt('partner');
+      income += g;
+      rc.push(['Silent Partner', g, 'r']);
+      notes.push('Silent Partner: +' + fmt(g) + '.');
+    }
+    if (compOn()) {
+      const g2 = compAmt();
+      income += g2;
+      rc.push(["Miser's Purse", g2, 'r']);
+      notes.push("Miser's Purse: +" + fmt(g2) + ' for the small bet.');
+    }
   }
-  if (net > 0 && (G.barrelUsed || 0) < cnt('barrel')) {
-    G.barrelUsed = (G.barrelUsed || 0) + 1;
-    back += net;
-    rc.push(['Double Barrel', net, 'r']);
-    notes.push('Double Barrel: this win paid double (+' + fmt(net) + ').');
-    net *= 2;
-  }
-  if (net > 0 && G.penny) {
-    G.penny = false;
-    back += net;
-    rc.push(['Lucky Penny', net, 'r']);
-    notes.push('Lucky Penny: this win paid double (+' + fmt(net) + ').');
-    net *= 2;
-  }
-  if (net < 0 && G.snakeUsed < cnt('snake')) {
-    G.snakeUsed++;
-    const r = Math.round(-net / 2);
-    back += r;
-    net += r;
-    rc.push(['Snake Oil', r, 'r']);
-    notes.push('Snake Oil gave back ' + fmt(r) + '.');
-  }
-  let caught = null;
-  {
-    const tab = TOLLS[G.night - 1],
-      was = G.heat;
-    const hp = [],
-      add = (n, v) => {
-        v = Math.round(v);
-        if (v) hp.push(n + ' ' + (v > 0 ? '+' : '') + v);
-      };
-    const ch = (q) => (G.cls === 'cheat' && q === 'perfect' ? 0 : 1),
-      mS = (sp.skS ? skMult(sp.skS) : 1) * ch(sp.skS),
-      mM = (sp.skM ? skMult(sp.skM) : 1) * ch(sp.skM),
-      mN = (sp.skN ? skMult(sp.skN) : 1) * ch(sp.skN);
-    const gm = bossRule('grudge') ? CFG.boss.grudgeHeat : 1;
-    let up = betHeat(staked) + ((sp.magHit ? HEAT.mag * mM : 0) + (sp.nudged ? HEAT.nudge * mN : 0) + HEAT.ball * (G.balls.length - 1) * mS) * gm;
-    if (sp.magnet && !sp.magHit)
-      notes.push('The Magnet missed its pocket, so it drew no Heat.' + (has('hound') ? ' Bloodhound: the Magnet is still yours.' : ''));
-    if (sp.brag) {
-      up += sp.brag;
-      add('Brag', sp.brag);
-      if (net > 0) sp.bragBack = sp.bragPaid;
-    }
-    add('big bet', betHeat(staked));
-    {
-      if (sp.magHit) add('Magnet', HEAT.mag * mM * gm);
-      if (sp.nudged) add('Nudge', HEAT.nudge * mN * gm);
-      if (G.balls.length > 1) add('Extra Ball', HEAT.ball * (G.balls.length - 1) * mS * gm);
-    }
-    {
-      const qs = (q) => (q === 'perfect' ? 'perfect' : q === 'clean' ? 'clean' : 'fumbled'),
-        pt = [];
-      if (sp.skS) pt.push('Extra Ball ' + qs(sp.skS));
-      if (sp.magHit && sp.skM) pt.push('Magnet ' + qs(sp.skM));
-      if (sp.nudged && sp.skN) pt.push('Nudge ' + qs(sp.skN));
-      if (pt.length) notes.push('Sleight: ' + pt.join(', ') + '.');
-    }
-    const trick = tampered || sp.nudged || (sp.magIdx != null && G.balls.some((b) => magSame(b.idx, sp.magIdx)));
-    let bigClean = false;
-    if (net > 0) {
-      const wm = !trick
-          ? HONEST_WIN
-          : tampered
-            ? 1
-            : Math.max(sp.magIdx != null && G.balls.some((b) => magSame(b.idx, sp.magIdx)) ? mM : 0, sp.nudged ? mN : 0),
-        whR = winHeat(net) * wm,
-        cleanW = !trick && up === 0,
-        wh = cleanW ? cleanCap(whR) : whR;
-      if (cleanW && whR > 0) {
-        bigClean = true;
-        if (wh < whR) notes.push('Silas eyes the big win, but with no trick to pin on you the Heat stops at ' + CLEAN_CAP + '.');
-      }
-      if (wh > 0) {
-        up += wh;
-        add(trick ? 'big win off a trick' : 'big win', wh);
-      }
-      if (tampered) {
-        up += HEAT.tamper;
-        add('rigged pocket', HEAT.tamper);
-      }
-    }
-    const stk = streakHeat(net),
-      held = stk > 0 && up === 0 && G.heat + stk > heatLine();
-    if (stk) add(G.streak + 1 + ' wins in a row', up > 0 ? stk : Math.max(0, Math.min(stk, heatLine() - G.heat)));
-    let down = 0;
-    if (!(G.boss && G.boss.phase >= 2) && !nRule('dry') && up === 0 && !bigClean && !stk && !sp.magHit && !sp.nudged && G.balls.length < 2) {
-      down += coolAmt();
-      add('clean spin', -coolAmt());
-    }
-    if (has('ace')) {
-      const gb = [];
-      if (sp.skS === 'perfect' && G.balls.length > 1) {
-        G.charges.ball += G.balls.length - 1;
-        gb.push('Extra Ball');
-      }
-      if (sp.magHit && sp.skM === 'perfect') {
-        G.charges.magnet++;
-        gb.push('Magnet');
-      }
-      if (sp.nudged && sp.skN === 'perfect') {
-        G.charges.nudge++;
-        gb.push('Nudge');
-      }
-      if (gb.length) notes.push('Ace in the Hole: perfect sleight, you keep your ' + gb.join(' and ') + '.');
-    }
-    {
-      const pf = (sp.skS === 'perfect' ? 1 : 0) + (sp.magHit && sp.skM === 'perfect' ? 1 : 0) + (sp.nudged && sp.skN === 'perfect' ? 1 : 0);
-      if (pf && has('tongue')) {
-        down += RV.tongue * cnt('tongue') * pf;
-        add('Silver Tongue', -RV.tongue * cnt('tongue') * pf);
-      }
-    }
-    if (net < 0 && !(G.boss && G.boss.phase >= 2)) {
-      down += HEAT.lose;
-      add('lost spin', -HEAT.lose);
-    }
-    {
-      const hg = heatGain();
-      if (up > 0 && hg > 1)
-        add(
-          [has('ring') ? 'Gaudy Ring' : '', has('wanted') ? 'Wanted Poster' : '', has('devil') ? "Devil's Bargain" : '']
-            .filter(Boolean)
-            .join(' and '),
-          up * (hg - 1),
+  // rigged pockets, gold, and once-a-night win changes
+  function resolveWinMods() {
+    sp = G.spinInfo || {};
+    tampered = false;
+    eyed = false;
+    heat0 = G.heat;
+    G.trickN = (G.trickN || 0) + (sp.magnet ? 1 : 0) + (sp.nudged ? 1 : 0) + Math.max(0, G.balls.length - 1);
+
+    G.balls.forEach((b) => {
+      const p = G.wheel[b.idx],
+        seen = G.watch.includes(b.idx);
+      if (seen) {
+        eyed = true;
+        notes.push(
+          'The Eye was watching ' +
+            (p.void ? 'that pocket' : lab(p.num)) +
+            '. ' +
+            (has('blinders') ? 'Horse Blinders: your bets off the numbers paid in full.' : 'It paid only half.'),
         );
-    }
-    G.heat = heatNext(up, stk, down);
-    {
-      const cap = (HEAT.spinCaps.find((c) => was < c[0]) || [0, 999])[1];
-      if (G.heat > cap) {
-        G.heat = cap;
-        notes.push('Heat can only climb so far in one spin: it stops at ' + cap + '.');
       }
+      if (!p.void && nrNum() != null && p.num === nrNum()) notes.push("That is the House's number tonight. Every bet lost.");
+      if (p.void) notes.push(has('felt') ? 'The Thing in the Felt gave your bets back.' : 'The Void swallowed every bet.');
+      else {
+        if (p.color === 'green' && has('preacher') && !seen) notes.push("Preacher's Coin made the zero pay every bet " + cnt('preacher') + ' to 1.');
+        if (p.copy) tampered = true;
+        if (p.gold) {
+          if (!has('dust')) tampered = true;
+          if (!seen) notes.push('Gold pocket: wins there paid x' + goldX() + '.');
+          p.goldHits = (p.goldHits || 0) + 1;
+          if (has('pan')) {
+            const g = r5(TOLLS[G.night - 1] * RV.pan) * cnt('pan');
+            income += g;
+            rc.push(["Prospector's Pan", g, 'r']);
+            notes.push("Prospector's Pan: +" + fmt(g) + ' chips from the gold.');
+          }
+          if (has('fever')) {
+            const nW = G.wheel.length,
+              cd = [(b.idx + 1) % nW, (b.idx + nW - 1) % nW].filter((j) => {
+                const q = G.wheel[j];
+                return q && q !== p && !q.void && !q.gold;
+              });
+            if (cd.length) {
+              const q = G.wheel[cd[Math.floor(rnd() * cd.length)]];
+              q.gold = true;
+              q.goldHits = 0;
+              notes.push('Gold Fever: ' + lab(q.num) + ' turned gold.');
+            }
+          }
+          if (p.goldHits >= goldLife()) {
+            p.gold = false;
+            p.goldHits = 0;
+            notes.push('The last of the gold flaked off ' + lab(p.num) + '.');
+            toast('Gold flaked off: ' + lab(p.num));
+            if (has('paydirt')) {
+              const g = r5(TOLLS[G.night - 1] * RV.paydirt) * cnt('paydirt');
+              income += g;
+              rc.push(['Pay Dirt', g, 'r']);
+              notes.push('Pay Dirt: +' + fmt(g) + '.');
+            }
+          } else
+            notes.push('The gold is wearing thin: ' + (goldLife() - p.goldHits) + ' more hit' + (goldLife() - p.goldHits === 1 ? '' : 's') + '.');
+        }
+      }
+      if (has('noneuclid')) notes.push('Non-Euclidean Wheel also scored ' + pname(G.wheel[(b.idx + Math.floor(n / 2)) % n]) + ' at half pay.');
+    });
+    if (net > 0 && nRule('first') && !G.nrFirst) {
+      G.nrFirst = true;
+      rc.push(["The House's cut", -net, 'r']);
+      notes.push("House rule: the first win tonight is the House's. You got your bets back and nothing more.");
+      back -= net;
+      net = 0;
     }
-    if (G.unseen) {
-      G.heat = was;
-      hp.length = 0;
-      notes.push('Unseen: no Heat this spin.');
+    if (net > 0 && (G.barrelUsed || 0) < cnt('barrel')) {
+      G.barrelUsed = (G.barrelUsed || 0) + 1;
+      back += net;
+      rc.push(['Double Barrel', net, 'r']);
+      notes.push('Double Barrel: this win paid double (+' + fmt(net) + ').');
+      net *= 2;
     }
-    if (has('devil') && G.heat === 99 && was < 99) notes.push("The Devil's Bargain holds your Heat at 99.");
-    if (held) notes.push('Silas does not like your streak, but with no trick to pin on you the Heat stops at ' + heatLine() + '.');
+    if (net > 0 && G.penny) {
+      G.penny = false;
+      back += net;
+      rc.push(['Lucky Penny', net, 'r']);
+      notes.push('Lucky Penny: this win paid double (+' + fmt(net) + ').');
+      net *= 2;
+    }
+    if (net < 0 && G.snakeUsed < cnt('snake')) {
+      G.snakeUsed++;
+      const r = Math.round(-net / 2);
+      back += r;
+      net += r;
+      rc.push(['Snake Oil', r, 'r']);
+      notes.push('Snake Oil gave back ' + fmt(r) + '.');
+    }
+  }
+  // Heat gained and lost, and getting caught
+  function resolveHeat() {
+    caught = null;
     {
-      const dh0 = Math.min(G.heat, HEAT.caught) - was;
-      if (sp.brag) say(pickOne(net > 0 ? BRAG_SAY.paid : BRAG_SAY.lost));
-      else if (dh0 > 0 && G.heat < HEAT.caught) say(heatQuip());
-      else say('');
-    }
-    {
-      const dh = Math.min(G.heat, HEAT.caught) - was;
-      if (dh) notes.push('Heat ' + (dh > 0 ? '+' : '') + dh + (hp.length ? ' (' + hp.join(', ') + ')' : '') + '.');
-    }
-    if (G.heat >= HEAT.caught && G.night === 1) {
-      G.heat = 99;
-      G.taught = G.taught || {};
-      G.taught.heat = true;
-      if (!title) title = 'A warning';
-      dlgS.push('"First night, so I\'ll let that one slide. Try it tomorrow and I take what you won, and a fine on top."');
-      dlg.push(
-        "Your <b>Heat</b> hit 100. From night 2 on, that means Silas catches you: he takes that spin's winnings and wants a fine.",
-        'Your tricks are locked until Heat drops below 75. Clean spins cool it, or buy Silas a drink.',
-      );
-      notes.push('Silas let it slide. Heat held at 99.');
-    }
-    if (G.heat >= HEAT.caught && pardonReady()) {
-      G.pardonUsed = true;
-      G.heat = HEAT.afterPardon;
-      G.taught = G.taught || {};
-      G.taught.heat = true;
-      if (!title) title = 'Pardoned';
-      dlg.push(
-        'Silas saw that. He looks at you a long while, then looks the other way.',
-        "<b>Sheriff's Pardon</b> spent for tonight. You keep your winnings and pay no fine.",
-        'Heat drops to 90. Your tricks stay locked until it falls below 75.',
-      );
-      notes.push("Sheriff's Pardon: Silas looked the other way.");
+      const tab = TOLLS[G.night - 1],
+        was = G.heat;
+      const hp = [],
+        add = (n, v) => {
+          v = Math.round(v);
+          if (v) hp.push(n + ' ' + (v > 0 ? '+' : '') + v);
+        };
+      const ch = (q) => (cfx('perfectNoHeat') && q === 'perfect' ? 0 : 1),
+        mS = (sp.skS ? skMult(sp.skS) : 1) * ch(sp.skS),
+        mM = (sp.skM ? skMult(sp.skM) : 1) * ch(sp.skM),
+        mN = (sp.skN ? skMult(sp.skN) : 1) * ch(sp.skN);
+      const gm = bossRule('grudge') ? CFG.boss.grudgeHeat : 1;
+      let up = betHeat(staked) + ((sp.magHit ? HEAT.mag * mM : 0) + (sp.nudged ? HEAT.nudge * mN : 0) + HEAT.ball * (G.balls.length - 1) * mS) * gm;
+      if (sp.magnet && !sp.magHit)
+        notes.push('The Magnet missed its pocket, so it drew no Heat.' + (has('hound') ? ' Bloodhound: the Magnet is still yours.' : ''));
+      if (sp.brag) {
+        up += sp.brag;
+        add('Brag', sp.brag);
+        if (net > 0) sp.bragBack = sp.bragPaid;
+      }
+      add('big bet', betHeat(staked));
       {
-        const jb = cnt('jailbird');
+        if (sp.magHit) add('Magnet', HEAT.mag * mM * gm);
+        if (sp.nudged) add('Nudge', HEAT.nudge * mN * gm);
+        if (G.balls.length > 1) add('Extra Ball', HEAT.ball * (G.balls.length - 1) * mS * gm);
+      }
+      {
+        const qs = (q) => (q === 'perfect' ? 'perfect' : q === 'clean' ? 'clean' : 'fumbled'),
+          pt = [];
+        if (sp.skS) pt.push('Extra Ball ' + qs(sp.skS));
+        if (sp.magHit && sp.skM) pt.push('Magnet ' + qs(sp.skM));
+        if (sp.nudged && sp.skN) pt.push('Nudge ' + qs(sp.skN));
+        if (pt.length) notes.push('Sleight: ' + pt.join(', ') + '.');
+      }
+      const trick = tampered || sp.nudged || (sp.magIdx != null && G.balls.some((b) => magSame(b.idx, sp.magIdx)));
+      let bigClean = false;
+      if (net > 0) {
+        const wm = !trick
+            ? HONEST_WIN
+            : tampered
+              ? 1
+              : Math.max(sp.magIdx != null && G.balls.some((b) => magSame(b.idx, sp.magIdx)) ? mM : 0, sp.nudged ? mN : 0),
+          whR = winHeat(net) * wm,
+          cleanW = !trick && up === 0,
+          wh = cleanW ? cleanCap(whR) : whR;
+        if (cleanW && whR > 0) {
+          bigClean = true;
+          if (wh < whR) notes.push('Silas eyes the big win, but with no trick to pin on you the Heat stops at ' + CLEAN_CAP + '.');
+        }
+        if (wh > 0) {
+          up += wh;
+          add(trick ? 'big win off a trick' : 'big win', wh);
+        }
+        if (tampered) {
+          up += HEAT.tamper;
+          add('rigged pocket', HEAT.tamper);
+        }
+      }
+      const stk = streakHeat(net),
+        held = stk > 0 && up === 0 && G.heat + stk > heatLine();
+      if (stk) add(G.streak + 1 + ' wins in a row', up > 0 ? stk : Math.max(0, Math.min(stk, heatLine() - G.heat)));
+      let down = 0;
+      if (!(G.boss && G.boss.phase >= 2) && !nRule('dry') && up === 0 && !bigClean && !stk && !sp.magHit && !sp.nudged && G.balls.length < 2) {
+        down += coolAmt();
+        add('clean spin', -coolAmt());
+      }
+      if (has('ace')) {
+        const gb = [];
+        if (sp.skS === 'perfect' && G.balls.length > 1) {
+          G.charges.ball += G.balls.length - 1;
+          gb.push('Extra Ball');
+        }
+        if (sp.magHit && sp.skM === 'perfect') {
+          G.charges.magnet++;
+          gb.push('Magnet');
+        }
+        if (sp.nudged && sp.skN === 'perfect') {
+          G.charges.nudge++;
+          gb.push('Nudge');
+        }
+        if (gb.length) notes.push('Ace in the Hole: perfect sleight, you keep your ' + gb.join(' and ') + '.');
+      }
+      {
+        const pf = (sp.skS === 'perfect' ? 1 : 0) + (sp.magHit && sp.skM === 'perfect' ? 1 : 0) + (sp.nudged && sp.skN === 'perfect' ? 1 : 0);
+        if (pf && has('tongue')) {
+          down += RV.tongue * cnt('tongue') * pf;
+          add('Silver Tongue', -RV.tongue * cnt('tongue') * pf);
+        }
+      }
+      if (net < 0 && !(G.boss && G.boss.phase >= 2)) {
+        down += HEAT.lose;
+        add('lost spin', -HEAT.lose);
+      }
+      {
+        const hg = heatGain();
+        if (up > 0 && hg > 1)
+          add(
+            [has('ring') ? 'Gaudy Ring' : '', has('wanted') ? 'Wanted Poster' : '', has('devil') ? "Devil's Bargain" : '']
+              .filter(Boolean)
+              .join(' and '),
+            up * (hg - 1),
+          );
+      }
+      G.heat = heatNext(up, stk, down);
+      {
+        const cap = (HEAT.spinCaps.find((c) => was < c[0]) || [0, 999])[1];
+        if (G.heat > cap) {
+          G.heat = cap;
+          notes.push('Heat can only climb so far in one spin: it stops at ' + cap + '.');
+        }
+      }
+      if (G.unseen) {
+        G.heat = was;
+        hp.length = 0;
+        notes.push('Unseen: no Heat this spin.');
+      }
+      if (has('devil') && G.heat === 99 && was < 99) notes.push("The Devil's Bargain holds your Heat at 99.");
+      if (held) notes.push('Silas does not like your streak, but with no trick to pin on you the Heat stops at ' + heatLine() + '.');
+      {
+        const dh0 = Math.min(G.heat, HEAT.caught) - was;
+        if (sp.brag) say(pickOne(net > 0 ? BRAG_SAY.paid : BRAG_SAY.lost));
+        else if (dh0 > 0 && G.heat < HEAT.caught) say(heatQuip());
+        else say('');
+      }
+      {
+        const dh = Math.min(G.heat, HEAT.caught) - was;
+        if (dh) notes.push('Heat ' + (dh > 0 ? '+' : '') + dh + (hp.length ? ' (' + hp.join(', ') + ')' : '') + '.');
+      }
+      if (G.heat >= HEAT.caught && G.night === 1) {
+        G.heat = 99;
+        G.taught = G.taught || {};
+        G.taught.heat = true;
+        if (!title) title = 'A warning';
+        dlgS.push('"First night, so I\'ll let that one slide. Try it tomorrow and I take what you won, and a fine on top."');
+        dlg.push(
+          "Your <b>Heat</b> hit 100. From night 2 on, that means Silas catches you: he takes that spin's winnings and wants a fine.",
+          'Your tricks are locked until Heat drops below 75. Clean spins cool it, or buy Silas a drink.',
+        );
+        notes.push('Silas let it slide. Heat held at 99.');
+      }
+      if (G.heat >= HEAT.caught && pardonReady()) {
+        G.pardonUsed = true;
+        G.heat = HEAT.afterPardon;
+        G.taught = G.taught || {};
+        G.taught.heat = true;
+        if (!title) title = 'Pardoned';
+        dlg.push(
+          'Silas saw that. He looks at you a long while, then looks the other way.',
+          "<b>Sheriff's Pardon</b> spent for tonight. You keep your winnings and pay no fine.",
+          'Heat drops to 90. Your tricks stay locked until it falls below 75.',
+        );
+        notes.push("Sheriff's Pardon: Silas looked the other way.");
+        {
+          const jb = cnt('jailbird');
+          if (jb && G.night < 8) {
+            G.jailNight = G.night + 1;
+            G.jailPctV = Math.min(pcr(RV.jailbird.max), pcr(RV.jailbird.cut) * jb);
+            dlg.push("Jailbird: tomorrow's tab is " + G.jailPctV + '% lower.');
+          }
+        }
+      }
+      if (G.heat >= HEAT.caught) {
+        G.taught = G.taught || {};
+        G.taught.heat = true;
+        const took = Math.max(0, net);
+        if (took > 0) {
+          back -= took;
+          net = 0;
+          rc.push(['Caught: Silas takes the winnings', -took, 'b']);
+        }
+        const jb = cnt('jailbird'),
+          fine = has('tinstar') ? 0 : r5(TOLLS[G.night - 1] * CFG.rules.fineTabShare),
+          cut = 0;
+        const lost = fine
+          ? 'He wants a <b>fine of ' + fmt(fine) + ' chips</b> on top. Pay it, or try to talk your way out of it.'
+          : 'Your Tin Star gets you off with no fine.';
+        caught = { took, cut: 0, lost: 'fine', fine };
+        G.fine = fine;
+        let jail = '';
         if (jb && G.night < 8) {
           G.jailNight = G.night + 1;
           G.jailPctV = Math.min(pcr(RV.jailbird.max), pcr(RV.jailbird.cut) * jb);
-          dlg.push("Jailbird: tomorrow's tab is " + G.jailPctV + '% lower.');
+          jail = "Jailbird: tomorrow's tab is " + G.jailPctV + '% lower.';
         }
-      }
-    }
-    if (G.heat >= HEAT.caught) {
-      G.taught = G.taught || {};
-      G.taught.heat = true;
-      const took = Math.max(0, net);
-      if (took > 0) {
-        back -= took;
-        net = 0;
-        rc.push(['Caught: Silas takes the winnings', -took, 'b']);
-      }
-      const jb = cnt('jailbird'),
-        fine = has('tinstar') ? 0 : r5(TOLLS[G.night - 1] * CFG.rules.fineTabShare),
-        cut = 0;
-      const lost = fine
-        ? 'He wants a <b>fine of ' + fmt(fine) + ' chips</b> on top. Pay it, or try to talk your way out of it.'
-        : 'Your Tin Star gets you off with no fine.';
-      caught = { took, cut: 0, lost: 'fine', fine };
-      G.fine = fine;
-      let jail = '';
-      if (jb && G.night < 8) {
-        G.jailNight = G.night + 1;
-        G.jailPctV = Math.min(pcr(RV.jailbird.max), pcr(RV.jailbird.cut) * jb);
-        jail = "Jailbird: tomorrow's tab is " + G.jailPctV + '% lower.';
-      }
-      G.heat = HEAT.afterCaught;
-      title = 'Caught';
-      dlgS.push(
-        G.night <= 2
-          ? '"You think you\'re the first cheat at this table? I know how to spot \'em."'
-          : G.night <= 5
-            ? '"I\'ll hand it to you, stranger. You got further than most cheats do. But I still caught you."'
-            : G.night <= 7
-              ? '"You cheat beautifully. I have enjoyed watching every trick. I also caught every one."'
-              : '"You cheated well. It saw all of it."',
-      );
-      dlg.push(
-        took > 0 ? 'Silas sweeps your ' + fmt(took) + ' chips of winnings off the table.' : 'There are no winnings on the table for him to take.',
-        lost,
-        jail,
-        'Heat drops back to ' + HEAT.afterCaught + '.',
-      );
-    } else if (was < HEAT.lock && G.heat >= HEAT.lock)
-      notes.push('Silas swaps the ball and watches your hands. Your tricks are locked until Heat drops below 75.');
-    else if (was < 50 && G.heat >= 50) notes.push('Silas is watching you closely now.');
-    G.taught = G.taught || {};
-    if (!caught && G.heat > was && !G.taught.heat) {
-      G.taught.heat = true;
-      if (!title) title = 'Heat';
-      dlgS.push('"Saw that."');
-      dlg.push(
-        'Silas makes a mark in his ledger. That is <b>Heat</b>. Tricks and rigged pockets raise it.',
-        '<b>Heat pays.</b> Every ' + HEAT.tier + ' Heat makes all your wins pay ' + HEAT.payPerTier + '% more.',
-        'At ' + HEAT.lock + ' your tricks lock. At ' + HEAT.caught + " Silas catches you: he takes that spin's winnings and wants a fine.",
-        'Cool it with clean spins, or buy Silas a drink.',
-      );
-    }
-  }
-  let prize = null;
-  const ls = G.bets.luck || 0,
-    lfree = G.cls === 'lucky';
-  if (ls > 0 || lfree) {
-    const starL = G.balls.some((b) => G.lucky.includes(b.idx) && !G.watch.includes(b.idx)),
-      tier = Math.max(luckTier(ls), lfree ? 1 : 0),
-      sev = !starL && luckTier(ls) > 0 && has('seventh') && (G.sevN || 0) >= 7,
-      hitL = starL || sev;
-    let tk = false;
-    if (ls > 0 && has('ticket') && !G.ticketUsed) {
-      G.ticketUsed = true;
-      tk = true;
-      income += ls;
-      rc.push(['Free Ticket', ls, 'r']);
-      notes.push('Free Ticket: your Lucky Draw bet comes back (+' + fmt(ls) + ').');
-    }
-    if (hitL && tier > 0) {
-      G.luckMiss = 0;
-      if (sev) {
-        G.sevN = 0;
-        notes.push('Seventh Son: your Lucky Draw bet won wherever the ball landed.');
-      }
-      prize = grantItem(tier);
-      prize.tier = tier;
-      if (has('penny')) {
-        G.penny = true;
-        notes.push('Lucky Penny: your next win pays double.');
-      }
-      if (has('clover')) {
-        const g = ls * RV.clover * cnt('clover');
-        income += g;
-        rc.push(['Four-Leaf Clover', g, 'r']);
-        notes.push('Four-Leaf Clover: +' + fmt(g) + ' chips.');
-      }
-      if (!title) title = 'Lucky Draw';
-      dlg.push(
-        sev ? 'Seventh Son calls it: your Lucky Draw bet wins wherever the ball lands.' : 'The ball landed on a starred pocket.',
-        'You win ' + prize.html.replace('class="term"', 'class="term on"') + '.',
-        '<span class="tinfo">' + prize.desc + '</span>',
-        tier === 3 ? '<i class="hint">Tap a name to see what it does.</i>' : '',
-      );
-    } else if (hitL) notes.push('The ball found a starred pocket, but your Lucky Draw bet was too small for a prize.');
-    else {
-      if (ls > 0) notes.push('Lucky Draw missed.');
-      if (ls > 0 && has('wishbone') && !tk) {
-        const g = Math.round(ls / 2);
-        income += g;
-        rc.push(['Wishbone', g, 'r']);
-        notes.push('Wishbone: +' + fmt(g) + ' back.');
-      }
-      if (tier > 0 && ls > 0) {
-        G.luckMiss = (G.luckMiss || 0) + 1;
-        if (has('pity') && G.luckMiss >= 3) {
-          G.luckMiss = 0;
-          const cp = grantItem(1);
-          notes.push('Consolation Prize: 3 misses in a row. You win ' + cp.name + '.');
-        }
-      }
-    }
-  }
-  if (net > 0 && has('lap')) {
-    const g = Math.max(5, r5(TOLLS[G.night - 1] * RV.lap.pay)) * Math.min((G.streak || 0) + 1, RV.lap.max) * cnt('lap');
-    income += g;
-    rc.push(['Victory Lap', g, 'r']);
-    notes.push('Victory Lap: +' + fmt(g) + '.');
-  }
-  G.cold = false;
-  const curses = [];
-  let shielded = false;
-  if (G.night >= 3)
-    G.balls.forEach((b) => {
-      const p = G.wheel[b.idx];
-      if (p && !p.void && p.color === 'green') {
-        if (has('preacher')) shielded = true;
-        else curses.push(1);
-      }
-    });
-  if (G.log)
-    G.log.spins.push({
-      n: G.night,
-      bets: { ...G.bets },
-      land: G.balls.map((b) => plab(G.wheel[b.idx]) + (G.wheel[b.idx].gold ? 'g' : '')),
-      net,
-      chips: G.chips + back,
-      mult: Math.round(mult({ gold: false }) * 100) / 100,
-      magnet: !!sp.magnet,
-      balls: G.balls.length,
-      nudged: !!sp.nudged,
-      zeros: curses.length,
-      heat: G.heat,
-      eyed,
-      lucky: prize ? prize.name : undefined,
-      caught: caught ? caught.lost : undefined,
-      rules: G.boss ? G.boss.rules.slice() : undefined,
-      hp: G.boss ? G.boss.hp : undefined,
-    });
-  const gross = caught ? net + caught.took + caught.cut : net;
-  G.spinInfo = null;
-  {
-    rc.forEach((x) => {
-      if (x[2] === 'r') {
-        const r = RELICS.find((q) => q.name === x[0]);
-        if (r) {
-          G.earn = G.earn || {};
-          G.earn[r.id] = (G.earn[r.id] || 0) + x[1];
-        }
-      }
-    });
-    G.rcpt = {
-      where: G.balls
-        .map((b) => pname(G.wheel[b.idx]))
-        .join(' and ')
-        .replace(/^./, (c) => c.toUpperCase()),
-      lines: rc,
-      total: net + income,
-      prize: prize ? prize.name : '',
-    };
-    if (ls > 0 && rc.length) {
-      rc[0][1] += ls;
-      rc.splice(1, 0, ['Lucky Draw ticket', -ls]);
-    }
-    if (sp.bragBack && !caught) rc.push(['Brag paid back', sp.bragBack, 'r']);
-  }
-  G.prevKeys = Object.keys(G.bets).filter((k) => k !== 'luck');
-  featSpin(net, sp, heat0, caught);
-  if (caught) sfx.caught();
-  if (sp.bragBack && !caught) {
-    G.chips += sp.bragBack;
-    notes.push('Your brag paid off: the ' + fmt(sp.bragBack) + ' chips come back.');
-  } else if (sp.brag) notes.push('You bragged for ' + fmt(sp.bragPaid) + ' chips.');
-  G.chips += back + income;
-  G.bets = {};
-  G.nLow = Math.min(G.nLow == null ? 1e9 : G.nLow, G.chips);
-  goldCheck();
-  {
-    const fk = caught ? 'wlose' : net >= 3 * toll() ? 'wbig' : net > 0 ? 'wwin' : net < 0 ? 'wlose' : '';
-    if (fk) setTimeout(() => wheelFx(fk), 30);
-  }
-  if (net > 0) {
-    G.streak++;
-    G.lstreak = 0;
-    featMax('streak', G.streak);
-    G.bestStreak = Math.max(G.bestStreak || 0, G.streak);
-    (net >= 3 * toll() ? sfx.bigwin : sfx.win)();
-    G.flashWin = true;
-    G.flashT = Date.now();
-  } else {
-    G.flashWin = false;
-    G.flashT = Date.now();
-    if (net < 0 && G.streak > 0 && (G.windUsed || 0) < cnt('wind')) {
-      G.windUsed = (G.windUsed || 0) + 1;
-      notes.push('Second Wind: your streak of ' + G.streak + ' holds.');
-    } else G.streak = 0;
-    if (net < 0) G.lstreak = (G.lstreak || 0) + 1;
-    sfx.lose();
-  }
-  if (net > 0 && has('encore') && G.streak >= 3 && (G.encoreUsed || 0) < cnt('encore')) {
-    G.encoreUsed = (G.encoreUsed || 0) + 1;
-    G.spins++;
-    notes.push('Encore: ' + G.streak + ' wins in a row. You get 1 more spin.');
-  }
-  let where = G.balls.map((b) => pname(G.wheel[b.idx])).join(' and ');
-  const landed = G.balls.length ? G.balls[0].idx : -1;
-  const zl =
-    [
-      ...new Set(
-        G.balls
-          .map((b) => G.wheel[b.idx])
-          .filter((p) => p && !p.void && p.color === 'green')
-          .map((p) => lab(p.num)),
-      ),
-    ].join(' and ') || 'a zero';
-  const cz = curses.map(() => curse());
-  let changed = false;
-  if (cz.length) {
-    if (G.log && G.log.spins.length) G.log.spins[G.log.spins.length - 1].curses = cz.map((c) => c.id);
-    if (cz.some((c) => c.id === 'void' || c.id === 'zero')) {
-      G.balls = [];
-      G.hits = [];
-      changed = true;
-    }
-    notes.push('Zero curse: ' + cz.map((c) => c.text).join(' '));
-    if (!title) title = 'Zero curse';
-    dlg.push('The ball landed on <b>' + zl + '</b>.');
-    cz.forEach((c) => dlg.push('<b class="cursel">Curse:</b> ' + c.text));
-  }
-  if (shielded) {
-    notes.push("Preacher's Coin shielded you from the zero curse.");
-    if (!title) title = 'Zero curse';
-    dlg.push('The ball landed on <b>' + zl + '</b>.', "Your Preacher's Coin burns hot in your pocket. The curse slides off you.");
-  }
-  if (has('hunger') && G.spins > 0 && G.chips > 0) {
-    const ht = hungerEat();
-    if (ht) {
-      notes.push(ht.trim());
-      G.balls = [];
-      G.hits = [];
-      changed = true;
-      if (G.magnet >= G.wheel.length) G.magnet = -1;
-    }
-  }
-  let bst = null;
-  if (G.boss) {
-    {
-      const wb = weakBonus(hits),
-        trk = !!(sp.nudged || sp.magHit || G.balls.length > 1);
-      const wm = bossRule('bleed') ? CFG.boss.bleedWeakMult : CFG.boss.weakMult;
-      let d = bossRule('hide') ? (wb > 0 ? wm * wb : Math.min(net, 0)) : net + wb * (wm - 1);
-      if (d > 0 && bossRule('grudge') && trk) {
-        d = Math.round(d * CFG.boss.grudgeDamage);
-        notes.push('Grudge: the trick made it hurt ' + morePct(CFG.boss.grudgeDamage) + ' more.');
-      }
-      if (wb > 0) notes.push('Weak spot hit: ' + timesWord(wm) + ' damage.');
-      else if (bossRule('hide') && net > 0) notes.push('Thick hide: that win was not on the weak spot, so the House felt nothing.');
-      const hp0 = G.boss.hp;
-      G.boss.pierce = !!(G.boss.called && wb > 0);
-      if (G.boss.pierce) notes.push('Called shot: the hit carries through the phase.');
-      bst = bossCheck(d);
-      G.boss.pierce = false;
-      if (hp0 > G.boss.hp) notes.push('The House loses ' + fmt(hp0 - G.boss.hp) + '.');
-      else if (G.boss.hp > hp0) notes.push('The House heals ' + fmt(G.boss.hp - hp0) + '.');
-    }
-    if (G.boss && G.log && G.log.spins.length) G.log.spins[G.log.spins.length - 1].hp = G.boss.hp;
-    if (bst !== 'dead') {
-      if (G.boss.armored) notes.push('That broke the phase. The rest of the hit is lost.');
-      if (!bst && G.spins > 0) {
-        if (bossRule('bleed')) {
-          const g = bossHeal(CFG.boss.bleedHeal);
-          if (g > 0) notes.push('Bleeder: the House heals ' + fmt(g) + '.');
-        }
-        if (
-          bossRule('two') &&
-          !G.balls.some((b) => {
-            const q = G.wheel[b.idx];
-            return q && !q.void && G.boss.weak.some((k) => hitOdds(k, q) > 0);
-          })
-        ) {
-          const g = bossHeal(0.04);
-          if (g > 0) notes.push('Two faces: the ball missed both weak spots. The House heals ' + fmt(g) + '.');
-        }
-      }
-      bossRules();
-      notes.push('The House: ' + fmt(G.boss.hp) + ' health left.');
-      if (bst) {
-        title = bst === 2 ? 'The House wakes' : 'The House is desperate';
-        dlg.push(
-          bst === 2 ? 'The House is down to 66%. The walls lean in.' : 'The House is down to 33%. It stops pretending to be a saloon.',
-          bst === 2 ? 'From now on, Heat never cools and Silas takes no drinks.' : '',
-          'You get ' + CFG.boss.phaseSpins + ' more spins.',
+        G.heat = HEAT.afterCaught;
+        title = 'Caught';
+        dlgS.push(
+          G.night <= 2
+            ? '"You think you\'re the first cheat at this table? I know how to spot \'em."'
+            : G.night <= 5
+              ? '"I\'ll hand it to you, stranger. You got further than most cheats do. But I still caught you."'
+              : G.night <= 7
+                ? '"You cheat beautifully. I have enjoyed watching every trick. I also caught every one."'
+                : '"You cheated well. It saw all of it."',
         );
-        if (G.boss.rules[0]) dlg.push('<b>New rule: ' + BRULES[G.boss.rules[0]].n + '.</b> ' + brd(G.boss.rules[0]));
+        dlg.push(
+          took > 0 ? 'Silas sweeps your ' + fmt(took) + ' chips of winnings off the table.' : 'There are no winnings on the table for him to take.',
+          lost,
+          jail,
+          'Heat drops back to ' + HEAT.afterCaught + '.',
+        );
+      } else if (was < HEAT.lock && G.heat >= HEAT.lock)
+        notes.push('Silas swaps the ball and watches your hands. Your tricks are locked until Heat drops below 75.');
+      else if (was < 50 && G.heat >= 50) notes.push('Silas is watching you closely now.');
+      G.taught = G.taught || {};
+      if (!caught && G.heat > was && !G.taught.heat) {
+        G.taught.heat = true;
+        if (!title) title = 'Heat';
+        dlgS.push('"Saw that."');
+        dlg.push(
+          'Silas makes a mark in his ledger. That is <b>Heat</b>. Tricks and rigged pockets raise it.',
+          '<b>Heat pays.</b> Every ' + HEAT.tier + ' Heat makes all your wins pay ' + HEAT.payPerTier + '% more.',
+          'At ' + HEAT.lock + ' your tricks lock. At ' + HEAT.caught + " Silas catches you: he takes that spin's winnings and wants a fine.",
+          'Cool it with clean spins, or buy Silas a drink.',
+        );
       }
     }
   }
-  moveEye(net > 0 && !changed ? landed : null);
-  moveLucky();
-  const head =
-    (prize ? 'Lucky Draw hit: you won ' + prize.name + '. ' : '') +
-    (caught
-      ? caught.took > 0
-        ? 'Won ' + fmt(caught.took) + ', but Silas caught you. Winnings gone.'
-        : 'Silas caught you.'
-      : net > 0
-        ? 'Won ' + fmt(net) + '.'
-        : net === 0
-          ? 'Even.'
-          : 'Lost ' + fmt(-net) + '.');
-  where = where.charAt(0).toUpperCase() + where.slice(1);
-  G.res = where + '. ' + head + (notes.length ? ' ' + [...new Set(notes)].join(' ') : '');
-  G.tip = '';
-  unseenEnd();
-  G.tell = null;
-  G.ringer = null;
-  specRoll();
-  if (bst === 'dead') {
-    G.mode = 'closing';
+  // Lucky Draw
+  function resolveLucky() {
+    prize = null;
+    ls = G.bets.luck || 0;
+    lfree = !!cfx('luckFree');
+    if (ls > 0 || lfree) {
+      const starL = G.balls.some((b) => G.lucky.includes(b.idx) && !G.watch.includes(b.idx)),
+        tier = Math.max(luckTier(ls), lfree ? 1 : 0),
+        sev = !starL && luckTier(ls) > 0 && has('seventh') && (G.sevN || 0) >= 7,
+        hitL = starL || sev;
+      let tk = false;
+      if (ls > 0 && has('ticket') && !G.ticketUsed) {
+        G.ticketUsed = true;
+        tk = true;
+        income += ls;
+        rc.push(['Free Ticket', ls, 'r']);
+        notes.push('Free Ticket: your Lucky Draw bet comes back (+' + fmt(ls) + ').');
+      }
+      if (hitL && tier > 0) {
+        G.luckMiss = 0;
+        if (sev) {
+          G.sevN = 0;
+          notes.push('Seventh Son: your Lucky Draw bet won wherever the ball landed.');
+        }
+        prize = grantItem(tier);
+        prize.tier = tier;
+        if (has('penny')) {
+          G.penny = true;
+          notes.push('Lucky Penny: your next win pays double.');
+        }
+        if (has('clover')) {
+          const g = ls * RV.clover * cnt('clover');
+          income += g;
+          rc.push(['Four-Leaf Clover', g, 'r']);
+          notes.push('Four-Leaf Clover: +' + fmt(g) + ' chips.');
+        }
+        if (!title) title = 'Lucky Draw';
+        dlg.push(
+          sev ? 'Seventh Son calls it: your Lucky Draw bet wins wherever the ball lands.' : 'The ball landed on a starred pocket.',
+          'You win ' + prize.html.replace('class="term"', 'class="term on"') + '.',
+          '<span class="tinfo">' + prize.desc + '</span>',
+          tier === 3 ? '<i class="hint">Tap a name to see what it does.</i>' : '',
+        );
+      } else if (hitL) notes.push('The ball found a starred pocket, but your Lucky Draw bet was too small for a prize.');
+      else {
+        if (ls > 0) notes.push('Lucky Draw missed.');
+        if (ls > 0 && has('wishbone') && !tk) {
+          const g = Math.round(ls / 2);
+          income += g;
+          rc.push(['Wishbone', g, 'r']);
+          notes.push('Wishbone: +' + fmt(g) + ' back.');
+        }
+        if (tier > 0 && ls > 0) {
+          G.luckMiss = (G.luckMiss || 0) + 1;
+          if (has('pity') && G.luckMiss >= 3) {
+            G.luckMiss = 0;
+            const cp = grantItem(1);
+            notes.push('Consolation Prize: 3 misses in a row. You win ' + cp.name + '.');
+          }
+        }
+      }
+    }
+    if (net > 0 && has('lap')) {
+      const g = Math.max(5, r5(TOLLS[G.night - 1] * RV.lap.pay)) * Math.min((G.streak || 0) + 1, RV.lap.max) * cnt('lap');
+      income += g;
+      rc.push(['Victory Lap', g, 'r']);
+      notes.push('Victory Lap: +' + fmt(g) + '.');
+    }
+  }
+  // zero curses rolled, and the spin written to the run log
+  function resolveRecord() {
+    G.cold = false;
+    curses = [];
+    shielded = false;
+    if (G.night >= 3)
+      G.balls.forEach((b) => {
+        const p = G.wheel[b.idx];
+        if (p && !p.void && p.color === 'green') {
+          if (has('preacher')) shielded = true;
+          else curses.push(1);
+        }
+      });
+    if (G.log)
+      G.log.spins.push({
+        n: G.night,
+        bets: { ...G.bets },
+        land: G.balls.map((b) => plab(G.wheel[b.idx]) + (G.wheel[b.idx].gold ? 'g' : '')),
+        net,
+        chips: G.chips + back,
+        mult: Math.round(mult({ gold: false }) * 100) / 100,
+        magnet: !!sp.magnet,
+        balls: G.balls.length,
+        nudged: !!sp.nudged,
+        zeros: curses.length,
+        heat: G.heat,
+        eyed,
+        lucky: prize ? prize.name : undefined,
+        caught: caught ? caught.lost : undefined,
+        rules: G.boss ? G.boss.rules.slice() : undefined,
+        hp: G.boss ? G.boss.hp : undefined,
+      });
+    gross = caught ? net + caught.took + caught.cut : net;
+    G.spinInfo = null;
+    {
+      rc.forEach((x) => {
+        if (x[2] === 'r') {
+          const r = RELICS.find((q) => q.name === x[0]);
+          if (r) {
+            G.earn = G.earn || {};
+            G.earn[r.id] = (G.earn[r.id] || 0) + x[1];
+          }
+        }
+      });
+      G.rcpt = {
+        where: G.balls
+          .map((b) => pname(G.wheel[b.idx]))
+          .join(' and ')
+          .replace(/^./, (c) => c.toUpperCase()),
+        lines: rc,
+        total: net + income,
+        prize: prize ? prize.name : '',
+      };
+      if (ls > 0 && rc.length) {
+        rc[0][1] += ls;
+        rc.splice(1, 0, ['Lucky Draw ticket', -ls]);
+      }
+      if (sp.bragBack && !caught) rc.push(['Brag paid back', sp.bragBack, 'r']);
+    }
+  }
+  // chips paid out, streaks, feats
+  function resolveSettle() {
+    G.prevKeys = Object.keys(G.bets).filter((k) => k !== 'luck');
+    featSpin(net, sp, heat0, caught);
+    if (caught) sfx.caught();
+    if (sp.bragBack && !caught) {
+      G.chips += sp.bragBack;
+      notes.push('Your brag paid off: the ' + fmt(sp.bragBack) + ' chips come back.');
+    } else if (sp.brag) notes.push('You bragged for ' + fmt(sp.bragPaid) + ' chips.');
+    G.chips += back + income;
+    G.bets = {};
+    G.nLow = Math.min(G.nLow == null ? 1e9 : G.nLow, G.chips);
+    goldCheck();
+    {
+      const fk = caught ? 'wlose' : net >= 3 * toll() ? 'wbig' : net > 0 ? 'wwin' : net < 0 ? 'wlose' : '';
+      if (fk) setTimeout(() => wheelFx(fk), 30);
+    }
+    if (net > 0) {
+      G.streak++;
+      G.lstreak = 0;
+      featMax('streak', G.streak);
+      G.bestStreak = Math.max(G.bestStreak || 0, G.streak);
+      (net >= 3 * toll() ? sfx.bigwin : sfx.win)();
+      G.flashWin = true;
+      G.flashT = Date.now();
+    } else {
+      G.flashWin = false;
+      G.flashT = Date.now();
+      if (net < 0 && G.streak > 0 && (G.windUsed || 0) < cnt('wind')) {
+        G.windUsed = (G.windUsed || 0) + 1;
+        notes.push('Second Wind: your streak of ' + G.streak + ' holds.');
+      } else G.streak = 0;
+      if (net < 0) G.lstreak = (G.lstreak || 0) + 1;
+      sfx.lose();
+    }
+    if (net > 0 && has('encore') && G.streak >= 3 && (G.encoreUsed || 0) < cnt('encore')) {
+      G.encoreUsed = (G.encoreUsed || 0) + 1;
+      G.spins++;
+      notes.push('Encore: ' + G.streak + ' wins in a row. You get 1 more spin.');
+    }
+  }
+  // curses applied, The Hunger
+  function resolveAftermath() {
+    where = G.balls.map((b) => pname(G.wheel[b.idx])).join(' and ');
+    landed = G.balls.length ? G.balls[0].idx : -1;
+    zl =
+      [
+        ...new Set(
+          G.balls
+            .map((b) => G.wheel[b.idx])
+            .filter((p) => p && !p.void && p.color === 'green')
+            .map((p) => lab(p.num)),
+        ),
+      ].join(' and ') || 'a zero';
+    cz = curses.map(() => curse());
+    changed = false;
+    if (cz.length) {
+      if (G.log && G.log.spins.length) G.log.spins[G.log.spins.length - 1].curses = cz.map((c) => c.id);
+      if (cz.some((c) => c.id === 'void' || c.id === 'zero')) {
+        G.balls = [];
+        G.hits = [];
+        changed = true;
+      }
+      notes.push('Zero curse: ' + cz.map((c) => c.text).join(' '));
+      if (!title) title = 'Zero curse';
+      dlg.push('The ball landed on <b>' + zl + '</b>.');
+      cz.forEach((c) => dlg.push('<b class="cursel">Curse:</b> ' + c.text));
+    }
+    if (shielded) {
+      notes.push("Preacher's Coin shielded you from the zero curse.");
+      if (!title) title = 'Zero curse';
+      dlg.push('The ball landed on <b>' + zl + '</b>.', "Your Preacher's Coin burns hot in your pocket. The curse slides off you.");
+    }
+    if (has('hunger') && G.spins > 0 && G.chips > 0) {
+      const ht = hungerEat();
+      if (ht) {
+        notes.push(ht.trim());
+        G.balls = [];
+        G.hits = [];
+        changed = true;
+        if (G.magnet >= G.wheel.length) G.magnet = -1;
+      }
+    }
+  }
+  // damage to the House
+  function resolveBoss() {
+    bst = null;
+    if (G.boss) {
+      {
+        const wb = weakBonus(hits),
+          trk = !!(sp.nudged || sp.magHit || G.balls.length > 1);
+        const wm = bossRule('bleed') ? CFG.boss.bleedWeakMult : CFG.boss.weakMult;
+        let d = bossRule('hide') ? (wb > 0 ? wm * wb : Math.min(net, 0)) : net + wb * (wm - 1);
+        if (d > 0 && bossRule('grudge') && trk) {
+          d = Math.round(d * CFG.boss.grudgeDamage);
+          notes.push('Grudge: the trick made it hurt ' + morePct(CFG.boss.grudgeDamage) + ' more.');
+        }
+        if (wb > 0) notes.push('Weak spot hit: ' + timesWord(wm) + ' damage.');
+        else if (bossRule('hide') && net > 0) notes.push('Thick hide: that win was not on the weak spot, so the House felt nothing.');
+        const hp0 = G.boss.hp;
+        G.boss.pierce = !!(G.boss.called && wb > 0);
+        if (G.boss.pierce) notes.push('Called shot: the hit carries through the phase.');
+        bst = bossCheck(d);
+        G.boss.pierce = false;
+        if (hp0 > G.boss.hp) notes.push('The House loses ' + fmt(hp0 - G.boss.hp) + '.');
+        else if (G.boss.hp > hp0) notes.push('The House heals ' + fmt(G.boss.hp - hp0) + '.');
+      }
+      if (G.boss && G.log && G.log.spins.length) G.log.spins[G.log.spins.length - 1].hp = G.boss.hp;
+      if (bst !== 'dead') {
+        if (G.boss.armored) notes.push('That broke the phase. The rest of the hit is lost.');
+        if (!bst && G.spins > 0) {
+          if (bossRule('bleed')) {
+            const g = bossHeal(CFG.boss.bleedHeal);
+            if (g > 0) notes.push('Bleeder: the House heals ' + fmt(g) + '.');
+          }
+          if (
+            bossRule('two') &&
+            !G.balls.some((b) => {
+              const q = G.wheel[b.idx];
+              return q && !q.void && G.boss.weak.some((k) => hitOdds(k, q) > 0);
+            })
+          ) {
+            const g = bossHeal(0.04);
+            if (g > 0) notes.push('Two faces: the ball missed both weak spots. The House heals ' + fmt(g) + '.');
+          }
+        }
+        bossRules();
+        notes.push('The House: ' + fmt(G.boss.hp) + ' health left.');
+        if (bst) {
+          title = bst === 2 ? 'The House wakes' : 'The House is desperate';
+          dlg.push(
+            bst === 2 ? 'The House is down to 66%. The walls lean in.' : 'The House is down to 33%. It stops pretending to be a saloon.',
+            bst === 2 ? 'From now on, Heat never cools and Silas takes no drinks.' : '',
+            'You get ' + CFG.boss.phaseSpins + ' more spins.',
+          );
+          if (G.boss.rules[0]) dlg.push('<b>New rule: ' + BRULES[G.boss.rules[0]].n + '.</b> ' + brd(G.boss.rules[0]));
+        }
+      }
+    }
+  }
+  // Eye and stars move, result text, end of night or run
+  function resolveWrap() {
+    moveEye(net > 0 && !changed ? landed : null);
+    moveLucky();
+    head =
+      (prize ? 'Lucky Draw hit: you won ' + prize.name + '. ' : '') +
+      (caught
+        ? caught.took > 0
+          ? 'Won ' + fmt(caught.took) + ', but Silas caught you. Winnings gone.'
+          : 'Silas caught you.'
+        : net > 0
+          ? 'Won ' + fmt(net) + '.'
+          : net === 0
+            ? 'Even.'
+            : 'Lost ' + fmt(-net) + '.');
+    where = where.charAt(0).toUpperCase() + where.slice(1);
+    G.res = where + '. ' + head + (notes.length ? ' ' + [...new Set(notes)].join(' ') : '');
+    G.tip = '';
+    unseenEnd();
+    G.tell = null;
+    G.ringer = null;
+    specRoll();
+    if (bst === 'dead') {
+      G.mode = 'closing';
+      render();
+      logRun();
+      gameOver(true);
+      return true;
+    }
+    if (G.spins <= 0 || G.chips <= 0) {
+      G.mode = 'closing';
+      say(G.boss ? '"Out of time."' : G.chips >= toll() ? '"Closing time. Settle up, stranger."' : '"Closing time, and you\'re short."');
+    } else G.mode = 'bet';
+  }
+  // screen, log, and what Silas says
+  function resolveShow() {
     render();
     logRun();
-    gameOver(true);
-    return;
-  }
-  if (G.spins <= 0 || G.chips <= 0) {
-    G.mode = 'closing';
-    say(G.boss ? '"Out of time."' : G.chips >= toll() ? '"Closing time. Settle up, stranger."' : '"Closing time, and you\'re short."');
-  } else G.mode = 'bet';
-  render();
-  logRun();
-  try {
-    popResult(net, !!caught, prize);
-    const cb = document.querySelector('#stats b');
-    if (cb) {
-      cb.classList.remove('bump');
-      void cb.offsetWidth;
-      cb.classList.add('bump');
+    try {
+      popResult(net, !!caught, prize);
+      const cb = document.querySelector('#stats b');
+      if (cb) {
+        cb.classList.remove('bump');
+        void cb.offsetWidth;
+        cb.classList.add('bump');
+      }
+    } catch (e) {
+      reportErr('resolve', e);
     }
-  } catch (e) {
-    reportErr('resolve', e);
-  }
-  if (dlg.length && title === 'Heat' && !caught)
-    dlg.unshift(
-      '<span class="dres ' +
-        (net > 0 ? 'good' : net < 0 ? 'bad' : '') +
-        '">' +
-        where +
-        ': ' +
-        (net > 0 ? 'won ' + fmt(net) : net < 0 ? 'lost ' + fmt(-net) : 'even') +
-        '</span>',
-    );
-  if (dlg.length || dlgS.length) dealerSay(dlgS, caught ? 'Yes, sir.' : title === 'Lucky Draw' ? 'Take it' : 'Understood', title, dlg);
-  if (caught && G.fine > 0) {
-    if (typeof SIM_SKILL === 'function') fineSettle(SIM_SKILL());
-    else {
-      try {
-        const bt = $('overlay').querySelector('button.big');
-        if (bt)
-          bt.outerHTML =
-            '<button class="big" data-act="finePay">Pay the fine (' +
-            fmt(Math.min(G.fine, G.chips)) +
-            ')</button><button data-act="fineTalk" style="margin-top:8px;width:100%">Talk your way out</button><p class="hint" style="margin-top:6px">Talking is a sleight check. Gold: no fine. Green: half. Miss: double.</p>';
-      } catch (e) {
-        fineSettle(null);
+    if (dlg.length && title === 'Heat' && !caught)
+      dlg.unshift(
+        '<span class="dres ' +
+          (net > 0 ? 'good' : net < 0 ? 'bad' : '') +
+          '">' +
+          where +
+          ': ' +
+          (net > 0 ? 'won ' + fmt(net) : net < 0 ? 'lost ' + fmt(-net) : 'even') +
+          '</span>',
+      );
+    if (dlg.length || dlgS.length) dealerSay(dlgS, caught ? 'Yes, sir.' : title === 'Lucky Draw' ? 'Take it' : 'Understood', title, dlg);
+    if (caught && G.fine > 0) {
+      if (typeof SIM_SKILL === 'function') fineSettle(SIM_SKILL());
+      else {
+        try {
+          const bt = $('overlay').querySelector('button.big');
+          if (bt)
+            bt.outerHTML =
+              '<button class="big" data-act="finePay">Pay the fine (' +
+              fmt(Math.min(G.fine, G.chips)) +
+              ')</button><button data-act="fineTalk" style="margin-top:8px;width:100%">Talk your way out</button><p class="hint" style="margin-top:6px">Talking is a sleight check. Gold: no fine. Green: half. Miss: double.</p>';
+        } catch (e) {
+          fineSettle(null);
+        }
       }
     }
+    if (G.fs)
+      setTimeout(
+        () => {
+          G.fsHold = false;
+          if (G.mode === 'bet') render();
+        },
+        G.fast ? 1200 : 2200,
+      );
+    else G.fsHold = false;
   }
-  if (G.fs)
-    setTimeout(
-      () => {
-        G.fsHold = false;
-        if (G.mode === 'bet') render();
-      },
-      G.fast ? 1200 : 2200,
-    );
-  else G.fsHold = false;
+  if (resolveSetup()) return;
+  if (resolvePayout()) return;
+  if (resolveWinMods()) return;
+  if (resolveHeat()) return;
+  if (resolveLucky()) return;
+  if (resolveRecord()) return;
+  if (resolveSettle()) return;
+  if (resolveAftermath()) return;
+  if (resolveBoss()) return;
+  if (resolveWrap()) return;
+  if (resolveShow()) return;
 }
 function switchFlip(why) {
   if (!has('switch') || G.switchUsed || !G.snap) return false;
@@ -7910,8 +8062,8 @@ function endNight() {
     G.debt = r5(G.debt * CFG.cls.bank.debtGrowth);
     G.tip = 'Your loan grew ' + morePct(CFG.cls.bank.debtGrowth) + ' overnight: you now owe ' + fmt(G.debt) + ' (was ' + fmt(d0) + ').';
   }
-  G.freeLeft = cnt('spade') + (G.cls === 'wreck' ? 1 : 0);
-  G.freePaint = (G.cls === 'painter' ? 1 : 0) + (G.kitFree > 0 ? 1 : 0);
+  G.freeLeft = cnt('spade') + cfx('freeTools', 0);
+  G.freePaint = cfx('freePaintTool', 0) + (G.kitFree > 0 ? 1 : 0);
   G.nextWarn = false;
   if (G.kitFree > 0) G.kitFree--;
   rollShop();
@@ -8318,7 +8470,7 @@ function pocketClick(i) {
         break;
     }
     if (ok) {
-      const capV = G.cls === 'wreck' ? CFG.wheel.biasCapWreck : CFG.wheel.biasCap,
+      const capV = biasCap(),
         c1 = capS(),
         bad = capK.findIndex((k, j) => c1[j] > capV && c1[j] > cap0[j] + 1e-9);
       if (bad >= 0) {
@@ -8881,7 +9033,7 @@ const SHEETS = {
             'The rare prize has a 1 in 10 chance to be Legendary instead.',
             'The Lucky Draw takes no more than the rare relic price.',
           ].concat(
-            G.cls === 'lucky'
+            cfx('luckFree')
               ? ['As the Lucky Devil, a starred pocket always wins you a trick with no bet. Your bets only matter for the relic prizes.']
               : [],
           ),
@@ -9035,9 +9187,7 @@ const SHEETS = {
           ' more each time you buy it. The Branding Iron costs ' +
           morePct(CFG.shop.brandGrowth) +
           ' more.',
-        'No bet can cover more than ' +
-          pctOf(G && G.cls === 'wreck' ? CFG.wheel.biasCapWreck : CFG.wheel.biasCap) +
-          ' of the wheel. Silas stops any tool that would push one past that.',
+        'No bet can cover more than ' + pctOf(biasCap()) + ' of the wheel. Silas stops any tool that would push one past that.',
         'Prices grow with the tab.',
       ]),
   },
@@ -10280,7 +10430,7 @@ function luckSpot() {
     '" data-bet="luck"' +
     (G.mode !== 'bet' ? ' disabled' : '') +
     '><span class="l"><span class="lst">★ </span>Lucky<span class="lw"> Draw</span></span><small class="lone">' +
-    (G.cls === 'lucky' ? 'A \u2605 always wins a trick' : 'Side bet: a \u2605 wins an item') +
+    (cfx('luckFree') ? 'A \u2605 always wins a trick' : 'Side bet: a \u2605 wins an item') +
     ' \u00B7 hits ' +
     pct(G.lucky.length / Math.max(1, G.wheel.length)) +
     '</small>' +
@@ -11635,34 +11785,7 @@ function render() {
         ')<small>' +
         (G.heat >= HEAT.lock ? lkr() : 'after the ball lands') +
         '</small></button>' +
-        (G.cls === 'bank' && bet && G.night < 8
-          ? '<button data-act="borrow"' +
-            (debtRoom() > 0 ? '' : ' disabled') +
-            '>Borrow ' +
-            fmt(Math.min(debtRoom(), Math.max(5, r5(tabFor(G.night) / 4)))) +
-            '<small>owe ' +
-            fmt(G.debt || 0) +
-            ' of ' +
-            fmt(tabFor(G.night)) +
-            '</small></button>'
-          : '') +
-        (G.cls === 'streak' && bet
-          ? '<button class="rollb" disabled>Heater \u00D7' +
-            (G.heater || 0) +
-            '<small>' +
-            (G.heater ? '+' + Math.round(HEATER_STEP * 100 * G.heater) + '% wins. ' : '') +
-            ((G.heatK || []).length
-              ? 'Win on something other than ' + G.heatK.map(betName).slice(0, 2).join(', ') + ' to build it'
-              : 'win on a new bet to build it') +
-            '</small></button>'
-          : '') +
-        (G.cls === 'cheat' && bet
-          ? '<button class="rollb" disabled>Clean hands \u00D7' +
-            (G.roll || 0) +
-            '<small>' +
-            (G.roll ? '+' + 10 * G.roll + '% wins. A fumble resets it' : 'a perfect sleight starts it') +
-            '</small></button>'
-          : '') +
+        (bet && cfx('panel') ? cfx('panel')() : '') +
         (has('catbone') && bet
           ? '<button data-act="unseen" class="' +
             (G.unseen ? 'on' : '') +
