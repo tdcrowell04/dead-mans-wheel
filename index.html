@@ -907,7 +907,9 @@ body[data-felt="gold"] .felt:not(.mouth){background-image:radial-gradient(circle
 body[data-felt="cheat"] .felt:not(.mouth){background-image:radial-gradient(circle,rgba(255,255,255,.85) 0 1px,transparent 1.6px),radial-gradient(circle,rgba(200,190,255,.6) 0 1.4px,transparent 2.2px),radial-gradient(ellipse at 70% 20%,rgba(120,90,255,.3),transparent 60%);background-size:71px 83px,113px 97px,auto;background-position:0 0,40px 55px,0 0}
 body[data-felt="lucky"] .felt:not(.mouth){background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 22px,transparent 22px 44px)}
 body[data-felt="wreck"] .felt:not(.mouth){background-image:radial-gradient(circle at 20% 20%,rgba(150,190,120,.3) 0 12px,transparent 34px),radial-gradient(circle at 70% 60%,rgba(20,30,20,.45) 0 18px,transparent 44px),radial-gradient(circle at 45% 85%,rgba(150,190,120,.22) 0 9px,transparent 28px);background-size:140px 140px,190px 190px,110px 110px}
-</style><style id="v177">body.shopping .stabs{position:sticky;top:0;z-index:5;background:var(--felt);padding:6px 0;margin-bottom:6px;box-shadow:0 8px 10px -8px rgba(0,0,0,.6)}</style></head>
+</style><style id="v177">body.shopping .stabs{position:sticky;top:0;z-index:5;background:var(--felt);padding:6px 0;margin-bottom:6px;box-shadow:0 8px 10px -8px rgba(0,0,0,.6)}
+.card .again{font-style:normal;color:#c9b27a;margin-right:4px}
+</style></head>
 <body>
 <div id="app">
   <header>
@@ -2612,7 +2614,7 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v187';
+const GAME_V = 'v188';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -8235,7 +8237,8 @@ function buyRelic(i) {
     return;
   }
   G.chips -= it.price;
-  it.sold = true;
+  it.n = (it.n || 0) + 1;
+  if (RELICS.find((r) => r.id === it.id).u) it.sold = true;
   G.bought.r++;
   G.relics.push(it.id);
   G.log.buys.push({ n: G.night, relic: it.id, price: it.price });
@@ -8269,10 +8272,11 @@ function buyTool(i) {
     return;
   }
   G.chips -= it.price;
-  it.sold = true;
+  it.n = (it.n || 0) + 1;
   G.bought.s++;
   G.toolUses = G.toolUses || {};
   G.toolUses[it.type] = (G.toolUses[it.type] || 0) + 1;
+  it.price = toolPrice(it.type);
   G.charges[it.type === 'sball' ? 'ball' : it.type === 'smag' ? 'magnet' : 'nudge']++;
   G.log.buys.push({ n: G.night, supply: it.type, price: it.price });
   sfx.buy();
@@ -8581,7 +8585,8 @@ function pocketClick(i) {
     G.hits = [];
     G.log.buys.push({ n: G.night, tool: it.type, on: was, price: first ? it.price : 0 });
     if (it.left <= 0) {
-      it.sold = true;
+      it.left = 0;
+      it.n = (it.n || 0) + 1;
       G.armed = null;
       tip('Done. The wheel remembers.');
       if (window.innerHeight > window.innerWidth)
@@ -9232,7 +9237,13 @@ const SHEETS = {
     f: () =>
       sec('Each night', [
         'After you pay the tab, spend what is left.',
-        'Buy up to ' + buyMax('r') + ' relics, ' + buyMax('t') + ' wheel tools and ' + buyMax('s') + ' tricks.',
+        'Buy up to ' +
+          buyMax('r') +
+          ' relics, ' +
+          buyMax('t') +
+          ' wheel tools and ' +
+          buyMax('s') +
+          ' tricks. You can buy the same one more than once; it costs more each time.',
         '<b>Raise the Stakes</b> (Tricks tab) lifts your table max for the rest of the run. One a night.',
         'Restock for new offers, up to ' +
           rrMax() +
@@ -11006,14 +11017,15 @@ function shopHTML() {
     '<span class="p">' +
     (it.sold
       ? 'Sold'
-      : extra ||
-        (cap
-          ? 'Limit reached'
-          : G.chips < it.price
-            ? '<b class="pr">' + fmt(it.price) + '</b> chips <i class="need">need ' + fmt(it.price - G.chips) + ' more</i>'
-            : sel === k
-              ? '<b class="buy">Tap again to buy \u00B7 ' + fmt(it.price) + '</b>' + left(it.price)
-              : '<b class="pr">' + fmt(it.price) + '</b> chips' + (it.price > 0 ? left(it.price) : ''))) +
+      : (it.n ? '<i class="again">Bought ' + it.n + ' tonight. </i>' : '') +
+        (extra ||
+          (cap
+            ? 'Limit reached'
+            : G.chips < it.price
+              ? '<b class="pr">' + fmt(it.price) + '</b> chips <i class="need">need ' + fmt(it.price - G.chips) + ' more</i>'
+              : sel === k
+                ? '<b class="buy">Tap again to buy \u00B7 ' + fmt(it.price) + '</b>' + left(it.price)
+                : '<b class="pr">' + fmt(it.price) + '</b> chips' + (it.price > 0 ? left(it.price) : '')))) +
     '</span>';
   const poor = (it) => !it.sold && it.price > 0 && G.chips < it.price;
   const rel = G.shop.relics
