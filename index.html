@@ -1106,7 +1106,10 @@ const CLSFEAT={streak:[10,'Win 10 spins in a row.','run'],gold:[5,'Have 5 gold p
 const featLine=c=>(CLSFEAT[c][2]==='run'?'Best run: ':'So far: ')+featHave(c)+' of '+CLSFEAT[c][0];
 const winClasses=m=>Object.keys(m.wins||{}).filter(c=>m.wins[c]>=1).length;
 const featHave=c=>Math.min(CLSFEAT[c][0],(META.prog&&META.prog[c])||0);
-function loadMeta(){let m=null;try{m=JSON.parse(store.get(META_KEY)||'null');}catch(e){}if(!m||typeof m!=='object')m={};m.cls=Array.isArray(m.cls)?m.cls:[];m.wins=m.wins&&typeof m.wins==='object'?m.wins:{};m.pick=m.pick&&typeof m.pick==='object'?m.pick:{};m.prog=m.prog&&typeof m.prog==='object'?m.prog:{};m.feat=m.feat&&typeof m.feat==='object'?m.feat:{};ledInit(m);if(m.fv!==3){m.cls=[];m.prog={};m.fv=3;}m.prog.wreck=Math.max(m.prog.wreck||0,winClasses(m));if(m.prog.wreck>=3&&!m.cls.includes('wreck'))m.cls.push('wreck');try{if(/[?&]unlock=all/.test(location.search)||store.get('dmw_all')==='1')m.all=true;}catch(e){}return m;}
+/* Build switches. The release script flips these; leave them false in the working copy. */
+const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
+const META_V=3;/* progress format. Progress older than this is reset once (the 2026-11 class rework); newer progress is left alone. */
+function loadMeta(){let m=null;try{m=JSON.parse(store.get(META_KEY)||'null');}catch(e){}if(!m||typeof m!=='object')m={};m.cls=Array.isArray(m.cls)?m.cls:[];m.wins=m.wins&&typeof m.wins==='object'?m.wins:{};m.pick=m.pick&&typeof m.pick==='object'?m.pick:{};m.prog=m.prog&&typeof m.prog==='object'?m.prog:{};m.feat=m.feat&&typeof m.feat==='object'?m.feat:{};ledInit(m);if(!(m.fv>=META_V)){m.cls=[];m.prog={};m.fv=META_V;}m.prog.wreck=Math.max(m.prog.wreck||0,winClasses(m));if(m.prog.wreck>=3&&!m.cls.includes('wreck'))m.cls.push('wreck');try{if(!BUILD_RELEASE&&(/[?&]unlock=all/.test(location.search)||store.get('dmw_all')==='1'))m.all=true;}catch(e){}return m;}
 const store={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
 let META=loadMeta();
 const saveMeta=()=>{const c=Object.assign({},META);delete c.all;store.set(META_KEY,JSON.stringify(c));};
@@ -1161,17 +1164,17 @@ const FEATS=[
  ['straight','On the Nose','Win a bet on a single number.'],['bigwin','A Good Night','Win 5 times the night\'s tab in one spin.'],['streak5','On a Tear','Win 5 spins in a row.'],['clean','Honest Night','Pay a tab on night 3 or later with at least 3 spins and no tricks.'],['allin','Last Chip','Win a spin with every chip you own on the table.'],['comeback','Off the Floor','Pay a tab after falling to 10 chips or fewer that night.'],
  ['magnet','Pulled','Win a spin where your Magnet caught the ball.'],['nudge','A Little Push','Win a spin you nudged.'],['hot','Running Hot','Win a spin at 75 Heat or more.'],['caught','Red-Handed','Get caught by Silas.'],['cool','Never Saw It','Beat the House using tricks without being caught once.'],['threeball','Crowded Wheel','Spin 3 balls at once.'],
  ['relics8','Deep Pockets','Hold 8 relics at once.'],['legendary','One of a Kind','Hold a Legendary relic.'],['dupe3','Three of a Kind','Hold 3 copies of the same relic.'],['smallwheel','Whittled Down','Start a night after the first with 10 pockets or fewer.'],['gold3','Gold Fever','Have 3 gold pockets at once.'],['lucky','Lucky Break','Win a relic from the Lucky Draw.'],['trade','Horse Trader','Make a trade with the peddler.'],['rich','House Money','Hold 10,000 chips.']];
-function earn(id){try{const f=FEATS.find(x=>x[0]===id);if(!f)return;META.feat=META.feat&&typeof META.feat==='object'?META.feat:{};if(META.feat[id])return;META.feat[id]=1;saveMeta();if(G)(G.newFeat=G.newFeat||[]).push(id);if(G&&G.mode!=='over')toast('Feat earned: '+f[1],f[2]+(FEAT_REW[id]?' Unlocked: '+rewName(id)+'.':''));sfx.feat();{const lx=loreLive().find(x=>x.from==='feat'&&x.featId===id);if(lx)loreGive(lx);}}catch(e){}}
+function earn(id){try{const f=FEATS.find(x=>x[0]===id);if(!f)return;META.feat=META.feat&&typeof META.feat==='object'?META.feat:{};if(META.feat[id])return;META.feat[id]=1;saveMeta();if(G)(G.newFeat=G.newFeat||[]).push(id);if(G&&G.mode!=='over')toast('Feat earned: '+f[1],f[2]+(FEAT_REW[id]?' Unlocked: '+rewName(id)+'.':''));sfx.feat();{const lx=loreLive().find(x=>x.from==='feat'&&x.featId===id);if(lx)loreGive(lx);}}catch(e){reportErr('earn',e);}}
 const featCount=()=>FEATS.filter(f=>META.feat&&META.feat[f[0]]).length;
 function featSpin(net,sp,heat0,caught){try{
   if(caught)earn('caught');if(G.balls.length>=3)earn('threeball');if(net>0&&G.streak+1>=5)earn('streak5');
-  if(net>0&&!caught){if(G.balls.some(b=>{const p=G.wheel[b.idx];return p&&!p.void&&G.bets['n'+p.num]>0;}))earn('straight');if(net>=5*toll())earn('bigwin');if(G.chips===0)earn('allin');if(sp.magHit)earn('magnet');if(sp.nudged)earn('nudge');if(heat0>=HEAT.lock)earn('hot');}}catch(e){}}
-function featNight(){try{if(G.chips<toll())return;if(G.night===1)earn('first_tab');const n=(G.log&&G.log.spins||[]).filter(x=>x.n===G.night).length;if(G.night>=3&&n>=3&&!G.trickN)earn('clean');if(G.nLow!=null&&G.nLow<=10)earn('comeback');}catch(e){}}
+  if(net>0&&!caught){if(G.balls.some(b=>{const p=G.wheel[b.idx];return p&&!p.void&&G.bets['n'+p.num]>0;}))earn('straight');if(net>=5*toll())earn('bigwin');if(G.chips===0)earn('allin');if(sp.magHit)earn('magnet');if(sp.nudged)earn('nudge');if(heat0>=HEAT.lock)earn('hot');}}catch(e){reportErr('featSpin',e);}}
+function featNight(){try{if(G.chips<toll())return;if(G.night===1)earn('first_tab');const n=(G.log&&G.log.spins||[]).filter(x=>x.n===G.night).length;if(G.night>=3&&n>=3&&!G.trickN)earn('clean');if(G.nLow!=null&&G.nLow<=10)earn('comeback');}catch(e){reportErr('featNight',e);}}
 function featHold(){try{if(!G||!G.cls||!G.relics||typeof SIM_SKILL==='function')return;if(G.relics.length>=8)earn('relics8');const c={};let mx=0;G.relics.forEach(id=>{c[id]=(c[id]||0)+1;if(c[id]>mx)mx=c[id];});if(mx>=3)earn('dupe3');
-  if(G.relics.some(id=>{const r=RELICS.find(x=>x.id===id);return r&&r.r===3;}))earn('legendary');if(G.chips>=10000)earn('rich');if(G.wheel.filter(p=>p.gold&&!p.void).length>=3)earn('gold3');}catch(e){}}
+  if(G.relics.some(id=>{const r=RELICS.find(x=>x.id===id);return r&&r.r===3;}))earn('legendary');if(G.chips>=10000)earn('rich');if(G.wheel.filter(p=>p.gold&&!p.void).length>=3)earn('gold3');}catch(e){reportErr('featHold',e);}}
 function featEnd(won,st){try{const L=ledInit(META);if(won){earn('doors');if(st.caught===0&&st.tricks>0)earn('cool');}if(L.wins>=3)earn('three_out');if(L.runs>=10)earn('ten_runs');
   if(['painter','sharp','bank'].every(c=>tierWon(c)>=1))earn('all_start');if(winClasses(META)>=8)earn('eight_wins');const tw=Math.max(0,...Object.keys(META.wins).map(tierWon));if(tw>=2)earn('tier2');if(tw>=5)earn('tier5');
-  if(Object.keys(CLASSES).every(clsOpen)&&!META.all)earn('full_table');}catch(e){}
+  if(Object.keys(CLASSES).every(clsOpen)&&!META.all)earn('full_table');}catch(e){reportErr('featEnd',e);}
   const nf=(G.newFeat||[]).map(id=>FEATS.find(f=>f[0]===id)).filter(Boolean);return nf.length?'<div class="unl feats"><p>Feats earned this run: '+nf.map(f=>'<b>'+f[1]+'</b>'+(FEAT_REW[f[0]]?' (unlocked '+rewName(f[0])+')':'')).join(', ')+'.</p></div>':'';}
 /* ---------- Silas's ledger ---------- */
 function ledInit(m){const L=m.led&&typeof m.led==='object'?m.led:{};['runs','wins','deep','chips','bigWin','streak'].forEach(k=>{L[k]=+L[k]||0;});L.cls=L.cls&&typeof L.cls==='object'?L.cls:{};L.last=Array.isArray(L.last)?L.last:[];m.led=L;return L;}
@@ -1228,15 +1231,13 @@ const TOOLS={
 };
 let G;
 let DB=null,dbQ=Promise.resolve(),dbTries=0;
-(function getDb(){try{if(window.claude&&window.claude.use){window.claude.use('db').then(d=>{DB=d||null;if(DB)cloudInit();}).catch(()=>{});return;}}catch(e){}
+(function getDb(){try{if(window.claude&&window.claude.use){window.claude.use('db').then(d=>{DB=d||null;if(DB)cloudInit();}).catch(()=>{});return;}}catch(e){reportErr('applyKit',e);}
   if(++dbTries<20)setTimeout(getDb,500);})();
 function wheelSum(){const cn={};G.wheel.forEach(p=>{if(!p.void)cn[p.num]=(cn[p.num]||0)+1;});const miss=[],dup=[];G.zeros.concat(Array.from({length:G.N},(_,i)=>i+1)).forEach(v=>{if(!cn[v])miss.push(lab(v));else if(cn[v]>1)dup.push(lab(v)+'x'+cn[v]);});
   return{size:G.wheel.length,house:G.house,table:G.N,voids:G.wheel.filter(p=>p.void).length,gold:G.wheel.filter(p=>p.gold).map(plab),removed:miss,dupes:dup,red:G.wheel.filter(p=>p.color==='red').length,black:G.wheel.filter(p=>p.color==='black').length,green:G.wheel.filter(p=>p.color==='green').length};}
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL='https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V='v182';
-/* Build switches. The release script flips these; leave them false in the working copy. */
-const BUILD_DEMO=false,BUILD_RELEASE=false,STORE_URL='';
+const GAME_V='v183';
 const DEMO=BUILD_DEMO||(()=>{try{return /[?&]demo=1/.test(location.search);}catch(e){return false;}})(),LAST_NIGHT=DEMO?4:8;
 const IC={eye:'<path d="M2 12s3.600-6 10-6 10 6 10 6-3.600 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.200"/>',
@@ -1251,7 +1252,16 @@ const IC={eye:'<path d="M2 12s3.600-6 10-6 10 6 10 6-3.600 6-10 6S2 12 2 12z" fi
  skull:'<path fill="currentColor" fill-rule="evenodd" d="M12 2a8 8 0 0 0-8 8c0 2.600 1.200 4.600 3 6v3a1 1 0 0 0 1 1h1.500v-2h1.500v2h2v-2h1.500v2H16a1 1 0 0 0 1-1v-3c1.800-1.400 3-3.400 3-6a8 8 0 0 0-8-8zM8.500 8.500a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400zm7 0a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400zM12 13.500l1.300 2.500h-2.600z"/>'};
 const ico=(n,sz)=>'<svg class="ico" viewBox="0 0 24 24" width="'+(sz||'1em')+'" height="'+(sz||'1em')+'" aria-hidden="true" focusable="false">'+IC[n]+'</svg>';
 const icoG=(n,x,y,sz)=>'<g transform="translate('+(x-sz/2).toFixed(1)+' '+(y-sz/2).toFixed(1)+') scale('+(sz/24).toFixed(3)+')">'+IC[n]+'</g>';
-const SAVE_KEY='dmw_save',NAME_KEY='dmw_name',SAVE_V=1;
+const SAVE_KEY='dmw_save',NAME_KEY='dmw_name',SAVE_V=2;
+/* ---------- save upgrades ----------
+   A save is never thrown away for being old. Each entry upgrades a run save from that version to the next.
+   When the save format changes: bump SAVE_V and add one entry here. tests/saves.js loads old saves to prove they still open. */
+const RUN_UPGRADES={
+ 1:g=>{const rn=x=>x==='deadman'?'outlaw':x==='neighbors'?'ringer':x;g.relics=(g.relics||[]).map(rn);if(g.shop&&g.shop.relics)g.shop.relics.forEach(r=>{r.id=rn(r.id);});
+   if(!g.wheel.some(p=>p.copy)&&g.brands){const sn={};for(let k=g.wheel.length-1;k>=0;k--){const p=g.wheel[k];if(p.void||p.color==='green')continue;if(sn[p.num])p.copy=true;sn[p.num]=1;}}return g;}
+};
+function upgradeRun(d){let v=d.v|0;if(v<1||v>SAVE_V)return null;let g=d.g;while(v<SAVE_V){if(!RUN_UPGRADES[v])return null;g=RUN_UPGRADES[v](g);v++;}
+  const fresh=freshRun();Object.keys(fresh).forEach(k=>{if(g[k]===undefined)g[k]=fresh[k];});d.g=g;d.v=SAVE_V;return d;}
 /* store is defined above, before the ledger loads */
 /* ---------- cloud copy of progress (only inside Claude, where page storage can be reset between versions) ---------- */
 const SYNC_KEYS=['dmw_meta','dmw_name','dmw_prefs','dmw_coach','dmw_coach2','dmw_cosmic','dmw_actc','dmw_save','dmw_save_b'];
@@ -1312,11 +1322,11 @@ function saveGame(leaving){
   const now=Date.now();if(leaving===true){if(now-SAVE_LEFT<500)return;SAVE_LEFT=now;}else SAVE_SLOT^=1;
   try{store.set(SAVE_KEYS[leaving===true?SAVE_SLOT^1:SAVE_SLOT],JSON.stringify({v:SAVE_V,at:now,g:G}));}catch(e){}
 }
-function readSave(k){try{const d=JSON.parse(store.get(k)||'null');if(!d||d.v!==SAVE_V||!d.g||!d.g.log||!Array.isArray(d.g.wheel)||!d.g.wheel.length||!SAVE_MODES.includes(d.g.mode))return null;return d;}catch(e){return null;}}
+function readSave(k){try{const d=JSON.parse(store.get(k)||'null');if(!d||!d.g||!d.g.log||!Array.isArray(d.g.wheel)||!d.g.wheel.length||!SAVE_MODES.includes(d.g.mode))return null;return upgradeRun(d);}catch(e){reportErr('save',e);return null;}}
 function loadSave(){const a=SAVE_KEYS.map(readSave).filter(Boolean).sort((x,y)=>(y.at||0)-(x.at||0));return a.length?a[0].g:null;}
 function resumeGame(){
   const g=loadSave();if(!g){pickStart();return;}
-  G=g;G.relics=G.relics.map(x=>x==='deadman'?'outlaw':x==='neighbors'?'ringer':x);if(!G.wheel.some(p=>p.copy)&&G.brands){const sn={};for(let k=G.wheel.length-1;k>=0;k--){const p=G.wheel[k];if(p.void||p.color==='green')continue;if(sn[p.num])p.copy=true;sn[p.num]=1;}}if(G.shop&&G.shop.relics)G.shop.relics.forEach(r=>{if(r.id==='deadman')r.id='outlaw';});G.armed=G.mode==='shop'?G.armed:null;G.fsHold=false;G.log.resumes=(G.log.resumes||0)+1;sentAt='';if(LINES[G.night-1])say(LINES[G.night-1]);
+  G=g;G.armed=G.mode==='shop'?G.armed:null;G.fsHold=false;G.log.resumes=(G.log.resumes||0)+1;sentAt='';if(LINES[G.night-1])say(LINES[G.night-1]);
   $('overlay').className='';
   if(G.mode==='spinning'||G.mode==='nudge'){
     // the ball already landed while you were away: no do-overs
@@ -1449,7 +1459,7 @@ function weakOpts(n,avoid){const B=G.boss,ph=B.phase,same=(x,y)=>x.join()===y.jo
   else{const nums=[...new Set(G.wheel.filter(p=>!p.void&&p.color!=='green').map(p=>p.num))];pool=[];for(let t=0;t<8;t++){const c=nums.slice().sort(()=>Math.random()-0.5).slice(0,5).sort((x,y)=>x-y).map(x=>'n'+x);pool.push(c);}}
   pool=pool.filter(c=>c.every(k=>G.wheel.some(p=>!p.void&&hitOdds(k,p)>0)));
   pool=pool.sort(()=>Math.random()-0.5);for(const c of pool){if(out.length>=n)break;if(avoid&&same(c,avoid))continue;if(out.some(o=>same(o,c)))continue;out.push(c);}return out;}
-function weakBonus(hits){const B=G.boss;if(!B||!B.weak)return 0;const sv=G.bets,bb=G.last||{};let t=0;try{B.weak.forEach(k=>{const st=bb[k];if(!st)return;G.bets={[k]:st};const r=payout(hits),g=r.back-r.staked;if(g>0)t+=g;});}catch(e){}finally{G.bets=sv;}return t;}
+function weakBonus(hits){const B=G.boss;if(!B||!B.weak)return 0;const sv=G.bets,bb=G.last||{};let t=0;try{B.weak.forEach(k=>{const st=bb[k];if(!st)return;G.bets={[k]:st};const r=payout(hits),g=r.back-r.staked;if(g>0)t+=g;});}catch(e){reportErr('weakBonus',e);}finally{G.bets=sv;}return t;}
 function bossRuleHTML(){const B=G.boss;if(!B)return '';if(!B.weak)bossRules();
   return '<div class="brules weakb"><div class="brh">\u2620 Weak spot: <b>'+weakName()+'</b></div><div class="brn">Wins on it deal <b>'+timesWord(bossRule('bleed')?CFG.boss.bleedWeakMult:CFG.boss.weakMult)+' damage</b>. It moves every spin.'+(B.called?' <b>Called shot:</b> hit it and the damage carries through.':'')+'</div>'+(G.unseen?'<div class="brl"><b>Unseen</b><span>The House\'s rule does not apply this spin.</span></div>':B.rules.map(r=>'<div class="brl"><b>Rule this phase: '+BRULES[r].n+'</b><span>'+brd(r)+'</span></div>').join(''))+(has('lastword')&&G.mode==='bet'?(B.offer?'<div class="lwpick"><b>The Last Word:</b> pick the new weak spot.<div class="lwgrid">'+B.offer.map((w,i)=>'<button data-act="lwPick" data-i="'+i+'"><b>'+weakName(w)+'</b></button>').join('')+'</div></div>':'<div class="lwpick"><button data-act="lwUse"'+(B.lw>0?'':' disabled')+'>The Last Word ('+(B.lw||0)+' left)<small>pick this spin\'s weak spot from three</small></button></div>'):'')+'</div>';}
 const watchTxt=()=>{const w=watchNames();return w.length>6?w.slice(0,5).join(', ')+' and '+(w.length-5)+' more':w.join(', ');};
@@ -1498,17 +1508,20 @@ function tradeHTML(){const T=G.tr||(G.tr={sel:[],act:null});T.sel=T.sel.filter(i
 const toolPrice=k=>{const b=k==='brand'?r5(price(TOOLS.brand.base)*Math.pow(CFG.shop.brandGrowth,G.brands||0)):r5(price(TOOLS[k].base)*Math.pow(CFG.shop.toolGrowth,G.cls==='wreck'&&TOOLS[k].target?0:(G.toolUses||{})[k]||0));return has('hardware')&&TOOLS[k].target?r5(b/2):b;};
 const dread=()=>(G.night-1)/7;
 
-function newGame(){
-  G={night:1,chips:150,relics:[],charges:{nudge:2,magnet:1,ball:0},bets:{},last:null,spins:0,streak:0,hunger:0,
+function freshRun(){
+  return {night:1,chips:150,relics:[],charges:{nudge:2,magnet:1,ball:0},bets:{},last:null,spins:0,streak:0,hunger:0,
      snakeUsed:0,remove:false,mode:'intro',armed:null,useBall:0,N:12,zeros:[0],house:13,magnet:-1,chip:5,balls:[],wAngle:0,shop:null,rerolls:0,
      fast:G?G.fast:false,fs:G?G.fs:false,fsHold:false,heat:0,watch:[],lucky:[],bought:{r:0,t:0,s:0},taught:{},msg:'',res:'',hits:[],
      wheel:ORDER.map(mk)};
+}
+function newGame(){
+  G=freshRun();
   G.log={id:'r'+Date.now().toString(36),version:GAME_V,started:new Date().toISOString(),status:'playing',startRelic:null,nights:[],spins:[],buys:[]};
 }
 
 /* ---------- audio ---------- */
 const PREF_KEY='dmw_prefs';
-const PREFS=(()=>{let p=null;try{p=JSON.parse(store.get(PREF_KEY)||'null');}catch(e){}p=p&&typeof p==='object'?p:{};return{felt:typeof p.felt==='string'?p.felt:'',vol:typeof p.vol==='number'?Math.max(0,Math.min(1,p.vol)):1,mute:!!p.mute,fast:!!p.fast,calm:!!p.calm,log:p.log!==false,odds:p.odds!==false,wheel:typeof p.wheel==='string'?p.wheel:''};})();
+const PREFS=(()=>{let p=null;try{p=JSON.parse(store.get(PREF_KEY)||'null');}catch(e){reportErr('newGame',e);}p=p&&typeof p==='object'?p:{};return{felt:typeof p.felt==='string'?p.felt:'',vol:typeof p.vol==='number'?Math.max(0,Math.min(1,p.vol)):1,mute:!!p.mute,fast:!!p.fast,calm:!!p.calm,log:p.log!==false,odds:p.odds!==false,wheel:typeof p.wheel==='string'?p.wheel:''};})();
 const savePrefs=()=>store.set(PREF_KEY,JSON.stringify(PREFS));
 /* ---------- sound ----------
    Every sound is built in code, so the game ships with no audio files.
@@ -1626,7 +1639,7 @@ function payout(hits){
 }
 function receipt(hits,staked){const L=[],sr=G.relics,sh=G.heat,sp0=G.spec;try{G.relics=[];G.heat=0;G.spec=null;let prev=payout(hits).back;L.push(['Your bets',prev-staked]);G.spec=sp0;{const b=payout(hits).back;if(b!==prev){L.push(["Silas's Special",b-prev,'r']);prev=b;}}const cur=[];
   for(const id of [...new Set(sr)]){sr.forEach(x=>{if(x===id)cur.push(x);});G.relics=cur.slice();const b=payout(hits).back;if(b!==prev){const r=RELICS.find(x=>x.id===id);L.push([r?r.name:id,b-prev,'r']);prev=b;}}
-  G.relics=sr;G.heat=sh;const b=payout(hits).back;if(b!==prev)L.push(['Heat bonus +'+heatPct()+'% (Heat '+sh+')',b-prev,'r']);}catch(e){}finally{G.relics=sr;G.heat=sh;G.spec=sp0;}return L;}
+  G.relics=sr;G.heat=sh;const b=payout(hits).back;if(b!==prev)L.push(['Heat bonus +'+heatPct()+'% (Heat '+sh+')',b-prev,'r']);}catch(e){reportErr('receipt',e);}finally{G.relics=sr;G.heat=sh;G.spec=sp0;}return L;}
 function rcptHTML(){const R=G.rcpt;if(!R||G.mode==='shop'||G.mode==='intro')return '';const act=n=>{const r=RELICS.find(q=>q.name===n);if(r)return 'data-act="items" data-hl="'+n.replace(/"/g,'&quot;')+'"';return 'data-act="sheet" data-t="'+(/^Heat|Caught|ine|Talked/.test(n)?'heat':/Lucky/.test(n)?'lucky':'pay')+'"';};
   const row=x=>'<button class="rl'+(x[2]==='r'?' rr':x[2]==='b'?' rb':'')+'" '+act(x[0])+'><span>'+x[0]+' <i>\u203A</i></span><b class="'+(x[1]>0?'good':x[1]<0?'bad':'')+'">'+(x[1]>0?'+':x[1]<0?'-':'')+fmt(Math.abs(x[1]))+'</b></button>';
   return '<details class="rcpt"'+(window.innerWidth>=600||window.innerHeight<window.innerWidth?' open':'')+'><summary class="rh"><span>'+R.where+' <i class="rc">\u25BE what added up</i></span><b class="'+(R.total>0?'good':R.total<0?'bad':'')+'">'+(R.total>0?'+':R.total<0?'-':'')+fmt(Math.abs(R.total))+'</b></summary>'+(R.prize?'<div class="rl rp"><span>\u2605 Lucky Draw: you won '+R.prize+'</span></div>':'')+R.lines.map(row).join('')+'</details>';}
@@ -2114,7 +2127,7 @@ function miniSleight(kind,done,opts,D){
 }
 function practiceGo(kind,n){PRACT={night:n};sleight(kind,q=>{const o=$('overlay');o.innerHTML='<div class="modal dlg"><h3>'+{perfect:'Perfect',clean:'Clean',miss:'Fumbled'}[q]+'</h3><p class="hint">Practice at night '+n+' speed. Nothing is at stake here.</p><div class="chrow"><button data-act="practice" data-k="'+kind+'" data-n="'+n+'">Again</button>'+(n<8?'<button data-act="practice" data-k="'+kind+'" data-n="'+Math.min(8,n+2)+'">Harder</button>':'')+'</div><button data-act="practiceEnd" style="margin-top:12px">Done</button></div>';o.className='show';},(()=>{const d=Math.random()<0.5?-1:1;return {dir:d,tgt:d>0?'8':'6',tcol:d>0?'black':'red',oth:d>0?'6':'8',ocol:d>0?'red':'black',cur:'7'};})());}
 function skFinish(timeout,fq){
-  if(!SK||SK.over)return;SK.over=true;cancelAnimationFrame(SK.raf);if(SK.cleanup)try{SK.cleanup();}catch(e){}
+  if(!SK||SK.over)return;SK.over=true;cancelAnimationFrame(SK.raf);if(SK.cleanup)try{SK.cleanup();}catch(e){reportErr('skFinish',e);}
   const p=fq||timeout?-1:(SK.shown!=null?SK.shown:SK.pos((performance.now()-SK.t0)/1000)),z0=SK.z0,zw=SK.zw,mid=z0+zw/2,tol=0.012;
   {const el=$('skn');if(el&&p>=0)el.style.left=(p*100)+'%';}
   let q=fq||(p>=z0-tol&&p<=z0+zw+tol?(Math.abs(p-mid)<=zw*0.125?'perfect':'clean'):'miss');
@@ -2195,7 +2208,7 @@ function popResult(net,caught,prize){
   if(caught||big){document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');setTimeout(()=>document.body.classList.remove('shake'),600);}
 }
 function resolve(){
-  if(typeof SIM_SKILL!=='function'){G.lookUntil=Date.now()+1900;setTimeout(()=>{try{if(G&&G.mode!=='over'){renderScene();document.body.classList.toggle('spinning',G.mode==='spinning'||G.mode==='nudge');}}catch(e){}},1950);}
+  if(typeof SIM_SKILL!=='function'){G.lookUntil=Date.now()+1900;setTimeout(()=>{try{if(G&&G.mode!=='over'){renderScene();document.body.classList.toggle('spinning',G.mode==='spinning'||G.mode==='nudge');}}catch(e){reportErr('resolve',e);}},1950);}
   const n=G.wheel.length,hits=[];
   G.balls.forEach(b=>hits.push(...hitsFor(b.idx)));
   G.hits=hits.map(h=>h.i);
@@ -2315,13 +2328,13 @@ function resolve(){
   if(bst==='dead'){G.mode='closing';render();logRun();gameOver(true);return;}
   if(G.spins<=0||G.chips<=0){G.mode='closing';say(G.boss?'"Out of time."':G.chips>=toll()?'"Closing time. Settle up, stranger."':'"Closing time, and you\'re short."');}
   else G.mode='bet';
-  render();logRun();try{popResult(net,!!caught,prize);const cb=document.querySelector('#stats b');if(cb){cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');}}catch(e){}
+  render();logRun();try{popResult(net,!!caught,prize);const cb=document.querySelector('#stats b');if(cb){cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');}}catch(e){reportErr('resolve',e);}
   if(dlg.length&&title==='Heat'&&!caught)dlg.unshift('<span class="dres '+(net>0?'good':net<0?'bad':'')+'">'+where+': '+(net>0?'won '+fmt(net):net<0?'lost '+fmt(-net):'even')+'</span>');
   if(dlg.length||dlgS.length)dealerSay(dlgS,caught?'Yes, sir.':title==='Lucky Draw'?'Take it':'Understood',title,dlg);
   if(caught&&G.fine>0){if(typeof SIM_SKILL==='function')fineSettle(SIM_SKILL());else{try{const bt=$('overlay').querySelector('button.big');if(bt)bt.outerHTML='<button class="big" data-act="finePay">Pay the fine ('+fmt(Math.min(G.fine,G.chips))+')</button><button data-act="fineTalk" style="margin-top:8px;width:100%">Talk your way out</button><p class="hint" style="margin-top:6px">Talking is a sleight check. Gold: no fine. Green: half. Miss: double.</p>';}catch(e){fineSettle(null);}}}
   if(G.fs)setTimeout(()=>{G.fsHold=false;if(G.mode==='bet')render();},G.fast?1200:2200);else G.fsHold=false;
 }
-function switchFlip(why){if(!has('switch')||G.switchUsed||!G.snap)return false;const lg=G.log,sn=G.snap;let s=null;try{s=JSON.parse(sn);}catch(e){}if(!s)return false;Object.keys(G).forEach(k=>{delete G[k];});Object.assign(G,s);G.log=lg;G.switchUsed=true;G.snap=null;startNight();dealerSay(['"Again, then. From the top. Don\'t make me regret it."'],'Replay the night',"Dead Man's Switch",[why+' The switch flips once a run: night '+G.night+' starts over with the chips you walked in with.']);return true;}
+function switchFlip(why){if(!has('switch')||G.switchUsed||!G.snap)return false;const lg=G.log,sn=G.snap;let s=null;try{s=JSON.parse(sn);}catch(e){reportErr('switchFlip',e);}if(!s)return false;Object.keys(G).forEach(k=>{delete G[k];});Object.assign(G,s);G.log=lg;G.switchUsed=true;G.snap=null;startNight();dealerSay(['"Again, then. From the top. Don\'t make me regret it."'],'Replay the night',"Dead Man's Switch",[why+' The switch flips once a run: night '+G.night+' starts over with the chips you walked in with.']);return true;}
 function endNight(){
   if(G.fine)fineSettle(null);
   if(G.night===8&&G.boss){if(G.mode==='bet'){G.chips+=totalBets();G.bets={};}if(G.boss.hp>0&&switchFlip('The House outlasted you.'))return;gameOver(G.boss.hp<=0);return;}
@@ -2339,12 +2352,12 @@ function endNight(){
   if(G.night>=8){gameOver(true);return;}
   G.mode='shop';G.rerolls=0;G.balls=[];G.hits=[];G.watch=[];G.lucky=[];G.bought={r:0,t:0,s:0};if(G.night>=2)loreRoll('room',0.1);if(G.heat>=HEAT.lock){G.hotNights=(G.hotNights||0)+1;featMax('cheat',G.hotNights);}G.nrNext=drawNRules(G.night+1);G.limBought=false;G.trades=0;G.tr=null;G.res=notes;G.tip='';G.shopTab='r';G.shopSel=null;if(G.night===7)G.bossPre=Math.max(TOLLS[7],r5(G.chips*CFG.boss.chipShare));if(G.debt>0){const d0=G.debt;G.debt=r5(G.debt*CFG.cls.bank.debtGrowth);G.tip='Your loan grew '+morePct(CFG.cls.bank.debtGrowth)+' overnight: you now owe '+fmt(G.debt)+' (was '+fmt(d0)+').';}G.freeLeft=cnt('spade')+(G.cls==='wreck'?1:0);G.freePaint=(G.cls==='painter'?1:0)+(G.kitFree>0?1:0);G.nextWarn=false;if(G.kitFree>0)G.kitFree--;rollShop();
   if(dread()<0.4)say('"Have a look at the back room before you go. Cash only."');else{say('');tip('The back room is larger than the building. The shelves go down.');}
-  render();try{if(innerWidth<700&&innerHeight>innerWidth)setTimeout(()=>{const t=document.querySelector('#lower .nexttab');if(t)t.scrollIntoView({block:'start',behavior:'smooth'});},350);}catch(e){}
-  if(bon.length){dealerSay([],'To the back room',early?'Left early':'Tab paid',['Tab paid: '+fmt(t)+'.'].concat(bon));try{const cb=document.querySelector('#stats b');if(cb){cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');}}catch(e){}}
+  render();try{if(innerWidth<700&&innerHeight>innerWidth)setTimeout(()=>{const t=document.querySelector('#lower .nexttab');if(t)t.scrollIntoView({block:'start',behavior:'smooth'});},350);}catch(e){reportErr('endNight',e);}
+  if(bon.length){dealerSay([],'To the back room',early?'Left early':'Tab paid',['Tab paid: '+fmt(t)+'.'].concat(bon));try{const cb=document.querySelector('#stats b');if(cb){cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');}}catch(e){reportErr('endNight',e);}}
 }
 function rollShop(){
   const next=G.night+1,cos=next>=5;
-  if(cos){try{localStorage.setItem('dmw_cosmic','1');}catch(e){}}
+  if(cos){try{localStorage.setItem('dmw_cosmic','1');}catch(e){reportErr('rollShop',e);}}
   const lead=G.cls||leadBuild(),all=RELICS.filter(r=>relOpen(r)&&!(r.u&&has(r.id))&&(!r.cosmic||cos));
   const own=[...new Set(G.relics)];
   const wt=x=>(x.b===lead?2:1)*(own.some(o=>o!==x.id&&linked(o,x.id))?2:1),pool=[];
@@ -2404,7 +2417,7 @@ function pocketClick(i){
     if(!ok){nope(xt||'That will not work on this pocket.');render();return;}
     if(first){if(free){if((it.type==='paint'||it.type==='chisel')&&G.freePaint>0)G.freePaint--;else G.freeLeft--;}else{G.chips-=it.price;G.bought.t++;}it.left=multi?span():1;G.toolUses=G.toolUses||{};G.toolUses[it.type]=(G.toolUses[it.type]||0)+1;}
     it.left--;G.mods=(G.mods||0)+1;G.balls=[];G.hits=[];G.log.buys.push({n:G.night,tool:it.type,on:was,price:first?it.price:0});
-    if(it.left<=0){it.sold=true;G.armed=null;tip('Done. The wheel remembers.');if(window.innerHeight>window.innerWidth)setTimeout(()=>{try{$('lower').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},500);}
+    if(it.left<=0){it.sold=true;G.armed=null;tip('Done. The wheel remembers.');if(window.innerHeight>window.innerWidth)setTimeout(()=>{try{$('lower').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){reportErr('pocketClick',e);}},500);}
     else tip(T.name+': done. Heavy Hands lets you use it on '+it.left+' more pocket'+(it.left===1?'':'s')+'. Tap the next one.');
     if(xt)G.tip=(G.tip?G.tip+' ':'')+xt;G.shop.tools.forEach(t=>{if(TOOLS[t.type].target&&!t.sold&&!(t.left>0))t.full=t.price=toolPrice(t.type);});freeSync();sfx.buy();render();return;
   }
@@ -2900,7 +2913,7 @@ document.addEventListener('click',e=>{
     case'begin':ac();if(FS_OK()&&matchMedia('(pointer:coarse)').matches)goFull();dropSave();playerName()?pickStart():askName('begin');break;
     case'resume':ac();if(FS_OK()&&matchMedia('(pointer:coarse)').matches)goFull();playerName()?resumeGame():askName('resume');closeMenu();break;
     case'name':setName(b.dataset.then);break;
-    case'openAll':if(META.all){store.del('dmw_all');META=loadMeta();delete META.all;}else{store.set('dmw_all','1');META.all=true;}pickStart();break;
+    case'openAll':if(BUILD_RELEASE)break;if(META.all){store.del('dmw_all');META=loadMeta();delete META.all;}else{store.set('dmw_all','1');META.all=true;}pickStart();break;
     case'catF':showItems.cf=b.dataset.f;{const o=$('overlay'),y=o.scrollTop;showItems('all');o.scrollTop=y;}break;
     case'coachOk':if(G.coach){coachStep(G.coach.i+1);if(!COACH[G.coach.i])coachEnd();}render();break;
     case'coachSkip':coachEnd();render();break;
@@ -3025,6 +3038,8 @@ function splash(quick){try{
   return true;
 }catch(e){return false;}}
 /* ---------- crash notes: the first few script errors ride along with the run report ---------- */
+/* A caught error in game logic is never silent: it goes to the console and the run report, and in headless test runs it stops the run. */
+function reportErr(where,e){try{console.error('['+where+']',e);}catch(x){}noteErr(e&&e.message,'caught in '+where);if(typeof SIM_SKILL==='function')throw e;}
 function noteErr(m,where){try{if(!G||!G.log)return;const E=G.log.errs=G.log.errs||[];if(E.length>=5)return;E.push({m:String(m||'').slice(0,200),w:String(where||'').slice(0,80),n:G.night,mode:G.mode,v:GAME_V});G.log.updated=new Date().toISOString();postRun();}catch(e){}}
 try{window.addEventListener('error',e=>noteErr(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));window.addEventListener('unhandledrejection',e=>noteErr('promise: '+(e.reason&&e.reason.message||e.reason),''));}catch(e){}
 /* art slots: ASSETS.art.portrait (Silas in dialogs), .body and .head (Silas in the bar scene) */
