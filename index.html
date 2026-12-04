@@ -988,9 +988,11 @@ function shuffle(a) {
   return a;
 }
 
+let CRASHED = false; // set by crashScreen in 22-errors.js; stops drawing and saving after an unexpected error
+
 /* ---------- SETTINGS: every tunable number lives here. Rule text reads from this block, so it cannot drift. ---------- */
 const CFG = {
-  modes: { standard: { nights: 8 }, demo: { nights: 4 } },
+  modes: { standard: { nights: 8 }, demo: { nights: 8 } }, // the demo is the whole game; story, endless and daily modes are what it leaves out
   sleight: { zone: 0.23, zonePerNight: 0.015, zonePerHeat: 0.0008, zoneMin: 0.08, zoneMax: 0.6, speed: 1.0, speedPerNight: 0.1, firstTimeSlow: 0.7 },
   start: { maxExtraBalls: 3, chips: 150, nudge: 2, magnet: 1, ball: 0 },
   brag: { heat: [10, 20, 35], tabShare: [0.05, 0.15, 0.3], minCost: [5, 10, 15] },
@@ -1790,7 +1792,7 @@ const saveMeta = () => {
 };
 const clsOpen = (c) => !!META.all || START_CLS.includes(c) || META.cls.includes(c);
 const tierWon = (c) => Math.min(5, META.wins[c] || 0);
-const tierMax = (c) => (DEMO ? 1 : META.all ? 5 : Math.min(5, tierWon(c) + 1));
+const tierMax = (c) => (DEMO_CAPS ? 1 : META.all ? 5 : Math.min(5, tierWon(c) + 1));
 const legIdx = (x) => RELICS.filter((y) => y.b === x.b && y.r === 3).indexOf(x);
 const relOpen = (x) => {
   if (META.all) return true;
@@ -2024,7 +2026,7 @@ const starCount = () => Object.keys(CLASSES).filter((c) => tierWon(c) >= 5).leng
 const pickable = (c) => RELICS.filter((x) => x.b === c && x.r <= 2 && relOpen(x));
 const startRelicOf = (c) => {
   const p = META.startPick && META.startPick[c];
-  return !DEMO && tierWon(c) >= 4 && p && pickable(c).some((x) => x.id === p) ? p : CLASSES[c].relic;
+  return !DEMO_CAPS && tierWon(c) >= 4 && p && pickable(c).some((x) => x.id === p) ? p : CLASSES[c].relic;
 };
 /* ---------- feats ---------- */
 const FEATS = [
@@ -2611,9 +2613,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v189';
+const GAME_V = 'v190';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = '71e5a421';
+const BUILD_ID = '1ca2015a';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -2623,6 +2625,8 @@ const DEMO =
         return false;
       }
     })(),
+  /* A capped demo (fewer nights, tier 1 only) switches on by itself if the demo's night count is set below the full game's. */
+  DEMO_CAPS = DEMO && CFG.modes.demo.nights < CFG.modes.standard.nights,
   lastNight = () => CFG.modes[(G && G.run && G.run.mode) || (DEMO ? 'demo' : 'standard')].nights;
 const IC = {
   eye: '<path d="M2 12s3.600-6 10-6 10 6 10 6-3.600 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>',
@@ -3121,7 +3125,11 @@ let SAVE_SLOT = 0,
   SAVE_LEFT = 0;
 const dropSave = () => SAVE_KEYS.forEach((k) => store.del(k));
 function saveGame(leaving) {
-  if (!G || !HAS_LS) return;
+  if (!G || CRASHED) return;
+  if (!HAS_LS) {
+    if (G.log && G.log.startRelic && SAVE_MODES.includes(G.mode)) saveWarn();
+    return;
+  }
   if (G.mode === 'over') {
     dropSave();
     return;
@@ -3133,17 +3141,186 @@ function saveGame(leaving) {
     if (now - SAVE_LEFT < 500) return;
     SAVE_LEFT = now;
   } else SAVE_SLOT ^= 1;
+  let ok = false;
   try {
-    store.set(SAVE_KEYS[leaving === true ? SAVE_SLOT ^ 1 : SAVE_SLOT], JSON.stringify({ v: SAVE_V, at: now, g: G }));
+    ok = store.set(SAVE_KEYS[leaving === true ? SAVE_SLOT ^ 1 : SAVE_SLOT], JSON.stringify({ v: SAVE_V, at: now, g: G }));
   } catch (e) {}
+  if (!ok) saveWarn();
+}
+/* Tell the player once if this browser will not keep their run (private browsing and some embedded frames block storage). */
+let SAVE_WARNED = false;
+function saveWarn() {
+  if (SAVE_WARNED) return;
+  SAVE_WARNED = true;
+  toast('This run cannot be saved', 'This browser is blocking storage. Finish the run in one sitting, or open the game in another browser.');
+}
+/* ---------- opening a save safely ----------
+   checkRun: everything a save points at must exist in this version. Unknown or damaged pieces are dropped or reset to the fresh default.
+   A run that still cannot be opened returns null; its raw text is kept aside (never deleted) and the player is told in one sentence. */
+let SAVE_NOTE = '';
+const SAVE_ASIDE_MSG = 'A saved run could not be opened in this version. It has been kept aside, and nothing else was lost. You can start a new run.';
+const BET_KEY = /^(luck|void|red|black|odd|even|low|high|t[1-3]|k[1-3]|n\d+|[sc]\d+(_\d+)+)$/;
+function checkRun(g) {
+  if (!g || typeof g !== 'object' || Array.isArray(g)) return null;
+  const F = freshRun(typeof g.seed === 'number' ? g.seed : null),
+    isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x),
+    num = (x) => typeof x === 'number' && isFinite(x),
+    MIXED = ['chip', 'armed', 'last', 'shop', 'boss'];
+  // plain fields: a wrong type falls back to the fresh default
+  Object.keys(F).forEach((k) => {
+    if (MIXED.includes(k)) return;
+    const a = g[k],
+      b = F[k];
+    if (Array.isArray(b) ? !Array.isArray(a) : isObj(b) ? !isObj(a) : b !== null && (typeof a !== typeof b || (typeof b === 'number' && !num(a))))
+      g[k] = b;
+  });
+  // fields that are empty (null) on a fresh run: anything of the wrong kind goes back to empty
+  const NULLABLE = {
+    secondAlt: 'number',
+    ringer: 'number',
+    tell: 'number',
+    aimNum: 'number',
+    markNum: 'number',
+    nLow: 'number',
+    chiselDir: 'number',
+    shopSel: 'string',
+    spec: 'string',
+    reck: 'string',
+    snap: 'string',
+    rcpt: 'object',
+    spinInfo: 'object',
+    coach: 'object',
+    tr: 'object',
+    nrSave: 'object',
+    watchSave: 'object',
+    cls: 'string',
+  };
+  Object.keys(NULLABLE).forEach((k) => {
+    const v = g[k];
+    if (v == null) g[k] = null;
+    else if (NULLABLE[k] === 'object' ? typeof v !== 'object' : typeof v !== NULLABLE[k] || (typeof v === 'number' && !isFinite(v))) g[k] = null;
+  });
+  if (!Number.isInteger(g.night) || g.night < 1 || g.night > 8) return null;
+  if (!SAVE_MODES.includes(g.mode)) return null;
+  g.chips = Math.max(0, Math.floor(g.chips));
+  g.heat = Math.max(0, Math.min(HEAT.caught, Math.round(g.heat)));
+  if (!num(g.rng)) g.rng = F.rng;
+  g.relics = g.relics.filter((id) => RELICS.some((r) => r.id === id));
+  ['nudge', 'magnet', 'ball'].forEach((k) => {
+    if (!num(g.charges[k]) || g.charges[k] < 0) g.charges[k] = 0;
+  });
+  ['r', 't', 's'].forEach((k) => {
+    if (!num(g.bought[k])) g.bought[k] = 0;
+  });
+  g.wheel = g.wheel.filter((p) => isObj(p) && (p.void || (num(p.num) && ['red', 'black', 'green'].includes(p.color))));
+  if (g.wheel.length < 3) return null;
+  const n = g.wheel.length,
+    idx = (i) => Number.isInteger(i) && i >= 0 && i < n,
+    betOk = (k) => BET_KEY.test(k) && (k[0] !== 'n' || g.wheel.some((p) => !p.void && p.num === +k.slice(1)));
+  ['watch', 'lucky', 'hits'].forEach((k) => {
+    g[k] = g[k].filter(idx);
+  });
+  g.balls = g.balls.filter((b) => isObj(b) && idx(b.idx));
+  if ((g.mode === 'spinning' || g.mode === 'nudge') && !g.balls.length) g.mode = 'bet';
+  if (!idx(g.magnet)) g.magnet = -1;
+  ['secondAlt', 'ringer', 'tell'].forEach((k) => {
+    if (g[k] != null && !idx(g[k])) g[k] = null;
+  });
+  if (g.rcpt && !(Array.isArray(g.rcpt.lines) && g.rcpt.lines.every((x) => Array.isArray(x)) && typeof g.rcpt.where === 'string')) g.rcpt = null;
+  Object.keys(g.bets).forEach((k) => {
+    const v = g.bets[k];
+    if (!betOk(k) || !num(v) || v <= 0) {
+      if (num(v) && v > 0) g.chips += v;
+      delete g.bets[k];
+    }
+  });
+  if (isObj(g.last)) {
+    Object.keys(g.last).forEach((k) => {
+      if (!betOk(k) || !num(g.last[k])) delete g.last[k];
+    });
+  } else g.last = null;
+  const rules = (x) => (Array.isArray(x) ? x : []).filter((r) => isObj(r) && NRULES[r.id]);
+  g.nr = rules(g.nr);
+  g.nrNext = rules(g.nrNext);
+  if (Array.isArray(g.nrUsed)) g.nrUsed = g.nrUsed.filter((id) => NRULES[id]);
+  if (g.cls && !CLASSES[g.cls]) g.cls = null;
+  if (!isObj(g.log)) return null;
+  ['spins', 'buys', 'nights'].forEach((k) => {
+    if (!Array.isArray(g.log[k])) g.log[k] = [];
+  });
+  if (g.night === 8 && g.mode !== 'shop') {
+    const B = g.boss;
+    if (!isObj(B) || !num(B.max) || B.max <= 0 || !num(B.hp)) return null;
+    B.phase = [1, 2, 3].includes(B.phase) ? B.phase : 1;
+    B.rules = (Array.isArray(B.rules) ? B.rules : []).filter((r) => BRULES[r]);
+    if (Array.isArray(B.used)) B.used = B.used.filter((r) => BRULES[r]);
+    if (Array.isArray(B.deck)) B.deck = B.deck.filter((r) => BRULES[r]);
+    if (!Array.isArray(B.weak) || !B.weak.length || !B.weak.every(betOk)) B.weak = null; // rerolled on Continue
+    B.offer = null;
+  } else if (g.boss && !isObj(g.boss)) g.boss = null;
+  if (g.mode === 'shop') {
+    if (isObj(g.shop)) {
+      g.shop.relics = (Array.isArray(g.shop.relics) ? g.shop.relics : []).filter(
+        (x) => isObj(x) && RELICS.some((r) => r.id === x.id) && num(x.price),
+      );
+      g.shop.tools = (Array.isArray(g.shop.tools) ? g.shop.tools : []).filter((t) => isObj(t) && TOOLS[t.type] && num(t.price));
+    } else g.shop = null; // restocked on Continue
+    if (!(g.shop && Number.isInteger(g.armed) && g.shop.tools[g.armed] && TOOLS[g.shop.tools[g.armed].type].target)) g.armed = null;
+  } else g.armed = null;
+  return g;
+}
+/* A dry run over the things every screen needs. If any of it throws, the save is not opened. */
+function trialRun() {
+  G.wheel.forEach((p, i) => {
+    pinfo(p, i);
+    payout(hitsFor(i));
+    heatIf(i);
+  });
+  ['red', 'black', 'odd', 'even', 'low', 'high', 't1', 'k1'].forEach((k) => {
+    deadBet(k);
+    chance(k);
+    baseOdds(k);
+  });
+  tableLimit();
+  tableMin();
+  toll();
+  boardHTML();
+  if (G.mode === 'shop') shopHTML();
+}
+function setSavesAside() {
+  SAVE_KEYS.forEach((k) => {
+    const raw = store.get(k);
+    if (raw) {
+      store.set(k + '_bad', raw);
+      store.del(k);
+    }
+  });
+  SAVE_NOTE = SAVE_ASIDE_MSG;
 }
 function readSave(k) {
   try {
     const d = JSON.parse(store.get(k) || 'null');
-    if (!d || !d.g || !d.g.log || !Array.isArray(d.g.wheel) || !d.g.wheel.length || !SAVE_MODES.includes(d.g.mode)) return null;
-    return upgradeRun(d);
+    if (!d) return null;
+    const u = d.g && typeof d.g === 'object' && !Array.isArray(d.g) && Array.isArray(d.g.wheel) ? upgradeRun(d) : null;
+    if (u) u.g = checkRun(u.g);
+    if (!u || !u.g) {
+      // not openable: keep the raw text aside instead of losing it
+      store.set(k + '_bad', store.get(k));
+      store.del(k);
+      SAVE_NOTE = SAVE_ASIDE_MSG;
+      return null;
+    }
+    return u;
   } catch (e) {
-    reportErr('save', e);
+    try {
+      const raw = store.get(k);
+      if (raw) {
+        store.set(k + '_bad', raw);
+        store.del(k);
+        SAVE_NOTE = SAVE_ASIDE_MSG;
+      }
+    } catch (x) {}
+    if (typeof SIM_SKILL !== 'function') reportErr('save', e);
     return null;
   }
 }
@@ -3159,8 +3336,24 @@ function resumeGame() {
     pickStart();
     return;
   }
-  G = g;
-  G.armed = G.mode === 'shop' ? G.armed : null;
+  const before = G;
+  try {
+    G = g;
+    if (G.boss && !G.boss.weak) bossRules();
+    if (G.mode === 'shop' && !G.shop) {
+      rollShop();
+      freeSync();
+    }
+    trialRun();
+  } catch (e) {
+    G = before;
+    setSavesAside();
+    noteErr(e && e.message, 'save could not be opened');
+    pickStart();
+    toast('Saved run kept aside', SAVE_ASIDE_MSG);
+    return;
+  }
+  SAVE_NOTE = '';
   G.fsHold = false;
   G.log.resumes = (G.log.resumes || 0) + 1;
   sentAt = '';
@@ -4064,6 +4257,109 @@ function freshRun(seed) {
     res: '',
     hits: [],
     wheel: ORDER.map(mk),
+    // --- who is playing and how far along
+    cls: null, // class id
+    tier: 1,
+    log: null, // the run report, filled in by newGame
+    coach: null, // first-night walkthrough progress
+    nightStart: 0, // chips held when the night began
+    nLow: null, // lowest chips seen tonight
+    bestStreak: 0,
+    hotNights: 0, // nights ended at or above the trick lock Heat
+    trickN: 0, // tricks used tonight
+    mods: 0, // wheel changes made this run
+    brands: 0, // Branding Irons used this run
+    toolUses: {}, // purchases of each tool and trick, for the rising price
+    trades: 0,
+    limUps: 0, // times the table max was raised
+    limBought: false,
+    earn: {}, // chips each relic has earned this run
+    runProg: {}, // class feat progress made this run
+    newFeat: [],
+    newLore: [],
+    newUnl: [],
+    ledDone: false, // this run is already written to the ledger
+    snap: null, // start-of-night snapshot for the Dead Man's Switch
+    switchUsed: false,
+    // --- tonight's table
+    nr: [], // house rules tonight
+    nrNext: null, // house rules drawn for tomorrow
+    nrUsed: [],
+    nrFirst: false, // the House's cut has been taken tonight
+    nrSave: null,
+    watchSave: null,
+    minBet: 0,
+    prevMin: 0,
+    prevKeys: [], // last spin's bets, for the no-repeats rule
+    staked: {}, // chips put on each bet this run, for the night 7 closed bet
+    reck: null, // the bet Silas closed on night 7
+    tabAdd: 0, // curse: extra chips on tonight's tab
+    tabFloor: 0, // night 7: the tab cannot drop below this
+    jailNight: 0,
+    jailPctV: 0,
+    debt: 0, // Banker's loan
+    boss: null, // the House on night 8
+    bossPre: 0, // chips held on entering the last back room, which sets the House's health
+    spec: null, // Silas's Special this spin
+    markNum: null, // tonight's marked number
+    markNight: 0,
+    cold: false, // curse: next win pays less
+    fine: 0, // a fine waiting to be settled
+    drinks: 0,
+    freeDrinks: 0,
+    // --- streaks and once-a-night uses
+    lstreak: 0,
+    aim: 0,
+    aimNum: null,
+    notch: 0,
+    roll: 0, // Card Sharp: perfect sleights in a row
+    rollBack: false,
+    heater: 0, // Hot Hand: wins on different bets
+    heatK: [],
+    luckMiss: 0,
+    sevN: 0,
+    penny: false,
+    barrelUsed: 0,
+    encoreUsed: 0,
+    windUsed: 0,
+    ticketUsed: false,
+    pardonUsed: false,
+    skRetry: 0,
+    secondUsed: false,
+    secondAlt: null,
+    tell: null,
+    tellLeft: 0,
+    ringer: null,
+    ringerUsed: false,
+    unseen: false,
+    unseenUsed: false,
+    brag: 0,
+    bragPaid: 0,
+    // --- the back room
+    freeLeft: 0,
+    freePaint: 0,
+    kitFree: 0,
+    kitSpin: 0,
+    chiselDir: null,
+    // --- the spin in progress and its result
+    spinInfo: null,
+    rcpt: null,
+    // --- screen state (saved so a reload lands on the same view; no effect on the rules)
+    tip: '',
+    shopTab: 'r',
+    shopSel: null,
+    tr: null,
+    look: false,
+    lookUntil: 0,
+    leaveWarn: false,
+    nextWarn: false,
+    flashT: 0,
+    flashWin: false,
+    armT: 0,
+    customAmt: 0,
+    faceStage: 0,
+    specShown: null,
+    fsSeen: false,
   };
 }
 /* opts.seed fixes every game outcome of the run (same seed, same wheel, same shops). opts.mode picks an entry in CFG.modes. */
@@ -8076,7 +8372,7 @@ function endNight() {
     gameOver(false);
     return;
   }
-  if (DEMO && G.night >= lastNight()) {
+  if (DEMO_CAPS && G.night >= lastNight()) {
     G.chips -= toll();
     gameOver('demo');
     return;
@@ -8246,7 +8542,7 @@ function buyRelic(i) {
     return;
   }
   G.chips -= it.price;
-  it.n = (it.n || 0) + 1;
+  it.sold = true;
   G.bought.r++;
   G.relics.push(it.id);
   G.log.buys.push({ n: G.night, relic: it.id, price: it.price });
@@ -8582,7 +8878,6 @@ function pocketClick(i) {
       } else {
         G.chips -= it.price;
         G.bought.t++;
-        it.n = (it.n || 0) + 1; // paid purchases only: a free tool is not "bought"
       }
       it.left = multi ? span() : 1;
       G.toolUses = G.toolUses || {};
@@ -8594,7 +8889,7 @@ function pocketClick(i) {
     G.hits = [];
     G.log.buys.push({ n: G.night, tool: it.type, on: was, price: first ? it.price : 0 });
     if (it.left <= 0) {
-      it.left = 0;
+      it.sold = true;
       G.armed = null;
       tip('Done. The wheel remembers.');
       if (window.innerHeight > window.innerWidth)
@@ -9251,7 +9546,7 @@ const SHEETS = {
           buyMax('t') +
           ' wheel tools and ' +
           buyMax('s') +
-          ' tricks. You can buy the same one more than once; it costs more each time.',
+          ' tricks. You can buy the same trick twice; the second costs more.',
         '<b>Raise the Stakes</b> (Tricks tab) lifts your table max for the rest of the run. One a night.',
         'Restock for new offers, up to ' +
           rrMax() +
@@ -9437,7 +9732,7 @@ function pickStart() {
       won = tierWon(c),
       t = Math.max(1, Math.min(mx, META.pick[c] || mx)),
       gift = t > won ? tierGift(c, t) : [],
-      multi = !DEMO && mx > 1;
+      multi = !DEMO_CAPS && mx > 1;
     return (
       '<div class="clswrap"><button class="card clscard" data-act="start" data-cls="' +
       c +
@@ -9496,7 +9791,7 @@ function pickStart() {
                 : ' Win to unlock tier ' + (t + 1) + '.') +
           '</p>'
         : '') +
-      (!DEMO && tierWon(c) >= 4
+      (!DEMO_CAPS && tierWon(c) >= 4
         ? '<label class="srpick">Starting relic <select data-cls="' +
           c +
           '" class="srsel">' +
@@ -9525,7 +9820,7 @@ function pickStart() {
       C.n +
       '</b><span class="clsk">' +
       CLSFEAT[c][1] +
-      (DEMO && c === 'wreck' ? ' Needs the full game.' : '') +
+      (DEMO_CAPS && c === 'wreck' ? ' Needs the full game.' : '') +
       ' <em>' +
       featLine(c) +
       '</em></span><span class="fbar"><i style="width:' +
@@ -9535,7 +9830,7 @@ function pickStart() {
   };
   $('overlay').innerHTML =
     '<div class="modal clsmodal"><div class="clshead"><button data-act="menu">‹ Menu</button><h3>Who pushes through the doors tonight?</h3><button data-act="ledger">Ledger</button></div><p class="hint">' +
-    (DEMO ? 'This demo runs nights 1 to ' + CFG.modes.demo.nights + '.' : 'Win a run to open a harder tier and new relics.') +
+    (DEMO_CAPS ? 'This demo runs nights 1 to ' + CFG.modes.demo.nights + '.' : 'Win a run to open a harder tier and new relics.') +
     '</p><div class="shop clsopen">' +
     open.map(card).join('') +
     '</div>' +
@@ -11706,6 +12001,14 @@ try {
   new MutationObserver(ovMenuSync).observe(document.getElementById('overlay'), { attributes: true, attributeFilter: ['class'] });
 } catch (e) {}
 function render() {
+  if (CRASHED) return;
+  try {
+    drawScreen();
+  } catch (err) {
+    crashScreen(err, 'draw');
+  }
+}
+function drawScreen() {
   try {
     if (G && G.cls && G.mode === 'bet' && !G.fsSeen && matchMedia('(orientation:landscape) and (max-height:520px)').matches) {
       G.fsSeen = true;
@@ -12164,7 +12467,7 @@ document.addEventListener('change', (e) => {
     } catch (x) {}
   }
 });
-document.addEventListener('click', (e) => {
+function handleTap(e) {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
   if ((b.dataset.act === 'pickP' || b.dataset.act === 'pickNo') && Date.now() - PICK_T < 500) return;
@@ -12831,6 +13134,18 @@ document.addEventListener('click', (e) => {
       }
       break;
   }
+}
+document.addEventListener('click', (e) => {
+  if (CRASHED) {
+    const b = e.target.closest('button');
+    if (b && b.dataset.act === 'reload') location.reload();
+    return;
+  }
+  try {
+    handleTap(e);
+  } catch (err) {
+    crashScreen(err, 'tap');
+  }
 });
 let pd = null;
 $('wheel').addEventListener('pointerdown', (e) => {
@@ -12922,7 +13237,9 @@ function menuHTML() {
         (sv.mode === 'shop' ? 'Night ' + sv.night + ' paid, in the back room' : 'Night ' + sv.night) +
         (sv.mode === 'shop' ? '' : sv.mode === 'spinning' || sv.mode === 'nudge' ? ', ball still rolling' : ', ' + fmt(sv.chips) + ' chips') +
         '</small></button>'
-      : '') +
+      : SAVE_NOTE
+        ? '<p class="hint" style="margin:0 0 8px">' + SAVE_NOTE + '</p>'
+        : '') +
     '<button class="mb' +
     (sv ? '' : ' pri') +
     '" data-act="menuNew">' +
@@ -13020,6 +13337,23 @@ function splash(quick) {
 }
 
 /* ---------- crash notes: the first few script errors ride along with the run report ---------- */
+/* No dead screens. An unexpected error in a tap or in drawing stops the game on a plain message with a Reload button.
+   Saving stops at once, so the last good save is what Reload brings back. Headless test runs rethrow instead. */
+function crashScreen(e, where) {
+  if (typeof SIM_SKILL === 'function') throw e;
+  if (CRASHED) return;
+  CRASHED = true;
+  try {
+    console.error('[' + where + ']', e);
+  } catch (x) {}
+  noteErr(e && e.message, 'crash in ' + where);
+  try {
+    const o = $('overlay');
+    o.innerHTML =
+      '<div class="modal"><h3>Something went wrong</h3><p>Your run is saved up to your last action. Reload to pick it up from there.</p><button class="big" data-act="reload">Reload</button></div>';
+    o.className = 'show';
+  } catch (x) {}
+}
 /* A caught error in game logic is never silent: it goes to the console and the run report, and in headless test runs it stops the run. */
 function reportErr(where, e) {
   try {
