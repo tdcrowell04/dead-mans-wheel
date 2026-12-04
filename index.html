@@ -969,8 +969,25 @@ const mk = (n) => ({
 });
 const mkVoid = () => ({ num: -1, color: 'void', gold: false, void: true });
 
+/* Game outcomes draw from rnd(). Sound, animation and flavor text keep Math.random, so they never shift a run's results. */
+function rnd() {
+  if (!G || typeof G.rng !== 'number') return Math.random();
+  let t = (G.rng = (G.rng + 0x6d2b79f5) | 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+/* Shuffle with the game stream. Never sort with a random comparator: browsers disagree on the result. */
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 /* ---------- SETTINGS: every tunable number lives here. Rule text reads from this block, so it cannot drift. ---------- */
 const CFG = {
+  modes: { standard: { nights: 8 }, demo: { nights: 4 } },
   tabs: [60, 100, 160, 250, 390, 600, 920, 1400],
   night: { spins: 5, earlyShare: 0.1, earlyMaxSpins: 5, n7TabShare: 0.4 },
   boss: {
@@ -1634,7 +1651,7 @@ const RARN = ['', 'Common', 'Rare', 'Legendary'],
 const rarOdds = (n) => (n <= 2 ? [72, 25, 3] : n <= 5 ? [55, 30, 15] : [40, 35, 25]);
 const rollRar = (n) => {
   const o = rarOdds(n),
-    x = Math.random() * 100;
+    x = rnd() * 100;
   return x < o[2] ? 3 : x < o[2] + o[1] ? 2 : 1;
 };
 const rarTxt = (r) => '<span class="rr' + r.r + '">' + RARN[r.r] + '</span>';
@@ -2362,7 +2379,7 @@ const KITS = {
     '1 gold pocket on your wheel from the start',
     (g) => {
       const c = g.wheel.filter((p) => !p.void && p.color !== 'green'),
-        p = c[Math.floor(Math.random() * c.length)];
+        p = c[Math.floor(rnd() * c.length)];
       if (p) {
         p.gold = true;
         p.goldHits = 0;
@@ -2546,7 +2563,7 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v184';
+const GAME_V = 'v185';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -2556,7 +2573,7 @@ const DEMO =
         return false;
       }
     })(),
-  LAST_NIGHT = DEMO ? 4 : 8;
+  lastNight = () => CFG.modes[(G && G.run && G.run.mode) || (DEMO ? 'demo' : 'standard')].nights;
 const IC = {
   eye: '<path d="M2 12s3.600-6 10-6 10 6 10 6-3.600 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.200"/>',
@@ -3233,7 +3250,7 @@ function markNum() {
   const ok = (v) => v != null && G.wheel.some((p) => !p.void && p.color !== 'green' && p.num === v);
   if (G.markNight !== G.night || !ok(G.markNum)) {
     const c = [...new Set(G.wheel.filter((p) => !p.void && p.color !== 'green').map((p) => p.num))];
-    G.markNum = c.length ? c[Math.floor(Math.random() * c.length)] : null;
+    G.markNum = c.length ? c[Math.floor(rnd() * c.length)] : null;
     G.markNight = G.night;
   }
   return G.markNum;
@@ -3443,9 +3460,9 @@ function drawNRule(next, skip) {
     c = Object.keys(NRULES).filter(ok);
   }
   if (!c.length) return null;
-  const id = c[Math.floor(Math.random() * c.length)];
+  const id = c[Math.floor(rnd() * c.length)];
   used.push(id);
-  return { id, color: id === 'color' ? (Math.random() < 0.5 ? 'red' : 'black') : undefined };
+  return { id, color: id === 'color' ? (rnd() < 0.5 ? 'red' : 'black') : undefined };
 }
 function drawNRules(next) {
   const out = [];
@@ -3496,9 +3513,7 @@ function weakOpts(n, avoid) {
     const nums = [...new Set(G.wheel.filter((p) => !p.void && p.color !== 'green').map((p) => p.num))];
     pool = [];
     for (let t = 0; t < 8; t++) {
-      const c = nums
-        .slice()
-        .sort(() => Math.random() - 0.5)
+      const c = shuffle(nums.slice())
         .slice(0, 5)
         .sort((x, y) => x - y)
         .map((x) => 'n' + x);
@@ -3506,7 +3521,7 @@ function weakOpts(n, avoid) {
     }
   }
   pool = pool.filter((c) => c.every((k) => G.wheel.some((p) => !p.void && hitOdds(k, p) > 0)));
-  pool = pool.sort(() => Math.random() - 0.5);
+  pool = shuffle(pool);
   for (const c of pool) {
     if (out.length >= n) break;
     if (avoid && same(c, avoid)) continue;
@@ -3579,7 +3594,7 @@ function bossDraw(want, have, avoid) {
   while (out.length < want && guard++ < 40) {
     if (!B.deck || !B.deck.length)
       B.deck = Object.keys(BRULES)
-        .map((r) => [Math.random(), r])
+        .map((r) => [rnd(), r])
         .sort((a, b) => a[0] - b[0])
         .map((x) => x[1]);
     const i = B.deck.findIndex((r) => ok(r) && !out.includes(r));
@@ -3699,7 +3714,7 @@ function tradeDo(kind, b) {
       sfx.bad();
       return;
     }
-    got = pl[Math.floor(Math.random() * pl.length)];
+    got = pl[Math.floor(rnd() * pl.length)];
     drop();
     G.relics.push(got.id);
     tip('');
@@ -3823,8 +3838,12 @@ const toolPrice = (k) => {
 };
 const dread = () => (G.night - 1) / 7;
 
-function freshRun() {
+function freshRun(seed) {
+  const s = seed == null ? (Math.random() * 4294967296) | 0 : seed | 0;
   return {
+    seed: s,
+    rng: s,
+    run: { mode: DEMO ? 'demo' : 'standard' },
     night: 1,
     chips: 150,
     relics: [],
@@ -3862,11 +3881,15 @@ function freshRun() {
     wheel: ORDER.map(mk),
   };
 }
-function newGame() {
-  G = freshRun();
+/* opts.seed fixes every game outcome of the run (same seed, same wheel, same shops). opts.mode picks an entry in CFG.modes. */
+function newGame(opts) {
+  G = freshRun(opts && opts.seed);
+  if (opts && opts.mode && CFG.modes[opts.mode]) G.run.mode = opts.mode;
   G.log = {
     id: 'r' + Date.now().toString(36),
     version: GAME_V,
+    seed: G.seed,
+    mode: G.run.mode,
     started: new Date().toISOString(),
     status: 'playing',
     startRelic: null,
@@ -4149,7 +4172,7 @@ function specRoll() {
     nums = [...new Set(G.wheel.filter((p) => !p.void).map((p) => p.num))];
   for (let t = 0; t < 30; t++) {
     const k =
-      Math.random() < 0.3 && nums.length ? 'n' + nums[Math.floor(Math.random() * nums.length)] : outs[Math.floor(Math.random() * outs.length)];
+      rnd() < 0.3 && nums.length ? 'n' + nums[Math.floor(rnd() * nums.length)] : outs[Math.floor(rnd() * outs.length)];
     if (k !== G.spec && !deadBet(k)) {
       G.spec = k;
       return;
@@ -4827,7 +4850,7 @@ function moveEye(center) {
     return;
   }
   const c = bossRule('eye') ? Math.floor(n / 2) : Math.max(2, Math.round(n * CFG.rules.eyeShare)) * (nRule('eyes') ? CFG.rules.eyesMult : 1);
-  if (center == null || center < 0 || center >= n) center = Math.floor(Math.random() * n);
+  if (center == null || center < 0 || center >= n) center = Math.floor(rnd() * n);
   const start = (((center - Math.floor(c / 2)) % n) + n) % n;
   G.watch = Array.from({ length: c }, (_, j) => (start + j) % n);
   if (bossRule('eye') && G.boss.weak) G.watch = G.watch.filter((j) => !G.boss.weak.some((k) => !G.wheel[j].void && hitOdds(k, G.wheel[j]) > 0));
@@ -4839,7 +4862,7 @@ function moveLucky() {
     return;
   }
   const c = Math.min(n - 1, Math.max(3, Math.round(n * 0.25)) + cnt('rabbit')),
-    st = Math.floor(Math.random() * n);
+    st = Math.floor(rnd() * n);
   {
     const w = G.watch || [];
     G.lucky = [];
@@ -4897,7 +4920,7 @@ function grantItem(tier) {
   let ck = '';
   const ex = cnt('raffle'),
     ch = () => {
-      const k = ['nudge', 'magnet', 'ball'][Math.floor(Math.random() * 3)];
+      const k = ['nudge', 'magnet', 'ball'][Math.floor(rnd() * 3)];
       G.charges[k] += 1 + ex;
       ck = k;
       return TRICKN[k] + (ex ? 's' : '');
@@ -4910,12 +4933,12 @@ function grantItem(tier) {
   const cos = G.night >= 4;
   let pool = RELICS.filter((r) => relOpen(r) && !(r.u && has(r.id)) && (!r.cosmic || cos));
   {
-    const rr = tier === 2 ? 1 : Math.random() < 0.1 ? 3 : 2;
+    const rr = tier === 2 ? 1 : rnd() < 0.1 ? 3 : 2;
     let pl = pool.filter((r) => r.r === rr);
     if (!pl.length) pl = pool.filter((r) => r.r < rr);
     if (pl.length) pool = pl;
   }
-  const r = pool[Math.floor(Math.random() * pool.length)];
+  const r = pool[Math.floor(rnd() * pool.length)];
   G.relics.push(r.id);
   feat('lucky');
   earn('lucky');
@@ -5483,7 +5506,7 @@ const CURSES = [
     id: 'void',
     ok: () => true,
     run: () => {
-      G.wheel.splice(Math.floor(Math.random() * (G.wheel.length + 1)), 0, mkVoid());
+      G.wheel.splice(Math.floor(rnd() * (G.wheel.length + 1)), 0, mkVoid());
       G.house++;
       return 'A Void pocket opens in the wheel. If the ball lands in a Void, every bet on the table is lost.';
     },
@@ -5493,7 +5516,7 @@ const CURSES = [
     ok: () => G.charges.nudge + G.charges.magnet + G.charges.ball > 0,
     run: () => {
       const ks = ['nudge', 'magnet', 'ball'].filter((k) => G.charges[k] > 0),
-        k = ks[Math.floor(Math.random() * ks.length)];
+        k = ks[Math.floor(rnd() * ks.length)];
       G.charges[k]--;
       return 'Something reaches into your coat. You lose one ' + (k === 'ball' ? 'Extra Ball' : k === 'magnet' ? 'Magnet' : 'Nudge') + '.';
     },
@@ -5512,7 +5535,7 @@ const CURSES = [
     ok: () => G.wheel.some((p) => p.gold),
     run: () => {
       const g = G.wheel.filter((p) => p.gold),
-        q = g[Math.floor(Math.random() * g.length)];
+        q = g[Math.floor(rnd() * g.length)];
       q.gold = false;
       toast('Gold flaked off: ' + pname(q));
       return 'The gold flakes off ' + pname(q) + '.';
@@ -5522,8 +5545,8 @@ const CURSES = [
     id: 'zero',
     ok: () => true,
     run: () => {
-      const z = G.zeros[Math.floor(Math.random() * G.zeros.length)];
-      G.wheel.splice(Math.floor(Math.random() * (G.wheel.length + 1)), 0, mk(z));
+      const z = G.zeros[Math.floor(rnd() * G.zeros.length)];
+      G.wheel.splice(Math.floor(rnd() * (G.wheel.length + 1)), 0, mk(z));
       G.house++;
       return 'Another ' + lab(z) + ' grows on the wheel.';
     },
@@ -5547,7 +5570,7 @@ const CURSES = [
 ];
 function curse() {
   const c = CURSES.filter((x) => x.ok()),
-    x = c[Math.floor(Math.random() * c.length)];
+    x = c[Math.floor(rnd() * c.length)];
   return { id: x.id, text: x.run() };
 }
 
@@ -5597,7 +5620,7 @@ function grow() {
       nn = add.filter((p) => !p.void && p.color !== 'green');
     if (nn.length && Math.abs(fr - 0.5) > 0.04) {
       const nr = Math.round(nn.length * fr);
-      nn.map((p) => [Math.random(), p])
+      nn.map((p) => [rnd(), p])
         .sort((a, b) => a[0] - b[0])
         .forEach((x, i) => {
           x[1].color = i < nr ? 'red' : 'black';
@@ -5609,7 +5632,7 @@ function grow() {
           : nr + ' of the ' + nn.length + ' new numbers arrive red.');
     }
   }
-  add.forEach((p) => G.wheel.splice(Math.floor(Math.random() * (G.wheel.length + 1)), 0, p));
+  add.forEach((p) => G.wheel.splice(Math.floor(rnd() * (G.wheel.length + 1)), 0, p));
   G.house += add.length;
   return msg;
 }
@@ -5618,7 +5641,7 @@ function hungerEat() {
   for (let h = 0; h < cnt('hunger'); h++) {
     const c = G.wheel.map((p, i) => (p.void ? -1 : i)).filter((i) => i >= 0);
     if (c.length > 1 && G.wheel.length > RV.hunger.floor) {
-      const i = c[Math.floor(Math.random() * c.length)];
+      const i = c[Math.floor(rnd() * c.length)];
       const gone = G.wheel.splice(i, 1)[0];
       G.hunger++;
       t += ' The Hunger ate ' + pname(gone) + '.';
@@ -5690,7 +5713,7 @@ function startNight() {
       big = (Math.max(r.length, k.length) + 1) / Math.max(1, G.wheel.length),
       from = big > CFG.wheel.biasCap ? null : r.length > k.length ? k : k.length > r.length ? r : null;
     if (from && from.length) {
-      const p = from[Math.floor(Math.random() * from.length)];
+      const p = from[Math.floor(rnd() * from.length)];
       p.color = p.color === 'red' ? 'black' : 'red';
       p.wet = true;
       extra += ' Your brush found one more: ' + lab(p.num) + ' is ' + p.color + ' now.';
@@ -5702,7 +5725,7 @@ function startNight() {
     let c = G.wheel.filter((p, i) => ok(p) && (G.wheel[(i + 1) % nW].gold || G.wheel[(i + nW - 1) % nW].gold));
     if (!c.length) c = G.wheel.filter(ok);
     if (c.length) {
-      const p = c[Math.floor(Math.random() * c.length)];
+      const p = c[Math.floor(rnd() * c.length)];
       p.gold = true;
       p.goldHits = 0;
       extra += ' You smell gold: ' + lab(p.num) + ' has turned.';
@@ -5734,7 +5757,7 @@ function startNight() {
   if (G.night >= 2 && G.wheel.length <= 10) earn('smallwheel');
   if (nRule('housenum')) {
     const c = [...new Set(G.wheel.filter((p) => !p.void && p.color !== 'green').map((p) => p.num))];
-    nrGet('housenum').num = c.length ? c[Math.floor(Math.random() * c.length)] : null;
+    nrGet('housenum').num = c.length ? c[Math.floor(rnd() * c.length)] : null;
   }
   if (has('marked')) {
     G.markNight = 0;
@@ -6201,7 +6224,7 @@ function pick() {
   if (G.ringer != null) {
     const j = G.ringer;
     G.ringer = null;
-    if (j >= 0 && j < G.wheel.length && Math.random() < RV.ringer) return j;
+    if (j >= 0 && j < G.wheel.length && rnd() < RV.ringer) return j;
   }
   if (G.coach && COACH[G.coach.i] && COACH[G.coach.i].id === 'mag2' && G.magnet >= 0 && G.magnet < G.wheel.length && !G.coach.magDone) {
     G.coach.magDone = true;
@@ -6218,7 +6241,7 @@ function pick() {
         pw(p),
     ),
   );
-  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  let r = rnd() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < w.length; i++) {
     r -= w[i];
     if (r < 0) return i;
@@ -7163,7 +7186,7 @@ function resolve() {
               return q && q !== p && !q.void && !q.gold;
             });
           if (cd.length) {
-            const q = G.wheel[cd[Math.floor(Math.random() * cd.length)]];
+            const q = G.wheel[cd[Math.floor(rnd() * cd.length)]];
             q.gold = true;
             q.goldHits = 0;
             notes.push('Gold Fever: ' + lab(q.num) + ' turned gold.');
@@ -7828,7 +7851,7 @@ function endNight() {
     gameOver(false);
     return;
   }
-  if (DEMO && G.night >= LAST_NIGHT) {
+  if (DEMO && G.night >= lastNight()) {
     G.chips -= toll();
     gameOver('demo');
     return;
@@ -7844,7 +7867,7 @@ function endNight() {
     notes += ' Left early with ' + G.spins + ' spin' + (G.spins > 1 ? 's' : '') + ' unused: +' + fmt(b) + '.';
     bon.push('<span class="bonl"><b>+' + fmt(b) + ' chips</b> for ' + pls(G.spins, 'spin') + ' left unused</span>');
     for (let i = 0; i < cnt('bounty'); i++) {
-      const k = ['nudge', 'magnet', 'ball'][Math.floor(Math.random() * 3)],
+      const k = ['nudge', 'magnet', 'ball'][Math.floor(rnd() * 3)],
         kn = k === 'ball' ? 'Extra Ball' : k === 'magnet' ? 'Magnet' : 'Nudge';
       G.charges[k]++;
       notes += ' Bounty Poster: +1 ' + kn + '.';
@@ -7943,7 +7966,7 @@ function rollShop() {
     for (let q = rr - 1; !c.length && q >= 1; q--) c = all.filter((x) => x.r === q && ok(x));
     if (!c.length) c = all.filter(ok);
     if (!c.length) return null;
-    let r = Math.random() * c.reduce((a, x) => a + wt(x), 0);
+    let r = rnd() * c.reduce((a, x) => a + wt(x), 0);
     for (const x of c) {
       r -= wt(x);
       if (r < 0) return x;
@@ -7961,7 +7984,7 @@ function rollShop() {
   if (next >= 7) {
     const need = ['unwritten', 'felt'].filter((id) => !has(id));
     if (need.length && !pool.some((r) => need.includes(r.id))) {
-      const pickId = need[Math.floor(Math.random() * need.length)],
+      const pickId = need[Math.floor(rnd() * need.length)],
         nr = RELICS.find((r) => r.id === pickId && relOpen(r)) || RELICS.find((r) => r.id === 'unwritten');
       let at = pool.findIndex((r) => r.r === nr.r && r.b !== lead);
       if (at < 0) at = pool.findIndex((r) => r.r === 1 && r.b !== lead);
@@ -7970,7 +7993,7 @@ function rollShop() {
   }
   const tk = Object.keys(TOOLS).filter((k) => TOOLS[k].target && (!TOOLS[k].cosmic || cos));
   const tools = tk
-    .map((x) => [Math.random(), x])
+    .map((x) => [rnd(), x])
     .sort((a, b) => a[0] - b[0])
     .slice(0, 4)
     .map((x) => ({ type: x[1], price: toolPrice(x[1]), sold: false }));
@@ -11466,7 +11489,7 @@ function render() {
     $('wheelPane').classList.toggle('spin', G.mode === 'spinning');
   } catch (e) {}
   $('place').textContent = PLACES[G.night - 1];
-  $('nightLbl').textContent = 'Night ' + G.night + ' of ' + LAST_NIGHT;
+  $('nightLbl').textContent = 'Night ' + G.night + ' of ' + lastNight();
   $('say').textContent = G.msg;
   bubbleSet(G.msg);
   $('result').textContent = G.res;
@@ -12264,7 +12287,7 @@ document.addEventListener('click', (e) => {
     case 'tellUse':
       if (G.mode === 'bet' && has('tell') && G.tell == null && G.tellLeft > 0) {
         G.tellLeft--;
-        G.tell = Math.floor(Math.random() * G.wheel.length);
+        G.tell = Math.floor(rnd() * G.wheel.length);
         sfx.magnet();
         const Q = tellQ(),
           n = G.wheel.length;
