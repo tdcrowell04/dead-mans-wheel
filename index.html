@@ -991,6 +991,7 @@ function shuffle(a) {
 /* ---------- SETTINGS: every tunable number lives here. Rule text reads from this block, so it cannot drift. ---------- */
 const CFG = {
   modes: { standard: { nights: 8 }, demo: { nights: 4 } },
+  sleight: { zone: 0.23, zonePerNight: 0.015, zonePerHeat: 0.0008, zoneMin: 0.08, zoneMax: 0.6, speed: 1.0, speedPerNight: 0.1, firstTimeSlow: 0.7 },
   start: { maxExtraBalls: 3, chips: 150, nudge: 2, magnet: 1, ball: 0 },
   brag: { heat: [10, 20, 35], tabShare: [0.05, 0.15, 0.3], minCost: [5, 10, 15] },
   lucky: { tabShare: [0.05, 0.25, 0.6], minCost: [5, 10, 15], starShare: 0.25, legendaryChance: 0.1, luckyDevilTabMult: 0.5 },
@@ -2530,10 +2531,6 @@ function applyClass(c, giveRelic) {
   k[1](G);
   if (G.log) G.log.cls = c;
 }
-function applyKit(id) {
-  const r = RELICS.find((x) => x.id === id);
-  if (r) applyClass(r.b, false);
-}
 const coolAmt = () => HEAT['cool'];
 const heatPct = () => HEAT.payPerTier * heatTier();
 const TOOLS = {
@@ -2614,7 +2611,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v188';
+const GAME_V = 'v189';
+/* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
+const BUILD_ID = '71e5a421';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -3253,6 +3252,11 @@ function runText() {
 }
 
 const has = (id) => G.relics.includes(id);
+/* The one rule for "can I get this relic": it exists, and a one-of-a-kind relic is not already owned. Shop, trade and Lucky Draw all ask this. */
+const canOwn = (id) => {
+  const r = RELICS.find((x) => x.id === id);
+  return !!r && !(r.u && has(id));
+};
 const relB = (id) => {
   const r = RELICS.find((x) => x.id === id);
   return r ? r.b : null;
@@ -3858,10 +3862,11 @@ const sellVal = (id) => {
 };
 const tradesLeft = () => CFG.shop.trades - (G.trades || 0);
 const tradePool = (b, rr, excl) =>
-  RELICS.filter((x) => relOpen(x) && x.b === b && x.r === rr && !excl.includes(x.id) && !(x.u && has(x.id)) && (!x.cosmic || G.night + 1 >= 5));
+  RELICS.filter((x) => relOpen(x) && x.b === b && x.r === rr && !excl.includes(x.id) && canOwn(x.id) && (!x.cosmic || G.night + 1 >= 5));
 function repriceShop() {
   if (!G.shop) return;
   G.shop.relics.forEach((x) => {
+    if (!x.sold && !canOwn(x.id)) x.sold = true; // a one-of-a-kind relic you now own, by any route
     if (!x.sold) x.price = relPrice(x.id);
   });
   G.shop.tools.forEach((t) => {
@@ -4068,6 +4073,7 @@ function newGame(opts) {
   G.log = {
     id: 'r' + Date.now().toString(36),
     version: GAME_V,
+    build: BUILD_ID,
     seed: G.seed,
     mode: G.run.mode,
     started: new Date().toISOString(),
@@ -4951,13 +4957,12 @@ function heatQuip() {
   lastQuip = q;
   return q;
 }
-// (v123: big wins now draw Heat even with no trick.) Before: honest play never raises Heat: bet size and win streaks add nothing. Only tricks and rigged pockets do.
+// Big wins draw Heat even with no trick. Bet size and win streaks add nothing by themselves (HEAT.bet and HEAT.streak are 0).
 
 const freeMult = () => (G.night <= 2 ? HEAT.early : HEAT.free);
 const winMult = () => (G.night <= 2 ? HEAT.winEarly : HEAT.win);
 const winFreeChips = () => r5(TOLLS[G.night - 1] * HEAT.winFree);
-const HONEST_WIN = 1,
-  CLEAN_CAP = HEAT.cleanCap;
+const CLEAN_CAP = HEAT.cleanCap;
 const cleanCap = (wh) => Math.min(wh, Math.max(0, CLEAN_CAP - G.heat) / heatGain());
 const winHeat = (net) => Math.min(HEAT.winCap, Math.max(0, net / TOLLS[G.night - 1] - HEAT.winFree) * winMult());
 const heatFree = () => Math.max(5, Math.floor((TOLLS[G.night - 1] * freeMult()) / 5) * 5);
@@ -5009,7 +5014,7 @@ function heatIf(i) {
   }
   let bigClean = false;
   if (net > 0) {
-    let wh = winHeat(net) * (trick ? 1 : HONEST_WIN);
+    let wh = winHeat(net);
     if (!trick && up === 0) {
       bigClean = wh > 0;
       wh = cleanCap(wh);
@@ -5120,7 +5125,7 @@ function grantItem(tier) {
     return { name: ax + n, html: ax + '<b>' + n + '</b>', desc: termText('t:' + ck) };
   }
   const cos = G.night >= 4;
-  let pool = RELICS.filter((r) => relOpen(r) && !(r.u && has(r.id)) && (!r.cosmic || cos));
+  let pool = RELICS.filter((r) => relOpen(r) && canOwn(r.id) && (!r.cosmic || cos));
   {
     const rr = tier === 2 ? 1 : rnd() < CFG.lucky.legendaryChance ? 3 : 2;
     let pl = pool.filter((r) => r.r === rr);
@@ -6397,7 +6402,6 @@ function pick() {
     G.coach.magDone = true;
     return G.magnet;
   }
-  const mk = G.magnet >= 0 ? G.wheel.filter((p, i) => magSame(i, G.magnet)).length : 1;
   const MW = magW();
   const w = tellScale(
     G.wheel.map(
@@ -6424,6 +6428,12 @@ const SKLEG = () =>
     ? 'Gold: perfect \u00B7 Green: clean \u00B7 Miss: fumble'
     : 'Gold: no Heat \u00B7 Green: half the Heat \u00B7 Miss: ' + (has('sleeve') ? 'normal Heat' : morePct(HEAT.fumbleMult) + ' more Heat');
 let PRACT = null;
+/* How hard a sleight check is: the size of the target zone and how fast things move. The bots read these too. */
+const sleightZone = (N, H, gl) => {
+  const S = CFG.sleight;
+  return Math.min(S.zoneMax, Math.max(S.zoneMin, S.zone - S.zonePerNight * (N - 1) - H * S.zonePerHeat) * (1 + RV.gloves * gl));
+};
+const sleightSpeed = (N, hg) => (CFG.sleight.speed + CFG.sleight.speedPerNight * N) * Math.max(1 - RV.hourglass.max, 1 - RV.hourglass.slow * hg);
 function sleight(kind, done, opts) {
   if (typeof SIM_SKILL === 'function') {
     done(SIM_SKILL());
@@ -6435,9 +6445,9 @@ function sleight(kind, done, opts) {
     gl = PRACT ? 0 : cnt('gloves'),
     hg = PRACT ? 0 : cnt('hourglass'),
     fk = mini ? 'dmw_sk_' + kind : 'dmw_sk1';
-  const zw = Math.min(0.6, Math.max(0.08, 0.23 - 0.015 * (N - 1) - H * 0.0008) * (1 + RV.gloves * gl)),
+  const zw = sleightZone(N, H, gl),
     first = !store.get(fk),
-    speed = (1.0 + 0.1 * N) * Math.max(1 - RV.hourglass.max, 1 - RV.hourglass.slow * hg) * (first ? 0.7 : 1),
+    speed = sleightSpeed(N, hg) * (first ? CFG.sleight.firstTimeSlow : 1),
     z0 = 0.08 + Math.random() * (0.84 - zw);
   if (mini) {
     store.set(fk, '1');
@@ -7208,7 +7218,6 @@ function resolve() {
     lfree,
     curses,
     shielded,
-    gross,
     where,
     landed,
     zl,
@@ -7461,11 +7470,8 @@ function resolve() {
       const trick = tampered || sp.nudged || (sp.magIdx != null && G.balls.some((b) => magSame(b.idx, sp.magIdx)));
       let bigClean = false;
       if (net > 0) {
-        const wm = !trick
-            ? HONEST_WIN
-            : tampered
-              ? 1
-              : Math.max(sp.magIdx != null && G.balls.some((b) => magSame(b.idx, sp.magIdx)) ? mM : 0, sp.nudged ? mN : 0),
+        const wm =
+            !trick || tampered ? 1 : Math.max(sp.magIdx != null && G.balls.some((b) => magSame(b.idx, sp.magIdx)) ? mM : 0, sp.nudged ? mN : 0),
           whR = winHeat(net) * wm,
           cleanW = !trick && up === 0,
           wh = cleanW ? cleanCap(whR) : whR;
@@ -7596,12 +7602,11 @@ function resolve() {
           rc.push(['Caught: Silas takes the winnings', -took, 'b']);
         }
         const jb = cnt('jailbird'),
-          fine = has('tinstar') ? 0 : r5(TOLLS[G.night - 1] * CFG.rules.fineTabShare),
-          cut = 0;
+          fine = has('tinstar') ? 0 : r5(TOLLS[G.night - 1] * CFG.rules.fineTabShare);
         const lost = fine
           ? 'He wants a <b>fine of ' + fmt(fine) + ' chips</b> on top. Pay it, or try to talk your way out of it.'
           : 'Your Tin Star gets you off with no fine.';
-        caught = { took, cut: 0, lost: 'fine', fine };
+        caught = { took, lost: 'fine', fine };
         G.fine = fine;
         let jail = '';
         if (jb && G.night < 8) {
@@ -7744,7 +7749,6 @@ function resolve() {
         rules: G.boss ? G.boss.rules.slice() : undefined,
         hp: G.boss ? G.boss.hp : undefined,
       });
-    gross = caught ? net + caught.took + caught.cut : net;
     G.spinInfo = null;
     {
       rc.forEach((x) => {
@@ -8177,7 +8181,7 @@ function rollShop() {
     }
   }
   const lead = G.cls || leadBuild(),
-    all = RELICS.filter((r) => relOpen(r) && !(r.u && has(r.id)) && (!r.cosmic || cos));
+    all = RELICS.filter((r) => relOpen(r) && canOwn(r.id) && (!r.cosmic || cos));
   const own = [...new Set(G.relics)];
   const wt = (x) => (x.b === lead ? 2 : 1) * (own.some((o) => o !== x.id && linked(o, x.id)) ? 2 : 1),
     pool = [];
@@ -8226,6 +8230,11 @@ function rollShop() {
 function buyRelic(i) {
   const it = G.shop.relics[i];
   if (it.sold) return;
+  if (!canOwn(it.id)) {
+    it.sold = true;
+    render();
+    return;
+  }
   if (G.chips < it.price) {
     nope('Not enough chips: ' + fmt(it.price) + ' needed, you have ' + fmt(G.chips) + '.');
     render();
@@ -8238,7 +8247,6 @@ function buyRelic(i) {
   }
   G.chips -= it.price;
   it.n = (it.n || 0) + 1;
-  if (RELICS.find((r) => r.id === it.id).u) it.sold = true;
   G.bought.r++;
   G.relics.push(it.id);
   G.log.buys.push({ n: G.night, relic: it.id, price: it.price });
@@ -8574,6 +8582,7 @@ function pocketClick(i) {
       } else {
         G.chips -= it.price;
         G.bought.t++;
+        it.n = (it.n || 0) + 1; // paid purchases only: a free tool is not "bought"
       }
       it.left = multi ? span() : 1;
       G.toolUses = G.toolUses || {};
@@ -8586,7 +8595,6 @@ function pocketClick(i) {
     G.log.buys.push({ n: G.night, tool: it.type, on: was, price: first ? it.price : 0 });
     if (it.left <= 0) {
       it.left = 0;
-      it.n = (it.n || 0) + 1;
       G.armed = null;
       tip('Done. The wheel remembers.');
       if (window.innerHeight > window.innerWidth)
@@ -8968,7 +8976,7 @@ const SHEETS = {
         "<b>Big wins</b>, cheating or not: every tab's worth you win in one spin past " +
           fmt(winFreeChips()) +
           ' adds ' +
-          Math.round(winMult() * HONEST_WIN) +
+          Math.round(winMult()) +
           ', up to +' +
           HEAT.winCap +
           ' a spin.',
@@ -9387,6 +9395,9 @@ function showSettings(keep) {
     '</button></div>' +
     '<p class="hint">Dead Man\'s Wheel ' +
     GAME_V +
+    ' (' +
+    BUILD_ID +
+    ')' +
     '</p><div class="btns stick"><button class="big" data-act="closeItems">Done</button></div></div>';
   o.className = 'show';
   try {
@@ -11962,6 +11973,124 @@ function render() {
   saveGame();
 }
 
+/* ---------- table actions ----------
+   What a button does, as plain functions. The tap handler in 21-input.js and the test bots both call these, so a bot can never do something a player cannot. */
+function borrowChips() {
+  const rm = debtRoom();
+  if (G.mode !== 'bet' || rm <= 0) {
+    nope(
+      G.night >= 8
+        ? 'No credit tonight. The House already holds your note.'
+        : "You are at your credit limit: you can owe up to tonight's tab (" + fmt(tabFor(G.night)) + ').',
+    );
+    render();
+    return;
+  }
+  const a = Math.min(rm, Math.max(5, r5(tabFor(G.night) / 4)));
+  G.debt = (G.debt || 0) + a;
+  G.chips += a;
+  sfx.chip();
+  tip('Borrowed ' + fmt(a) + '. You owe ' + fmt(G.debt) + '. It grows ' + morePct(CFG.cls.bank.debtGrowth) + ' a night.');
+  render();
+}
+
+function repayDebt(all) {
+  if (!(G.debt > 0) || G.mode !== 'shop') return;
+  const a = Math.min(G.chips, G.debt, all ? G.debt : Math.max(5, r5(G.debt / 4)));
+  if (a <= 0) {
+    nope('No chips to pay with.');
+    render();
+    return;
+  }
+  G.chips -= a;
+  G.debt -= a;
+  sfx.buy();
+  render();
+}
+
+function lastWordUse() {
+  const B = G.boss;
+  if (!B || G.mode !== 'bet' || !has('lastword') || B.offer || !(B.lw > 0)) return;
+  const off = weakOpts(RV.lastword.options, B.weak);
+  if (off.length < 2) {
+    nope('The House has no other weak spot right now.');
+    render();
+    return;
+  }
+  B.lw--;
+  B.offer = off;
+  sfx.buy();
+  render();
+}
+
+function lastWordPick(i) {
+  const B = G.boss;
+  if (!B || !B.offer || G.mode !== 'bet') return;
+  let w = B.offer[i];
+  if (!w) return;
+  if (B.rules.includes('two')) {
+    const x = weakOpts(1, w)[0];
+    if (x) w = w.concat(x);
+  }
+  B.weak = w;
+  B.called = true;
+  B.offer = null;
+  sfx.chip();
+  tip('Called shot: ' + weakName() + '. Hit it and the damage carries through the phase.');
+  render();
+}
+
+function bragSet(l) {
+  if (G.mode !== 'bet') return;
+  const old = G.bragPaid || 0;
+  if (G.brag === l) {
+    G.chips += old;
+    G.brag = 0;
+    G.bragPaid = 0;
+    sfx.click();
+  } else {
+    const need = bragCost(l);
+    if (G.chips + old < need) {
+      sfx.bad();
+      tip('Not enough chips for that brag.');
+    } else {
+      G.chips += old - need;
+      G.brag = l;
+      G.bragPaid = need;
+      sfx.chip();
+      if (l >= 2) say(pickOne(BRAG_SAY.call));
+      try {
+        const hb = $('heatBox');
+        hb.classList.remove('flare');
+        void hb.offsetWidth;
+        hb.classList.add('flare');
+      } catch (e) {}
+      tip('Brag: Heat +' + Math.round(BRAG[l - 1] * heatGain()) + ' on this spin, for ' + fmt(need) + ' chips. Win the spin and you get them back.');
+    }
+  }
+  render();
+}
+
+function tellUse() {
+  if (G.mode === 'bet' && has('tell') && G.tell == null && G.tellLeft > 0) {
+    G.tellLeft--;
+    G.tell = Math.floor(rnd() * G.wheel.length);
+    sfx.magnet();
+    const Q = tellQ(),
+      n = G.wheel.length;
+    tip(
+      "Silas's Tell: the ball lands between " +
+        pname(G.wheel[G.tell]) +
+        ' and ' +
+        pname(G.wheel[(G.tell + Q.size - 1) % n]) +
+        ' ' +
+        pcr(RV.tell.hit) +
+        '% of the time this spin.',
+    );
+    render();
+  }
+}
+
 /* ---------- input ---------- */
 /* keyboard: Escape closes a page, Space or Enter spins when nothing else has focus */
 document.addEventListener('keydown', (e) => {
@@ -12227,40 +12356,9 @@ document.addEventListener('click', (e) => {
       pickStart();
       $('overlay').className = 'show';
       break;
-    case 'bragSet': {
-      if (G.mode !== 'bet') break;
-      const l = +b.dataset.v,
-        old = G.bragPaid || 0;
-      if (G.brag === l) {
-        G.chips += old;
-        G.brag = 0;
-        G.bragPaid = 0;
-        sfx.click();
-      } else {
-        const need = bragCost(l);
-        if (G.chips + old < need) {
-          sfx.bad();
-          tip('Not enough chips for that brag.');
-        } else {
-          G.chips += old - need;
-          G.brag = l;
-          G.bragPaid = need;
-          sfx.chip();
-          if (l >= 2) say(pickOne(BRAG_SAY.call));
-          try {
-            const hb = $('heatBox');
-            hb.classList.remove('flare');
-            void hb.offsetWidth;
-            hb.classList.add('flare');
-          } catch (e) {}
-          tip(
-            'Brag: Heat +' + Math.round(BRAG[l - 1] * heatGain()) + ' on this spin, for ' + fmt(need) + ' chips. Win the spin and you get them back.',
-          );
-        }
-      }
-      render();
+    case 'bragSet':
+      bragSet(+b.dataset.v);
       break;
-    }
     case 'luckSet':
       {
         if (G.mode !== 'bet') break;
@@ -12405,38 +12503,12 @@ document.addEventListener('click', (e) => {
     case 'secondStay':
       secondStay();
       break;
-    case 'lwUse': {
-      const B = G.boss;
-      if (!B || G.mode !== 'bet' || !has('lastword') || B.offer || !(B.lw > 0)) break;
-      const off = weakOpts(RV.lastword.options, B.weak);
-      if (off.length < 2) {
-        nope('The House has no other weak spot right now.');
-        render();
-        break;
-      }
-      B.lw--;
-      B.offer = off;
-      sfx.buy();
-      render();
+    case 'lwUse':
+      lastWordUse();
       break;
-    }
-    case 'lwPick': {
-      const B = G.boss;
-      if (!B || !B.offer || G.mode !== 'bet') break;
-      let w = B.offer[+b.dataset.i];
-      if (!w) break;
-      if (B.rules.includes('two')) {
-        const x = weakOpts(1, w)[0];
-        if (x) w = w.concat(x);
-      }
-      B.weak = w;
-      B.called = true;
-      B.offer = null;
-      sfx.chip();
-      tip('Called shot: ' + weakName() + '. Hit it and the damage carries through the phase.');
-      render();
+    case 'lwPick':
+      lastWordPick(+b.dataset.i);
       break;
-    }
     case 'specGo': {
       const e = document.querySelector('.spot.special');
       if (e) {
@@ -12447,40 +12519,12 @@ document.addEventListener('click', (e) => {
       }
       break;
     }
-    case 'borrow': {
-      const rm = debtRoom();
-      if (G.mode !== 'bet' || rm <= 0) {
-        nope(
-          G.night >= 8
-            ? 'No credit tonight. The House already holds your note.'
-            : "You are at your credit limit: you can owe up to tonight's tab (" + fmt(tabFor(G.night)) + ').',
-        );
-        render();
-        break;
-      }
-      const a = Math.min(rm, Math.max(5, r5(tabFor(G.night) / 4)));
-      G.debt = (G.debt || 0) + a;
-      G.chips += a;
-      sfx.chip();
-      tip('Borrowed ' + fmt(a) + '. You owe ' + fmt(G.debt) + '. It grows ' + morePct(CFG.cls.bank.debtGrowth) + ' a night.');
-      render();
+    case 'borrow':
+      borrowChips();
       break;
-    }
-    case 'repay': {
-      if (!(G.debt > 0) || G.mode !== 'shop') break;
-      const all = b.dataset.all === '1',
-        a = Math.min(G.chips, G.debt, all ? G.debt : Math.max(5, r5(G.debt / 4)));
-      if (a <= 0) {
-        nope('No chips to pay with.');
-        render();
-        break;
-      }
-      G.chips -= a;
-      G.debt -= a;
-      sfx.buy();
-      render();
+    case 'repay':
+      repayDebt(b.dataset.all === '1');
       break;
-    }
     case 'practice':
       try {
         ac();
@@ -12499,23 +12543,7 @@ document.addEventListener('click', (e) => {
       ringerArm();
       break;
     case 'tellUse':
-      if (G.mode === 'bet' && has('tell') && G.tell == null && G.tellLeft > 0) {
-        G.tellLeft--;
-        G.tell = Math.floor(rnd() * G.wheel.length);
-        sfx.magnet();
-        const Q = tellQ(),
-          n = G.wheel.length;
-        tip(
-          "Silas's Tell: the ball lands between " +
-            pname(G.wheel[G.tell]) +
-            ' and ' +
-            pname(G.wheel[(G.tell + Q.size - 1) % n]) +
-            ' ' +
-            pcr(RV.tell.hit) +
-            '% of the time this spin.',
-        );
-        render();
-      }
+      tellUse();
       break;
     case 'nudgeDir':
       if (G.mode === 'nudge' && G.charges.nudge > 0) nudge(+b.dataset.d, 0);
@@ -12974,6 +13002,9 @@ function splash(quick) {
       menuHTML() +
       '</nav><p class="mver">' +
       GAME_V +
+      ' (' +
+      BUILD_ID +
+      ')' +
       (DEMO ? ' \u00B7 demo' : '') +
       (SHEET_URL && !BUILD_RELEASE ? ' \u00B7 playtest build' : '') +
       '</p>';
@@ -13002,7 +13033,7 @@ function noteErr(m, where) {
     if (!G || !G.log) return;
     const E = (G.log.errs = G.log.errs || []);
     if (E.length >= 5) return;
-    E.push({ m: String(m || '').slice(0, 200), w: String(where || '').slice(0, 80), n: G.night, mode: G.mode, v: GAME_V });
+    E.push({ m: String(m || '').slice(0, 200), w: String(where || '').slice(0, 80), n: G.night, mode: G.mode, v: GAME_V, b: BUILD_ID });
     G.log.updated = new Date().toISOString();
     postRun();
   } catch (e) {}
