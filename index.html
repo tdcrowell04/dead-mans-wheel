@@ -2016,6 +2016,7 @@ const RELIC_FX = {
   eye: {
     colorAlso: (n, k, p) => p.color === 'green',
     zeroNote: () => ' The Eye That Counts makes it count as red and black.',
+    payRule: { at: 2, f: () => true },
   },
   colorblind: { colorAlso: (n, k, p) => !!p.gold && p.color !== 'green' },
   preacher: {
@@ -2027,6 +2028,7 @@ const RELIC_FX = {
     curseShield: () => true,
     shieldNote: () => "Preacher's Coin shielded you from the zero curse.",
     shieldSay: () => "Your Preacher's Coin burns hot in your pocket. The curse slides off you.",
+    payRule: { at: 1, f: () => true },
   },
   streak: {
     winMult: { at: 20, f: (n) => 1 + RV.streak.step * n * Math.min(G.streak, RV.streak.max) },
@@ -2038,6 +2040,11 @@ const RELIC_FX = {
       },
     },
     stacked: (c) => 'Each win in a row adds +' + pcr(RV.streak.step) * c + '% to payouts, up to ' + RV.streak.max + ' in a row.',
+    paySheet: {
+      slot: 1,
+      at: 1,
+      f: (n) => 'Hot Streak: ' + G.streak + ' in a row, +' + Math.min(G.streak, RV.streak.max) * pcr(RV.streak.step) * n + '%.',
+    },
   },
   sore: {
     winMult: { at: 30, f: (n) => 1 + RV.sore * n * Math.min(G.lstreak || 0, RV.sorecap) },
@@ -2050,6 +2057,18 @@ const RELIC_FX = {
     },
     stacked: (c) =>
       'Each losing spin in a row adds +' + Math.round(RV.sore * 100) * c + '% to your next win, up to ' + RV.sorecap + ' in a row. A win resets it.',
+    paySheet: {
+      slot: 1,
+      at: 2,
+      f: (n) =>
+        'Sore Loser: ' +
+        (G.lstreak || 0) +
+        ' loss' +
+        ((G.lstreak || 0) === 1 ? '' : 'es') +
+        ' in a row, +' +
+        Math.min(G.lstreak || 0, RV.sorecap) * pcr(RV.sore) * n +
+        '%.',
+    },
   },
   outlaw: {
     winMult: { at: 50, f: (n) => (G.heat >= RV.outlawHeat ? 1 + RV.outlaw * n : 1) },
@@ -2068,18 +2087,36 @@ const RELIC_FX = {
       },
     },
     stacked: (c) => 'While your Heat is ' + RV.outlawHeat + ' or more, all your wins pay ' + Math.round(RV.outlaw * 100) * c + '% more.',
+    paySheet: {
+      slot: 2,
+      at: 1,
+      f: (n) =>
+        "Outlaw's Bandana: +" +
+        Math.round(RV.outlaw * 100) * n +
+        '% to all wins while your Heat is ' +
+        RV.outlawHeat +
+        ' or more. ' +
+        (G.heat >= RV.outlawHeat ? 'On now.' : 'Off now (Heat ' + G.heat + ').'),
+    },
   },
   wanted: {
     winMult: { at: 80, f: (n) => 1 + RV.wanted.pay * n },
     stacked: (c) => 'All Heat you gain is ' + pcr(RV.wanted.heat) * c + '% higher, but every win pays ' + pcr(RV.wanted.pay) * c + '% more.',
     heatName: { at: 2, f: () => 'Wanted Poster' },
     heatAdd: { at: 1, f: (n) => RV.wanted.heat * n },
+    heatSheet: { at: 3, f: (n) => '<b>Wanted Poster:</b> Heat you gain is ' + pcr(RV.wanted.heat) * n + '% higher.' },
+    paySheet: { slot: 3, at: 1, f: (n) => 'Wanted Poster: +' + pcr(RV.wanted.pay) * n + '%.' },
   },
   undertaker: {
     winMult: { at: 90, f: (n) => 1 + RV.undertaker * n * ledgerN() },
     offerNote: () => ' <i class="hint">Changes so far: ' + ledgerN() + '.</i>',
     stacked: (c) =>
       'Every change you make to the wheel makes all your wins pay ' + Math.round(RV.undertaker * 100) * c + '% more, for the rest of the run.',
+    paySheet: {
+      slot: 3,
+      at: 2,
+      f: (n) => "Undertaker's Ledger: " + pls(ledgerN(), 'change') + ' to the wheel, +' + ledgerN() * Math.round(RV.undertaker * 100) * n + '%.',
+    },
   },
   lamp: {
     winMult: { at: 100, f: (n) => 1 + RV.lamp * n * goldN() },
@@ -2112,13 +2149,21 @@ const RELIC_FX = {
     voidKeeps: () => true,
     voidLand: () => 'With The Thing in the Felt, a ball here gives every bet back.',
     voidResult: () => 'The Thing in the Felt gave your bets back.',
+    payRule: { at: 3, f: () => true },
+    voidSheet: () => 'With The Thing in the Felt, a ball in one gives every bet back.',
   },
-  unwritten: { voidNote: () => ' Your Void box pays ' + CFG.odds.void + ' to 1 on it.' },
+  unwritten: {
+    voidNote: () => ' Your Void box pays ' + CFG.odds.void + ' to 1 on it.',
+    payRule: { at: 4, f: () => true },
+    payOdds: () => '<b>The Void:</b> ' + CFG.odds.void + ' to 1.',
+    voidSheetNote: () => 'The Unwritten Square lets you bet on them, ' + CFG.odds.void + ' to 1.',
+  },
   noneuclid: {
     extraHits: (n, i, size) => [{ i: (i + Math.floor(size / 2)) % size, w: 0.5 }],
     ballNote: (n, S, b) => {
       S.notes.push('Non-Euclidean Wheel also scored ' + pname(G.wheel[(b.idx + Math.floor(S.n / 2)) % S.n]) + ' at half pay.');
     },
+    payRule: { at: 5, f: () => true },
   },
   jailbird: {
     chip: {
@@ -2129,12 +2174,15 @@ const RELIC_FX = {
       },
     },
     stacked: (c) => 'When Silas catches you, your next tab is ' + Math.min(pcr(RV.jailbird.max), pcr(RV.jailbird.cut) * c) + '% lower.',
-    pardoned: (n, S) => {
-      if (G.night < lastNight()) {
-        G.jailNight = G.night + 1;
-        G.jailPctV = Math.min(pcr(RV.jailbird.max), pcr(RV.jailbird.cut) * n);
-        S.dlg.push("Jailbird: tomorrow's tab is " + G.jailPctV + '% lower.');
-      }
+    pardoned: {
+      at: 2,
+      f: (n, S) => {
+        if (G.night < lastNight()) {
+          G.jailNight = G.night + 1;
+          G.jailPctV = Math.min(pcr(RV.jailbird.max), pcr(RV.jailbird.cut) * n);
+          S.dlg.push("Jailbird: tomorrow's tab is " + G.jailPctV + '% lower.');
+        }
+      },
     },
     caught: (n) => {
       if (G.night >= lastNight()) return '';
@@ -2152,6 +2200,19 @@ const RELIC_FX = {
       },
     },
     pardonReady: () => !G.pardonUsed,
+    heatSheet: { at: 5, f: () => "<b>Sheriff's Pardon:</b> " + (G.pardonUsed ? 'spent tonight.' : 'ready. The first catch tonight is forgiven.') },
+    pardoned: {
+      at: 1,
+      f: (n, S) => {
+        G.pardonUsed = true;
+        S.dlg.push(
+          'Silas saw that. He looks at you a long while, then looks the other way.',
+          "<b>Sheriff's Pardon</b> spent for tonight. You keep your winnings and pay no fine.",
+          'Heat drops to ' + HEAT.afterPardon + '. Your tricks stay locked until it falls below ' + HEAT.lock + '.',
+        );
+        S.notes.push("Sheriff's Pardon: Silas looked the other way.");
+      },
+    },
   },
   devil: {
     chip: {
@@ -2167,6 +2228,10 @@ const RELIC_FX = {
     },
     heatMul: () => HEAT.devilMult,
     heatCap: (n, h) => Math.min(h, HEAT.caught - 1),
+    heatSheet: {
+      at: 4,
+      f: () => "<b>Devil's Bargain:</b> Heat stops at " + (HEAT.caught - 1) + ' and every gain is ' + timesWord(HEAT.devilMult) + 'd.',
+    },
   },
   barrel: {
     chip: {
@@ -2208,6 +2273,7 @@ const RELIC_FX = {
         S.notes.push('Snake Oil gave back ' + fmt(r) + '.');
       }
     },
+    payRule: { at: 7, f: () => true },
   },
   deck: {
     chip: {
@@ -2219,6 +2285,7 @@ const RELIC_FX = {
       },
     },
     stacked: (c) => c + ' fumbled sleight checks a night can be retried.',
+    helpsSleight: { at: 3, f: () => true },
   },
   credit: {
     chip: {
@@ -2270,6 +2337,17 @@ const RELIC_FX = {
       },
     },
     stacked: (c) => 'A spin where you bet half the table max or less pays you ' + pcr(RV.purse) * c + "% of tonight's tab, win or lose.",
+    paid: {
+      at: 7,
+      f: (n, S) => {
+        if (compOn()) {
+          const g2 = compAmt();
+          S.income += g2;
+          S.rc.push(["Miser's Purse", g2, 'r']);
+          S.notes.push("Miser's Purse: +" + fmt(g2) + ' for the small bet.');
+        }
+      },
+    },
   },
   seventh: {
     chip: {
@@ -2358,7 +2436,7 @@ const RELIC_FX = {
   },
   roll: { stacked: (c) => 'Each win in a row raises your table max by ' + pcr(RV.roll.up) * c + '%, up to ' + RV.roll.max + ' in a row.' },
   dividend: { stacked: (c) => 'At the start of each night, collect ' + pcr(RV.dividend) * c + "% of tonight's tab for every relic you carry." },
-  raffle: { stacked: (c) => 'Every trick you win from the Lucky Draw comes with ' + c + ' more.' },
+  raffle: { stacked: (c) => 'Every trick you win from the Lucky Draw comes with ' + c + ' more.', moreTricks: (n) => n },
   bond: {
     stacked: (c) =>
       'Every spin, earn ' + pcr(RV.bond.rate) * c + '% on the chips you keep off the table, up to ' + pcr(RV.bond.cap) + '% of the tab.',
@@ -2435,17 +2513,27 @@ const RELIC_FX = {
   },
   spade: { stacked: (c) => 'You get ' + c + ' more free wheel tools every night.', freeTools: (n) => n },
   tooth: { stacked: (c) => 'Gold pockets pay x' + (CFG.wheel.goldMult + RV.tooth * c) + '.' },
-  reach: { stacked: (c) => 'Your Nudge can move the ball up to ' + pls(1 + c, 'pocket') + '.' },
-  pull: { stacked: (c) => 'Your Magnet pulls ' + pcr(RV.pull) * c + '% harder.' },
+  reach: {
+    stacked: (c) => 'Your Nudge can move the ball up to ' + pls(1 + c, 'pocket') + '.',
+    trickHelp: { at: 2, f: () => 'Long Reach makes the Nudge reach further.' },
+  },
+  pull: {
+    stacked: (c) => 'Your Magnet pulls ' + pcr(RV.pull) * c + '% harder.',
+    trickHelp: { at: 1, f: () => 'Mother Lode makes the Magnet stronger.' },
+  },
   heavy: { stacked: (c) => 'Pry Bar, Branding Iron and Paint Bucket each work on ' + pls(1 + c, 'pocket') + '.' },
-  watch: { stacked: (c) => '+' + pls(c, 'spin') + ' every night.' },
-  gloves: { stacked: (c) => 'The green zone in a sleight check is ' + pcr(RV.gloves) * c + '% wider.' },
-  hourglass: { stacked: (c) => 'The needle in a sleight check moves ' + Math.min(pcr(RV.hourglass.max), pcr(RV.hourglass.slow) * c) + '% slower.' },
+  watch: { stacked: (c) => '+' + pls(c, 'spin') + ' every night.', extraSpins: (n) => n },
+  gloves: { stacked: (c) => 'The green zone in a sleight check is ' + pcr(RV.gloves) * c + '% wider.', helpsSleight: { at: 1, f: () => true } },
+  hourglass: {
+    stacked: (c) => 'The needle in a sleight check moves ' + Math.min(pcr(RV.hourglass.max), pcr(RV.hourglass.slow) * c) + '% slower.',
+    helpsSleight: { at: 2, f: () => true },
+  },
   tongue: {
     stacked: (c) => 'A perfect sleight also cools Heat by ' + RV.tongue * c + '.',
     heatCool: (n, pf) => (pf ? ['Silver Tongue', RV.tongue * n * pf] : null),
+    helpsSleight: { at: 4, f: () => true },
   },
-  rabbit: { stacked: (c) => 'Lucky Draw stars ' + c + ' more pockets every spin.' },
+  rabbit: { stacked: (c) => 'Lucky Draw stars ' + c + ' more pockets every spin.', moreStars: (n) => n },
   bounty: {
     stacked: (c) => 'Each time you pay the tab with spins to spare, gain ' + c + ' random tricks.',
     leftEarly: (n, bon) => {
@@ -2551,7 +2639,11 @@ const RELIC_FX = {
       }
     },
   },
-  ring: { heatName: { at: 1, f: () => 'Gaudy Ring' }, heatAdd: { at: 2, f: (n) => RV.ring * n } },
+  ring: {
+    heatName: { at: 1, f: () => 'Gaudy Ring' },
+    heatAdd: { at: 2, f: (n) => RV.ring * n },
+    heatSheet: { at: 2, f: (n) => '<b>Gaudy Ring:</b> Heat you gain is ' + Math.round(RV.ring * 100) * n + '% higher.' },
+  },
   tinstar: { noFine: () => 'Your Tin Star gets you off with no fine.' },
   penny: {
     luckWon: {
@@ -2581,9 +2673,49 @@ const RELIC_FX = {
       bon.push('<span class="bonl"><b>+' + fmt(i) + ' chips</b> of Claim Deed interest</span>');
       return ' Claim Deed interest: +' + fmt(i) + '.';
     },
+    payRule: { at: 6, f: () => true },
   },
-  switch: { replayNight: () => true },
+  switch: { lastChance: (n, why) => switchFlip(why) },
+  cuff: { heatSheet: { at: 1, f: () => "<b>Bragger's Cuff:</b> pay chips at the Brag box under the table to raise your Heat before a spin." } },
+  strike: {
+    starsPlaced: () => {
+      G.wheel.forEach((p, i) => {
+        if (p.gold && !G.lucky.includes(i) && !eyeOn().includes(i)) G.lucky.push(i);
+      });
+    },
+  },
+  lastword: { spinBlocked: () => (G.boss && G.boss.offer ? 'The Last Word: pick the new weak spot first.' : '') },
+  sleeve: { helpsSleight: { at: 5, f: () => true } },
 };
+
+/* ---------- relic powers too big to sit inline ---------- */
+/* Dead Man's Switch: once a run, losing the night (or to the House) replays it from the start of the night instead. */
+function switchFlip(why) {
+  if (G.switchUsed || !G.snap) return false;
+  const lg = G.log,
+    sn = G.snap,
+    liveRng = G.rng; // the replay must not repeat the same ball results
+  let s = null;
+  try {
+    s = JSON.parse(sn);
+  } catch (e) {
+    reportErr('switchFlip', e);
+  }
+  if (!s) return false;
+  Object.keys(G).forEach((k) => {
+    delete G[k];
+  });
+  Object.assign(G, s);
+  G.rng = liveRng;
+  G.log = lg;
+  G.switchUsed = true;
+  G.snap = null;
+  startNight();
+  dealerSay(['"Again, then. From the top. Don\'t make me regret it."'], 'Replay the night', "Dead Man's Switch", [
+    why + ' The switch flips once a run: night ' + G.night + ' starts over with the chips you walked in with.',
+  ]);
+  return true;
+}
 
 const META_KEY = 'dmw_meta',
   START_CLS = ['painter', 'sharp', 'bank'],
@@ -3508,9 +3640,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v195';
+const GAME_V = 'v196';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = '716d79e8';
+const BUILD_ID = '22862276';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -4516,6 +4648,16 @@ const fxText = (hook, ...a) =>
   fxHeld(hook)
     .map(([h, n]) => fnOf(h)(n, ...a) || '')
     .join('');
+/* every relic that answers a hook, held or not (help text that lists them), as [hook, id], in order of `at` */
+const fxAll = (hook) =>
+  Object.keys(RELIC_FX)
+    .filter((id) => RELIC_FX[id][hook])
+    .map((id) => [RELIC_FX[id][hook], id])
+    .sort((x, y) => (x[0].at || 0) - (y[0].at || 0));
+/* 'a, b and c' */
+const listAnd = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]);
+/* a relic's name, from the relic list */
+const relicName = (id) => (RELICS.find((r) => r.id === id) || { name: id }).name;
 /* one relic's own hook, held or not (its descriptions) */
 const fxOf = (id, hook) => (RELIC_FX[id] && RELIC_FX[id][hook]) || null;
 const magBase = () => CFG.magnet.pull * (1 + RV.pull * cnt('pull')),
@@ -6118,7 +6260,7 @@ function moveLucky() {
     G.lucky = [];
     return;
   }
-  const c = Math.min(n - 1, Math.max(CFG.lucky.minStars, Math.round(n * CFG.lucky.starShare)) + cnt('rabbit')),
+  const c = Math.min(n - 1, Math.max(CFG.lucky.minStars, Math.round(n * CFG.lucky.starShare)) + fxSum('moreStars')),
     st = Math.floor(rnd() * n);
   {
     const w = eyeOn();
@@ -6128,10 +6270,7 @@ function moveLucky() {
       if (!w.includes(i)) G.lucky.push(i);
     }
   }
-  if (has('strike'))
-    G.wheel.forEach((p, i) => {
-      if (p.gold && !G.lucky.includes(i) && !eyeOn().includes(i)) G.lucky.push(i);
-    });
+  fxRun('starsPlaced');
 }
 const luckSteps = () => {
   const t = TOLLS[G.night - 1] * cfx('luckTabMult', 1);
@@ -6175,7 +6314,7 @@ function tinfo(btn) {
 }
 function grantItem(tier) {
   let ck = '';
-  const ex = cnt('raffle'),
+  const ex = fxSum('moreTricks'),
     ch = () => {
       const k = ['nudge', 'magnet', 'ball'][Math.floor(rnd() * 3)];
       G.charges[k] += 1 + ex;
@@ -6909,7 +7048,7 @@ function startNight() {
   G.ringer = null;
   G.ringerUsed = false;
   sfx.door();
-  G.spins = CFG.night.spins + cnt('watch') + (isFirst() ? G.kitSpin || 0 : 0);
+  G.spins = CFG.night.spins + fxSum('extraSpins') + (isFirst() ? G.kitSpin || 0 : 0);
   G.encoreUsed = 0;
   G.ticketUsed = false;
   G.prevKeys = [];
@@ -7958,10 +8097,13 @@ function spin() {
   PRACT = null;
   if (G.mode !== 'bet') return;
   if (G.fine) fineSettle(null);
-  if (G.boss && G.boss.offer) {
-    nope('The Last Word: pick the new weak spot first.');
-    render();
-    return;
+  {
+    const why = fxText('spinBlocked');
+    if (why) {
+      nope(why);
+      render();
+      return;
+    }
   }
   if (totalBets() <= 0) {
     say('Silas taps the felt. "Chips on the table first, stranger."');
@@ -8132,39 +8274,6 @@ function animate(res, done) {
   }
   requestAnimationFrame(frame);
 }
-function secondLook() {
-  if (G.mode !== 'nudge' || !secondReady()) return;
-  G.secondUsed = true;
-  G.secondAlt = pick();
-  sfx.spin();
-  tip('Second Look: the ball could land on ' + pname(G.wheel[G.secondAlt]) + ' instead. Your choice.');
-  render();
-}
-function secondTake() {
-  if (G.mode !== 'nudge' || G.secondAlt == null) return;
-  const n = G.wheel.length,
-    b = G.balls[0];
-  let d = (((G.secondAlt - b.idx) % n) + n) % n;
-  if (d > n / 2) d -= n;
-  b.idx = G.secondAlt;
-  b.ang += (d * 360) / n;
-  G.secondAlt = null;
-  sfx.nudge();
-  if (!(G.charges.nudge > 0 && !locked())) {
-    nudge(0);
-    return;
-  }
-  tip('The ball sits on ' + pname(G.wheel[b.idx]) + ' now. Nudge it, or keep it.');
-  render();
-}
-function secondStay() {
-  G.secondAlt = null;
-  if (!(G.charges.nudge > 0 && !locked())) {
-    nudge(0);
-    return;
-  }
-  render();
-}
 function nudge(dir, bi) {
   if (G.mode !== 'nudge') return;
   if (dir !== 0 && !(G.spinInfo && G.spinInfo.skN)) {
@@ -8297,12 +8406,6 @@ function spinPayout(S) {
   // scored now, while the wheel is still the one the ball landed on (a curse or The Hunger can change it below)
   S.weakWin = G.boss ? weakBonus(S.hits) : 0;
   fxRun('paid', S);
-  if (compOn()) {
-    const g2 = compAmt();
-    S.income += g2;
-    S.rc.push(["Miser's Purse", g2, 'r']);
-    S.notes.push("Miser's Purse: +" + fmt(g2) + ' for the small bet.');
-  }
 }
 // rigged pockets, gold, and once-a-night win changes
 function spinWinMods(S) {
@@ -8354,8 +8457,9 @@ function spinWinMods(S) {
   if (S.net > 0 && G.penny) {
     G.penny = false;
     S.back += S.net;
-    S.rc.push(['Lucky Penny', S.net, 'r']);
-    S.notes.push('Lucky Penny: this win paid double (+' + fmt(S.net) + ').');
+    // a pending double outlives the relic that set it, so the game keeps it; the name comes from the relic list
+    S.rc.push([relicName('penny'), S.net, 'r']);
+    S.notes.push(relicName('penny') + ': this win paid double (+' + fmt(S.net) + ').');
     S.net *= 2;
   }
   fxRun('netLoss', S);
@@ -8494,17 +8598,10 @@ function spinHeat(S) {
       S.notes.push('Silas let it slide. Heat held at ' + (HEAT.caught - 1) + '.');
     }
     if (G.heat >= HEAT.caught && pardonReady()) {
-      G.pardonUsed = true;
       G.heat = HEAT.afterPardon;
       G.taught = G.taught || {};
       G.taught.heat = true;
       if (!S.title) S.title = 'Pardoned';
-      S.dlg.push(
-        'Silas saw that. He looks at you a long while, then looks the other way.',
-        "<b>Sheriff's Pardon</b> spent for tonight. You keep your winnings and pay no fine.",
-        'Heat drops to ' + HEAT.afterPardon + '. Your tricks stay locked until it falls below ' + HEAT.lock + '.',
-      );
-      S.notes.push("Sheriff's Pardon: Silas looked the other way.");
       fxRun('pardoned', S);
     }
     if (G.heat >= HEAT.caught) {
@@ -8974,32 +9071,6 @@ function resolve() {
   applySpin(result);
   if (!result.ended) showSpin(result);
 }
-function switchFlip(why) {
-  if (!fxAny('replayNight') || G.switchUsed || !G.snap) return false;
-  const lg = G.log,
-    sn = G.snap,
-    liveRng = G.rng; // the replay must not repeat the same ball results
-  let s = null;
-  try {
-    s = JSON.parse(sn);
-  } catch (e) {
-    reportErr('switchFlip', e);
-  }
-  if (!s) return false;
-  Object.keys(G).forEach((k) => {
-    delete G[k];
-  });
-  Object.assign(G, s);
-  G.rng = liveRng;
-  G.log = lg;
-  G.switchUsed = true;
-  G.snap = null;
-  startNight();
-  dealerSay(['"Again, then. From the top. Don\'t make me regret it."'], 'Replay the night', "Dead Man's Switch", [
-    why + ' The switch flips once a run: night ' + G.night + ' starts over with the chips you walked in with.',
-  ]);
-  return true;
-}
 function endNight() {
   if (G.fine) fineSettle(null);
   if (isLast() && G.boss) {
@@ -9007,7 +9078,7 @@ function endNight() {
       G.chips += totalBets();
       G.bets = {};
     }
-    if (G.boss.hp > 0 && switchFlip('The House outlasted you.')) return;
+    if (G.boss.hp > 0 && fxAny('lastChance', 'The House outlasted you.')) return;
     gameOver(G.boss.hp <= 0);
     return;
   }
@@ -9032,7 +9103,7 @@ function endNight() {
       relics: G.relics.slice(),
     });
   featNight();
-  if (G.chips < toll() && switchFlip('You could not pay the tab.')) return;
+  if (G.chips < toll() && fxAny('lastChance', 'You could not pay the tab.')) return;
   if (G.chips < toll()) {
     gameOver(false);
     return;
@@ -9871,7 +9942,7 @@ const SHEETS = {
         'Raise the max for good in the back room (Tricks tab), or with relics.',
       ]) +
       sec('The night', [
-        'You get ' + (CFG.night.spins + cnt('watch')) + ' spins to cover the tab. Pay it at closing time or the run ends.',
+        'You get ' + (CFG.night.spins + fxSum('extraSpins')) + ' spins to cover the tab. Pay it at closing time or the run ends.',
         'Covered early? Pay and leave, and get ' +
           pctOf(CFG.night.earlyShare) +
           ' of the tab back for each unused spin (up to ' +
@@ -9950,18 +10021,10 @@ const SHEETS = {
           '.',
         'Heat drops back to ' + HEAT.afterCaught + '.',
       ]) +
-      (has('wanted') || has('ring') || has('cuff') || has('pardon') || has('devil')
+      (fxHeld('heatSheet').length
         ? sec(
             'Your relics',
-            [
-              has('cuff') ? "<b>Bragger's Cuff:</b> pay chips at the Brag box under the table to raise your Heat before a spin." : '',
-              has('ring') ? '<b>Gaudy Ring:</b> Heat you gain is ' + Math.round(RV.ring * 100) * cnt('ring') + '% higher.' : '',
-              has('wanted') ? '<b>Wanted Poster:</b> Heat you gain is ' + pcr(RV.wanted.heat) * cnt('wanted') + '% higher.' : '',
-              has('devil')
-                ? "<b>Devil's Bargain:</b> Heat stops at " + (HEAT.caught - 1) + ' and every gain is ' + timesWord(HEAT.devilMult) + 'd.'
-                : '',
-              has('pardon') ? "<b>Sheriff's Pardon:</b> " + (G.pardonUsed ? 'spent tonight.' : 'ready. The first catch tonight is forgiven.') : '',
-            ].filter(Boolean),
+            fxHeld('heatSheet').map(([h, n]) => fnOf(h)(n)),
           )
         : ''),
   },
@@ -9972,37 +10035,21 @@ const SHEETS = {
       const m = mult({ gold: false }),
         num = (v) => (Math.round(v * 100) / 100).toString(),
         parts = [];
-      if (has('streak')) {
-        const c = cnt('streak'),
-          st = Math.min(G.streak, 5);
-        parts.push('Hot Streak: ' + G.streak + ' in a row, +' + st * 10 * c + '%.');
-      }
-      if (has('sore')) {
-        const c = cnt('sore'),
-          st = Math.min(G.lstreak || 0, RV.sorecap);
-        parts.push(
-          'Sore Loser: ' + (G.lstreak || 0) + ' loss' + ((G.lstreak || 0) === 1 ? '' : 'es') + ' in a row, +' + st * pcr(RV.sore) * c + '%.',
-        );
-      }
+      /* relic lines sit in numbered slots among the game's own; within a slot, in order of `at` */
+      const relicParts = (slot) =>
+        fxHeld('paySheet')
+          .filter(([h]) => h.slot === slot)
+          .forEach(([h, n]) => parts.push(h.f(n)));
+      relicParts(1);
       if (G.cold) parts.push('Cold hands: your next spin pays ' + shareWord(CFG.rules.coldPay) + '.');
-      if (has('outlaw'))
-        parts.push(
-          "Outlaw's Bandana: +" +
-            Math.round(RV.outlaw * 100) * cnt('outlaw') +
-            '% to all wins while your Heat is ' +
-            RV.outlawHeat +
-            ' or more. ' +
-            (G.heat >= RV.outlawHeat ? 'On now.' : 'Off now (Heat ' + G.heat + ').'),
-        );
-      if (G.hunger > 0) parts.push('The Hunger: +' + G.hunger * pcr(RV.hunger.pay) + '%.');
-      if (has('wanted')) parts.push('Wanted Poster: +' + pcr(RV.wanted.pay) * cnt('wanted') + '%.');
-      if (has('undertaker')) {
-        const k = ledgerN();
-        parts.push("Undertaker's Ledger: " + pls(k, 'change') + ' to the wheel, +' + k * Math.round(RV.undertaker * 100) * cnt('undertaker') + '%.');
-      }
-      const rules = ['preacher', 'eye', 'felt', 'unwritten', 'noneuclid', 'deed', 'snake'].filter(has).map((id) => {
+      relicParts(2);
+      // eaten pockets keep paying after The Hunger is gone, so the game keeps this line; the name comes from the relic list
+      if (G.hunger > 0) parts.push(relicName('hunger') + ': +' + G.hunger * pcr(RV.hunger.pay) + '%.');
+      relicParts(3);
+      // relics that change the rules of a bet are listed in full
+      const rules = fxHeld('payRule').map(([h, n, id]) => {
         const r = RELICS.find((x) => x.id === id);
-        return '<b>' + r.name + ':</b> ' + rtext(r, cnt(id));
+        return '<b>' + r.name + ':</b> ' + rtext(r, n);
       });
       return (
         '<div class="now">' +
@@ -10023,7 +10070,7 @@ const SHEETS = {
           '<b>Split</b> (2): ' + baseOdds('s1_2') + ' to 1. <b>Corner</b> (4): ' + baseOdds('c1_2_4_5') + ' to 1.',
           '<b>Thirds and columns:</b> ' + CFG.odds.third + ' to 1.',
           '<b>Red, black, odd, even, halves:</b> ' + num(baseOdds('red')) + ' to 1.',
-          has('unwritten') ? '<b>The Void:</b> ' + CFG.odds.void + ' to 1.' : '',
+          fxText('payOdds'),
           'Payouts grow as the table grows.',
         ]) +
         sec('Gold pockets', ['A win on gold pays x' + goldX() + '. The gold flakes off after ' + goldLife() + ' hits.']) +
@@ -10060,12 +10107,14 @@ const SHEETS = {
           morePct(HEAT.fumbleMult) +
           ' extra Heat.',
         'It gets harder each night, and the higher your Heat.',
-        "Gambler's Gloves, Hourglass Charm, Second Deck, Silver Tongue and Clean Sleeve all help.",
+        listAnd(fxAll('helpsSleight').map(([h, id]) => relicName(id))) + ' all help.',
       ]) +
       sec('Good to know', [
         'Each use is gone for good. Buy more in the back room.',
         'At ' + HEAT.lock + ' Heat your tricks are locked.',
-        'Mother Lode makes the Magnet stronger. Long Reach makes the Nudge reach further.',
+        fxAll('trickHelp')
+          .map(([h]) => fnOf(h)())
+          .join(' '),
       ]),
   },
   lucky: {
@@ -10147,9 +10196,7 @@ const SHEETS = {
     d: 'What zeros and Void pockets do',
     f: () =>
       sec('Zeros', [
-        'A zero loses every bet except a straight bet on it' +
-          (has('preacher') ? ", but your Preacher's Coin makes it pay every bet " + cnt('preacher') + ' to 1' : '') +
-          '.',
+        'A zero loses every bet except a straight bet on it' + fxText('zeroClause') + '.',
         G.night >= SCH.curseFrom
           ? 'Landing on one also lays a curse on you.'
           : 'From night ' + SCH.curseFrom + ', landing on one also lays a curse on you.',
@@ -10165,12 +10212,7 @@ const SHEETS = {
         'Lose a spin',
       ]) +
       (G.night >= voidFrom()
-        ? sec('Dark pockets', [
-            has('felt')
-              ? 'With The Thing in the Felt, a ball in one gives every bet back.'
-              : 'A ball that lands in one swallows every bet on the table.',
-            has('unwritten') ? 'The Unwritten Square lets you bet on them, ' + CFG.odds.void + ' to 1.' : '',
-          ])
+        ? sec('Dark pockets', [fxText('voidSheet') || 'A ball that lands in one swallows every bet on the table.', fxText('voidSheetNote')])
         : ''),
   },
   special: {
@@ -13200,6 +13242,41 @@ function useTool(i, pocket, dir) {
   if (mark() !== before) return true;
   G.armed = null;
   return false;
+}
+
+/* Second Look (a relic): after the ball stops, see the pocket it nearly landed on and choose which one counts. */
+function secondLook() {
+  if (G.mode !== 'nudge' || !secondReady()) return;
+  G.secondUsed = true;
+  G.secondAlt = pick();
+  sfx.spin();
+  tip('Second Look: the ball could land on ' + pname(G.wheel[G.secondAlt]) + ' instead. Your choice.');
+  render();
+}
+function secondTake() {
+  if (G.mode !== 'nudge' || G.secondAlt == null) return;
+  const n = G.wheel.length,
+    b = G.balls[0];
+  let d = (((G.secondAlt - b.idx) % n) + n) % n;
+  if (d > n / 2) d -= n;
+  b.idx = G.secondAlt;
+  b.ang += (d * 360) / n;
+  G.secondAlt = null;
+  sfx.nudge();
+  if (!(G.charges.nudge > 0 && !locked())) {
+    nudge(0);
+    return;
+  }
+  tip('The ball sits on ' + pname(G.wheel[b.idx]) + ' now. Nudge it, or keep it.');
+  render();
+}
+function secondStay() {
+  G.secondAlt = null;
+  if (!(G.charges.nudge > 0 && !locked())) {
+    nudge(0);
+    return;
+  }
+  render();
 }
 
 /* ---------- input ---------- */
