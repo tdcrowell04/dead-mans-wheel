@@ -2086,6 +2086,7 @@ function loreGive(x) {
 }
 function loreRoll(from, chance) {
   if (queued(loreRoll, arguments)) return;
+  // story pages are off in the demo; under test they are off so a batch of runs never depends on which pages were found
   if (DEMO || typeof SIM_SKILL === 'function') return;
   const pool = loreLive().filter((x) => x.from === from && !loreHave(x.id));
   if (!pool.length) return;
@@ -2279,6 +2280,7 @@ function featNight() {
 }
 function featHold() {
   try {
+    // under test, holding-relic achievements stay off: their rewards would change what later runs in the same batch can be offered
     if (!G || !G.cls || !G.relics || typeof SIM_SKILL === 'function') return;
     if (G.relics.length >= CFG.feats.relics) earn('relics8');
     const c = {};
@@ -2779,9 +2781,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v193';
+const GAME_V = 'v194';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = '53669b2e';
+const BUILD_ID = '0caf4516';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -6773,7 +6775,7 @@ function ringerArm() {
   }
   G.ringer = G.balls[0].idx;
   G.ringerUsed = true;
-  if (typeof SIM_SKILL !== 'function') {
+  {
     sfx.magnet();
     tip('Dead Ringer: the next spin has a ' + pcr(RV.ringer) + '% chance to land on ' + pname(G.wheel[G.ringer]) + ' again.');
     render();
@@ -8971,11 +8973,11 @@ function pocketClick(i) {
   if (G.mode === 'shop' && G.armed !== null) {
     const it = G.shop.tools[G.armed];
     if (!it || it.sold) return;
-    if (G.wheel.length > 24 && !PICK_OK && typeof SIM_SKILL !== 'function') {
+    if (G.wheel.length > 24 && !PICK_OK) {
       showPick(i);
       return;
     }
-    if (it.type === 'chisel' && G.chiselDir == null && typeof SIM_SKILL !== 'function') {
+    if (it.type === 'chisel' && G.chiselDir == null) {
       const q = G.wheel[i];
       if (q.void || q.color === 'green') {
         nope('The Chisel only works on numbered pockets.');
@@ -12671,6 +12673,124 @@ function tellUse() {
   }
 }
 
+/* ---------- table and back room actions ----------
+   Each of these is what a tap does. The tap handler calls them, and so do the test bots, so a bot cannot do what a player cannot. */
+/* the Magnet button: arm it, or take the Magnet back off the wheel */
+function magnetToggle() {
+  if (noMagBall()) {
+    nope('House rule tonight: no Magnet and no Extra Ball.');
+    render();
+    return;
+  }
+  if (G.magnet >= 0) {
+    G.magnet = -1;
+    G.armed = null;
+  } else G.armed = G.armed === 'magnet' ? null : 'magnet';
+  if (G.armed) tip('Magnet: tap a number on the table, or a pocket on the wheel.');
+  render();
+}
+/* Magnet button, then a pocket. Returns true if the Magnet is now on that pocket. */
+function setMagnet(i) {
+  if (G.mode !== 'bet') return false;
+  if (G.magnet >= 0) magnetToggle();
+  if (i < 0) return G.magnet < 0;
+  if (G.armed !== 'magnet') magnetToggle();
+  if (G.armed !== 'magnet') return false;
+  pocketClick(i);
+  return G.magnet === i;
+}
+/* the Extra Ball button cycles 0, 1, 2...; setBalls picks a count directly, within what you hold */
+function setBalls(n) {
+  if (noMagBall()) {
+    if (n > 0) {
+      nope('House rule tonight: no Magnet and no Extra Ball.');
+      render();
+    }
+    return;
+  }
+  G.useBall = Math.max(0, Math.min(n, G.charges.ball, CFG.start.maxExtraBalls));
+  render();
+}
+const cycleBalls = () => setBalls((G.useBall + 1) % (Math.min(G.charges.ball, CFG.start.maxExtraBalls) + 1));
+/* Settle the tab and leave the table. The first tap warns if spins are unused or tomorrow's tab is out of reach; the next one goes.
+   Returns true once the night has ended. */
+function leaveTable() {
+  const sh = leaveShort();
+  if (G.mode === 'bet' && !sh && !G.leaveWarn) {
+    G.leaveWarn = true;
+    sfx.tick();
+    tip('Leave now with ' + pls(G.spins, 'spin') + ' unused? Tap <b>Tap again to leave</b> to pay and go.');
+    render();
+    return false;
+  }
+  if (G.bragPaid) {
+    G.chips += G.bragPaid;
+    G.brag = 0;
+    G.bragPaid = 0;
+  }
+  if (G.mode === 'bet' && sh && !G.leaveWarn) {
+    G.leaveWarn = true;
+    sfx.bad();
+    tip(
+      'Leaving now puts you in night ' +
+        (G.night + 1) +
+        ' with about ' +
+        fmt(sh.after) +
+        ' chips against a ' +
+        fmt(sh.next) +
+        ' tab. You still have ' +
+        pls(G.spins, 'spin') +
+        '. Tap again to leave anyway.',
+    );
+    render();
+    return false;
+  }
+  G.leaveWarn = false;
+  endNight();
+  return true;
+}
+/* Leave the back room for the next night. The first tap warns if a free wheel tool is unused. Returns true once the night has started. */
+function nextNight() {
+  const fl = G.shop && G.shop.tools.some((t) => TOOLS[t.type].target && !t.sold && !(t.left > 0) && freeFor(t));
+  if (fl && !G.nextWarn) {
+    G.nextWarn = true;
+    sfx.bad();
+    nope('You still have a free wheel tool tonight. Tap again to leave without using it.');
+    render();
+    return false;
+  }
+  logRun();
+  G.night++;
+  startNight();
+  return true;
+}
+/* Use the armed wheel tool on a pocket the player has confirmed (in the picker on a big wheel; for the Chisel, with a direction). */
+function armedOnPocket(pocket, dir) {
+  G.chiselDir = dir == null ? null : dir;
+  PICK_OK = true;
+  try {
+    pocketClick(pocket);
+  } finally {
+    PICK_OK = false;
+    G.chiselDir = null;
+  }
+}
+/* Tap a wheel tool, then a pocket. Returns true if the tool was used. */
+function useTool(i, pocket, dir) {
+  const it = G.mode === 'shop' && G.shop && G.shop.tools[i];
+  if (!it || it.sold || !TOOLS[it.type].target) return false;
+  const mark = () => [G.chips, G.bought.t, it.left || 0, !!it.sold, it.n || 0].join();
+  const before = mark();
+  G.armed = null;
+  G.armT = 0;
+  buyTool(i);
+  if (G.armed !== i) return false;
+  armedOnPocket(pocket, dir);
+  if (mark() !== before) return true;
+  G.armed = null;
+  return false;
+}
+
 /* ---------- input ---------- */
 /* keyboard: Escape closes a page, Space or Enter spins when nothing else has focus */
 document.addEventListener('keydown', (e) => {
@@ -13027,41 +13147,9 @@ function handleTap(e) {
     case 'rebet':
       rebet();
       break;
-    case 'settle': {
-      const sh = leaveShort();
-      if (G.mode === 'bet' && !sh && !G.leaveWarn && typeof SIM_SKILL !== 'function') {
-        G.leaveWarn = true;
-        sfx.tick();
-        tip('Leave now with ' + pls(G.spins, 'spin') + ' unused? Tap <b>Tap again to leave</b> to pay and go.');
-        render();
-        break;
-      }
-      if (G.bragPaid) {
-        G.chips += G.bragPaid;
-        G.brag = 0;
-        G.bragPaid = 0;
-      }
-      if (G.mode === 'bet' && sh && !G.leaveWarn) {
-        G.leaveWarn = true;
-        sfx.bad();
-        tip(
-          'Leaving now puts you in night ' +
-            (G.night + 1) +
-            ' with about ' +
-            fmt(sh.after) +
-            ' chips against a ' +
-            fmt(sh.next) +
-            ' tab. You still have ' +
-            pls(G.spins, 'spin') +
-            '. Tap again to leave anyway.',
-        );
-        render();
-        break;
-      }
-      G.leaveWarn = false;
-      endNight();
+    case 'settle':
+      leaveTable();
       break;
-    }
     case 'nudgeArm':
       if (G.mode === 'nudge') {
         G.armed = G.armed === 'nudge' ? null : 'nudge';
@@ -13138,26 +13226,10 @@ function handleTap(e) {
     case 'skTap':
       break;
     case 'magnet':
-      if (noMagBall()) {
-        nope('House rule tonight: no Magnet and no Extra Ball.');
-        render();
-        break;
-      }
-      if (G.magnet >= 0) {
-        G.magnet = -1;
-        G.armed = null;
-      } else G.armed = G.armed === 'magnet' ? null : 'magnet';
-      if (G.armed) tip('Magnet: tap a number on the table, or a pocket on the wheel.');
-      render();
+      magnetToggle();
       break;
     case 'ball':
-      if (noMagBall()) {
-        nope('House rule tonight: no Magnet and no Extra Ball.');
-        render();
-        break;
-      }
-      G.useBall = (G.useBall + 1) % (Math.min(G.charges.ball, CFG.start.maxExtraBalls) + 1);
-      render();
+      cycleBalls();
       break;
     case 'relic':
       {
@@ -13226,32 +13298,14 @@ function handleTap(e) {
       reroll();
       break;
     case 'chiselGo':
-      {
-        const j = +b.dataset.i;
-        G.chiselDir = +b.dataset.d;
-        $('overlay').className = '';
-        $('overlay').innerHTML = '';
-        PICK_OK = true;
-        try {
-          pocketClick(j);
-        } finally {
-          PICK_OK = false;
-          G.chiselDir = null;
-        }
-      }
+      $('overlay').className = '';
+      $('overlay').innerHTML = '';
+      armedOnPocket(+b.dataset.i, +b.dataset.d);
       break;
     case 'pickP':
-      {
-        const j = +b.dataset.i;
-        $('overlay').className = '';
-        $('overlay').innerHTML = '';
-        PICK_OK = true;
-        try {
-          pocketClick(j);
-        } finally {
-          PICK_OK = false;
-        }
-      }
+      $('overlay').className = '';
+      $('overlay').innerHTML = '';
+      armedOnPocket(+b.dataset.i);
       break;
     case 'pickNo':
       $('overlay').className = '';
@@ -13267,20 +13321,9 @@ function handleTap(e) {
         buyLim();
       }
       break;
-    case 'next': {
-      const fl = G.shop && G.shop.tools.some((t) => TOOLS[t.type].target && !t.sold && !(t.left > 0) && freeFor(t));
-      if (fl && !G.nextWarn) {
-        G.nextWarn = true;
-        sfx.bad();
-        nope('You still have a free wheel tool tonight. Tap again to leave without using it.');
-        render();
-        break;
-      }
-      logRun();
-      G.night++;
-      startNight();
+    case 'next':
+      nextNight();
       break;
-    }
     case 'items':
       showItems('mine');
       highlight(b.dataset.hl);
