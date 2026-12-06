@@ -2613,9 +2613,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v190';
+const GAME_V = 'v191';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = '1ca2015a';
+const BUILD_ID = 'c5f9c2df';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -7494,6 +7494,7 @@ function popResult(net, caught, prize) {
 /* One spin, settled in stages. Each stage is a named step; they share the values declared here and run in this order. */
 function resolve() {
   let n,
+    weakWin = 0,
     hits,
     staked,
     back,
@@ -7555,6 +7556,8 @@ function resolve() {
     title = '';
     income = 0;
     rc = receipt(hits, staked);
+    // scored now, while the wheel is still the one the ball landed on (a curse or The Hunger can change it below)
+    weakWin = G.boss ? weakBonus(hits) : 0;
     if (has('wetpaint'))
       G.balls.forEach((b) => {
         const p = G.wheel[b.idx];
@@ -8161,7 +8164,7 @@ function resolve() {
     bst = null;
     if (G.boss) {
       {
-        const wb = weakBonus(hits),
+        const wb = weakWin,
           trk = !!(sp.nudged || sp.magHit || G.balls.length > 1);
         const wm = bossRule('bleed') ? CFG.boss.bleedWeakMult : CFG.boss.weakMult;
         let d = bossRule('hide') ? (wb > 0 ? wm * wb : Math.min(net, 0)) : net + wb * (wm - 1);
