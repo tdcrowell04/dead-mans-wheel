@@ -3640,9 +3640,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v197';
+const GAME_V = 'v198';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = '31fd80a6';
+const BUILD_ID = '63040abd';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -7668,18 +7668,21 @@ function sleight(kind, done, opts) {
   {
     const bt = $('skBtn');
     if (bt)
-      bt.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        if (!SK || SK.over) return;
-        if (!SK.go) {
-          SK.go = true;
-          SK.t0 = performance.now();
-          bt.textContent = 'Now';
-          SK.raf = requestAnimationFrame(tick);
-          return;
-        }
-        skFinish();
-      });
+      bt.addEventListener(
+        'pointerdown',
+        guarded('sleight', (e) => {
+          e.preventDefault();
+          if (!SK || SK.over) return;
+          if (!SK.go) {
+            SK.go = true;
+            SK.t0 = performance.now();
+            bt.textContent = 'Now';
+            SK.raf = requestAnimationFrame(tick);
+            return;
+          }
+          skFinish();
+        }),
+      );
   }
 }
 
@@ -7713,8 +7716,9 @@ function miniSleight(kind, done, opts, D) {
   const st = $('mgst'),
     L = [],
     on = (t, ev, f, op) => {
-      t.addEventListener(ev, f, op);
-      L.push(() => t.removeEventListener(ev, f, op));
+      const g = guarded('minigame', f);
+      t.addEventListener(ev, g, op);
+      L.push(() => t.removeEventListener(ev, g, op));
     },
     now = () => performance.now();
   SK = { done, kind, opts, over: false, mini: true, t0: now(), cleanup: () => L.forEach((f) => f()) };
@@ -13294,77 +13298,86 @@ function secondStay() {
 
 /* ---------- input ---------- */
 /* keyboard: Escape closes a page, Space or Enter spins when nothing else has focus */
-document.addEventListener('keydown', (e) => {
-  try {
-    const o = $('overlay'),
-      open = o.classList.contains('show'),
-      tag = (e.target && e.target.tagName) || '';
-    if (e.key === 'Escape' && open) {
-      const b = o.querySelector('[data-act="ledgerBack"],[data-act="closeItems"]');
-      if (b) {
-        e.preventDefault();
-        b.click();
+document.addEventListener(
+  'keydown',
+  guarded('keys', (e) => {
+    try {
+      const o = $('overlay'),
+        open = o.classList.contains('show'),
+        tag = (e.target && e.target.tagName) || '';
+      if (e.key === 'Escape' && open) {
+        const b = o.querySelector('[data-act="ledgerBack"],[data-act="closeItems"]');
+        if (b) {
+          e.preventDefault();
+          b.click();
+        }
+        return;
       }
+      if (
+        (e.key === ' ' || e.key === 'Enter') &&
+        !open &&
+        !/^(BUTTON|INPUT|TEXTAREA|SELECT|A)$/.test(tag) &&
+        !document.querySelector('#splash:not(.out)')
+      ) {
+        const b = document.querySelector('[data-act="spin"]:not([disabled])');
+        if (b && G && G.mode === 'bet' && totalBets() > 0) {
+          e.preventDefault();
+          b.click();
+        }
+      }
+    } catch (x) {}
+  }),
+);
+document.addEventListener(
+  'input',
+  guarded('input', (e) => {
+    if (e.target && e.target.id === 'volR') {
+      PREFS.vol = Math.max(0, Math.min(1, (+e.target.value || 0) / 100));
+      savePrefs();
+      applyPrefs();
+    }
+  }),
+);
+document.addEventListener(
+  'change',
+  guarded('input', (e) => {
+    if (e.target && e.target.id === 'catP') {
+      showItems.cp = e.target.value;
+      const o = $('overlay'),
+        y = o.scrollTop;
+      showItems('all');
+      o.scrollTop = y;
       return;
     }
-    if (
-      (e.key === ' ' || e.key === 'Enter') &&
-      !open &&
-      !/^(BUTTON|INPUT|TEXTAREA|SELECT|A)$/.test(tag) &&
-      !document.querySelector('#splash:not(.out)')
-    ) {
-      const b = document.querySelector('[data-act="spin"]:not([disabled])');
-      if (b && G && G.mode === 'bet' && totalBets() > 0) {
-        e.preventDefault();
-        b.click();
-      }
+    if (e.target && e.target.id === 'feltSel') {
+      PREFS.felt = e.target.value;
+      savePrefs();
+      applyFelt();
+      return;
     }
-  } catch (x) {}
-});
-document.addEventListener('input', (e) => {
-  if (e.target && e.target.id === 'volR') {
-    PREFS.vol = Math.max(0, Math.min(1, (+e.target.value || 0) / 100));
-    savePrefs();
-    applyPrefs();
-  }
-});
-document.addEventListener('change', (e) => {
-  if (e.target && e.target.id === 'catP') {
-    showItems.cp = e.target.value;
-    const o = $('overlay'),
-      y = o.scrollTop;
-    showItems('all');
-    o.scrollTop = y;
-    return;
-  }
-  if (e.target && e.target.id === 'feltSel') {
-    PREFS.felt = e.target.value;
-    savePrefs();
-    applyFelt();
-    return;
-  }
-  if (e.target && e.target.id === 'wheelSel') {
-    PREFS.wheel = e.target.value;
-    savePrefs();
-    applyWheel();
-    return;
-  }
-  if (e.target && e.target.classList && e.target.classList.contains('srsel')) {
-    META.startPick = META.startPick && typeof META.startPick === 'object' ? META.startPick : {};
-    META.startPick[e.target.dataset.cls] = e.target.value;
-    saveMeta();
-    const m = document.querySelector('#overlay .modal'),
-      y = $('overlay').scrollTop;
-    pickStart();
-    $('overlay').scrollTop = y;
-    return;
-  }
-  if (e.target && e.target.id === 'volR') {
-    try {
-      sfx.chip && sfx.chip();
-    } catch (x) {}
-  }
-});
+    if (e.target && e.target.id === 'wheelSel') {
+      PREFS.wheel = e.target.value;
+      savePrefs();
+      applyWheel();
+      return;
+    }
+    if (e.target && e.target.classList && e.target.classList.contains('srsel')) {
+      META.startPick = META.startPick && typeof META.startPick === 'object' ? META.startPick : {};
+      META.startPick[e.target.dataset.cls] = e.target.value;
+      saveMeta();
+      const m = document.querySelector('#overlay .modal'),
+        y = $('overlay').scrollTop;
+      pickStart();
+      $('overlay').scrollTop = y;
+      return;
+    }
+    if (e.target && e.target.id === 'volR') {
+      try {
+        sfx.chip && sfx.chip();
+      } catch (x) {}
+    }
+  }),
+);
 function handleTap(e) {
   const b = e.target.closest('button');
   if (!b || b.disabled) return;
@@ -13972,30 +13985,36 @@ let pd = null;
 $('wheel').addEventListener('pointerdown', (e) => {
   pd = [e.clientX, e.clientY];
 });
-$('wheel').addEventListener('pointerup', (e) => {
-  if (!pd || Math.hypot(e.clientX - pd[0], e.clientY - pd[1]) > 12) {
+$('wheel').addEventListener(
+  'pointerup',
+  guarded('wheel tap', (e) => {
+    if (!pd || Math.hypot(e.clientX - pd[0], e.clientY - pd[1]) > 12) {
+      pd = null;
+      return;
+    }
     pd = null;
-    return;
-  }
-  pd = null;
-  const W = $('wheel'),
-    r = W.getBoundingClientRect(),
-    x = ((e.clientX - r.left - r.width / 2) * 400) / r.width,
-    y = ((e.clientY - r.top - r.height / 2) * 400) / r.height;
-  const rad = Math.hypot(x, y);
-  if (rad < 88 || rad > 198) return;
-  const n = G.wheel.length;
-  let a = (Math.atan2(y, x) * 180) / Math.PI + 90 - G.wAngle;
-  a = ((a % 360) + 360) % 360;
-  pocketClick(Math.min(n - 1, Math.floor(a / (360 / n))));
-});
-document.addEventListener('contextmenu', (e) => {
-  const b = e.target.closest('[data-bet]');
-  if (b) {
-    e.preventDefault();
-    unbet(b.dataset.bet);
-  }
-});
+    const W = $('wheel'),
+      r = W.getBoundingClientRect(),
+      x = ((e.clientX - r.left - r.width / 2) * 400) / r.width,
+      y = ((e.clientY - r.top - r.height / 2) * 400) / r.height;
+    const rad = Math.hypot(x, y);
+    if (rad < 88 || rad > 198) return;
+    const n = G.wheel.length;
+    let a = (Math.atan2(y, x) * 180) / Math.PI + 90 - G.wAngle;
+    a = ((a % 360) + 360) % 360;
+    pocketClick(Math.min(n - 1, Math.floor(a / (360 / n))));
+  }),
+);
+document.addEventListener(
+  'contextmenu',
+  guarded('long press', (e) => {
+    const b = e.target.closest('[data-bet]');
+    if (b) {
+      e.preventDefault();
+      unbet(b.dataset.bet);
+    }
+  }),
+);
 document.addEventListener('mousemove', (e) => {
   if (!G || G.mode === 'spinning' || eyeOn().length) return;
   const w = $('wheel').getBoundingClientRect();
@@ -14174,6 +14193,18 @@ function crashScreen(e, where) {
       '<div class="modal"><h3>Something went wrong</h3><p>Your run is saved up to your last action. Reload to pick it up from there.</p><button class="big" data-act="reload">Reload</button></div>';
     o.className = 'show';
   } catch (x) {}
+}
+/* Wrap a handler for player input (keys, wheel taps, input boxes, minigame controls) so an error in it gets the crash screen too.
+   After a crash, input is ignored. */
+function guarded(where, fn) {
+  return function () {
+    if (CRASHED) return;
+    try {
+      return fn.apply(this, arguments);
+    } catch (e) {
+      crashScreen(e, where);
+    }
+  };
 }
 /* A caught error in game logic is never silent: it goes to the console and the run report, and in headless test runs it stops the run. */
 function reportErr(where, e) {
