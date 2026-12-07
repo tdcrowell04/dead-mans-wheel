@@ -1084,7 +1084,7 @@ const CFG = {
       },
     ],
   },
-  night: { spins: 5, earlyShare: 0.1, earlyMaxSpins: 5, n7TabShare: 0.4, minBetShare: 0.1 },
+  night: { spins: 5, spinsCut: 1, earlyShare: 0.1, earlyMaxSpins: 5, n7TabShare: 0.4, minBetShare: 0.1 },
   boss: {
     betCap: 0.4,
     betCapLastWord: 0.6,
@@ -1162,7 +1162,7 @@ const CFG = {
     unlock: { streak: 10, gold: 5, cheat: 3, lucky: 15, wreck: 3 },
   },
   wheel: { minPockets: 3, biasCap: 0.65, biasCapWreck: 0.75, goldHits: 3, assayHits: 2, goldMult: 2 },
-  tier: { houseNum: 2, earlyRules: 3, twoRules: 4, eye: 5 }, // the tier that switches each extra on
+  tier: { houseNum: 2, earlyRules: 3, fewerSpins: 3, twoRules: 4, eye: 5 }, // the tier that switches each extra on
   magnet: { pull: 4, fullAt: 13, near: 0.5, far: 0.25 }, // pull strength on a wheel of fullAt pockets; the pockets 1 and 2 away get these shares of it
   lore: { luckChance: 0.25, roomChance: 0.1 },
   odds: { third: 2, void: 2 }, // what a third, a column and the Void box pay (to 1). Number, split and corner odds follow the wheel's size.
@@ -1251,7 +1251,13 @@ const CFG = {
     sorecap: 5,
     outlawHeat: 50,
   },
-  cls: { cheat: { step: 0.1, maxSteps: 4 }, streak: { step: 0.06, maxSteps: 5 }, bank: { tabCut: 0.1, limUp: 0.25, debtGrowth: 1.3 } },
+  cls: {
+    sharp: { magnetEvery: 2 }, // the free Magnet comes every this many nights, starting night 1
+    wreck: { freeTools: 2 },
+    cheat: { step: 0.15, maxSteps: 4 },
+    streak: { step: 0.06, maxSteps: 5 },
+    bank: { tabCut: 0.1, limUp: 0.25, debtGrowth: 1.3 },
+  },
 };
 const HEAT = CFG.heat,
   SCH = CFG.schedule,
@@ -1273,6 +1279,7 @@ const pctOf = (v) => Math.round(v * 100) + '%',
   cutWord = (v) => (v === 0.5 ? 'halved' : 'cut to ' + pctOf(v)),
   capWord = (s) => s.charAt(0).toUpperCase() + s.slice(1),
   eyePayWord = () => shareWord(CFG.rules.eyePay),
+  numWord = (n) => ['no', 'one', 'two', 'three', 'four', 'five'][n] || String(n),
   nth = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const TOLLS = CFG.tabs;
 
@@ -3500,7 +3507,20 @@ const CLASSES = {
       pctOf(CFG.wheel.biasCap) +
       ' of the wheel.',
   },
-  sharp: { n: 'The Sharpshooter', relic: 'longshot', p: 'Get 1 free Magnet every night.' },
+  sharp: {
+    n: 'The Sharpshooter',
+    relic: 'longshot',
+    p:
+      CFG.cls.sharp.magnetEvery === 1
+        ? 'Get 1 free Magnet every night.'
+        : 'Get 1 free Magnet every ' +
+          (CFG.cls.sharp.magnetEvery === 2 ? 'other' : nth(CFG.cls.sharp.magnetEvery)) +
+          ' night: ' +
+          ((l) => 'nights ' + l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1])(
+            Array.from({ length: STD_LAST }, (_, i) => i + FIRST_NIGHT).filter((n) => (n - FIRST_NIGHT) % CFG.cls.sharp.magnetEvery === 0),
+          ) +
+          '.',
+  },
   cheat: {
     n: 'The Card Sharp',
     relic: 'gloves',
@@ -3545,7 +3565,8 @@ const CLASSES = {
     n: 'The Undertaker',
     relic: 'undertaker',
     p:
-      'One free wheel tool in the back room every night. Your wheel tools never cost more with use, and you can tilt the wheel to ' +
+      (CFG.cls.wreck.freeTools === 1 ? 'One free wheel tool' : capWord(numWord(CFG.cls.wreck.freeTools)) + ' free wheel tools') +
+      ' in the back room every night. Your wheel tools never cost more with use, and you can tilt the wheel to ' +
       pctOf(CFG.wheel.biasCapWreck) +
       ' where everyone else stops at ' +
       pctOf(CFG.wheel.biasCap) +
@@ -3640,9 +3661,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v198';
+const GAME_V = 'v199';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = '63040abd';
+const BUILD_ID = 'b4484645';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -3718,8 +3739,9 @@ const CLASS_FX = {
     },
   },
   sharp: {
-    nightly: { magnet: 1 }, // tricks handed out at the start of every night
-    nightStart: () => ' A fresh Magnet is in your coat.',
+    // tricks handed out at the start of a night: a Magnet every magnetEvery nights, starting night 1
+    nightly: () => (!((G.night - FIRST_NIGHT) % CFG.cls.sharp.magnetEvery) ? { magnet: 1 } : {}),
+    nightStart: () => (!((G.night - FIRST_NIGHT) % CFG.cls.sharp.magnetEvery) ? ' A fresh Magnet is in your coat.' : ''),
   },
   cheat: {
     perfectNoHeat: true,
@@ -3804,7 +3826,7 @@ const CLASS_FX = {
     },
   },
   lucky: { luckFree: true, luckTabMult: CFG.lucky.luckyDevilTabMult },
-  wreck: { freeTools: 1, toolsNeverGrow: true, biasCap: CFG.wheel.biasCapWreck },
+  wreck: { freeTools: CFG.cls.wreck.freeTools, toolsNeverGrow: true, biasCap: CFG.wheel.biasCapWreck },
 };
 const cfx = (k, d) => {
   const c = G && CLASS_FX[G.cls];
@@ -4825,12 +4847,20 @@ const tierOn = (n) => ((G && G.tier) || 1) >= n;
 const eyeNight = () => (tierOn(CFG.tier.eye) ? SCH.eyeFromHard : SCH.eyeFrom);
 const nrFirstNight = () => (tierOn(CFG.tier.earlyRules) ? SCH.ruleFromHard : SCH.ruleFrom);
 const nrCount = (night) => (night < nrFirstNight() || night >= lastNight() ? 0 : tierOn(CFG.tier.twoRules) && night >= SCH.twoRulesFrom ? 2 : 1);
+/* spins a night: one fewer from the fewerSpins tier */
+const nightSpins = () => CFG.night.spins - (tierOn(CFG.tier.fewerSpins) ? CFG.night.spinsCut : 0);
 const houseAlways = (night) => tierOn(CFG.tier.houseNum) && night >= SCH.houseNumFrom && night < lastNight();
 const TIERS = [
   '',
   'The standard game.',
   'Every night from night ' + SCH.houseNumFrom + ' has a House number. If the ball lands on it, every bet loses.',
-  'House rules start on night ' + SCH.ruleFromHard + '.',
+  'House rules start on night ' +
+    SCH.ruleFromHard +
+    ', and you get ' +
+    (CFG.night.spins - CFG.night.spinsCut) +
+    ' spins a night instead of ' +
+    CFG.night.spins +
+    '.',
   'Two house rules on ' + nightSpan(SCH.twoRulesFrom, STD_EVE) + '.',
   'The Eye opens on night ' + SCH.eyeFromHard + '.',
 ];
@@ -5985,7 +6015,10 @@ const chance = (k) => {
 };
 const oddsTxt = (k) => Math.round(baseOdds(k) * 100) / 100 + ':1';
 const totalBets = () => Object.values(G.bets).reduce((a, b) => a + b, 0);
-const perNight = (k) => cfx('nightly', {})[k] || 0;
+const perNight = (k) => {
+  const n = cfx('nightly', {});
+  return (typeof n === 'function' ? n() : n)[k] || 0;
+};
 const pname = (p) => (p.void ? 'the Void' : lab(p.num) + ' ' + p.color + (p.gold ? ' (gold)' : '') + (p.copy ? ' (branded copy)' : ''));
 
 /* ---------- flow ---------- */
@@ -7054,7 +7087,7 @@ function startNight() {
   G.ringer = null;
   G.ringerUsed = false;
   sfx.door();
-  G.spins = CFG.night.spins + fxSum('extraSpins') + (isFirst() ? G.kitSpin || 0 : 0);
+  G.spins = nightSpins() + fxSum('extraSpins') + (isFirst() ? G.kitSpin || 0 : 0);
   G.encoreUsed = 0;
   G.ticketUsed = false;
   G.prevKeys = [];
@@ -9957,7 +9990,7 @@ const SHEETS = {
         'Raise the max for good in the back room (Tricks tab), or with relics.',
       ]) +
       sec('The night', [
-        'You get ' + (CFG.night.spins + fxSum('extraSpins')) + ' spins to cover the tab. Pay it at closing time or the run ends.',
+        'You get ' + (nightSpins() + fxSum('extraSpins')) + ' spins to cover the tab. Pay it at closing time or the run ends.',
         'Covered early? Pay and leave, and get ' +
           pctOf(CFG.night.earlyShare) +
           ' of the tab back for each unused spin (up to ' +
@@ -12473,7 +12506,7 @@ function renderLower() {
         HEAT.drink +
         ')</span></button>';
     }
-    if (G.night < eveNight() && G.chips + totalBets() >= toll() && G.spins < CFG.night.spins + cnt('watch')) {
+    if (G.night < eveNight() && G.chips + totalBets() >= toll() && G.spins < nightSpins() + fxSum('extraSpins')) {
       const sh = leaveShort();
       const kp = G.chips + totalBets() - toll() + earlyBonus(toll());
       h +=
@@ -12490,7 +12523,7 @@ function renderLower() {
         ')</span>' +
         (sh ? '<span class="bon">Tomorrow\'s tab is ' + fmt(sh.next) + '</span>' : '') +
         '</button>';
-    } else if (isEve() && !G.boss && G.chips + totalBets() >= toll() && G.spins < CFG.night.spins + cnt('watch'))
+    } else if (isEve() && !G.boss && G.chips + totalBets() >= toll() && G.spins < nightSpins() + fxSum('extraSpins'))
       h += '<button class="payok noleave" disabled><span>' + ico('lock') + ' No leaving early tonight</span></button>';
   } else if (G.mode === 'nudge') {
     h +=
@@ -12831,7 +12864,7 @@ function drawScreen() {
           })()
         : '') +
       '</div><div><b>' +
-      (sh ? CFG.night.spins + cnt('watch') + (isEve() ? CFG.boss.extraSpins : 0) : G.spins) +
+      (sh ? nightSpins() + fxSum('extraSpins') + (isEve() ? CFG.boss.extraSpins : 0) : G.spins) +
       '</b><small>' +
       (sh ? 'Spins next' : 'Spins left') +
       '</small></div><div><b>' +
