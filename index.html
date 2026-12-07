@@ -3640,9 +3640,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v196';
+const GAME_V = 'v197';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = '22862276';
+const BUILD_ID = '31fd80a6';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -6215,12 +6215,18 @@ const grudgeX = () => (bossRule('grudge') ? CFG.boss.grudgeHeat : 1);
 const heatSpinCap = (was) => (HEAT.spinCaps.find((c) => was < c[0]) || [0, 999])[1];
 /* ---------- previews ----------
    Each preview asks calcSpin what would happen with the ball on a pocket, so a preview cannot disagree with the real spin. */
+/* A preview depends on nothing but the run (the purity tests prove it), so its answer is kept until the run changes. The run is
+   fingerprinted once per redraw; the spin log and the night's snapshot do not affect a spin and are left out. */
+let FC = { key: null, map: new Map() };
+const runKey = () => JSON.stringify(Object.assign({}, G, { log: null, snap: null }));
 function forecast(i, brag) {
+  const rk = RC ? RC.rk || (RC.rk = runKey()) : runKey();
+  if (FC.key !== rk) FC = { key: rk, map: new Map() };
   const key = i + ':' + (brag == null ? '' : brag);
-  if (RC && RC.fc.has(key)) return RC.fc.get(key);
-  const r = calcSpin(G, brag == null ? { idx: i } : { idx: i, brag });
-  const f = { heat: r.rec.heatReached, caught: r.caught, net: r.net, plan: r.rec.heatPlan };
-  if (RC) RC.fc.set(key, f);
+  if (FC.map.has(key)) return FC.map.get(key);
+  const r = calcSpin(G, brag == null ? { idx: i, heatOnly: true } : { idx: i, brag, heatOnly: true });
+  const f = { heat: r.rec.heatReached, caught: r.caught, plan: r.rec.heatPlan };
+  FC.map.set(key, f);
   return f;
 }
 /* the Heat a ball on pocket i would leave you with */
@@ -8381,6 +8387,7 @@ const newSpinRecord = () => ({
   bst: null, // the House's state after damage: a new phase number, or 'dead'
   head: '', // first sentence of the result line
   ended: false, // the run ended inside this spin
+  heatOnly: false, // a Heat preview: the spin stops after the Heat stage
 });
 // what the ball hit, and class streak tracking
 function spinSetup(S) {
@@ -8402,9 +8409,9 @@ function spinPayout(S) {
   S.dlgS = [];
   S.title = '';
   S.income = 0;
-  S.rc = receipt(S.hits, S.staked);
+  S.rc = S.heatOnly ? [] : receipt(S.hits, S.staked);
   // scored now, while the wheel is still the one the ball landed on (a curse or The Hunger can change it below)
-  S.weakWin = G.boss ? weakBonus(S.hits) : 0;
+  S.weakWin = G.boss && !S.heatOnly ? weakBonus(S.hits) : 0;
   fxRun('paid', S);
 }
 // rigged pockets, gold, and once-a-night win changes
@@ -8985,10 +8992,14 @@ function spinShow(S) {
   else VIEW.fsHold = false;
 }
 /* the stages, in order, on whatever run G points at */
-function settleSpin() {
+/* heatOnly: stop after the Heat stage and skip the receipt and the House's weak spot. Heat and the catch are decided by then, so a
+   Heat preview gives the same answer for a fraction of the work. */
+function settleSpin(heatOnly) {
   const S = newSpinRecord();
+  S.heatOnly = !!heatOnly;
   for (const stage of [spinSetup, spinPayout, spinWinMods, spinHeat, spinLucky, spinRecord, spinSettle, spinAftermath, spinBoss, spinWrap]) {
     if (stage(S)) break;
+    if (heatOnly && stage === spinHeat) break;
   }
   return S;
 }
@@ -9024,7 +9035,7 @@ function calcSpin(run, land) {
     queue = [];
   const rec = withRun(after, queue, () => {
     if (land) pretendLanding(land);
-    return settleSpin();
+    return settleSpin(land && land.heatOnly);
   });
   return { rec, after, fx: queue, heatWas: run.heat, heat: after.heat, caught: !!rec.caught, net: rec.net, ended: rec.ended };
 }
@@ -12324,7 +12335,9 @@ function renderLower() {
     (G.unseen && !G.boss ? '<div class="nrule unseenb"><b>Unseen.</b> This spin: no Heat, no House rule, no Eye, no table max.</div>' : '') +
     '</div><div class="fsinfo"><b>' +
     fmt(G.chips) +
-    '</b> chips · tab <b>' +
+    '</b> chips · ' +
+    (isLast() && G.boss ? 'House health' : 'tab') +
+    ' <b>' +
     fmt(toll()) +
     '</b> · <b>' +
     G.spins +
@@ -12996,7 +13009,7 @@ function drawScreen() {
     setTimeout(() => lookAt(G.wAngle + ((mid + 0.5) * 360) / n), 0);
   }
   document.body.classList.toggle('fs', !!(G.fs && G.mode === 'bet' && !VIEW.fsHold && G.armed === null));
-  RC = { oc: new Map(), wc: new Map(), bo: new Map(), fc: new Map() };
+  RC = { oc: new Map(), wc: new Map(), bo: new Map(), rk: null };
   try {
     renderWheel();
     renderLower();
@@ -14183,6 +14196,27 @@ function noteErr(m, where) {
 try {
   window.addEventListener('error', (e) => noteErr(e.message, (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno));
   window.addEventListener('unhandledrejection', (e) => noteErr('promise: ' + ((e.reason && e.reason.message) || e.reason), ''));
+} catch (e) {}
+/* Errors inside a timer or an animation frame (the ball rolling, a minigame, a delayed effect) get the same plain message and Reload
+   button as an error in a tap, instead of leaving a frozen screen. */
+try {
+  // under test the crash screen rethrows, so the guard changes nothing there
+  if (typeof window !== 'undefined' && typeof window.setTimeout === 'function') {
+    const guard = (fn, where) =>
+      typeof fn !== 'function'
+        ? fn
+        : function () {
+            try {
+              return fn.apply(this, arguments);
+            } catch (e) {
+              crashScreen(e, where);
+            }
+          };
+    const st = window.setTimeout.bind(window),
+      raf = typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame.bind(window) : null;
+    window.setTimeout = (fn, ms, ...a) => st(guard(fn, 'timer'), ms, ...a);
+    if (raf) window.requestAnimationFrame = (fn) => raf(guard(fn, 'animation'));
+  }
 } catch (e) {}
 /* art slots: ASSETS.art.portrait (Silas in dialogs), .body and .head (Silas in the bar scene) */
 try {
