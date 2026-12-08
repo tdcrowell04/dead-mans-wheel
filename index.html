@@ -1255,7 +1255,7 @@ const CFG = {
     sharp: { magnetEvery: 2 }, // the free Magnet comes every this many nights, starting night 1
     wreck: { freeTools: 2 },
     cheat: { step: 0.15, maxSteps: 4 },
-    streak: { step: 0.06, maxSteps: 5 },
+    streak: { step: 0.05, maxSteps: 5 },
     bank: { tabCut: 0.1, limUp: 0.25, debtGrowth: 1.3 },
   },
 };
@@ -3663,9 +3663,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v200';
+const GAME_V = 'v201';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = 'ee86a3a2';
+const BUILD_ID = 'd588fb30';
 const DEMO =
     BUILD_DEMO ||
     (() => {
