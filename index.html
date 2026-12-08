@@ -1161,7 +1161,7 @@ const CFG = {
     tierB: 5,
     unlock: { streak: 10, gold: 5, cheat: 3, lucky: 15, wreck: 3 },
   },
-  wheel: { minPockets: 3, biasCap: 0.65, biasCapWreck: 0.75, goldHits: 3, assayHits: 2, goldMult: 2 },
+  wheel: { minPockets: 3, biasCap: 0.65, biasCapPainter: 0.7, biasCapWreck: 0.75, goldHits: 3, assayHits: 2, goldMult: 2 },
   tier: { houseNum: 2, earlyRules: 3, fewerSpins: 3, twoRules: 4, eye: 5 }, // the tier that switches each extra on
   magnet: { pull: 4, fullAt: 13, near: 0.5, far: 0.25 }, // pull strength on a wheel of fullAt pockets; the pockets 1 and 2 away get these shares of it
   lore: { luckChance: 0.25, roomChance: 0.1 },
@@ -3503,9 +3503,11 @@ const CLASSES = {
     p:
       'Gets a free Paint Bucket or Chisel every night. From night ' +
       SCH.paintFlipFrom +
-      ', one pocket flips each night to whichever color your wheel has more of, until that color fills ' +
+      ', one pocket flips each night to whichever color your wheel has more of. You can tilt the wheel to ' +
+      pctOf(CFG.wheel.biasCapPainter) +
+      ' where everyone else stops at ' +
       pctOf(CFG.wheel.biasCap) +
-      ' of the wheel.',
+      '.',
   },
   sharp: {
     n: 'The Sharpshooter',
@@ -3661,9 +3663,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v199';
+const GAME_V = 'v200';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = 'b4484645';
+const BUILD_ID = 'ee86a3a2';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -3721,6 +3723,7 @@ const SAVE_KEY = 'dmw_save',
    it asks cfx('name', fallback). To add a class power: add a key here and read it with cfx where it applies. */
 const CLASS_FX = {
   painter: {
+    biasCap: CFG.wheel.biasCapPainter,
     freePaintTool: 1, // one free Paint Bucket or Chisel each night
     nightStart() {
       if (G.night < SCH.paintFlipFrom) return '';
@@ -3728,7 +3731,7 @@ const CLASS_FX = {
         r = c.filter((p) => p.color === 'red'),
         k = c.filter((p) => p.color === 'black'),
         big = (Math.max(r.length, k.length) + 1) / Math.max(1, G.wheel.length),
-        from = big > CFG.wheel.biasCap ? null : r.length > k.length ? k : k.length > r.length ? r : null;
+        from = big > biasCap() ? null : r.length > k.length ? k : k.length > r.length ? r : null;
       if (from && from.length) {
         const p = from[Math.floor(rnd() * from.length)];
         p.color = p.color === 'red' ? 'black' : 'red';
