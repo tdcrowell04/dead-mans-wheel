@@ -605,6 +605,7 @@ body:not(.fs) .outs>.spot{min-height:82px}body:not(.fs) .luckwrap .spot{min-heig
 @keyframes spUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes spBlink{0%{opacity:0}50%{opacity:1}100%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+.nrpick{margin:6px 0 8px}.nrhead{font-size:12px;color:var(--accent);margin-bottom:4px}.nrpick .nrule.next{margin:0 0 6px;opacity:.7;border-style:dashed}.nrpick .nrule.next.on{opacity:1;border-style:solid;box-shadow:0 0 0 1px var(--accent)}.nrtag{display:inline-block;font-size:10.5px;padding:1px 6px;margin-right:6px;border-radius:4px;background:rgba(217,164,65,.25);color:var(--ink)}
 </style>
 <style id="lookfeel">
 /* ===== Look and feel layer: saloon materials. Visual only, no sizes. ===== */
@@ -1039,7 +1040,6 @@ const CFG = {
     paintFlipFrom: 2, // the Painter's nightly pocket flip
     houseNumFrom: 2, // tier 2: a House number every night from here
     ruleFrom: 3, // Silas plays a house rule from this night
-    ruleFromHard: 2, // the same, from tier 3
     twoRulesFrom: 6, // tier 4: two house rules from this night
     curseFrom: 3, // zeros lay curses
     eyeFrom: 4, // the Eye opens
@@ -1162,7 +1162,8 @@ const CFG = {
     unlock: { streak: 10, gold: 5, cheat: 3, lucky: 15, wreck: 3 },
   },
   wheel: { minPockets: 3, biasCap: 0.65, biasCapPainter: 0.7, biasCapWreck: 0.75, goldHits: 3, assayHits: 2, goldMult: 2 },
-  tier: { houseNum: 2, earlyRules: 3, fewerSpins: 3, twoRules: 4, eye: 5 }, // the tier that switches each extra on
+  tier: { houseNum: 2, dealerChoice: 3, fewerSpins: 3, twoRules: 4, classTwist: 4, eye: 5 }, // the tier that switches each extra on
+  tierTabs: [1, 1, 1, 1, 1], // tabs after night 1 at tiers 1 to 5, as a multiple of the tier 1 tab
   magnet: { pull: 4, fullAt: 13, near: 0.5, far: 0.25 }, // pull strength on a wheel of fullAt pockets; the pockets 1 and 2 away get these shares of it
   lore: { luckChance: 0.25, roomChance: 0.1 },
   odds: { third: 2, void: 2 }, // what a third, a column and the Void box pay (to 1). Number, split and corner odds follow the wheel's size.
@@ -1258,6 +1259,8 @@ const CFG = {
     streak: { step: 0.05, maxSteps: 5 },
     bank: { tabCut: 0.1, limUp: 0.25, debtGrowth: 1.3 },
   },
+  /* each class's twist, on from the classTwist tier */
+  twist: { scrub: 1, heaterDrop: 1, magAfterHit: 0.5, goldFadeFrom: 5, goldFade: 1, debtGrowth: 1.4, starHeat: 10 },
 };
 const HEAT = CFG.heat,
   SCH = CFG.schedule,
@@ -3418,7 +3421,7 @@ function metaWin(won) {
       const nw = RELICS.filter((x) => relOpen(x) && !before.includes(x.id));
       tail.push('You beat tier ' + t + ' as ' + CLASSES[G.cls].n + '.');
       if (nw.length) tail.push('Now in the back room for every class: ' + nw.map((x) => '<b>' + x.name + '</b>').join(', ') + '.');
-      if (t < 5) tail.push('Tier ' + (t + 1) + ' is open for ' + CLASSES[G.cls].n + ': ' + TIERS[t + 1]);
+      if (t < 5) tail.push('Tier ' + (t + 1) + ' is open for ' + CLASSES[G.cls].n + ': ' + tierText(t + 1));
     }
   }
   if (won && !DEMO) {
@@ -3540,11 +3543,11 @@ const CLASSES = {
     p:
       "Line of credit: borrow chips at the table, up to the size of tonight's tab. Your table max is " +
       pctOf(CFG.cls.bank.limUp) +
-      ' higher. What you owe grows ' +
+      ' higher. What you owe grows at ' +
       morePct(CFG.cls.bank.debtGrowth) +
-      ' a night, and whatever is unpaid on night ' +
+      " per night, and any unpaid balance is added to the boss' health on night " +
       STD_LAST +
-      " is added to the House's health. Your tabs are " +
+      '. Your tabs are ' +
       pctOf(CFG.cls.bank.tabCut) +
       ' lower.',
   },
@@ -3575,6 +3578,22 @@ const CLASSES = {
       '.',
   },
 };
+/* each class's twist from the classTwist tier: aimed at what that class leans on */
+Object.entries({
+  painter: 'Each night Silas scrubs ' + numWord(CFG.twist.scrub) + ' repainted pocket back to its old color.',
+  sharp: 'After a Magnet hits, your next Magnets that night pull ' + shareWord(CFG.twist.magAfterHit) + ' as hard.',
+  cheat: 'Only perfect sleights keep your streak. A clean one resets it too.',
+  gold:
+    'From night ' +
+    CFG.twist.goldFadeFrom +
+    ', your ' +
+    (CFG.twist.goldFade > 1 ? numWord(CFG.twist.goldFade) + ' oldest gold pockets turn' : 'oldest gold pocket turns') +
+    ' back each night.',
+  bank: 'What you owe grows ' + morePct(CFG.twist.debtGrowth) + ' a night instead of ' + morePct(CFG.cls.bank.debtGrowth) + '.',
+  streak: 'Winning only on the same bets as last spin drops your Heater by ' + CFG.twist.heaterDrop + '.',
+  lucky: 'Each time the ball finds a starred pocket, you take ' + CFG.twist.starHeat + ' Heat.',
+  wreck: 'Your wheel tools cost more with use, like everyone else.',
+}).forEach(([c, t]) => (CLASSES[c].tw = t));
 function applyClass(c, giveRelic) {
   const k = KITS[c];
   if (!k || !CLASSES[c]) return;
@@ -3663,9 +3682,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v201';
+const GAME_V = 'v202';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = 'd588fb30';
+const BUILD_ID = '9a2fb023';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -3723,6 +3742,18 @@ const SAVE_KEY = 'dmw_save',
    it asks cfx('name', fallback). To add a class power: add a key here and read it with cfx where it applies. */
 const CLASS_FX = {
   painter: {
+    twist: {
+      nightStart() {
+        const c = G.wheel.filter((p) => !p.void && p.color !== 'green' && p.color !== mk(p.num).color),
+          out = [];
+        for (let q = 0; q < CFG.twist.scrub && c.length; q++) {
+          const p = c.splice(Math.floor(rnd() * c.length), 1)[0];
+          p.color = mk(p.num).color;
+          out.push(lab(p.num) + ' is ' + p.color + ' again');
+        }
+        return out.length ? ' Silas scrubbed your paint: ' + listAnd(out) + '.' : '';
+      },
+    },
     biasCap: CFG.wheel.biasCapPainter,
     freePaintTool: 1, // one free Paint Bucket or Chisel each night
     nightStart() {
@@ -3742,11 +3773,18 @@ const CLASS_FX = {
     },
   },
   sharp: {
+    twist: {
+      magMult: () => (G.magHitN ? CFG.twist.magAfterHit : 1),
+      trackSpin() {
+        if ((G.spinInfo || {}).magHit) G.magHitN = (G.magHitN || 0) + 1;
+      },
+    },
     // tricks handed out at the start of a night: a Magnet every magnetEvery nights, starting night 1
     nightly: () => (!((G.night - FIRST_NIGHT) % CFG.cls.sharp.magnetEvery) ? { magnet: 1 } : {}),
     nightStart: () => (!((G.night - FIRST_NIGHT) % CFG.cls.sharp.magnetEvery) ? ' A fresh Magnet is in your coat.' : ''),
   },
   cheat: {
+    twist: { cleanBreaks: true },
     perfectNoHeat: true,
     winMult: () => (G.roll ? 1 + CFG.cls.cheat.step * G.roll : 1),
     trackSpin() {
@@ -3757,7 +3795,7 @@ const CLASS_FX = {
       if (si.nudged && si.skN) qs.push(si.skN);
       qs.forEach((q) => {
         if (q === 'perfect') G.roll = Math.min(CFG.cls.cheat.maxSteps, (G.roll || 0) + 1);
-        else if (q !== 'clean') G.roll = 0;
+        else if (q !== 'clean' || twx('cleanBreaks')) G.roll = 0;
       });
     },
     panel: () =>
@@ -3768,6 +3806,7 @@ const CLASS_FX = {
       '</small></button>',
   },
   streak: {
+    twist: { repeatCools: true },
     winMult: () => 1 + HEATER_STEP * (G.heater || 0),
     trackSpin() {
       const wk = Object.keys(G.bets).filter(
@@ -3780,6 +3819,7 @@ const CLASS_FX = {
       );
       if (wk.length) {
         if (wk.some((k) => !(G.heatK || []).includes(k))) G.heater = Math.min(CFG.cls.streak.maxSteps, (G.heater || 0) + 1);
+        else if (twx('repeatCools')) G.heater = Math.max(0, (G.heater || 0) - CFG.twist.heaterDrop);
         G.heatK = wk;
       } else {
         G.heater = 0;
@@ -3797,6 +3837,7 @@ const CLASS_FX = {
       '</small></button>',
   },
   bank: {
+    twist: { debtGrowth: CFG.twist.debtGrowth },
     credit: true,
     tabCut: CFG.cls.bank.tabCut,
     limUp: CFG.cls.bank.limUp,
@@ -3806,7 +3847,7 @@ const CLASS_FX = {
           (debtRoom() > 0 ? '' : ' disabled') +
           '>Borrow ' +
           fmt(Math.min(debtRoom(), Math.max(5, r5(tabFor(G.night) / 4)))) +
-          '<small>owe ' +
+          '<small>Balance: ' +
           fmt(G.debt || 0) +
           ' of ' +
           fmt(tabFor(G.night)) +
@@ -3814,6 +3855,18 @@ const CLASS_FX = {
         : '',
   },
   gold: {
+    twist: {
+      nightStart() {
+        if (G.night < CFG.twist.goldFadeFrom) return '';
+        const g = G.wheel.filter((p) => p.gold).sort((a, b) => (a.goldAt || 0) - (b.goldAt || 0)),
+          out = g.slice(0, CFG.twist.goldFade).map((p) => {
+            p.gold = false;
+            p.goldHits = 0;
+            return lab(p.num);
+          });
+        return out.length ? ' The oldest gold has worn away: ' + listAnd(out) + (out.length > 1 ? ' are' : ' is') + ' plain again.' : '';
+      },
+    },
     nightStart() {
       const nW = G.wheel.length,
         ok = (p) => !p.void && p.color !== 'green' && !p.gold;
@@ -3823,18 +3876,25 @@ const CLASS_FX = {
         const p = c[Math.floor(rnd() * c.length)];
         p.gold = true;
         p.goldHits = 0;
+        p.goldAt = G.night;
         return ' You smell gold: ' + lab(p.num) + ' has turned.';
       }
       return '';
     },
   },
-  lucky: { luckFree: true, luckTabMult: CFG.lucky.luckyDevilTabMult },
-  wreck: { freeTools: CFG.cls.wreck.freeTools, toolsNeverGrow: true, biasCap: CFG.wheel.biasCapWreck },
+  lucky: { twist: { starHeat: CFG.twist.starHeat }, luckFree: true, luckTabMult: CFG.lucky.luckyDevilTabMult },
+  wreck: { twist: { toolsGrow: true }, freeTools: CFG.cls.wreck.freeTools, toolsNeverGrow: true, biasCap: CFG.wheel.biasCapWreck },
 };
 const cfx = (k, d) => {
   const c = G && CLASS_FX[G.cls];
   return c && c[k] !== undefined ? c[k] : d;
 };
+/* the class's twist hook, from the classTwist tier */
+const twx = (k, d) => {
+  const t = tierOn(CFG.tier.classTwist) && cfx('twist');
+  return t && t[k] !== undefined ? t[k] : d;
+};
+const debtGrowth = () => twx('debtGrowth', CFG.cls.bank.debtGrowth);
 const biasCap = () => cfx('biasCap', CFG.wheel.biasCap);
 
 /* ---------- save upgrades ----------
@@ -4315,6 +4375,10 @@ function checkRun(g) {
   const rules = (x) => (Array.isArray(x) ? x : []).filter((r) => isObj(r) && NRULES[r.id]);
   g.nr = rules(g.nr);
   g.nrNext = rules(g.nrNext);
+  g.heatWhy =
+    g.heatWhy && Number.isFinite(g.heatWhy.d) && Array.isArray(g.heatWhy.parts) ? { d: g.heatWhy.d, parts: g.heatWhy.parts.map(String) } : null;
+  g.magHitN = Number.isFinite(g.magHitN) ? g.magHitN : 0;
+  g.nrAlt = Array.isArray(g.nrAlt) && rules(g.nrAlt).length ? rules(g.nrAlt) : null;
   if (Array.isArray(g.nrUsed)) g.nrUsed = g.nrUsed.filter((id) => NRULES[id]);
   if (g.cls && !CLASSES[g.cls]) g.cls = null;
   if (!isObj(g.log)) return null;
@@ -4685,7 +4749,7 @@ const listAnd = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + 
 const relicName = (id) => (RELICS.find((r) => r.id === id) || { name: id }).name;
 /* one relic's own hook, held or not (its descriptions) */
 const fxOf = (id, hook) => (RELIC_FX[id] && RELIC_FX[id][hook]) || null;
-const magBase = () => CFG.magnet.pull * (1 + RV.pull * cnt('pull')),
+const magBase = () => CFG.magnet.pull * (1 + RV.pull * cnt('pull')) * twx('magMult', () => 1)(),
   magStr = () => magBase() * Math.sqrt((Math.max(CFG.magnet.fullAt, G.wheel.length) - 1) / (CFG.magnet.fullAt - 1)),
   magPctTxt = () => {
     const M = magStr(),
@@ -4796,7 +4860,8 @@ const rdesc = (r) =>
 const jailPct = () => G.jailPctV || pcr(RV.jailbird.cut);
 const tabFor = (n) => {
   const c = Math.min(RV.credit.max, cnt('credit'));
-  let t = c ? r5(TOLLS[n - 1] * (1 - RV.credit.cut * c)) : TOLLS[n - 1];
+  const b = n > FIRST_NIGHT ? r5(TOLLS[n - 1] * tierTab()) : TOLLS[n - 1];
+  let t = c ? r5(b * (1 - RV.credit.cut * c)) : b;
   if (cfx('tabCut')) t = r5(t * (1 - cfx('tabCut')));
   if (G.jailNight === n) t = r5(t * (1 - jailPct() / 100));
   return t;
@@ -4848,7 +4913,7 @@ const nrNum = () => {
 };
 const tierOn = (n) => ((G && G.tier) || 1) >= n;
 const eyeNight = () => (tierOn(CFG.tier.eye) ? SCH.eyeFromHard : SCH.eyeFrom);
-const nrFirstNight = () => (tierOn(CFG.tier.earlyRules) ? SCH.ruleFromHard : SCH.ruleFrom);
+const nrFirstNight = () => SCH.ruleFrom;
 const nrCount = (night) => (night < nrFirstNight() || night >= lastNight() ? 0 : tierOn(CFG.tier.twoRules) && night >= SCH.twoRulesFrom ? 2 : 1);
 /* spins a night: one fewer from the fewerSpins tier */
 const nightSpins = () => CFG.night.spins - (tierOn(CFG.tier.fewerSpins) ? CFG.night.spinsCut : 0);
@@ -4857,16 +4922,19 @@ const TIERS = [
   '',
   'The standard game.',
   'Every night from night ' + SCH.houseNumFrom + ' has a House number. If the ball lands on it, every bet loses.',
-  'House rules start on night ' +
-    SCH.ruleFromHard +
-    ', and you get ' +
+  "Dealer's choice: Silas offers two house rules for tomorrow, and you pick one. You get " +
     (CFG.night.spins - CFG.night.spinsCut) +
     ' spins a night instead of ' +
     CFG.night.spins +
     '.',
-  'Two house rules on ' + nightSpan(SCH.twoRulesFrom, STD_EVE) + '.',
+  'Two house rules on ' + nightSpan(SCH.twoRulesFrom, STD_EVE) + ', and your class gets a twist.',
   'The Eye opens on night ' + SCH.eyeFromHard + '.',
 ];
+/* a tier's text, with how much bigger its tabs are */
+const tierText = (t) =>
+  TIERS[t] +
+  (CFG.tierTabs[t - 1] > 1 ? ' From night ' + (FIRST_NIGHT + 1) + ', tabs are ' + morePct(CFG.tierTabs[t - 1]) + ' bigger than at tier 1.' : '');
+const tierTab = () => CFG.tierTabs[((G && G.tier) || 1) - 1] || 1;
 const nrDesc = (r) => NRULES[r.id].d(r);
 const nrClosed = (k) => {
   const c = nrGet('color');
@@ -4901,6 +4969,30 @@ function drawNRules(next) {
     if (r) out.push(r);
   }
   return out;
+}
+/* Dealer's choice: a second draw for tomorrow that the player can swap in. Its rules stay in the pool unless picked. */
+function drawNAlt(next, main) {
+  if (!tierOn(CFG.tier.dealerChoice) || !nrCount(next)) return null;
+  const out = houseAlways(next) ? [{ id: 'housenum' }] : [],
+    used = G.nrUsed || (G.nrUsed = []);
+  for (let q = 0; q < nrCount(next); q++) {
+    const r = drawNRule(
+      next,
+      main.concat(out).map((x) => x.id),
+    );
+    if (r) out.push(r);
+  }
+  const ids = out.map((x) => x.id).filter((id) => id !== 'housenum');
+  G.nrUsed = used.filter((id) => !ids.includes(id));
+  return ids.length ? out : null;
+}
+function nrSwap() {
+  if (!G.nrAlt || G.mode !== 'shop') return;
+  const rid = (l) => l.map((x) => x.id).filter((id) => id !== 'housenum'),
+    was = rid(nrNextList());
+  [G.nrNext, G.nrAlt] = [G.nrAlt, nrNextList()];
+  G.nrUsed = (G.nrUsed || []).filter((id) => !was.includes(id)).concat(rid(G.nrNext));
+  render();
 }
 const reckOn = (k) => isEve() && G.reck && k === G.reck;
 const BRULES = {
@@ -5260,7 +5352,10 @@ const toolPrice = (k) => {
   const b =
     k === 'brand'
       ? r5(price(TOOLS.brand.base) * Math.pow(CFG.shop.brandGrowth, G.brands || 0))
-      : r5(price(TOOLS[k].base) * Math.pow(CFG.shop.toolGrowth, cfx('toolsNeverGrow') && TOOLS[k].target ? 0 : (G.toolUses || {})[k] || 0));
+      : r5(
+          price(TOOLS[k].base) *
+            Math.pow(CFG.shop.toolGrowth, cfx('toolsNeverGrow') && !twx('toolsGrow') && TOOLS[k].target ? 0 : (G.toolUses || {})[k] || 0),
+        );
   return has('hardware') && TOOLS[k].target ? r5(b * CFG.shop.hardwareCut) : b;
 };
 const dread = () => (G.night - FIRST_NIGHT) / (lastNight() - FIRST_NIGHT);
@@ -5332,6 +5427,9 @@ function freshRun(seed) {
     // --- tonight's table
     nr: [], // house rules tonight
     nrNext: null, // house rules drawn for tomorrow
+    nrAlt: null, // dealer's choice: the other rules on offer for tomorrow
+    heatWhy: null, // what moved the Heat on the last spin: { d, parts }
+    magHitN: 0, // Magnet hits tonight (Sharpshooter twist)
     nrUsed: [],
     nrFirst: false, // the House's cut has been taken tonight
     minBet: 0,
@@ -7080,6 +7178,7 @@ function startNight() {
   G.roll = 0;
   G.rollBack = false;
   G.heater = 0;
+  G.magHitN = 0;
   G.heatK = [];
   G.secondUsed = false;
   G.secondAlt = null;
@@ -7096,6 +7195,7 @@ function startNight() {
   G.prevKeys = [];
   G.nr = nrNextList().length ? nrNextList() : drawNRules(G.night);
   G.nrNext = null;
+  G.nrAlt = null;
   G.nrFirst = false;
   G.trickN = 0;
   G.nLow = null;
@@ -7121,7 +7221,9 @@ function startNight() {
   let extra = grow();
   extra += hungerEat();
   {
-    const ns = cfx('nightStart');
+    const tn = twx('nightStart'),
+      ns = cfx('nightStart');
+    if (tn) extra += tn();
     if (ns) extra += ns();
   }
   if (G.last) {
@@ -8436,8 +8538,10 @@ function spinSetup(S) {
   G.balls.forEach((b) => S.hits.push(...hitsFor(b.idx)));
   G.hits = S.hits.map((h) => h.i);
   {
-    const track = cfx('trackSpin');
+    const track = cfx('trackSpin'),
+      tt = twx('trackSpin');
     if (track) track();
+    if (tt) tt();
   }
 }
 // payout, receipt, and relic income from the spin itself
@@ -8531,6 +8635,13 @@ function spinHeat(S) {
     const gm = grudgeX();
     let up = ((S.sp.magHit ? HEAT.mag * mM : 0) + (S.sp.nudged ? HEAT.nudge * mN : 0) + HEAT.ball * (thrown - 1) * mS) * gm;
     if (S.sp.magnet && !S.sp.magHit) S.notes.push('The Magnet missed its pocket, so it drew no Heat.' + fxText('magnetMissNote'));
+    {
+      const sh = cfx('luckFree') && twx('starHeat', 0);
+      if (sh && G.balls.some((b) => G.lucky.includes(b.idx) && !eyeOn().includes(b.idx))) {
+        up += sh;
+        add('Starred pocket', sh);
+      }
+    }
     if (S.sp.brag) {
       up += S.sp.brag;
       add('Brag', S.sp.brag);
@@ -8627,6 +8738,7 @@ function spinHeat(S) {
     {
       const dh = Math.min(G.heat, HEAT.caught) - was;
       if (dh) S.notes.push('Heat ' + (dh > 0 ? '+' : '') + dh + (hp.length ? ' (' + hp.join(', ') + ')' : '') + '.');
+      G.heatWhy = dh ? { d: dh, parts: hp.slice() } : null;
     }
     if (G.heat >= HEAT.caught && G.night < SCH.catchFrom) {
       G.heat = HEAT.caught - 1;
@@ -9194,6 +9306,7 @@ function endNight() {
     featMax('cheat', G.hotNights);
   }
   G.nrNext = drawNRules(G.night + 1);
+  G.nrAlt = drawNAlt(G.night + 1, G.nrNext);
   G.limBought = false;
   G.trades = 0;
   G.tr = null;
@@ -9204,8 +9317,8 @@ function endNight() {
   if (isEve()) G.bossPre = Math.max(lastTab(), r5(G.chips * CFG.boss.chipShare));
   if (G.debt > 0) {
     const d0 = G.debt;
-    G.debt = r5(G.debt * CFG.cls.bank.debtGrowth);
-    G.tip = 'Your loan grew ' + morePct(CFG.cls.bank.debtGrowth) + ' overnight: you now owe ' + fmt(G.debt) + ' (was ' + fmt(d0) + ').';
+    G.debt = r5(G.debt * debtGrowth());
+    G.tip = 'Your loan grew ' + morePct(debtGrowth()) + ' overnight: you now owe ' + fmt(G.debt) + ' (was ' + fmt(d0) + ').';
   }
   G.freeLeft = fxSum('freeTools') + cfx('freeTools', 0);
   G.freePaint = cfx('freePaintTool', 0) + (G.kitFree > 0 ? 1 : 0);
@@ -10018,6 +10131,14 @@ const SHEETS = {
       '. Wins pay <b>+' +
       heatPct() +
       '%</b>.</div>' +
+      (G.heatWhy
+        ? '<div class="now">Last spin: <b>Heat ' +
+          (G.heatWhy.d > 0 ? '+' : '') +
+          G.heatWhy.d +
+          '</b>' +
+          (G.heatWhy.parts.length ? '. ' + G.heatWhy.parts.join(', ') : '') +
+          '.</div>'
+        : '') +
       sec(
         'What it pays',
         [1, 2, 3]
@@ -10216,7 +10337,9 @@ const SHEETS = {
           eveNight() +
           ', Silas plays a house rule for the whole night.' +
           (tierOn(CFG.tier.twoRules) ? ' On ' + nightSpan(SCH.twoRulesFrom, eveNight()) + ' he plays two.' : ''),
-        "The back room shows tomorrow's rule, so you can shop and plan for it.",
+        tierOn(CFG.tier.dealerChoice)
+          ? "Dealer's choice: the back room offers two picks for tomorrow. Tap the one you want before you leave."
+          : "The back room shows tomorrow's rule, so you can shop and plan for it.",
         'No rule comes up twice in a run until every rule has been played.',
         'On night ' +
           lastNight() +
@@ -10226,7 +10349,9 @@ const SHEETS = {
           timesWord(CFG.boss.weakMult) +
           ' damage.',
       ]) +
-      ((G.tier || 1) > 1 ? sec('Tier ' + G.tier, TIERS.slice(2, G.tier + 1)) : '') +
+      ((G.tier || 1) > 1
+        ? sec('Tier ' + G.tier, TIERS.slice(2, G.tier + 1).concat(tierOn(CFG.tier.classTwist) && G.cls ? ['Your twist: ' + CLASSES[G.cls].tw] : []))
+        : '') +
       sec(
         'The ten rules',
         Object.keys(NRULES).map(
@@ -10548,7 +10673,7 @@ function pickStart() {
           '<p class="tdesc"><b>Tier ' +
           t +
           ':</b> ' +
-          TIERS[t] +
+          tierText(t) +
           (t > 1 ? ' Lower tier rules stay on.' : '') +
           (t <= won
             ? ' You have beaten this.'
@@ -12226,22 +12351,24 @@ function shopHTML() {
             (G.relics.length ? '. Or sell a relic in <button class="linkbtn" data-act="shopTab" data-t="x">Trade</button>' : '')
           : '<b class="good">covered, +' + fmt(-short) + ' spare</b>')) +
     '</div>' +
-    nrNextList()
-      .map(
-        (r) =>
-          '<button class="nrule next" data-act="sheet" data-t="house"><b>Tomorrow\'s house rule: ' +
-          NRULES[r.id].n +
-          '.</b> ' +
-          nrDesc(r) +
-          '</button>',
-      )
-      .join('') +
+    (G.nrAlt
+      ? nrChoice()
+      : nrNextList()
+          .map(
+            (r) =>
+              '<button class="nrule next" data-act="sheet" data-t="house"><b>Tomorrow\'s house rule: ' +
+              NRULES[r.id].n +
+              '.</b> ' +
+              nrDesc(r) +
+              '</button>',
+          )
+          .join('')) +
     (G.tip ? '<div class="tipline">' + G.tip + '</div>' : '') +
     (G.debt > 0
       ? '<div class="debtrow"><span>You owe <b>' +
         fmt(G.debt) +
         '</b>. It grows ' +
-        morePct(CFG.cls.bank.debtGrowth) +
+        morePct(debtGrowth()) +
         ' a night' +
         (isEve() ? ", and tomorrow it is added to the House's health" : '') +
         '.</span><button data-act="repay">Pay ' +
@@ -12576,6 +12703,29 @@ function renderScene() {
   }
   $('scDark').setAttribute('opacity', (Math.max(0, n - 3) * 0.09).toFixed(2));
   $('scSign').textContent = PLACES[n - 1].replace(/ Saloon/i, '').toUpperCase();
+}
+
+/* Dealer's choice in the back room: tomorrow's two offers, the picked one marked. The House number, if any, is on both. */
+function nrChoice() {
+  const own = (l) => l.filter((r) => r.id !== 'housenum'),
+    say = (l) =>
+      own(l)
+        .map((r) => '<b>' + NRULES[r.id].n + '.</b> ' + nrDesc(r))
+        .join(' '),
+    hn = nrNextList().find((r) => r.id === 'housenum');
+  return (
+    '<div class="nrpick"><div class="nrhead">Dealer\'s choice: pick tomorrow\'s house rule' +
+    (own(nrNextList()).length > 1 ? 's' : '') +
+    '</div>' +
+    '<button class="nrule next on" data-act="sheet" data-t="house"><span class="nrtag">\u2713 Picked</span> ' +
+    say(nrNextList()) +
+    '</button>' +
+    '<button class="nrule next" data-act="nrSwap"><span class="nrtag">Tap to pick</span> ' +
+    say(G.nrAlt) +
+    '</button>' +
+    (hn ? '<div class="hint">Both come with a House number: ' + nrDesc(hn) + '</div>' : '') +
+    '</div>'
+  );
 }
 
 /* ---------- first night walkthrough ---------- */
@@ -13078,7 +13228,7 @@ function borrowChips() {
   G.debt = (G.debt || 0) + a;
   G.chips += a;
   sfx.chip();
-  tip('Borrowed ' + fmt(a) + '. You owe ' + fmt(G.debt) + '. It grows ' + morePct(CFG.cls.bank.debtGrowth) + ' a night.');
+  tip('Borrowed ' + fmt(a) + '. You owe ' + fmt(G.debt) + '. It grows ' + morePct(debtGrowth()) + ' a night.');
   render();
 }
 
@@ -13737,6 +13887,9 @@ function handleTap(e) {
       }
       break;
     }
+    case 'nrSwap':
+      nrSwap();
+      break;
     case 'borrow':
       borrowChips();
       break;
