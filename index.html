@@ -867,6 +867,7 @@ body.shopping #lower{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .spot.weak{outline:2px solid #ff5a6e;outline-offset:-2px}
 .wkx{position:absolute;top:2px;left:3px;background:#ff5a6e;color:#1a0508;font:700 9.5px/1 system-ui,sans-serif;padding:2px 4px;border-radius:8px;font-style:normal;z-index:3;pointer-events:none}
 .weakov{fill:none;stroke:#ff5a6e;stroke-width:5;stroke-linecap:round;pointer-events:none;opacity:.9}
+.slx{position:absolute;bottom:2px;left:3px;background:#f4f1e8;color:#1a1208;font:700 9.5px/1 system-ui,sans-serif;padding:2px 4px;border-radius:8px;font-style:normal;z-index:3;pointer-events:none}.spot.silas{box-shadow:inset 0 0 0 2px #f4f1e8}
 </style><style id="v167">
 .specov{fill:rgba(255,214,110,.3)!important;stroke:#ffe9a8!important;stroke-width:2.5!important;filter:drop-shadow(0 0 6px #ffd66e);animation:specw 1.3s ease-in-out infinite!important}
 @keyframes specw{0%,100%{fill:rgba(255,214,110,.14)}50%{fill:rgba(255,214,110,.5)}}
@@ -1038,7 +1039,7 @@ const CFG = {
     nudge: 2,
     magnet: 1,
     ball: 0,
-    kitChips: { counter: 25, desperado: 25, bank: 40, lucky: 25, wreck: 25 },
+    kitChips: { counter: 25, desperado: 25, duelist: 25, bank: 40, lucky: 25, wreck: 25 },
   },
   brag: { heat: [10, 20, 35], tabShare: [0.05, 0.15, 0.3], minCost: [5, 10, 15] },
   lucky: { tabShare: [0.05, 0.25, 0.6], minCost: [5, 10, 15], starShare: 0.25, minStars: 3, legendaryChance: 0.1, luckyDevilTabMult: 0.5 },
@@ -1185,9 +1186,10 @@ const CFG = {
        dropMs to drop into the pocket. */
     roll: { minLaps: 0.5, maxLaps: 1.5, rollMs: 2600, rollMsFast: 900, slow: 6, lastMs: 220, dropMs: 260 },
   },
-  /* wheel pieces. glueDrag: the share of its remaining roll a ball loses on Adhesive. Silas's maintenance: end a night at serviceHeat or
-     more and he pulls off `service` pieces the ball met that night, `serviceHot` at the Heat where tricks lock. */
-  piece: { glueDrag: 0.4, serviceHeat: 50, service: 1, serviceHot: 2 },
+  /* wheel pieces. glueDrag: the share of its remaining roll a ball loses on Adhesive. Silas's maintenance: the first time Heat reaches
+     serviceHeat in a night he pulls off `service` pieces the ball has met; end the night at the Heat where tricks lock and he pulls
+     `serviceHot` more. */
+  piece: { glueDrag: 0.4, serviceHeat: 50, service: 1, serviceHot: 1 },
   tier: { houseNum: 2, dealerChoice: 3, fewerSpins: 3, twoRules: 4, classTwist: 4, eye: 5 }, // the tier that switches each extra on
   tierTabs: [1, 1, 1, 1, 1], // tabs after night 1 at tiers 1 to 5, as a multiple of the tier 1 tab
   magnet: { pull: 4, fullAt: 13, near: 0.5, far: 0.25 }, // pull strength on a wheel of fullAt pockets; the pockets 1 and 2 away get these shares of it
@@ -1285,6 +1287,8 @@ const CFG = {
     counter: { back: 0.5, step: 0.05 },
     /* the Desperado: bring less than the tab and wins pay more, up to `max` more when what you bring is `fullAt` of the tab or less */
     desperado: { max: 0.5, fullAt: 0.5, options: [0.5, 0.75, 1] },
+    /* the Duelist: each spin Silas stakes `stake` of the tab on one of `bets`. A miss pays you his stake; a hit costs you his stake, less your own chips on that bet */
+    duelist: { stake: 0.2, bets: ['red', 'black', 'odd', 'even', 'low', 'high'] },
     /* the Painter's runs: runMin or more neighbouring pockets of one colour; a colour bet that lands in one pays runStep more per pocket in it */
     painter: { runMin: 3, runStep: 0.1 },
     cheat: { step: 0.15, maxSteps: 4 },
@@ -2760,7 +2764,7 @@ function switchFlip(why) {
 }
 
 const META_KEY = 'dmw_meta',
-  START_CLS = ['painter', 'sharp', 'bank', 'counter', 'desperado'],
+  START_CLS = ['painter', 'sharp', 'bank', 'counter', 'desperado', 'duelist'],
   /* the class whose relic family, felt and gifts a class uses: its own, or the one a trial class borrows (CLASSES[c].fam) */
   famOf = (c) => (CLASSES[c] && CLASSES[c].fam) || c,
   START_RARE = { painter: 'brush', streak: 'watch', gold: 'dust', cheat: 'tinstar', sharp: 'steady', wreck: 'felt', bank: 'partner', lucky: 'charm' };
@@ -3314,7 +3318,7 @@ function showLedger() {
     showLedger.open = true;
   }
   const L = ledInit(META),
-    order = ['painter', 'sharp', 'bank', 'streak', 'gold', 'cheat', 'lucky', 'wreck', 'counter', 'desperado'].filter((c) => CLASSES[c]),
+    order = ['painter', 'sharp', 'bank', 'streak', 'gold', 'cheat', 'lucky', 'wreck', 'counter', 'desperado', 'duelist'].filter((c) => CLASSES[c]),
     t = (v, l) => '<div class="rs"><b>' + v + '</b><span>' + l + '</span></div>',
     nm = playerName();
   const rows = order
@@ -3540,6 +3544,12 @@ const KITS = {
       g.chips += CFG.start.kitChips.counter;
     },
   ],
+  duelist: [
+    CFG.start.kitChips.duelist + ' extra chips',
+    (g) => {
+      g.chips += CFG.start.kitChips.duelist;
+    },
+  ],
   desperado: [
     CFG.start.kitChips.desperado + ' extra chips',
     (g) => {
@@ -3641,6 +3651,16 @@ const CLASSES = {
       ' of your bets come back. Each dead pocket makes all your wins pay ' +
       pctOf(CFG.cls.counter.step) +
       ' more for the rest of the night.',
+  },
+  duelist: {
+    n: 'The Duelist',
+    tag: 'Bet against Silas',
+    relic: 'streak',
+    fam: 'streak',
+    p:
+      'Silas bets too. Before every spin he puts chips worth ' +
+      pctOf(CFG.cls.duelist.stake) +
+      ' of the tab on one outside bet, and you can see where. If his bet misses, you take his stake. If it hits, you pay him his stake, less any chips you have on the same bet. How he picks his bet changes every night. He sits out the House night.',
   },
   desperado: {
     n: 'The Desperado',
@@ -3800,9 +3820,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v206';
+const GAME_V = 'v207';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = '943064e7';
+const BUILD_ID = 'f9f34471';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -3877,6 +3897,39 @@ const CLASS_FX = {
       const d = G.wheel.filter((p) => p.dead).length;
       return d ? '<div class="clsnote">' + pls(d, 'dead pocket') + ': all wins pay ' + pctOf(CFG.cls.counter.step * d) + ' more tonight</div>' : '';
     },
+  },
+  duelist: {
+    nightStart() {
+      G.duelHabit = Math.floor(rnd() * DUEL_HABITS.length);
+      duelNext(null);
+      return G.duel ? ' Silas puts ' + fmt(G.duel.stake) + ' on ' + betName(G.duel.k) + '.' : '';
+    },
+    settle(S) {
+      const d = G.duel,
+        p = G.balls.length ? G.wheel[G.balls[0].idx] : null;
+      if (!d || !p) return;
+      if (!matches(d.k, p)) {
+        G.chips += d.stake;
+        S.notes.push("Silas's bet on " + betName(d.k) + ' missed: you took his ' + fmt(d.stake) + '.');
+      } else {
+        const owed = Math.min(G.chips + S.back + S.income, Math.max(0, d.stake - (G.bets[d.k] || 0)));
+        G.chips -= owed;
+        S.notes.push("Silas's bet on " + betName(d.k) + ' hit: ' + (owed ? 'you paid him ' + fmt(owed) + '.' : 'your chips there covered it.'));
+      }
+    },
+    afterLand() {
+      duelNext(G.balls.length ? G.wheel[G.balls[0].idx] : null);
+    },
+    panel: () =>
+      G.duel
+        ? '<div class="clsnote">Silas has <b>' +
+          fmt(G.duel.stake) +
+          '</b> on <b>' +
+          betName(G.duel.k) +
+          '</b>. Miss: you take it. Hit: you pay it, less your chips on ' +
+          betName(G.duel.k) +
+          '.</div>'
+        : '',
   },
   desperado: {
     winMult: () => 1 + (G.lean || 0),
@@ -4081,6 +4134,26 @@ function runLen(i) {
   for (let j = 1; j < n && same((i + j) % n); j++) len++;
   for (let j = 1; len < n && same((i - j + n) % n); j++) len++;
   return len >= CFG.cls.painter.runMin ? Math.min(len, n) : 0;
+}
+/* The Duelist. Silas's bet for the next spin follows tonight's habit (DUEL_HABITS[G.duelHabit]); `last` is the pocket the ball just landed
+   in, or null for the first bet of a night. A habit returns the bet he wants; closed bets are skipped to the next open one in the list. */
+const DUEL_HABITS = [
+  /* echo: the colour that just came up */
+  (last, was) => (last && (last.color === 'red' || last.color === 'black') ? last.color : was),
+  /* flip: the colour that just lost */
+  (last, was) => (last && last.color === 'red' ? 'black' : last && last.color === 'black' ? 'red' : was),
+  /* march: the next bet down the list */
+  (last, was) => {
+    const B = CFG.cls.duelist.bets;
+    return B[(B.indexOf(was) + 1) % B.length];
+  },
+];
+function duelNext(last) {
+  const B = CFG.cls.duelist.bets,
+    want = last ? DUEL_HABITS[G.duelHabit % DUEL_HABITS.length](last, G.duel ? G.duel.k : B[0]) : B[Math.floor(rnd() * B.length)];
+  let at = Math.max(0, B.indexOf(want));
+  for (let q = 0; q < B.length && deadBet(B[at]); q++) at = (at + 1) % B.length;
+  G.duel = isLast() || deadBet(B[at]) ? null : { k: B[at], stake: Math.max(tableMin(), r5(toll() * CFG.cls.duelist.stake)) };
 }
 /* The Desperado's bonus for bringing `amt` chips against tonight's tab */
 function leanBonus(amt) {
@@ -4582,6 +4655,13 @@ function checkRun(g) {
   g.heatWhy =
     g.heatWhy && Number.isFinite(g.heatWhy.d) && Array.isArray(g.heatWhy.parts) ? { d: g.heatWhy.d, parts: g.heatWhy.parts.map(String) } : null;
   g.magHitN = Number.isFinite(g.magHitN) ? g.magHitN : 0;
+  g.duel =
+    isObj(g.duel) && CFG.cls.duelist.bets.includes(g.duel.k) && Number.isFinite(g.duel.stake) && g.duel.stake > 0
+      ? { k: g.duel.k, stake: g.duel.stake }
+      : null;
+  g.served = !!g.served;
+  g.metN = Number.isInteger(g.metN) && g.metN > 0 ? g.metN : 0;
+  g.duelHabit = Number.isInteger(g.duelHabit) && g.duelHabit >= 0 ? g.duelHabit : 0;
   g.stash = Number.isFinite(g.stash) && g.stash > 0 ? g.stash : 0;
   g.lean = Number.isFinite(g.lean) && g.lean > 0 ? g.lean : 0;
   g.leanSet = !!g.leanSet;
@@ -5637,6 +5717,10 @@ function freshRun(seed) {
     nrAlt: null, // dealer's choice: the other rules on offer for tomorrow
     heatWhy: null, // what moved the Heat on the last spin: { d, parts }
     magHitN: 0, // Magnet hits tonight (Sharpshooter twist)
+    served: false, // Silas has serviced the wheel tonight
+    metN: 0, // wheel pieces the ball has met tonight, counted to keep their order
+    duel: null, // Duelist: Silas's bet for the next spin, { k, stake }, or null
+    duelHabit: 0, // Duelist: which habit Silas bets by tonight
     stash: 0, // Desperado: chips left behind tonight
     lean: 0, // Desperado: tonight's bonus to wins for bringing less than the tab
     leanSet: false, // Desperado: the first spin of the night has locked what was brought
@@ -6435,32 +6519,46 @@ function pieceFit(p, k) {
 }
 const pieceNote = (p) => (p.piece && PIECES[p.piece] ? ' ' + PIECES[p.piece].name + ': ' + TOOLS[pieceTool(p.piece)].effect + '.' : '');
 const pieceTool = (k) => Object.keys(TOOLS).find((t) => TOOLS[t].piece === k);
-/* Silas's maintenance, at closing time: with Heat at serviceHeat or more he pulls off pieces the ball met tonight (p.seen), more of them
-   at the Heat where tricks lock. Returns the line for the night's opening text. */
-function wheelService() {
-  const P = CFG.piece,
-    met = G.wheel.filter((p) => p.piece && p.seen),
-    n = G.heat >= HEAT.lock ? P.serviceHot : G.heat >= P.serviceHeat ? P.service : 0,
-    out = [];
-  for (let q = 0; q < n && met.length; q++) {
-    const p = met.splice(Math.floor(rnd() * met.length), 1)[0];
+/* Silas's maintenance. Once a night, as soon as Heat reaches serviceHeat, he pulls off `service` pieces; if the night then ends with Heat at
+   the level where tricks lock, he pulls `serviceHot` more at closing. He only pulls pieces the ball has met tonight (p.seen holds the order
+   they were met in), the latest first, so which one goes is never a draw. */
+function servicePull(n) {
+  const out = [];
+  for (let q = 0; q < n; q++) {
+    const p = G.wheel.filter((x) => x.piece && x.seen).sort((a, b) => b.seen - a.seen)[0];
+    if (!p) break;
     out.push(PIECES[p.piece].name.toLowerCase() + ' on ' + plab(p));
     delete p.piece;
+    delete p.seen;
   }
+  return out.length ? 'Silas serviced the wheel: the ' + listAnd(out) + (out.length > 1 ? ' are' : ' is') + ' gone.' : '';
+}
+/* after a spin: the first time tonight that Heat is at serviceHeat and there is a met piece to pull */
+function serviceNow() {
+  if (G.served || G.heat < CFG.piece.serviceHeat) return '';
+  const t = servicePull(CFG.piece.service);
+  if (t) G.served = true;
+  return t;
+}
+/* at closing time, before Heat cools for the new night. Returns the line for the night's opening text. */
+function wheelService() {
+  const t = G.heat >= HEAT.lock ? servicePull(CFG.piece.serviceHot) : '';
   G.wheel.forEach((p) => delete p.seen);
-  return out.length ? ' Silas serviced the wheel: the ' + listAnd(out) + (out.length > 1 ? ' are' : ' is') + ' gone.' : '';
+  G.served = false;
+  G.metN = 0;
+  return t ? ' ' + t : '';
 }
 /* the sentence every piece's tool carries about that maintenance */
 const serviceText = () =>
-  ' Silas notices: end a night at Heat ' +
+  ' Silas notices: the first time your Heat reaches ' +
   CFG.piece.serviceHeat +
-  ' or more and he pulls off ' +
+  ' in a night, he pulls off ' +
   numWord(CFG.piece.service) +
-  ' piece the ball met that night, ' +
-  numWord(CFG.piece.serviceHot) +
-  ' at Heat ' +
+  ' piece the ball has met that night. End the night at Heat ' +
   HEAT.lock +
-  ' or more.';
+  ' or more and he pulls ' +
+  numWord(CFG.piece.serviceHot) +
+  ' more.';
 
 /* ---------- flow ---------- */
 const ADDR = ['stranger', 'stranger', 'partner', 'friend', 'dear guest', 'regular', 'NAME', 'little thing'];
@@ -8993,7 +9091,7 @@ function spinHeat(S) {
     {
       const ev = (S.sp.paths || []).flatMap((p) => (p ? p.steps.filter((x) => x.ev) : []));
       ev.forEach((x) => {
-        if (G.wheel[x.i]) G.wheel[x.i].seen = true;
+        if (G.wheel[x.i]) G.wheel[x.i].seen = G.metN = (G.metN || 0) + 1;
       });
       if (ev.length) S.notes.push('Wheel pieces: ' + listAnd(ev.map((x) => PIECES[x.ev].name.toLowerCase() + ' at ' + plab(G.wheel[x.i]))) + '.');
     }
@@ -9287,6 +9385,10 @@ function spinSettle(S) {
     G.chips += S.sp.bragBack;
     S.notes.push('Your brag paid off: the ' + fmt(S.sp.bragBack) + ' chips come back.');
   } else if (S.sp.brag) S.notes.push('You bragged for ' + fmt(S.sp.bragPaid) + ' chips.');
+  {
+    const st = cfx('settle');
+    if (st) st(S);
+  }
   G.chips += S.back + S.income;
   G.bets = {};
   G.nLow = Math.min(G.nLow == null ? 1e9 : G.nLow, G.chips);
@@ -9319,8 +9421,10 @@ function spinSettle(S) {
 // curses applied, The Hunger
 function spinAftermath(S) {
   {
-    const al = cfx('afterLand');
+    const al = cfx('afterLand'),
+      sv = serviceNow();
     if (al) al(S);
+    if (sv) S.notes.push(sv);
   }
   S.where = G.balls.map((b) => pname(G.wheel[b.idx])).join(' and ');
   S.landed = G.balls.length ? G.balls[0].idx : -1;
@@ -10994,7 +11098,7 @@ function intro() {
     '</div>';
 }
 function pickStart() {
-  const opts = ['painter', 'sharp', 'bank', 'streak', 'gold', 'cheat', 'lucky', 'wreck', 'counter', 'desperado'].filter((c) => CLASSES[c]),
+  const opts = ['painter', 'sharp', 'bank', 'streak', 'gold', 'cheat', 'lucky', 'wreck', 'counter', 'desperado', 'duelist'].filter((c) => CLASSES[c]),
     open = opts.filter(clsOpen),
     shut = opts.filter((c) => !clsOpen(c));
   const card = (c) => {
@@ -12028,6 +12132,7 @@ function spot(k, label, cls, style) {
     (dead ? ' dead' : '') +
     (sx > 1 ? ' special' : '') +
     (wk ? ' weak' : '') +
+    (G.duel && G.duel.k === k ? ' silas' : '') +
     '" data-bet="' +
     k +
     '"' +
@@ -12038,6 +12143,7 @@ function spot(k, label, cls, style) {
     '</span>' +
     (sx > 1 ? '<i class="spx">\u00D7' + sx + '</i>' : '') +
     (wk ? '<i class="wkx">2\u00D7 dmg</i>' : '') +
+    (G.duel && G.duel.k === k ? '<i class="slx">Silas ' + fmt(G.duel.stake) + '</i>' : '') +
     (dead
       ? '<small class="clsd">' + ico('lock') + ' ' + deadShort(k) + '</small>'
       : '<small title="Your real chance on tonight\'s wheel, and who the odds favor">' +
