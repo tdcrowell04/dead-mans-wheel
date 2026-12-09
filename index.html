@@ -1170,9 +1170,10 @@ const CFG = {
     goldHits: 3,
     assayHits: 2,
     goldMult: 2,
-    /* wheel pieces: the ball reaches them with min to max pockets of roll left. Drawing only: stepMs a pocket (stepMsFast on fast spins),
-       the last pocket taking slow times as long as the first, then dropMs to drop into the pocket. */
-    roll: { min: 4, max: 12, stepMs: 90, stepMsFast: 30, slow: 3, dropMs: 260 },
+    /* wheel pieces: after the ball drops off the rim it rolls on over the pockets for minLaps to maxLaps of the wheel. Drawing only: that
+       roll takes rollMs (rollMsFast on fast spins), the last pocket taking slow times as long as the first but never over lastMs, then
+       dropMs to drop into the pocket. */
+    roll: { minLaps: 0.5, maxLaps: 1.5, rollMs: 2600, rollMsFast: 900, slow: 6, lastMs: 220, dropMs: 260 },
   },
   piece: { glueDrag: 0.4 }, // Adhesive takes this share of the roll the ball has left
   tier: { houseNum: 2, dealerChoice: 3, fewerSpins: 3, twoRules: 4, classTwist: 4, eye: 5 }, // the tier that switches each extra on
@@ -3654,11 +3655,11 @@ const TOOLS = {
       return (
         'Glue a pocket. ' +
         capWord(this.effect) +
-        ', so it tends to stop a few pockets past the glue. The ball comes in with ' +
-        CFG.wheel.roll.min +
-        ' to ' +
-        CFG.wheel.roll.max +
-        ' pockets of roll left.'
+        ', so it stops sooner. After it drops off the rim, the ball rolls on for between ' +
+        CFG.wheel.roll.minLaps +
+        ' and ' +
+        CFG.wheel.roll.maxLaps +
+        ' laps of the wheel.'
       );
     },
     target: true,
@@ -3735,9 +3736,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v204';
+const GAME_V = 'v205';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = 'd17feebb';
+const BUILD_ID = 'd6aee4ed';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -6178,7 +6179,7 @@ const pname = (p) => (p.void ? 'the Void' : lab(p.num) + ' ' + p.color + (p.gold
 /* Wheel pieces: things bolted onto a pocket that act on the ball as it rolls over them.
 
    A spin first draws where the ball would come to rest on a plain wheel (pick(), by weight). If the wheel has pieces, the ball's last pockets
-   are then played out one at a time: it comes in `roll` pockets short of that resting place and rolls toward it, and each piece it reaches acts
+   are then played out one at a time: it drops off the rim `roll` pockets short of that resting place (half a lap to a lap and a half, see CFG.wheel.roll) and rolls toward it, and each piece it reaches acts
    on it. With no piece in the way it stops exactly where it was drawn, so a wheel without pieces plays as it always did.
 
    A piece is one entry in PIECES, kept on its pocket as p.piece. Its hooks:
@@ -6200,6 +6201,8 @@ const PIECES = {
   },
   raise: { name: 'Raised pocket', noRest: true },
 };
+/* how many pockets the ball can have left to roll when it drops off the rim, on the wheel as it stands */
+const rollRange = () => ({ min: Math.round(G.wheel.length * CFG.wheel.roll.minLaps), max: Math.round(G.wheel.length * CFG.wheel.roll.maxLaps) });
 const pieceOn = () => G.wheel.some((p) => p.piece && PIECES[p.piece]);
 /* the way the ball rolls round the wheel in the picture: toward lower pocket numbers */
 const ROLL_DIR = -1;
@@ -6233,7 +6236,7 @@ let PIECE_MAP = { key: null, to: null };
 function pieceMap() {
   const key = G.wheel.map((p) => p.piece || '').join(',');
   if (PIECE_MAP.key !== key) {
-    const R = CFG.wheel.roll,
+    const R = rollRange(),
       to = G.wheel.map((_, e) => {
         const row = [];
         for (let r = R.min; r <= R.max; r++) row.push(rollPath(e, r).idx);
@@ -6258,7 +6261,7 @@ function viaPieces(end) {
     PATHS.push(null);
     return end;
   }
-  const R = CFG.wheel.roll,
+  const R = rollRange(),
     pth = rollPath(end, R.min + Math.floor(rnd() * (R.max - R.min + 1)));
   PATHS.push(pth);
   return pth.idx;
@@ -12930,8 +12933,14 @@ function pieceMark(p, a0, seg) {
 function rollOut(B, els, seg, done) {
   const R = CFG.wheel.roll,
     n = G.wheel.length,
-    ms = G.fast ? R.stepMsFast : R.stepMs,
     live = B.map((b, j) => ({ b, j })).filter((x) => x.b.path);
+  /* how long step k of m takes: steps lengthen as the ball slows, the whole roll fits the time allowed, and the last step is capped */
+  const stepMs = (k, m) => {
+    const w = (q) => 1 + (R.slow - 1) * Math.pow(q / m, 2);
+    let sum = 0;
+    for (let q = 0; q < m; q++) sum += w(q);
+    return Math.min((G.fast ? R.rollMsFast : R.rollMs) / sum, R.lastMs / R.slow) * w(k);
+  };
   live.forEach((x) => {
     x.a = G.balls[x.j].ang;
     x.k = 0;
@@ -12950,7 +12959,7 @@ function rollOut(B, els, seg, done) {
       if (x.drop == null) {
         const st = S[x.k],
           d = (st.i - x.at + n) % n === 1 ? 1 : -1,
-          u = Math.min(1, (now - x.t0) / (ms * (1 + ((R.slow - 1) * x.k) / S.length)));
+          u = Math.min(1, (now - x.t0) / stepMs(x.k, S.length));
         a = x.a + d * seg * u;
         if (u >= 1) {
           x.a = a;
