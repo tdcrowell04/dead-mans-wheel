@@ -679,6 +679,7 @@ body.calm .spot.landed.flash,body.calm #overlay.show .modal{animation:none}
 .dws{stroke:var(--brassd);stroke-width:4;stroke-linecap:round;opacity:.75}
 .pc{pointer-events:none}.pcglue{fill:#e9c46a;fill-opacity:.85;stroke:#5a3d08;stroke-width:.8}.pcbump{fill:none;stroke:#f4f1e8;stroke-width:3.2;stroke-linecap:round}.pcraise{fill:#cfd6dd;stroke:#22272c;stroke-width:.8}.ball.pcev{fill:#ffd36b}
 .pk.dead{filter:grayscale(1) brightness(.42)}.runov{fill:none;stroke:#ffe9a8;stroke-width:3;pointer-events:none}
+.blindov{fill:#000;fill-opacity:.28;pointer-events:none}.bellmk{fill:#ffd36b;stroke:#3a2a05;stroke-width:1;pointer-events:none}
 </style>
 <style id="lookfeel2">
 /* outside bets: printed on the felt in chalk lines, like a real layout */
@@ -1231,6 +1232,30 @@ const CFG = {
     ],
   },
   relic: {
+    /* the item set on trial (03c-items.js) */
+    neighborly: 0.4, // Neighborly: split and corner bets whose numbers sit together on the wheel pay this much more
+    oddman: 1, // Odd Man Out: straight bets on a pocket between two of the other color pay this much more
+    matched: 1, // Matched Pair: straight bets on a pocket beside its twin pay this much more
+    greased: 3, // Greased Track: Heat every spin
+    ricochet: 0.2, // Ricochet: per Bumper hit in a spin
+    flypaper: { reach: 2, pay: 0.3 }, // Flypaper: stops within `reach` pockets past Adhesive pay `pay` more
+    chain: { pieces: 3, mult: 2 }, // Chain Lightning: meet `pieces` or more pieces and the spin's wins pay x`mult`
+    goldrush: 0.15, // Gold Rush: per gold pocket rolled over
+    horizon: 3, // Event Horizon: what a Void bet pays, to 1
+    blind: { share: 0.25, heat: 10 }, // Blind Spot: share of the wheel Silas ignores; Heat for each win there
+    rapsheet: 0.05, // Rap Sheet: per piece Silas has pulled this run
+    orphan: 0.4, // Orphan Bet
+    bleed: 5, // Bleed: Heat per bleed
+    checker: 0.4, // Checkerboard: odd and even pay this much more
+    gravedirt: 10, // Grave Dirt: Heat for landing in a dead pocket
+    headstone: 0.3, // Headstone
+    wake: { run: 3, mult: 2 }, // Wake: `run` dead in a row bring the middle one back, paying x`mult`
+    lastrites: 3, // Last Rites: the last live pocket of a color pays its color bets x this
+    ghost: { share: 0.5, mult: 2 }, // Ghost Town: more than `share` of the wheel dead and all wins pay x`mult`
+    cache: 0.75, // Buried Cache: the Desperado's bonus for bringing only the table minimum
+    lastdollar: 0.25, // Last Dollar
+    pawn: 0.2, // Pawn Ticket
+    longcon: 0.25, // The Long Con: Silas's stake grows this much per miss
     notchMax: 10,
     horseshoe: 0.25,
     outlaw: 0.25,
@@ -1886,6 +1911,364 @@ const RAR3 = [
 RELICS.forEach((x) => {
   x.r = RAR3.includes(x.id) ? 3 : RAR2.includes(x.id) ? 2 : 1;
 });
+/* ---------- the item set on trial: the new items, the twelve kept, and every other item retired (see 03c-items.js) ---------- */
+const ITEMS_NEW = [
+  {
+    id: 'neighborly',
+    b: 'any',
+    name: 'Neighborly',
+    base: 40,
+    desc: 'Split and corner bets pay ' + pctOf(RV.neighborly) + ' more when every number in them sits next to another of them on the wheel.',
+  },
+  { id: 'crossed', b: 'any', name: 'Crossed Pistols', base: 45, u: true, desc: 'When the ball lands, the two pockets beside it trade places.' },
+  {
+    id: 'tumble',
+    b: 'any',
+    name: 'Tumbleweed',
+    base: 35,
+    u: true,
+    desc: 'After every spin, the pocket the ball landed in moves one place along the wheel, the way the ball rolls.',
+  },
+  {
+    id: 'oddman',
+    b: 'any',
+    name: 'Odd Man Out',
+    base: 40,
+    desc: 'A pocket whose two neighbors are both the other color pays straight bets ' + pctOf(RV.oddman) + ' more.',
+  },
+  {
+    id: 'matched',
+    b: 'any',
+    name: 'Matched Pair',
+    base: 45,
+    desc: 'A pocket sitting right beside another pocket with the same number pays straight bets ' + pctOf(RV.matched) + ' more.',
+  },
+  {
+    id: 'backspin',
+    b: 'any',
+    name: 'Back Spin',
+    base: 35,
+    u: true,
+    desc: 'The ball rolls the other way round the wheel, so every wheel piece meets it from the other side.',
+  },
+  {
+    id: 'greased',
+    b: 'any',
+    name: 'Greased Track',
+    base: 45,
+    u: true,
+    desc:
+      'After it drops off the rim, the ball always rolls the longest way: ' +
+      CFG.wheel.roll.maxLaps +
+      ' laps of the wheel. Every spin adds ' +
+      RV.greased +
+      ' Heat.',
+  },
+  {
+    id: 'ricochet',
+    b: 'any',
+    name: 'Ricochet',
+    base: 40,
+    desc: "Each Bumper the ball hits in a spin makes that spin's wins pay " + pctOf(RV.ricochet) + ' more.',
+  },
+  {
+    id: 'flypaper',
+    b: 'any',
+    name: 'Flypaper',
+    base: 40,
+    desc: 'A ball that crossed Adhesive and stops within ' + numWord(RV.flypaper.reach) + ' pockets of it pays ' + pctOf(RV.flypaper.pay) + ' more.',
+  },
+  {
+    id: 'trapdoor',
+    b: 'any',
+    name: 'Trapdoor',
+    base: 45,
+    u: true,
+    desc: 'A ball that would stop on a raised pocket drops through to the pocket straight across the wheel.',
+  },
+  {
+    id: 'oneway',
+    b: 'any',
+    name: 'One-Way Gate',
+    base: 35,
+    u: true,
+    desc: 'Your Bumpers only bounce a ball on its way in. A ball already bouncing back rolls straight through them.',
+  },
+  {
+    id: 'chain',
+    b: 'any',
+    name: 'Chain Lightning',
+    base: 60,
+    u: true,
+    desc: 'If the ball meets ' + numWord(RV.chain.pieces) + " or more wheel pieces in one spin, that spin's wins pay x" + RV.chain.mult + '.',
+  },
+  {
+    id: 'goldrush',
+    b: 'any',
+    name: 'Gold Rush',
+    base: 50,
+    desc: "Each gold pocket the ball rolls over before it stops makes that spin's wins pay " + pctOf(RV.goldrush) + ' more.',
+  },
+  {
+    id: 'horizon',
+    b: 'any',
+    name: 'Event Horizon',
+    base: 60,
+    u: true,
+    cosmic: true,
+    late: true,
+    desc: 'A ball that would stop next to a Void is pulled into it. Adds a Void bet to the table, paying ' + RV.horizon + ' to 1.',
+  },
+  {
+    id: 'blind',
+    b: 'any',
+    name: 'Blind Spot',
+    base: 45,
+    u: true,
+    desc:
+      'Each night Silas turns his back on ' +
+      pctOf(RV.blind.share) +
+      ' of the wheel, shaded on the wheel. He never services pieces there, but every win there adds ' +
+      RV.blind.heat +
+      ' Heat.',
+  },
+  {
+    id: 'rapsheet',
+    b: 'any',
+    name: 'Rap Sheet',
+    base: 40,
+    desc: 'Every wheel piece Silas has pulled off this run makes all your wins pay ' + pctOf(RV.rapsheet) + ' more.',
+  },
+  {
+    id: 'bribe',
+    b: 'any',
+    name: 'Bribe',
+    base: 35,
+    u: true,
+    desc: 'Buy Silas a drink right after he services the wheel and he puts the pieces back.',
+  },
+  {
+    id: 'orphan',
+    b: 'any',
+    name: 'Orphan Bet',
+    base: 40,
+    desc: 'A straight bet on a number none of your other bets cover pays ' + pctOf(RV.orphan) + ' more.',
+  },
+  {
+    id: 'polarity',
+    b: 'any',
+    name: 'Polarity',
+    base: 45,
+    u: true,
+    desc: 'Your Magnet pushes instead of pulls: the ball can never stop on the pocket you set it on. It adds Magnet Heat every spin you use it.',
+  },
+  {
+    id: 'twinshot',
+    b: 'any',
+    name: 'Twin Shot',
+    base: 45,
+    u: true,
+    desc:
+      'Your Extra Ball starts rolling from where the first ball stopped, and rolls ' +
+      CFG.wheel.roll.minLaps +
+      ' to ' +
+      CFG.wheel.roll.maxLaps +
+      ' laps from there.',
+  },
+  {
+    id: 'witching',
+    b: 'any',
+    name: 'Witching Hour',
+    base: 55,
+    u: true,
+    desc: 'On the last spin of each night, a ball that rolls onto Adhesive stops right there.',
+  },
+  {
+    id: 'openbell',
+    b: 'any',
+    name: 'Opening Bell',
+    base: 50,
+    u: true,
+    desc: 'On your first spin each night, the wheel shows where the ball will drop off the rim before you bet. The Magnet does not work on that spin.',
+  },
+  {
+    id: 'bleed',
+    b: 'painter',
+    name: 'Bleed',
+    base: 45,
+    u: true,
+    desc:
+      'After a win on a color bet, the pocket just past the end of that run of color turns the same color. Each bleed adds ' + RV.bleed + ' Heat.',
+  },
+  {
+    id: 'checker',
+    b: 'painter',
+    name: 'Checkerboard',
+    base: 40,
+    desc: 'While no two neighboring pockets share a color, odd and even bets pay ' + pctOf(RV.checker) + ' more.',
+  },
+  {
+    id: 'whitewash',
+    b: 'painter',
+    name: 'Whitewash',
+    base: 45,
+    u: true,
+    desc: 'Once a night, at the table, flip the color of every red and black pocket at once.',
+  },
+  {
+    id: 'gravedirt',
+    b: 'counter',
+    name: 'Grave Dirt',
+    base: 40,
+    u: true,
+    desc:
+      'A dead pocket gives back all of your bets instead of ' + pctOf(CFG.cls.counter.back) + ', but landing in one adds ' + RV.gravedirt + ' Heat.',
+  },
+  {
+    id: 'headstone',
+    b: 'counter',
+    name: 'Headstone',
+    base: 40,
+    desc: 'Straight bets on the pockets either side of a dead pocket pay ' + pctOf(RV.headstone) + ' more.',
+  },
+  {
+    id: 'wake',
+    b: 'counter',
+    name: 'Wake',
+    base: 50,
+    u: true,
+    desc:
+      'When ' +
+      numWord(RV.wake.run) +
+      ' dead pockets sit in a row, the middle one comes back to life and pays x' +
+      RV.wake.mult +
+      ' for the rest of the night.',
+  },
+  {
+    id: 'lastrites',
+    b: 'counter',
+    name: 'Last Rites',
+    base: 45,
+    u: true,
+    desc: 'When every other pocket of a color is dead, the last live one pays bets on that color x' + RV.lastrites + '.',
+  },
+  {
+    id: 'ghost',
+    b: 'counter',
+    name: 'Ghost Town',
+    base: 60,
+    u: true,
+    desc: 'While more than ' + pctOf(RV.ghost.share) + ' of the wheel is dead, all your wins pay x' + RV.ghost.mult + '.',
+  },
+  {
+    id: 'cache',
+    b: 'desperado',
+    name: 'Buried Cache',
+    base: 40,
+    u: true,
+    desc:
+      'You can bring only the table minimum. Bring that and your bonus is ' + pctOf(RV.cache) + ' instead of ' + pctOf(CFG.cls.desperado.max) + '.',
+  },
+  {
+    id: 'lastdollar',
+    b: 'desperado',
+    name: 'Last Dollar',
+    base: 40,
+    desc: 'When every chip you brought is on the table, all your wins pay ' + pctOf(RV.lastdollar) + ' more.',
+  },
+  {
+    id: 'pawn',
+    b: 'desperado',
+    name: 'Pawn Ticket',
+    base: 45,
+    u: true,
+    desc:
+      'Before your first spin each night, you can leave one of your other items in the stash. It does nothing that night, and all your wins pay ' +
+      pctOf(RV.pawn) +
+      ' more.',
+  },
+  {
+    id: 'coinpurse',
+    b: 'desperado',
+    name: 'Coin Purse',
+    base: 35,
+    u: true,
+    desc: 'After each spin, any chips you hold above the tab go into your stash, safe until closing.',
+  },
+  {
+    id: 'mirror',
+    b: 'duelist',
+    name: 'Mirror Bet',
+    base: 40,
+    u: true,
+    desc: 'When you have chips on the same bet as Silas and it hits, you take his stake instead of paying it.',
+  },
+  {
+    id: 'longcon',
+    b: 'duelist',
+    name: 'The Long Con',
+    base: 45,
+    u: true,
+    desc: 'Each time Silas misses, his stake grows ' + pctOf(RV.longcon) + ' for the rest of the night. One hit resets it.',
+  },
+  {
+    id: 'bait',
+    b: 'duelist',
+    name: 'Bait',
+    base: 35,
+    u: true,
+    desc: "Put exactly the table minimum on Silas's bet and he moves his chips to the opposite bet.",
+  },
+  { id: 'kingmaker', b: 'duelist', name: 'Kingmaker', base: 45, u: true, desc: "When Silas's bet hits, the pocket the ball landed in turns gold." },
+];
+/* rarity of the new items: 2 rare, 3 legendary, the rest common */
+const ITEMS_RARE = [
+    'crossed',
+    'matched',
+    'greased',
+    'trapdoor',
+    'goldrush',
+    'blind',
+    'polarity',
+    'twinshot',
+    'openbell',
+    'bleed',
+    'whitewash',
+    'wake',
+    'lastrites',
+    'pawn',
+    'longcon',
+    'kingmaker',
+  ],
+  ITEMS_LEGEND = ['chain', 'horizon', 'witching', 'ghost'];
+ITEMS_NEW.forEach((x) => {
+  x.r = ITEMS_LEGEND.includes(x.id) ? 3 : ITEMS_RARE.includes(x.id) ? 2 : 1;
+  RELICS.push(x);
+});
+/* the twelve kept from before, and the family each now belongs to ('any' is for every class) */
+const ITEMS_KEPT = {
+  closecall: 'any',
+  noneuclid: 'any',
+  hunger: 'any',
+  preacher: 'any',
+  deadeye: 'any',
+  outlaw: 'any',
+  devil: 'any',
+  fever: 'any',
+  ringer: 'any',
+  eye: 'painter',
+  brush: 'painter',
+  wetpaint: 'painter',
+};
+RELICS.forEach((x) => {
+  if (ITEMS_KEPT[x.id]) {
+    x.b = ITEMS_KEPT[x.id];
+    delete x.feat;
+  } else if (!ITEMS_NEW.includes(x)) x.retired = true;
+});
+RELICS.find((x) => x.id === 'unwritten').late = true;
+RELICS.find((x) => x.id === 'felt').late = true;
+
 const RARN = ['', 'Common', 'Rare', 'Legendary'],
   RARM = [0, 1, 1.15, 1.5];
 const rarOdds = (n) => (n <= 2 ? [72, 25, 3] : n <= 5 ? [55, 30, 15] : [40, 35, 25]);
@@ -2205,6 +2588,7 @@ const RELIC_FX = {
     payRule: { at: 4, f: () => true },
     payOdds: () => '<b>The Void:</b> ' + CFG.odds.void + ' to 1.',
     voidSheetNote: () => 'The Unwritten Square lets you bet on them, ' + CFG.odds.void + ' to 1.',
+    voidBet: () => true,
   },
   noneuclid: {
     extraHits: (n, i, size) => [{ i: (i + Math.floor(size / 2)) % size, w: 0.5 }],
@@ -2765,11 +3149,325 @@ function switchFlip(why) {
   return true;
 }
 
+/* ---------- the item set on trial ----------
+   Fifty items, picked against the seven item rules (src/README.md). The item list (prices, text, families, which items are retired) is
+   at the end of 03-relics.js; the twelve kept from before keep their powers in 03b-relic-powers.js and the new ones have theirs here. Every other item is retired: it stays defined
+   so old saves and tests still read, but it is never offered, drawn or unlocked (relOpen). Once the set has been played, the retired
+   ones are deleted.
+
+   Hooks the new items add (called by name, never by item):
+     nightStart(n)             text for the night's opening line, after the night is set up
+     heatFlat(n, S)            [label, Heat] added on a spin, or null
+     tableButton(n)            a button for the table (an item you use)
+     act(n, v)                 what that button does (data-act="itemAct" data-id="<id>" data-v)
+     wheelMark(n, i, a0, a1)   SVG drawn on pocket i of the wheel
+     drunk(n)                  text after you buy Silas a drink
+     bringExtra(n)             extra buttons in the Desperado's bring panel
+     serviceSkip(n, i)         true if Silas must leave the piece on pocket i alone
+     rollSeen, reverseRoll, longRoll, oneWay, trapdoor, glueTrap, voidPull, voidBet, twinShot, magnetPush,
+     deadFull, leanDeep, duelMirror, duelGrow, duelBait, duelGold    (true or an amount: see 11b-wheel-pieces.js and 05b-class-powers.js) */
+/* ---------- what the new items do ---------- */
+const OPPOSITE = { red: 'black', black: 'red', odd: 'even', even: 'odd', low: 'high', high: 'low' };
+const nbrs = (i) => {
+  const n = G.wheel.length;
+  return [G.wheel[(i + n - 1) % n], G.wheel[(i + 1) % n]];
+};
+const isRB = (p) => p && !p.void && (p.color === 'red' || p.color === 'black');
+/* the path the ball took to pocket p this spin, if the roll was played out */
+const pathTo = (p) => ((G.spinInfo || {}).paths || []).find((pt) => pt && G.wheel[pt.idx] === p) || null;
+const evCount = (k) =>
+  ((G.spinInfo || {}).paths || []).reduce((a, pt) => a + (pt ? pt.steps.filter((x) => x.ev && (!k || x.ev === k)).length : 0), 0);
+const inBlind = (i) => G.blind != null && (i - G.blind + G.wheel.length) % G.wheel.length < Math.round(G.wheel.length * RV.blind.share);
+Object.assign(RELIC_FX, {
+  neighborly: {
+    splitBonus: (n, k) => {
+      if (!k || (k[0] !== 's' && k[0] !== 'c')) return 0;
+      const ix = numsOf(k).map((v) => G.wheel.findIndex((p) => !p.void && p.num === v));
+      if (ix.some((i) => i < 0)) return 0;
+      const L = G.wheel.length;
+      return ix.every((i) => ix.some((j) => j !== i && ((j - i + L) % L === 1 || (i - j + L) % L === 1))) ? RV.neighborly * n : 0;
+    },
+  },
+  crossed: {
+    afterSpin: (n, S) => {
+      if (!G.balls.length) return;
+      const L = G.wheel.length,
+        i = G.balls[0].idx,
+        a = (i + L - 1) % L,
+        b = (i + 1) % L;
+      if (a === b) return;
+      [G.wheel[a], G.wheel[b]] = [G.wheel[b], G.wheel[a]];
+      S.notes.push('Crossed Pistols: ' + plab(G.wheel[a]) + ' and ' + plab(G.wheel[b]) + ' traded places.');
+    },
+  },
+  tumble: {
+    afterSpin: (n, S) => {
+      if (!G.balls.length) return;
+      const L = G.wheel.length,
+        i = G.balls[0].idx,
+        j = (i + rollDir() + L) % L;
+      [G.wheel[i], G.wheel[j]] = [G.wheel[j], G.wheel[i]];
+      G.balls.forEach((b) => {
+        if (b.idx === i) b.idx = j;
+        else if (b.idx === j) b.idx = i;
+      });
+      S.notes.push('Tumbleweed: ' + plab(G.wheel[j]) + ' rolled one place along.');
+    },
+  },
+  oddman: {
+    betMult: (n, k, p, i) => {
+      if (k[0] !== 'n' || !isRB(p) || i == null) return 1;
+      const [a, b] = nbrs(i);
+      return isRB(a) && isRB(b) && a.color !== p.color && b.color !== p.color ? 1 + RV.oddman * n : 1;
+    },
+  },
+  matched: {
+    betMult: (n, k, p, i) =>
+      k[0] === 'n' && !p.void && i != null && nbrs(i).some((q) => q && q !== p && !q.void && q.num === p.num) ? 1 + RV.matched * n : 1,
+  },
+  backspin: { reverseRoll: () => true },
+  greased: { longRoll: () => true, heatFlat: () => ['Greased Track', RV.greased] },
+  ricochet: { winMult: { at: 80, f: (n) => 1 + RV.ricochet * n * evCount('bump') } },
+  flypaper: {
+    winMult: {
+      at: 81,
+      f: (n, p) => {
+        const pt = pathTo(p);
+        if (!pt) return 1;
+        const L = G.wheel.length,
+          g = pt.steps.filter((x) => x.ev === 'glue').pop();
+        if (!g) return 1;
+        const d = Math.min((pt.idx - g.i + L) % L, (g.i - pt.idx + L) % L);
+        return d <= RV.flypaper.reach ? 1 + RV.flypaper.pay * n : 1;
+      },
+    },
+  },
+  trapdoor: { trapdoor: () => true },
+  oneway: { oneWay: () => true },
+  chain: { winMult: { at: 82, f: () => (evCount() >= RV.chain.pieces ? RV.chain.mult : 1) } },
+  goldrush: {
+    rollSeen: () => true,
+    winMult: {
+      at: 83,
+      f: (n, p) => {
+        const pt = pathTo(p);
+        return pt ? 1 + RV.goldrush * n * pt.steps.slice(0, -1).filter((x) => G.wheel[x.i] && G.wheel[x.i].gold).length : 1;
+      },
+    },
+  },
+  horizon: {
+    rollSeen: () => true,
+    voidPull: () => true,
+    voidBet: () => true,
+    oddsMul: (n, k) => (k === 'void' ? RV.horizon / CFG.odds.void : 1),
+  },
+  blind: {
+    nightStart: () => {
+      G.blind = Math.floor(rnd() * G.wheel.length);
+      return ' Silas has his back to the shaded part of the wheel tonight.';
+    },
+    serviceSkip: (n, i) => inBlind(i),
+    heatFlat: (n, S) => (S.net > 0 && G.balls.some((b) => inBlind(b.idx)) ? ['Blind Spot win', RV.blind.heat] : null),
+    wheelMark: (n, i, a0, a1) => {
+      if (!inBlind(i)) return '';
+      const f = (v) => v.toFixed(1),
+        P = (r, a) => polar(r, a).map(f).join(' ');
+      return (
+        '<path class="blindov" d="M' +
+        P(TRACK.rim, a0) +
+        'A' +
+        TRACK.rim +
+        ' ' +
+        TRACK.rim +
+        ' 0 0 1 ' +
+        P(TRACK.rim, a1) +
+        'L' +
+        P(TRACK.lane, a1) +
+        'A' +
+        TRACK.lane +
+        ' ' +
+        TRACK.lane +
+        ' 0 0 0 ' +
+        P(TRACK.lane, a0) +
+        'Z"/>'
+      );
+    },
+  },
+  rapsheet: { winMult: { at: 84, f: (n) => 1 + RV.rapsheet * n * (G.servedN || 0) } },
+  bribe: {
+    drunk: () => {
+      const back = (G.pulled || []).filter((x) => G.wheel[x.i] && !G.wheel[x.i].piece);
+      back.forEach((x) => (G.wheel[x.i].piece = x.piece));
+      G.pulled = [];
+      return back.length ? ' He puts ' + (back.length > 1 ? 'the pieces' : 'the piece') + ' back on the wheel.' : '';
+    },
+  },
+  orphan: {
+    numBonus: (n, k, v) => {
+      const p = G.wheel.find((q) => !q.void && q.num === v);
+      if (!p) return 0;
+      return Object.keys(G.bets).some((o) => o !== k && o !== 'luck' && matches(o, p)) ? 0 : RV.orphan * n;
+    },
+  },
+  polarity: { magnetPush: () => true },
+  twinshot: { twinShot: () => true },
+  witching: { glueTrap: () => true },
+  openbell: {
+    nightStart: () => {
+      G.bell = Math.floor(rnd() * G.wheel.length);
+      return ' Opening Bell: the first ball drops off the rim at ' + plab(G.wheel[G.bell]) + ' tonight.';
+    },
+    wheelMark: (n, i, a0, a1) => {
+      if (G.bell !== i) return '';
+      const m = (a0 + a1) / 2,
+        P = (r, a) =>
+          polar(r, a)
+            .map((v) => v.toFixed(1))
+            .join(' ');
+      return '<path class="bellmk" d="M' + P(TRACK.rim, a0) + 'L' + P(TRACK.rim, a1) + 'L' + P(TRACK.lane, m) + 'Z"/>';
+    },
+  },
+  bleed: {
+    paid: {
+      at: 6,
+      f: (n, S) => {
+        const b = G.balls[0],
+          p = b && G.wheel[b.idx];
+        if (!isRB(p) || !(G.bets[p.color] > 0) || !(hitOdds(p.color, p) > 0)) return;
+        const L = G.wheel.length,
+          d = rollDir();
+        let j = b.idx;
+        for (let q = 0; q < L && G.wheel[(j + d + L) % L].color === p.color; q++) j = (j + d + L) % L;
+        const t = G.wheel[(j + d + L) % L];
+        if (!isRB(t) || t.color === p.color) return;
+        const share = (G.wheel.filter((x) => !x.void && x.color === p.color).length + 1) / L;
+        if (share > biasCap()) return;
+        t.color = p.color;
+        S.bled = true;
+        S.notes.push('Bleed: ' + plab(t) + ' ran ' + p.color + '.');
+      },
+    },
+    heatFlat: (n, S) => (S.bled ? ['Bleed', RV.bleed] : null),
+  },
+  checker: {
+    oddsMul: (n, k) => {
+      if (k !== 'odd' && k !== 'even') return 1;
+      const L = G.wheel.length;
+      return G.wheel.every((p, i) => !isRB(p) || !isRB(G.wheel[(i + 1) % L]) || G.wheel[(i + 1) % L].color !== p.color) ? 1 + RV.checker * n : 1;
+    },
+  },
+  whitewash: {
+    nightStart: () => {
+      G.washUsed = false;
+      return '';
+    },
+    tableButton: () =>
+      '<button data-act="itemAct" data-id="whitewash"' +
+      (G.washUsed ? ' disabled' : '') +
+      '>Whitewash<small>' +
+      (G.washUsed ? 'used tonight' : 'flip every color') +
+      '</small></button>',
+    act: () => {
+      if (G.washUsed || G.mode !== 'bet') return;
+      G.wheel.forEach((p) => {
+        if (isRB(p)) p.color = OPPOSITE[p.color];
+      });
+      G.washUsed = true;
+      sfx.buy();
+      tip('Whitewash: every red pocket is black now, and every black one red.');
+    },
+  },
+  gravedirt: {
+    deadFull: () => true,
+    heatFlat: (n, S) => (G.balls.some((b) => G.wheel[b.idx] && G.wheel[b.idx].dead) ? ['Grave Dirt', RV.gravedirt] : null),
+  },
+  headstone: {
+    numBonus: (n, k, v) => (G.wheel.some((p, i) => !p.void && p.num === v && !p.dead && nbrs(i).some((q) => q && q.dead)) ? RV.headstone * n : 0),
+  },
+  wake: {
+    afterSpin: (n, S) => {
+      const L = G.wheel.length,
+        R = RV.wake.run;
+      if (G.wheel.every((p) => p.dead)) return;
+      const s0 = G.wheel.findIndex((p) => !p.dead);
+      for (let k = 1, run = 0; k <= L; k++) {
+        const i = (s0 + k) % L;
+        if (G.wheel[i].dead && k < L) run++;
+        else {
+          if (run >= R) {
+            const mid = G.wheel[(i - Math.ceil(run / 2) + L) % L];
+            mid.dead = false;
+            mid.wake = true;
+            S.notes.push('Wake: ' + plab(mid) + ' came back to life.');
+          }
+          run = 0;
+        }
+      }
+    },
+    betMult: (n, k, p) => (p.wake ? RV.wake.mult : 1),
+  },
+  lastrites: {
+    betMult: (n, k, p) => {
+      if ((k !== 'red' && k !== 'black') || p.color !== k || p.dead) return 1;
+      const same = G.wheel.filter((q) => !q.void && q.color === k);
+      return same.length > 1 && same.every((q) => q === p || q.dead) ? RV.lastrites : 1;
+    },
+  },
+  ghost: { winMult: { at: 85, f: () => (G.wheel.filter((p) => p.dead).length > G.wheel.length * RV.ghost.share ? RV.ghost.mult : 1) } },
+  cache: { leanDeep: () => RV.cache },
+  lastdollar: { winMult: { at: 86, f: (n) => (G.chips <= 0 && totalBets() > 0 ? 1 + RV.lastdollar * n : 1) } },
+  pawn: {
+    nightStart: () => {
+      G.pawn = null;
+      return '';
+    },
+    winMult: { at: 87, f: () => (G.pawn ? 1 + RV.pawn : 1) },
+    bringExtra: () => {
+      const own = [...new Set(G.relics)].filter((id) => id !== 'pawn');
+      return own.length
+        ? '<div class="clsnote">Pawn an item for tonight:</div>' +
+            own
+              .map(
+                (id) =>
+                  '<button data-act="itemAct" data-id="pawn" data-v="' +
+                  id +
+                  '" class="' +
+                  (G.pawn === id ? 'on' : '') +
+                  '">' +
+                  relicName(id) +
+                  '</button>',
+              )
+              .join('')
+        : '';
+    },
+    act: (n, v) => {
+      if (G.leanSet || G.mode !== 'bet' || v === 'pawn' || !G.relics.includes(v)) return;
+      G.pawn = G.pawn === v ? null : v;
+      sfx.chip();
+    },
+  },
+  coinpurse: {
+    afterSpin: (n, S) => {
+      if (!cfx('stash') || isLast() || !(G.chips > toll())) return;
+      const x = G.chips - toll();
+      G.chips -= x;
+      G.stash = (G.stash || 0) + x;
+      S.notes.push('Coin Purse: ' + fmt(x) + ' chips went into your stash.');
+    },
+  },
+  mirror: { duelMirror: () => true },
+  longcon: { duelGrow: (n) => RV.longcon * n },
+  bait: { duelBait: () => true },
+  kingmaker: { duelGold: () => true },
+});
+
 const META_KEY = 'dmw_meta',
-  START_CLS = ['painter', 'sharp', 'bank', 'counter', 'desperado', 'duelist'],
-  /* the class whose relic family, felt and gifts a class uses: its own, or the one a trial class borrows (CLASSES[c].fam) */
-  famOf = (c) => (CLASSES[c] && CLASSES[c].fam) || c,
-  START_RARE = { painter: 'brush', streak: 'watch', gold: 'dust', cheat: 'tinstar', sharp: 'steady', wreck: 'felt', bank: 'partner', lucky: 'charm' };
+  /* the classes on the class screen, all open from the start. The other classes are still defined (tests and old saves use them) but
+     not offered while the four starter classes and their item set are on trial. */
+  CLASS_LINEUP = ['painter', 'counter', 'desperado', 'duelist'],
+  START_CLS = CLASS_LINEUP,
+  /* the class whose table felt a class uses: its own, or the one a new class borrows (CLASSES[c].fam) until it has its own */
+  famOf = (c) => (CLASSES[c] && CLASSES[c].fam) || c;
 const CLSFEAT = {
   streak: [CFG.feats.unlock.streak, 'Win ' + CFG.feats.unlock.streak + ' spins in a row.', 'run'],
   gold: [
@@ -2859,18 +3557,10 @@ const saveMeta = () => {
 const clsOpen = (c) => !!META.all || START_CLS.includes(c) || META.cls.includes(c);
 const tierWon = (c) => Math.min(5, META.wins[c] || 0);
 const tierMax = (c) => (DEMO_CAPS ? 1 : META.all ? 5 : Math.min(5, tierWon(c) + 1));
-const legIdx = (x) => RELICS.filter((y) => y.b === x.b && y.r === 3).indexOf(x);
-const relOpen = (x) => {
-  if (META.all) return true;
-  if (x.feat) return !!(META.feat && META.feat[x.feat]);
-  if (x.r === 1) return true;
-  const w = tierWon(x.b);
-  return x.r === 2 ? w >= 1 || START_RARE[x.b] === x.id : w >= 2 + legIdx(x);
-};
-const tierGift = (c, t) =>
-  RELICS.filter((x) => x.b === famOf(c) && (t === 1 ? x.r === 2 && START_RARE[famOf(c)] !== x.id : x.r === 3 && legIdx(x) === t - 2)).map(
-    (x) => x.name,
-  );
+/* While the item set is on trial every item in it is open from the start and retired items never are (03c-items.js). Unlocking items
+   by tier comes back once the set is settled, so a tier gives no items for now. */
+const relOpen = (x) => !x.retired;
+const tierGift = () => [];
 function toast(t, sub) {
   if (queued(toast, arguments)) return;
   if (typeof SIM_SKILL === 'function') return;
@@ -3096,7 +3786,7 @@ function applyFelt() {
   } catch (e) {}
 }
 const starCount = () => Object.keys(CLASSES).filter((c) => !CLASSES[c].fam && tierWon(c) >= 5).length;
-const pickable = (c) => RELICS.filter((x) => x.b === famOf(c) && x.r <= 2 && relOpen(x));
+const pickable = (c) => RELICS.filter((x) => x.b === c && x.r <= 2 && relOpen(x));
 const startRelicOf = (c) => {
   const p = META.startPick && META.startPick[c];
   return !DEMO_CAPS && tierWon(c) >= 4 && p && pickable(c).some((x) => x.id === p) ? p : CLASSES[c].relic;
@@ -3320,7 +4010,7 @@ function showLedger() {
     showLedger.open = true;
   }
   const L = ledInit(META),
-    order = ['painter', 'sharp', 'bank', 'streak', 'gold', 'cheat', 'lucky', 'wreck', 'counter', 'desperado', 'duelist'].filter((c) => CLASSES[c]),
+    order = CLASS_LINEUP.filter((c) => CLASSES[c]),
     t = (v, l) => '<div class="rs"><b>' + v + '</b><span>' + l + '</span></div>',
     nm = playerName();
   const rows = order
@@ -3562,7 +4252,7 @@ const KITS = {
 const CLASSES = {
   painter: {
     n: 'The Painter',
-    relic: 'horseshoe',
+    relic: 'brush',
     p:
       'Gets a free Paint Bucket or Chisel every night. From night ' +
       SCH.paintFlipFrom +
@@ -3641,11 +4331,11 @@ const CLASSES = {
       pctOf(CFG.wheel.biasCap) +
       '.',
   },
-  /* New classes on trial. `fam` is the class whose relic family, felt and unlock gifts they borrow until they have their own; `tag` is their line on the class card. */
+  /* The starter classes added in v206 and v207. `fam` is the class whose table felt they borrow until they have their own; `tag` is their line on the class card. */
   counter: {
     n: 'The Counter',
     tag: 'Play the pockets that are left',
-    relic: 'longshot',
+    relic: 'headstone',
     fam: 'sharp',
     p:
       'Dead pockets: a pocket the ball lands in goes dead until morning. If the ball lands in a dead pocket, every bet loses but ' +
@@ -3657,7 +4347,7 @@ const CLASSES = {
   duelist: {
     n: 'The Duelist',
     tag: 'Bet against Silas',
-    relic: 'streak',
+    relic: 'mirror',
     fam: 'streak',
     p:
       'Silas bets too. Before every spin he puts chips worth ' +
@@ -3667,7 +4357,7 @@ const CLASSES = {
   desperado: {
     n: 'The Desperado',
     tag: 'Bring less, hit harder',
-    relic: 'deed',
+    relic: 'lastdollar',
     fam: 'bank',
     p:
       'The stash: before your first spin each night, choose how many chips to bring. The rest waits in your stash until closing. Bring less than the tab and all your wins pay more, up to ' +
@@ -3822,9 +4512,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v208';
+const GAME_V = 'v209';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = 'ef97f0ab';
+const BUILD_ID = '230577fb';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -3890,11 +4580,14 @@ const CLASS_FX = {
       });
     },
     nightStart() {
-      G.wheel.forEach((p) => delete p.dead);
+      G.wheel.forEach((p) => {
+        delete p.dead;
+        delete p.wake;
+      });
       return '';
     },
     pocketNote: (p) =>
-      p.dead ? ' Dead until morning: if the ball lands here, every bet loses and ' + pctOf(CFG.cls.counter.back) + ' of your bets come back.' : '',
+      p.dead ? ' Dead until morning: if the ball lands here, every bet loses and ' + pctOf(deadShare()) + ' of your bets come back.' : '',
     panel: () => {
       const d = G.wheel.filter((p) => p.dead).length;
       return d ? '<div class="clsnote">' + pls(d, 'dead pocket') + ': all wins pay ' + pctOf(CFG.cls.counter.step * d) + ' more tonight</div>' : '';
@@ -3902,6 +4595,7 @@ const CLASS_FX = {
   },
   duelist: {
     nightStart() {
+      G.duelMiss = 0;
       G.duelHabit = Math.floor(rnd() * DUEL_HABITS.length);
       duelNext(null);
       return G.duel ? ' Silas puts ' + fmt(G.duel.stake) + ' on ' + betName(G.duel.k) + '.' : '';
@@ -3910,13 +4604,30 @@ const CLASS_FX = {
       const d = G.duel,
         p = G.balls.length ? G.wheel[G.balls[0].idx] : null;
       if (!d || !p) return;
-      if (!matches(d.k, p)) {
+      let k = d.k;
+      if (fxAny('duelBait') && G.bets[k] === tableMin() && OPPOSITE[k]) {
+        k = OPPOSITE[k];
+        S.notes.push('Silas took the bait and moved his chips to ' + betName(k) + '.');
+      }
+      if (!matches(k, p)) {
         G.chips += d.stake;
-        S.notes.push("Silas's bet on " + betName(d.k) + ' missed: you took his ' + fmt(d.stake) + '.');
+        G.duelMiss = (G.duelMiss || 0) + 1;
+        S.notes.push("Silas's bet on " + betName(k) + ' missed: you took his ' + fmt(d.stake) + '.');
       } else {
-        const owed = Math.min(G.chips + S.back + S.income, Math.max(0, d.stake - (G.bets[d.k] || 0)));
+        G.duelMiss = 0;
+        if (fxAny('duelGold') && !p.void && p.color !== 'green' && !p.gold) {
+          p.gold = true;
+          p.goldHits = 0;
+          S.notes.push('Kingmaker: ' + plab(p) + ' turned gold.');
+        }
+        if (fxAny('duelMirror') && G.bets[k] > 0) {
+          G.chips += d.stake;
+          S.notes.push("Silas's bet on " + betName(k) + ' hit, but you mirrored it: you took his ' + fmt(d.stake) + '.');
+          return;
+        }
+        const owed = Math.min(G.chips + S.back + S.income, Math.max(0, d.stake - (G.bets[k] || 0)));
         G.chips -= owed;
-        S.notes.push("Silas's bet on " + betName(d.k) + ' hit: ' + (owed ? 'you paid him ' + fmt(owed) + '.' : 'your chips there covered it.'));
+        S.notes.push("Silas's bet on " + betName(k) + ' hit: ' + (owed ? 'you paid him ' + fmt(owed) + '.' : 'your chips there covered it.'));
       }
     },
     afterLand() {
@@ -3934,6 +4645,7 @@ const CLASS_FX = {
         : '',
   },
   desperado: {
+    stash: true,
     winMult: () => 1 + (G.lean || 0),
     nightStart() {
       G.stash = 0;
@@ -3955,7 +4667,9 @@ const CLASS_FX = {
           fmt(G.stash || 0) +
           '</div>';
       if (G.leanSet) return note;
-      const opt = CFG.cls.desperado.options.map((v) => [v, Math.min(all, Math.max(tableMin(), r5(tab * v)))]).concat([['all', all]]);
+      const opt = (fxSum('leanDeep') ? [['min', Math.min(all, tableMin())]] : [])
+        .concat(CFG.cls.desperado.options.map((v) => [v, Math.min(all, Math.max(tableMin(), r5(tab * v)))]))
+        .concat([['all', all]]);
       return (
         '<div class="bring"><div class="clsnote">Bring how much? Tab ' +
         fmt(tab) +
@@ -3976,6 +4690,7 @@ const CLASS_FX = {
               '</small></button>',
           )
           .join('') +
+        fxText('bringExtra') +
         '</div>' +
         note
       );
@@ -4155,15 +4870,20 @@ function duelNext(last) {
     want = last ? DUEL_HABITS[G.duelHabit % DUEL_HABITS.length](last, G.duel ? G.duel.k : B[0]) : B[Math.floor(rnd() * B.length)];
   let at = Math.max(0, B.indexOf(want));
   for (let q = 0; q < B.length && deadBet(B[at]); q++) at = (at + 1) % B.length;
-  G.duel = isLast() || deadBet(B[at]) ? null : { k: B[at], stake: Math.max(tableMin(), r5(toll() * CFG.cls.duelist.stake)) };
+  const grow = 1 + fxSum('duelGrow') * (G.duelMiss || 0);
+  G.duel = isLast() || deadBet(B[at]) ? null : { k: B[at], stake: Math.max(tableMin(), r5(toll() * CFG.cls.duelist.stake * grow)) };
 }
 /* The Desperado's bonus for bringing `amt` chips against tonight's tab */
 function leanBonus(amt) {
   const D = CFG.cls.desperado,
-    tab = toll();
+    tab = toll(),
+    deep = fxSum('leanDeep');
   if (!(tab > 0) || amt >= tab) return 0;
+  if (deep && amt <= tableMin()) return deep;
   return D.max * Math.min(1, (tab - amt) / (tab * (1 - D.fullAt)));
 }
+/* the share of the bets a dead pocket gives back (the Counter), or all of it with an item that says so */
+const deadShare = () => (fxAny('deadFull') ? 1 : cfx('deadBack', 0));
 const cfx = (k, d) => {
   const c = G && CLASS_FX[G.cls];
   return c && c[k] !== undefined ? c[k] : d;
@@ -4662,6 +5382,14 @@ function checkRun(g) {
       ? { k: g.duel.k, stake: g.duel.stake }
       : null;
   g.swapA = null;
+  const ix = (v) => (Number.isInteger(v) && v >= 0 && v < g.wheel.length ? v : null);
+  g.bell = ix(g.bell);
+  g.blind = ix(g.blind);
+  g.servedN = Number.isInteger(g.servedN) && g.servedN > 0 ? g.servedN : 0;
+  g.pulled = Array.isArray(g.pulled) ? g.pulled.filter((x) => isObj(x) && ix(x.i) != null && typeof x.piece === 'string') : [];
+  g.pawn = typeof g.pawn === 'string' && g.relics.includes(g.pawn) ? g.pawn : null;
+  g.washUsed = !!g.washUsed;
+  g.duelMiss = Number.isInteger(g.duelMiss) && g.duelMiss > 0 ? g.duelMiss : 0;
   g.served = !!g.served;
   g.metN = Number.isInteger(g.metN) && g.metN > 0 ? g.metN : 0;
   g.duelHabit = Number.isInteger(g.duelHabit) && g.duelHabit >= 0 ? g.duelHabit : 0;
@@ -4872,7 +5600,7 @@ function runText() {
   return JSON.stringify(L);
 }
 
-const has = (id) => G.relics.includes(id);
+const has = (id) => cnt(id) > 0;
 /* The one rule for "can I get this relic": it exists, and a one-of-a-kind relic is not already owned. Shop, trade and Lucky Draw all ask this. */
 const canOwn = (id) => {
   const r = RELICS.find((x) => x.id === id);
@@ -4941,7 +5669,7 @@ function drink() {
   const was = G.heat;
   G.heat = Math.max(0, G.heat - HEAT.drink);
   say('Silas takes the glass and looks somewhere else for a while. "Mighty kind."');
-  tip('Heat ' + was + ' down to ' + G.heat + '. The next drink tonight costs ' + fmt(drinkCost()) + '.');
+  tip('Heat ' + was + ' down to ' + G.heat + '.' + fxText('drunk') + ' The next drink tonight costs ' + fmt(drinkCost()) + '.');
   sfx.buy();
   render();
 }
@@ -4986,14 +5714,15 @@ function freeSync() {
     }
   });
 }
-const cnt = (id) => G.relics.filter((x) => x === id).length;
+/* copies held, less one left in the stash tonight (Pawn Ticket) */
+const cnt = (id) => G.relics.filter((x) => x === id).length - (G.pawn === id ? 1 : 0);
 /* ---------- relic hooks (see RELIC_FX) ----------
    fxHeld(hook) is the held relics that answer a hook, as [hook, copies, id]. It is worked out once per set of relics held and reused.
    A hook is a function, or { at, f } when several relics answer it and the order matters; those run in order of `at`.
    fxRun calls them all; fxSum, fxAny, fxMul and fxText call them and combine the answers. */
 let FX_MEMO = { key: null, map: null };
 function fxHeld(hook) {
-  const key = G.relics.join(',');
+  const key = G.relics.join(',') + '|' + (G.pawn || '');
   if (FX_MEMO.key !== key) FX_MEMO = { key, map: {} };
   let l = FX_MEMO.map[hook];
   if (!l) {
@@ -5728,6 +6457,13 @@ function freshRun(seed) {
     nrAlt: null, // dealer's choice: the other rules on offer for tomorrow
     heatWhy: null, // what moved the Heat on the last spin: { d, parts }
     magHitN: 0, // Magnet hits tonight (Sharpshooter twist)
+    bell: null, // Opening Bell: the pocket the next ball drops off the rim at, or null
+    blind: null, // Blind Spot: the first pocket of the stretch Silas ignores tonight
+    servedN: 0, // wheel pieces Silas has pulled this run
+    pulled: [], // the pieces Silas pulled since the last spin, as { i, piece }
+    pawn: null, // Pawn Ticket: the item left in the stash tonight
+    washUsed: false, // Whitewash used tonight
+    duelMiss: 0, // Duelist: Silas's misses in a row tonight
     swapA: null, // back room: the first pocket picked for a swap
     served: false, // Silas has serviced the wheel tonight
     metN: 0, // wheel pieces the ball has met tonight, counted to keep their order
@@ -6136,8 +6872,8 @@ function baseOdds0(k) {
     const v = +k.slice(1);
     return Math.round((N - 1) * (1 + fxSum('numBonus', k, v)));
   }
-  if (c === 's') return Math.round((N / 2 - 1) * (1 + fxSum('splitBonus')) * 10) / 10;
-  if (c === 'c') return Math.round((N / 4 - 1) * (1 + fxSum('splitBonus')) * 10) / 10;
+  if (c === 's') return Math.round((N / 2 - 1) * (1 + fxSum('splitBonus', k)) * 10) / 10;
+  if (c === 'c') return Math.round((N / 4 - 1) * (1 + fxSum('splitBonus', k)) * 10) / 10;
   if (c === 't' || c === 'k') return CFG.odds.third;
   if (k === 'void') return CFG.odds.void;
   return 1 + fxSum('outsideBonus');
@@ -6205,7 +6941,7 @@ function payout(hits) {
   if (cfx('deadBack') != null && hits.some((h) => h.w === 1 && G.wheel[h.i] && G.wheel[h.i].dead)) {
     let stv = 0;
     for (const v of Object.values(G.bets)) stv += v;
-    return { staked: stv, back: Math.round(stv * cfx('deadBack')) };
+    return { staked: stv, back: Math.round(stv * deadShare()) };
   }
   let staked = 0,
     back = 0;
@@ -6384,6 +7120,10 @@ function magW() {
   if (!(m >= 0 && m < n)) return w;
   const T = [];
   for (let i = 0; i < n; i++) if (magSame(i, m)) T.push(i);
+  if (fxAny('magnetPush')) {
+    T.forEach((j) => (w[j] = 0));
+    return w;
+  }
   const mk = T.length,
     mw = Math.max(1, magStr() / mk);
   if (mw <= 1 || mk >= n) return w;
@@ -6415,7 +7155,7 @@ const chance = (k) => {
     mk = mg ? G.wheel.filter((p, i) => magSame(i, G.magnet)).length : 1,
     mw = mg ? Math.max(1, magStr() / mk) : 1;
   const MW = magW(),
-    W = pieceW(tellScale(G.wheel.map((p, i) => pw(p) * MW[i])));
+    W = landW(tellScale(G.wheel.map((p, i) => pw(p) * MW[i])));
   G.wheel.forEach((p, i) => {
     const w = W[i];
     t += w;
@@ -6440,58 +7180,89 @@ const pname = (p) => (p.void ? 'the Void' : lab(p.num) + ' ' + p.color + (p.gold
    on it. With no piece in the way it stops exactly where it was drawn, so a wheel without pieces plays as it always did.
 
    A piece is one entry in PIECES, kept on its pocket as p.piece. Its hooks:
-     cross(b)  the ball has just rolled onto the pocket; b is { rem, dir }: pockets of roll left, and the way it is rolling (-1 or 1)
+     cross(b)  the ball has just rolled onto the pocket; b is { rem, dir, dir0, trap, oneWay }: pockets of roll left, the way it is
+               rolling (-1 or 1) and started rolling, and two item flags (Witching Hour, One-Way Gate). Returns false if it let the ball by.
      noRest    true if a ball cannot stop there; it rolls on one pocket
    A new piece needs only an entry here, a tool in TOOLS that names it (TOOLS[k].piece), and a mark in pieceMark() (in the drawing file). */
 const PIECES = {
   glue: {
     name: 'Adhesive',
     cross(b) {
-      b.rem = Math.round(b.rem * (1 - CFG.piece.glueDrag));
+      b.rem = b.trap ? 0 : Math.round(b.rem * (1 - CFG.piece.glueDrag));
     },
   },
   bump: {
     name: 'Bumper',
     cross(b) {
+      if (b.oneWay && b.dir !== b.dir0) return false;
       b.dir = -b.dir;
     },
   },
   raise: { name: 'Raised pocket', noRest: true },
 };
-/* how many pockets the ball can have left to roll when it drops off the rim, on the wheel as it stands */
-const rollRange = () => ({ min: Math.round(G.wheel.length * CFG.wheel.roll.minLaps), max: Math.round(G.wheel.length * CFG.wheel.roll.maxLaps) });
+/* the way the ball rolls round the wheel: toward lower pocket numbers, unless an item turns it round */
+const rollDir = () => (fxAny('reverseRoll') ? 1 : -1);
+/* whether spins play out the ball's last pockets: with a piece on the wheel, or an item that watches the roll */
 const pieceOn = () => G.wheel.some((p) => p.piece && PIECES[p.piece]);
-/* the way the ball rolls round the wheel in the picture: toward lower pocket numbers */
-const ROLL_DIR = -1;
-/* Play out the last `roll` pockets of a ball that would rest on pocket `end`. Returns { from, idx, steps }: where it came in, where it
-   stopped, and each pocket it rolled onto in turn with the piece that acted on it there (ev), if one did. */
-function rollPath(end, roll) {
-  const n = G.wheel.length,
-    at = (i) => ((i % n) + n) % n,
-    b = { rem: roll, dir: ROLL_DIR },
-    from = at(end - ROLL_DIR * roll),
+const rolling = () => pieceOn() || fxAny('rollSeen');
+/* the spin being worked out is the night's last: in betting it is the one still to come, once thrown it is the one under way */
+const finalSpin = () => (G.mode === 'spinning' ? G.spins : G.spins - 1) <= 0;
+/* how many pockets the ball can have left to roll when it drops off the rim, on the wheel as it stands */
+const rollRange = () => {
+  const L = G.wheel.length,
+    max = Math.round(L * CFG.wheel.roll.maxLaps);
+  return { min: fxAny('longRoll') ? max : Math.round(L * CFG.wheel.roll.minLaps), max };
+};
+/* Play out a ball that drops off the rim at pocket `from` with `roll` pockets to go. Returns { from, idx, steps }: where it came in,
+   where it stopped, and each pocket it rolled onto in turn with the piece that acted on it there (ev), if one did. A step marked
+   `jump` is a ball sent across the wheel rather than rolled one pocket. */
+function rollFrom(from, roll) {
+  const L = G.wheel.length,
+    at = (i) => ((i % L) + L) % L,
+    dir = rollDir(),
+    b = { rem: roll, dir, dir0: dir, trap: fxAny('glueTrap') && finalSpin(), oneWay: fxAny('oneWay') },
+    trapdoor = fxAny('trapdoor'),
     steps = [];
-  let pos = from,
+  let pos = at(from),
     pushed = 0;
   while (b.rem > 0) {
     pos = at(pos + b.dir);
     b.rem--;
     const P = PIECES[G.wheel[pos].piece];
-    let acted = !!(P && P.cross);
-    if (acted) P.cross(b);
-    if (P && P.noRest && b.rem <= 0 && pushed < n) {
-      b.rem = 1;
-      pushed++;
-      acted = true;
+    let acted = !!(P && P.cross) && P.cross(b) !== false;
+    if (P && P.noRest && b.rem <= 0) {
+      if (trapdoor) {
+        steps.push({ i: pos, ev: G.wheel[pos].piece });
+        pos = at(pos + Math.floor(L / 2));
+        steps.push({ i: pos, ev: null, jump: true });
+        break;
+      }
+      if (pushed < L) {
+        b.rem = 1;
+        pushed++;
+        acted = true;
+      }
     }
     steps.push({ i: pos, ev: acted ? G.wheel[pos].piece : null });
   }
-  return { from, idx: pos, steps };
+  if (fxAny('voidPull') && !G.wheel[pos].void) {
+    const v = [at(pos + dir), at(pos - dir)].find((j) => G.wheel[j].void);
+    if (v != null) {
+      pos = v;
+      steps.push({ i: v, ev: null });
+    }
+  }
+  return { from: at(from), idx: pos, steps };
 }
-/* every (resting pocket, roll) pair and where it really ends up, worked out once per wheel layout */
+/* the ball that would rest on pocket `end` on a plain wheel, coming in `roll` pockets short of it */
+const rollPath = (end, roll) => rollFrom(end - rollDir() * roll, roll);
+/* every (resting pocket, roll) pair and where it really ends up, worked out once per wheel layout and set of rolling rules */
 let PIECE_MAP = { key: null, to: null };
 function pieceMap() {
-  const key = G.wheel.map((p) => p.piece || '').join(',');
+  const key =
+    G.wheel.map((p) => (p.piece || '') + (p.void ? 'v' : '')).join(',') +
+    '|' +
+    [rollDir(), fxAny('longRoll'), fxAny('oneWay'), fxAny('trapdoor'), fxAny('glueTrap') && finalSpin(), fxAny('voidPull')].join();
   if (PIECE_MAP.key !== key) {
     const R = rollRange(),
       to = G.wheel.map((_, e) => {
@@ -6503,18 +7274,27 @@ function pieceMap() {
   }
   return PIECE_MAP.to;
 }
-/* landing weights after the pieces have had their say: each pocket's weight is shared out over where its balls really stop */
+/* landing weights after the roll has had its say: each pocket's weight is shared out over where its balls really stop */
 function pieceW(W) {
-  if (!pieceOn()) return W;
+  if (!rolling()) return W;
   const out = W.map(() => 0),
     to = pieceMap();
   W.forEach((w, e) => to[e].forEach((i) => (out[i] += w / to[e].length)));
   return out;
 }
+/* the landing weights for the next ball: with Opening Bell's entry point set, every roll from there is as likely as any other */
+function landW(W) {
+  if (G.bell == null || !G.wheel[G.bell]) return pieceW(W);
+  const R = rollRange(),
+    tot = W.reduce((a, b) => a + b, 0),
+    out = W.map(() => 0);
+  for (let r = R.min; r <= R.max; r++) out[rollFrom(G.bell, r).idx] += tot / (R.max - R.min + 1);
+  return out;
+}
 /* the paths of the balls drawn for the spin being set up, in ball order; null for a ball that was placed, not rolled */
 let PATHS = [];
 function viaPieces(end) {
-  if (!pieceOn()) {
+  if (!rolling()) {
     PATHS.push(null);
     return end;
   }
@@ -6522,6 +7302,18 @@ function viaPieces(end) {
     pth = rollPath(end, R.min + Math.floor(rnd() * (R.max - R.min + 1)));
   PATHS.push(pth);
   return pth.idx;
+}
+/* a ball that drops off the rim at a known pocket (Opening Bell, Twin Shot), with a random roll */
+function rollOn(from) {
+  const R = rollRange(),
+    pth = rollFrom(from, R.min + Math.floor(rnd() * (R.max - R.min + 1)));
+  PATHS.push(pth);
+  return pth.idx;
+}
+function bellRoll() {
+  const b = G.bell;
+  G.bell = null;
+  return rollOn(b);
 }
 /* bolt a piece onto a pocket (a wheel tool). Returns a reason it cannot, or '' */
 function pieceFit(p, k) {
@@ -6537,9 +7329,11 @@ const pieceTool = (k) => Object.keys(TOOLS).find((t) => TOOLS[t].piece === k);
 function servicePull(n) {
   const out = [];
   for (let q = 0; q < n; q++) {
-    const p = G.wheel.filter((x) => x.piece && x.seen).sort((a, b) => b.seen - a.seen)[0];
+    const p = G.wheel.filter((x, i) => x.piece && x.seen && !fxAny('serviceSkip', i)).sort((a, b) => b.seen - a.seen)[0];
     if (!p) break;
     out.push(PIECES[p.piece].name.toLowerCase() + ' on ' + plab(p));
+    G.pulled = (G.pulled || []).concat([{ i: G.wheel.indexOf(p), piece: p.piece }]);
+    G.servedN = (G.servedN || 0) + 1;
     delete p.piece;
     delete p.seen;
   }
@@ -7675,6 +8469,7 @@ function startNight() {
       ns = cfx('nightStart');
     if (tn) extra += tn();
     if (ns) extra += ns();
+    extra += fxText('nightStart');
   }
   if (G.last) {
     for (const k in G.last) if (deadBet(k)) delete G.last[k];
@@ -8153,6 +8948,7 @@ function pick() {
       return j;
     }
   }
+  if (G.bell != null && G.wheel[G.bell]) return bellRoll();
   if (G.coach && COACH[G.coach.i] && COACH[G.coach.i].id === 'mag2' && G.magnet >= 0 && G.magnet < G.wheel.length && !G.coach.magDone) {
     G.coach.magDone = true;
     PATHS.push(null);
@@ -8766,7 +9562,8 @@ function beginSpin(skq, forced) {
   const res = [];
   PATHS = [];
   if (forced != null) res.push(forced);
-  else for (let j = 0; j < nb; j++) res.push(pick());
+  else for (let j = 0; j < nb; j++) res.push(j && fxAny('twinShot') ? rollOn(res[0]) : pick());
+  G.pulled = [];
   G.spinInfo = {
     thrown: nb, // balls thrown this spin
     paths: PATHS.some(Boolean) ? PATHS.slice(0, nb) : null, // wheel pieces: each ball's last pockets, or null on a plain wheel
@@ -8803,7 +9600,7 @@ function doSpin(skq) {
       } else resolve();
     };
     const sp = G.spinInfo;
-    if (sp && sp.magnet && G.balls.some((b) => magSame(b.idx, sp.magIdx))) {
+    if (sp && sp.magnet && (fxAny('magnetPush') || G.balls.some((b) => magSame(b.idx, sp.magIdx)))) {
       sp.magHit = true;
       sleight('magnet', (q) => {
         sp.skM = q;
@@ -9041,7 +9838,7 @@ function spinWinMods(S) {
     }
     if (!p.void && nrNum() != null && p.num === nrNum()) S.notes.push("That is the House's number tonight. Every bet lost.");
     if (p.void) S.notes.push(fxText('voidResult') || 'The Void swallowed every bet.');
-    if (p.dead && cfx('deadBack') != null) S.notes.push('A dead pocket. Every bet lost, and ' + pctOf(cfx('deadBack')) + ' of your bets came back.');
+    if (p.dead && cfx('deadBack') != null) S.notes.push('A dead pocket. Every bet lost, and ' + pctOf(deadShare()) + ' of your bets came back.');
     else {
       if (p.color === 'green' && !seen && fxText('zeroResult')) S.notes.push(fxText('zeroResult'));
       if (p.copy) S.tampered = true;
@@ -9105,6 +9902,13 @@ function spinHeat(S) {
       ev.forEach((x) => {
         if (G.wheel[x.i]) G.wheel[x.i].seen = G.metN = (G.metN || 0) + 1;
       });
+      for (const [h, n] of fxHeld('heatFlat')) {
+        const r = fnOf(h)(n, S);
+        if (r) {
+          up += r[1];
+          add(r[0], r[1]);
+        }
+      }
       if (ev.length) S.notes.push('Wheel pieces: ' + listAnd(ev.map((x) => PIECES[x.ev].name.toLowerCase() + ' at ' + plab(G.wheel[x.i]))) + '.');
     }
     {
@@ -9852,7 +10656,7 @@ function rollShop() {
       /* storage or preferences unavailable: not a game error */
     }
   }
-  const lead = (G.cls && famOf(G.cls)) || leadBuild(),
+  const lead = G.cls || leadBuild(),
     all = RELICS.filter((r) => relOpen(r) && canOwn(r.id) && (!r.cosmic || cos));
   const own = [...new Set(G.relics)];
   const wt = (x) => (x.b === lead ? 2 : 1) * (own.some((o) => o !== x.id && linked(o, x.id)) ? 2 : 1),
@@ -9879,10 +10683,11 @@ function rollShop() {
     if (x) pool[Math.min(pool.length, CFG.shop.relicSlots - 1)] = x;
   }
   if (next >= eveNight()) {
-    const need = ['unwritten', 'felt'].filter((id) => !has(id));
+    // items that make the Void worth having, for the nights it matters
+    const need = RELICS.filter((r) => r.late && relOpen(r) && canOwn(r.id) && !has(r.id)).map((r) => r.id);
     if (need.length && !pool.some((r) => need.includes(r.id))) {
       const pickId = need[Math.floor(rnd() * need.length)],
-        nr = RELICS.find((r) => r.id === pickId && relOpen(r)) || RELICS.find((r) => r.id === 'unwritten');
+        nr = RELICS.find((r) => r.id === pickId);
       let at = pool.findIndex((r) => r.r === nr.r && r.b !== lead);
       if (at < 0) at = pool.findIndex((r) => r.r === 1 && r.b !== lead);
       pool[at < 0 ? 0 : at] = nr;
@@ -10535,13 +11340,13 @@ function showItems(tab) {
       hid = row('???', 'Something you have not run into yet.', 'cosmic');
     const cf = showItems.cf || 'all',
       cp = showItems.cp || '',
-      PO = ['painter', 'sharp', 'bank', 'streak', 'gold', 'cheat', 'lucky', 'wreck'],
-      list = RELICS.filter((r) => (cf === 'all' || (cf === 'own' ? has(r.id) : String(r.r) === cf)) && (!cp || r.b === cp)).sort(
+      PO = ['any'].concat(CLASS_LINEUP),
+      list = RELICS.filter((r) => !r.retired && (cf === 'all' || (cf === 'own' ? has(r.id) : String(r.r) === cf)) && (!cp || r.b === cp)).sort(
         (a, b) => PO.indexOf(a.b) - PO.indexOf(b.b) || a.r - b.r,
       );
     h +=
       '<h3>Relics (' +
-      RELICS.length +
+      RELICS.filter((r) => !r.retired).length +
       ')</h3><div class="hint">Most relics stack. Each copy you own raises the price of the next.</div><div class="catf">' +
       [
         ['all', 'All'],
@@ -11131,7 +11936,7 @@ function intro() {
     '</div>';
 }
 function pickStart() {
-  const opts = ['painter', 'sharp', 'bank', 'streak', 'gold', 'cheat', 'lucky', 'wreck', 'counter', 'desperado', 'duelist'].filter((c) => CLASSES[c]),
+  const opts = CLASS_LINEUP.filter((c) => CLASSES[c]),
     open = opts.filter(clsOpen),
     shut = opts.filter((c) => !clsOpen(c));
   const card = (c) => {
@@ -11486,7 +12291,7 @@ function renderWheel() {
       ' ' +
       f(D[1]) +
       'Z"/>';
-    s += pieceMark(p, a0, seg);
+    s += pieceMark(p, a0, seg) + fxText('wheelMark', i, a0, a1);
     if (G.cls === 'painter' && runLen(i))
       s += '<path class="runov" d="M' + polar(175, a0).map(f).join(' ') + 'A175 175 0 0 1 ' + polar(175, a1).map(f).join(' ') + '"/>';
     if (p.copy) {
@@ -13110,7 +13915,7 @@ function renderLower() {
       spot('k1', 'Column 1', 's3') +
       spot('k2', 'Column 2', 's3') +
       spot('k3', 'Column 3', 's3') +
-      (has('unwritten') ? spot('void', 'The Void', 'voidspot') : '') +
+      (fxAny('voidBet') ? spot('void', 'The Void', 'voidspot') : '') +
       '</div>';
   }
   h += '<div class="row act">';
@@ -13761,6 +14566,7 @@ function drawScreen() {
         (G.heat >= HEAT.lock ? lkr() : 'after the ball lands') +
         '</small></button>' +
         (bet && cfx('panel') ? cfx('panel')() : '') +
+        (bet ? fxText('tableButton') : '') +
         (has('catbone') && bet
           ? '<button data-act="unseen" class="' +
             (G.unseen ? 'on' : '') +
@@ -13980,6 +14786,13 @@ function magnetToggle() {
   if (G.armed) tip('Magnet: tap a number on the table, or a pocket on the wheel.');
   render();
 }
+/* an item you use at the table (its tableButton): its own act hook does the work */
+function itemAct(id, v) {
+  const f = fxOf(id, 'act');
+  if (!f || !G.relics.includes(id)) return;
+  f(cnt(id), v);
+  render();
+}
 /* the Swap button in the back room: start or stop swapping pockets */
 function swapArm() {
   if (G.mode !== 'shop') return;
@@ -13993,7 +14806,7 @@ function swapArm() {
 function bring(v) {
   if (G.cls !== 'desperado' || G.mode !== 'bet' || G.leanSet || isLast()) return;
   const all = G.chips + (G.stash || 0) + totalBets(),
-    amt = v === 'all' ? all : Math.min(all, Math.max(tableMin(), r5(toll() * +v)));
+    amt = v === 'all' ? all : v === 'min' ? Math.min(all, tableMin()) : Math.min(all, Math.max(tableMin(), r5(toll() * +v)));
   G.bets = {};
   G.chips = amt;
   G.stash = all - amt;
@@ -14583,6 +15396,9 @@ function handleTap(e) {
       renderActive();
       break;
     case 'skTap':
+      break;
+    case 'itemAct':
+      itemAct(b.dataset.id, b.dataset.v);
       break;
     case 'swapArm':
       swapArm();
