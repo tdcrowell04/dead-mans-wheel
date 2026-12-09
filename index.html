@@ -1135,6 +1135,8 @@ const CFG = {
     spreadFloor: 15, // with fewer chips than this, Spread Thin lets a spin through
   },
   shop: {
+    swapShare: 0.05, // swapping two pockets costs this share of the night's tab, every time, as often as you like
+    swapMin: 5, // and never less than this
     priceCurve: 0.6,
     sellShare: 0.4,
     hardwareCut: 0.5,
@@ -3820,9 +3822,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v207';
+const GAME_V = 'v208';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = 'f9f34471';
+const BUILD_ID = 'ef97f0ab';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -4659,6 +4661,7 @@ function checkRun(g) {
     isObj(g.duel) && CFG.cls.duelist.bets.includes(g.duel.k) && Number.isFinite(g.duel.stake) && g.duel.stake > 0
       ? { k: g.duel.k, stake: g.duel.stake }
       : null;
+  g.swapA = null;
   g.served = !!g.served;
   g.metN = Number.isInteger(g.metN) && g.metN > 0 ? g.metN : 0;
   g.duelHabit = Number.isInteger(g.duelHabit) && g.duelHabit >= 0 ? g.duelHabit : 0;
@@ -5635,6 +5638,14 @@ function tradeHTML() {
       : '<div class="hint">You carry no relics to trade.</div>')
   );
 }
+/* Swap: trade the places of two pockets, for the same fee every time (it never grows and has no nightly limit) */
+const swapFee = () => Math.max(CFG.shop.swapMin, r5(tabFor(G.night) * CFG.shop.swapShare));
+const swapText = () =>
+  'Swap any two pockets. Everything on a pocket moves with it. ' +
+  fmt(swapFee()) +
+  ' chips a swap (' +
+  pctOf(CFG.shop.swapShare) +
+  " of the night's tab), as often as you like.";
 const toolPrice = (k) => {
   const b =
     k === 'brand'
@@ -5717,6 +5728,7 @@ function freshRun(seed) {
     nrAlt: null, // dealer's choice: the other rules on offer for tomorrow
     heatWhy: null, // what moved the Heat on the last spin: { d, parts }
     magHitN: 0, // Magnet hits tonight (Sharpshooter twist)
+    swapA: null, // back room: the first pocket picked for a swap
     served: false, // Silas has serviced the wheel tonight
     metN: 0, // wheel pieces the ball has met tonight, counted to keep their order
     duel: null, // Duelist: Silas's bet for the next spin, { k, stake }, or null
@@ -10091,6 +10103,27 @@ function pocketClick(i) {
     render();
     return;
   }
+  if (G.mode === 'shop' && G.armed === 'swap') {
+    if (G.swapA == null || !G.wheel[G.swapA]) {
+      G.swapA = i;
+      tip('Swap: now tap the pocket to trade places with ' + pname(G.wheel[i]) + '.');
+    } else if (G.swapA === i) {
+      G.swapA = null;
+      tip('Swap: tap the first pocket.');
+    } else if (G.chips < swapFee()) {
+      nope('Not enough chips to swap: ' + fmt(swapFee()) + ' needed, you have ' + fmt(G.chips) + '.');
+    } else {
+      const a = G.swapA;
+      [G.wheel[a], G.wheel[i]] = [G.wheel[i], G.wheel[a]];
+      G.chips -= swapFee();
+      G.swapA = null;
+      G.log.buys.push({ n: G.night, tool: 'swap', price: swapFee() });
+      sfx.buy();
+      tip('Swapped ' + pname(G.wheel[a]) + ' and ' + pname(G.wheel[i]) + '. Tap two more, or tap Swap again to stop.');
+    }
+    render();
+    return;
+  }
   if (G.mode === 'shop' && G.armed !== null) {
     const it = G.shop.tools[G.armed];
     if (!it || it.sold) return;
@@ -11986,6 +12019,7 @@ function renderWheel() {
   );
 }
 function armText() {
+  if (G.mode === 'shop' && G.armed === 'swap') return G.swapA == null ? 'TAP THE|FIRST|POCKET' : 'TAP THE|SECOND|POCKET';
   if (G.mode === 'shop' && G.armed !== null) {
     const it = G.shop.tools[G.armed];
     return it && it.left > 0 ? 'TAP ANOTHER|POCKET|(' + it.left + ' MORE)' : 'TAP A|POCKET';
@@ -12916,7 +12950,7 @@ function shopHTML() {
     '<div class="shop' +
     (tab === 's' ? ' trk' : tab === 't' ? ' tls' : '') +
     '">' +
-    (tab === 'r' ? rel : tab === 't' ? tl : tab === 'x' ? tradeHTML() : tr + limCard(sel)) +
+    (tab === 'r' ? rel : tab === 't' ? tl + swapCard() : tab === 'x' ? tradeHTML() : tr + limCard(sel)) +
     '</div>' +
     '<div class="row act">' +
     (tab === 'x'
@@ -13314,6 +13348,19 @@ function rollOut(B, els, seg, done) {
     else requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+}
+
+/* the Swap card at the foot of the wheel tools: always there, the same fee every time */
+function swapCard() {
+  return (
+    '<button class="card' +
+    (G.armed === 'swap' ? ' on' : '') +
+    '" data-act="swapArm"><b>Swap</b><span class="desc">' +
+    swapText() +
+    '</span><span class="price">' +
+    (G.armed === 'swap' ? 'Swapping: tap to stop' : fmt(swapFee()) + ' chips a swap') +
+    '</span></button>'
+  );
 }
 
 /* ---------- first night walkthrough ---------- */
@@ -13933,6 +13980,15 @@ function magnetToggle() {
   if (G.armed) tip('Magnet: tap a number on the table, or a pocket on the wheel.');
   render();
 }
+/* the Swap button in the back room: start or stop swapping pockets */
+function swapArm() {
+  if (G.mode !== 'shop') return;
+  G.armed = G.armed === 'swap' ? null : 'swap';
+  G.swapA = null;
+  if (G.armed === 'swap') tip('Swap: tap the first pocket.');
+  render();
+  if (G.armed === 'swap') showWheel();
+}
 /* the Desperado chooses what to bring tonight: v is a share of the tab, or 'all'. Open until the first spin of the night. */
 function bring(v) {
   if (G.cls !== 'desperado' || G.mode !== 'bet' || G.leanSet || isLast()) return;
@@ -14527,6 +14583,9 @@ function handleTap(e) {
       renderActive();
       break;
     case 'skTap':
+      break;
+    case 'swapArm':
+      swapArm();
       break;
     case 'bring':
       bring(b.dataset.v);
