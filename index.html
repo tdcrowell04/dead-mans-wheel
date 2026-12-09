@@ -606,6 +606,7 @@ body:not(.fs) .outs>.spot{min-height:82px}body:not(.fs) .luckwrap .spot{min-heig
 @keyframes spBlink{0%{opacity:0}50%{opacity:1}100%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 .nrpick{margin:6px 0 8px}.nrhead{font-size:12px;color:var(--accent);margin-bottom:4px}.nrpick .nrule.next{margin:0 0 6px;opacity:.7;border-style:dashed}.nrpick .nrule.next.on{opacity:1;border-style:solid;box-shadow:0 0 0 1px var(--accent)}.nrtag{display:inline-block;font-size:10.5px;padding:1px 6px;margin-right:6px;border-radius:4px;background:rgba(217,164,65,.25);color:var(--ink)}
+.clsnote{font-size:12.5px;color:var(--ink);opacity:.9;padding:4px 2px;text-align:center}.bring{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.bring .clsnote{flex:1 0 100%}.bring button{flex:1 1 0;min-width:70px}.bring button small{display:block;font-size:11px;opacity:.8}.bring button.on{box-shadow:0 0 0 2px var(--accent)}
 </style>
 <style id="lookfeel">
 /* ===== Look and feel layer: saloon materials. Visual only, no sizes. ===== */
@@ -677,6 +678,7 @@ body.calm .spot.landed.flash,body.calm #overlay.show .modal{animation:none}
 .dwd{fill:var(--brass);stroke:var(--brassd);stroke-width:1;pointer-events:none}
 .dws{stroke:var(--brassd);stroke-width:4;stroke-linecap:round;opacity:.75}
 .pc{pointer-events:none}.pcglue{fill:#e9c46a;fill-opacity:.85;stroke:#5a3d08;stroke-width:.8}.pcbump{fill:none;stroke:#f4f1e8;stroke-width:3.2;stroke-linecap:round}.pcraise{fill:#cfd6dd;stroke:#22272c;stroke-width:.8}.ball.pcev{fill:#ffd36b}
+.pk.dead{filter:grayscale(1) brightness(.42)}.runov{fill:none;stroke:#ffe9a8;stroke-width:3;pointer-events:none}
 </style>
 <style id="lookfeel2">
 /* outside bets: printed on the felt in chalk lines, like a real layout */
@@ -1029,7 +1031,15 @@ const CFG = {
     firstTimeSlow: 0.7,
     easeFromNight: 4,
   },
-  start: { numbers: 12, maxExtraBalls: 3, chips: 150, nudge: 2, magnet: 1, ball: 0, kitChips: { bank: 40, lucky: 25, wreck: 25 } },
+  start: {
+    numbers: 12,
+    maxExtraBalls: 3,
+    chips: 150,
+    nudge: 2,
+    magnet: 1,
+    ball: 0,
+    kitChips: { counter: 25, desperado: 25, bank: 40, lucky: 25, wreck: 25 },
+  },
   brag: { heat: [10, 20, 35], tabShare: [0.05, 0.15, 0.3], minCost: [5, 10, 15] },
   lucky: { tabShare: [0.05, 0.25, 0.6], minCost: [5, 10, 15], starShare: 0.25, minStars: 3, legendaryChance: 0.1, luckyDevilTabMult: 0.5 },
   tabs: [60, 100, 160, 250, 390, 600, 920, 1400],
@@ -1175,7 +1185,9 @@ const CFG = {
        dropMs to drop into the pocket. */
     roll: { minLaps: 0.5, maxLaps: 1.5, rollMs: 2600, rollMsFast: 900, slow: 6, lastMs: 220, dropMs: 260 },
   },
-  piece: { glueDrag: 0.4 }, // Adhesive takes this share of the roll the ball has left
+  /* wheel pieces. glueDrag: the share of its remaining roll a ball loses on Adhesive. Silas's maintenance: end a night at serviceHeat or
+     more and he pulls off `service` pieces the ball met that night, `serviceHot` at the Heat where tricks lock. */
+  piece: { glueDrag: 0.4, serviceHeat: 50, service: 1, serviceHot: 2 },
   tier: { houseNum: 2, dealerChoice: 3, fewerSpins: 3, twoRules: 4, classTwist: 4, eye: 5 }, // the tier that switches each extra on
   tierTabs: [1, 1, 1, 1, 1], // tabs after night 1 at tiers 1 to 5, as a multiple of the tier 1 tab
   magnet: { pull: 4, fullAt: 13, near: 0.5, far: 0.25 }, // pull strength on a wheel of fullAt pockets; the pockets 1 and 2 away get these shares of it
@@ -1269,6 +1281,12 @@ const CFG = {
   cls: {
     sharp: { magnetEvery: 2 }, // the free Magnet comes every this many nights, starting night 1
     wreck: { freeTools: 2 },
+    /* the Counter: a pocket the ball lands in is dead for the night; landing in a dead one gives `back` of the bets back; each dead pocket adds `step` to all wins */
+    counter: { back: 0.5, step: 0.05 },
+    /* the Desperado: bring less than the tab and wins pay more, up to `max` more when what you bring is `fullAt` of the tab or less */
+    desperado: { max: 0.5, fullAt: 0.5, options: [0.5, 0.75, 1] },
+    /* the Painter's runs: runMin or more neighbouring pockets of one colour; a colour bet that lands in one pays runStep more per pocket in it */
+    painter: { runMin: 3, runStep: 0.1 },
     cheat: { step: 0.15, maxSteps: 4 },
     streak: { step: 0.05, maxSteps: 5 },
     bank: { tabCut: 0.1, limUp: 0.25, debtGrowth: 1.3 },
@@ -2742,7 +2760,9 @@ function switchFlip(why) {
 }
 
 const META_KEY = 'dmw_meta',
-  START_CLS = ['painter', 'sharp', 'bank'],
+  START_CLS = ['painter', 'sharp', 'bank', 'counter', 'desperado'],
+  /* the class whose relic family, felt and gifts a class uses: its own, or the one a trial class borrows (CLASSES[c].fam) */
+  famOf = (c) => (CLASSES[c] && CLASSES[c].fam) || c,
   START_RARE = { painter: 'brush', streak: 'watch', gold: 'dust', cheat: 'tinstar', sharp: 'steady', wreck: 'felt', bank: 'partner', lucky: 'charm' };
 const CLSFEAT = {
   streak: [CFG.feats.unlock.streak, 'Win ' + CFG.feats.unlock.streak + ' spins in a row.', 'run'],
@@ -2842,7 +2862,9 @@ const relOpen = (x) => {
   return x.r === 2 ? w >= 1 || START_RARE[x.b] === x.id : w >= 2 + legIdx(x);
 };
 const tierGift = (c, t) =>
-  RELICS.filter((x) => x.b === c && (t === 1 ? x.r === 2 && START_RARE[c] !== x.id : x.r === 3 && legIdx(x) === t - 2)).map((x) => x.name);
+  RELICS.filter((x) => x.b === famOf(c) && (t === 1 ? x.r === 2 && START_RARE[famOf(c)] !== x.id : x.r === 3 && legIdx(x) === t - 2)).map(
+    (x) => x.name,
+  );
 function toast(t, sub) {
   if (queued(toast, arguments)) return;
   if (typeof SIM_SKILL === 'function') return;
@@ -3067,8 +3089,8 @@ function applyFelt() {
     applyDread();
   } catch (e) {}
 }
-const starCount = () => Object.keys(CLASSES).filter((c) => tierWon(c) >= 5).length;
-const pickable = (c) => RELICS.filter((x) => x.b === c && x.r <= 2 && relOpen(x));
+const starCount = () => Object.keys(CLASSES).filter((c) => !CLASSES[c].fam && tierWon(c) >= 5).length;
+const pickable = (c) => RELICS.filter((x) => x.b === famOf(c) && x.r <= 2 && relOpen(x));
 const startRelicOf = (c) => {
   const p = META.startPick && META.startPick[c];
   return !DEMO_CAPS && tierWon(c) >= 4 && p && pickable(c).some((x) => x.id === p) ? p : CLASSES[c].relic;
@@ -3292,7 +3314,7 @@ function showLedger() {
     showLedger.open = true;
   }
   const L = ledInit(META),
-    order = ['painter', 'sharp', 'bank', 'streak', 'gold', 'cheat', 'lucky', 'wreck'].filter((c) => CLASSES[c]),
+    order = ['painter', 'sharp', 'bank', 'streak', 'gold', 'cheat', 'lucky', 'wreck', 'counter', 'desperado'].filter((c) => CLASSES[c]),
     t = (v, l) => '<div class="rs"><b>' + v + '</b><span>' + l + '</span></div>',
     nm = playerName();
   const rows = order
@@ -3445,7 +3467,7 @@ function metaWin(won) {
   if (won && G.cls && (G.tier || 1) === 4 && tail.length)
     tail.push('You can now pick your starting relic for ' + CLASSES[G.cls].n + ' on the class screen.');
   if (won && G.cls && (G.tier || 1) === 5 && tail.length)
-    tail.push('New table felt for ' + CLASSES[G.cls].n + ': <b>' + FELTS[G.cls][0] + '</b>. Pick it in Settings.');
+    tail.push('New table felt for ' + CLASSES[G.cls].n + ': <b>' + FELTS[famOf(G.cls)][0] + '</b>. Pick it in Settings.');
   (G.newUnl || []).forEach((c) => out.push('New class open: <b>' + CLASSES[c].n + '</b>.'));
   out.push(...tail);
   Object.keys(G.runProg || {}).forEach((c) => {
@@ -3512,6 +3534,18 @@ const KITS = {
       g.chips += CFG.start.kitChips.wreck;
     },
   ],
+  counter: [
+    CFG.start.kitChips.counter + ' extra chips',
+    (g) => {
+      g.chips += CFG.start.kitChips.counter;
+    },
+  ],
+  desperado: [
+    CFG.start.kitChips.desperado + ' extra chips',
+    (g) => {
+      g.chips += CFG.start.kitChips.desperado;
+    },
+  ],
 };
 const CLASSES = {
   painter: {
@@ -3524,7 +3558,11 @@ const CLASSES = {
       pctOf(CFG.wheel.biasCapPainter) +
       ' where everyone else stops at ' +
       pctOf(CFG.wheel.biasCap) +
-      '.',
+      '. Runs: ' +
+      numWord(CFG.cls.painter.runMin) +
+      ' or more neighboring pockets of one color make a run. When the ball lands in a run, your bet on that color pays ' +
+      pctOf(CFG.cls.painter.runStep) +
+      ' more for each pocket in the run.',
   },
   sharp: {
     n: 'The Sharpshooter',
@@ -3590,6 +3628,31 @@ const CLASSES = {
       ' where everyone else stops at ' +
       pctOf(CFG.wheel.biasCap) +
       '.',
+  },
+  /* New classes on trial. `fam` is the class whose relic family, felt and unlock gifts they borrow until they have their own; `tag` is their line on the class card. */
+  counter: {
+    n: 'The Counter',
+    tag: 'Play the pockets that are left',
+    relic: 'longshot',
+    fam: 'sharp',
+    p:
+      'Dead pockets: a pocket the ball lands in goes dead until morning. If the ball lands in a dead pocket, every bet loses but ' +
+      pctOf(CFG.cls.counter.back) +
+      ' of your bets come back. Each dead pocket makes all your wins pay ' +
+      pctOf(CFG.cls.counter.step) +
+      ' more for the rest of the night.',
+  },
+  desperado: {
+    n: 'The Desperado',
+    tag: 'Bring less, hit harder',
+    relic: 'deed',
+    fam: 'bank',
+    p:
+      'The stash: before your first spin each night, choose how many chips to bring. The rest waits in your stash until closing. Bring less than the tab and all your wins pay more, up to ' +
+      pctOf(CFG.cls.desperado.max) +
+      ' more when you bring ' +
+      pctOf(CFG.cls.desperado.fullAt) +
+      ' of the tab or less. Bring the tab or more and there is no bonus. The tab is paid from what you brought. On the House night you bring everything.',
   },
 };
 /* each class's twist from the classTwist tier: aimed at what that class leans on */
@@ -3659,7 +3722,8 @@ const TOOLS = {
         CFG.wheel.roll.minLaps +
         ' and ' +
         CFG.wheel.roll.maxLaps +
-        ' laps of the wheel.'
+        ' laps of the wheel.' +
+        serviceText()
       );
     },
     target: true,
@@ -3670,7 +3734,7 @@ const TOOLS = {
     piece: 'bump',
     effect: 'a ball that rolls onto it bounces back the way it came',
     get desc() {
-      return 'Fit a bumper to a pocket. ' + capWord(this.effect) + ', with the roll it has left.';
+      return 'Fit a bumper to a pocket. ' + capWord(this.effect) + ', with the roll it has left.' + serviceText();
     },
     target: true,
   },
@@ -3680,7 +3744,7 @@ const TOOLS = {
     piece: 'raise',
     effect: 'a ball cannot stop here and rolls on to the next pocket',
     get desc() {
-      return 'Raise a pocket. ' + capWord(this.effect) + '.';
+      return 'Raise a pocket. ' + capWord(this.effect) + '.' + serviceText();
     },
     target: true,
   },
@@ -3736,9 +3800,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v205';
+const GAME_V = 'v206';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = 'd6aee4ed';
+const BUILD_ID = '943064e7';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -3795,7 +3859,75 @@ const SAVE_KEY = 'dmw_save',
    Everything a class does differently lives here, in one entry per class. The rest of the game never asks "which class is this";
    it asks cfx('name', fallback). To add a class power: add a key here and read it with cfx where it applies. */
 const CLASS_FX = {
+  counter: {
+    deadBack: CFG.cls.counter.back,
+    winMult: () => 1 + CFG.cls.counter.step * G.wheel.filter((p) => p.dead).length,
+    afterLand() {
+      G.balls.forEach((b) => {
+        if (G.wheel[b.idx]) G.wheel[b.idx].dead = true;
+      });
+    },
+    nightStart() {
+      G.wheel.forEach((p) => delete p.dead);
+      return '';
+    },
+    pocketNote: (p) =>
+      p.dead ? ' Dead until morning: if the ball lands here, every bet loses and ' + pctOf(CFG.cls.counter.back) + ' of your bets come back.' : '',
+    panel: () => {
+      const d = G.wheel.filter((p) => p.dead).length;
+      return d ? '<div class="clsnote">' + pls(d, 'dead pocket') + ': all wins pay ' + pctOf(CFG.cls.counter.step * d) + ' more tonight</div>' : '';
+    },
+  },
+  desperado: {
+    winMult: () => 1 + (G.lean || 0),
+    nightStart() {
+      G.stash = 0;
+      G.lean = 0;
+      G.leanSet = false;
+      return isLast() ? '' : ' Choose how much to bring before your first spin.';
+    },
+    trackSpin() {
+      G.leanSet = true;
+    },
+    panel() {
+      if (isLast()) return '';
+      const tab = toll(),
+        all = G.chips + (G.stash || 0) + totalBets(),
+        note =
+          '<div class="clsnote">' +
+          (G.lean ? 'Wins pay ' + pctOf(G.lean) + ' more tonight. ' : 'No bonus tonight. ') +
+          'Stash: ' +
+          fmt(G.stash || 0) +
+          '</div>';
+      if (G.leanSet) return note;
+      const opt = CFG.cls.desperado.options.map((v) => [v, Math.min(all, Math.max(tableMin(), r5(tab * v)))]).concat([['all', all]]);
+      return (
+        '<div class="bring"><div class="clsnote">Bring how much? Tab ' +
+        fmt(tab) +
+        ', you have ' +
+        fmt(all) +
+        '</div>' +
+        opt
+          .map(
+            ([v, amt]) =>
+              '<button data-act="bring" data-v="' +
+              v +
+              '" class="' +
+              (G.chips + totalBets() === amt ? 'on' : '') +
+              '">' +
+              fmt(amt) +
+              '<small>' +
+              (leanBonus(amt) ? '+' + pctOf(leanBonus(amt)) + ' wins' : 'no bonus') +
+              '</small></button>',
+          )
+          .join('') +
+        '</div>' +
+        note
+      );
+    },
+  },
   painter: {
+    betMult: (k, p, i) => ((k === 'red' || k === 'black') && p.color === k ? 1 + CFG.cls.painter.runStep * runLen(i) : 1),
     twist: {
       nightStart() {
         const c = G.wheel.filter((p) => !p.void && p.color !== 'green' && p.color !== mk(p.num).color),
@@ -3939,6 +4071,24 @@ const CLASS_FX = {
   lucky: { twist: { starHeat: CFG.twist.starHeat }, luckFree: true, luckTabMult: CFG.lucky.luckyDevilTabMult },
   wreck: { twist: { toolsGrow: true }, freeTools: CFG.cls.wreck.freeTools, toolsNeverGrow: true, biasCap: CFG.wheel.biasCapWreck },
 };
+/* The Painter's runs. runLen(i) is how many pockets are in the run of one colour that pocket i sits in, or 0 if it is in none. */
+function runLen(i) {
+  const n = G.wheel.length,
+    c = G.wheel[i] && !G.wheel[i].void ? G.wheel[i].color : null;
+  if (c !== 'red' && c !== 'black') return 0;
+  const same = (j) => !G.wheel[j].void && G.wheel[j].color === c;
+  let len = 1;
+  for (let j = 1; j < n && same((i + j) % n); j++) len++;
+  for (let j = 1; len < n && same((i - j + n) % n); j++) len++;
+  return len >= CFG.cls.painter.runMin ? Math.min(len, n) : 0;
+}
+/* The Desperado's bonus for bringing `amt` chips against tonight's tab */
+function leanBonus(amt) {
+  const D = CFG.cls.desperado,
+    tab = toll();
+  if (!(tab > 0) || amt >= tab) return 0;
+  return D.max * Math.min(1, (tab - amt) / (tab * (1 - D.fullAt)));
+}
 const cfx = (k, d) => {
   const c = G && CLASS_FX[G.cls];
   return c && c[k] !== undefined ? c[k] : d;
@@ -4432,6 +4582,9 @@ function checkRun(g) {
   g.heatWhy =
     g.heatWhy && Number.isFinite(g.heatWhy.d) && Array.isArray(g.heatWhy.parts) ? { d: g.heatWhy.d, parts: g.heatWhy.parts.map(String) } : null;
   g.magHitN = Number.isFinite(g.magHitN) ? g.magHitN : 0;
+  g.stash = Number.isFinite(g.stash) && g.stash > 0 ? g.stash : 0;
+  g.lean = Number.isFinite(g.lean) && g.lean > 0 ? g.lean : 0;
+  g.leanSet = !!g.leanSet;
   g.nrAlt = Array.isArray(g.nrAlt) && rules(g.nrAlt).length ? rules(g.nrAlt) : null;
   if (Array.isArray(g.nrUsed)) g.nrUsed = g.nrUsed.filter((id) => NRULES[id]);
   if (g.cls && !CLASSES[g.cls]) g.cls = null;
@@ -4878,7 +5031,7 @@ function markNum() {
 }
 const parN = (p) => Object.keys(G.bets).filter((k) => k !== 'luck' && k !== 'void' && !numsOf(k) && !reckOn(k) && matches(k, p)).length;
 /* relic multipliers on one bet's win on one pocket (the betMult hooks) */
-const xm = (k, p, i) => fxMul('betMult', 1, k, p, i);
+const xm = (k, p, i) => fxMul('betMult', 1, k, p, i) * (cfx('betMult') ? cfx('betMult')(k, p, i) : 1);
 const bdesc = (r) => r.desc + (fxOf(r.id, 'descTail') ? fxOf(r.id, 'descTail')() : '');
 const ledgerN = () => Math.max((G.mods || 0) + (G.hunger || 0), G.house - G.wheel.length, 0);
 const curTxt = (r) => {
@@ -5484,6 +5637,9 @@ function freshRun(seed) {
     nrAlt: null, // dealer's choice: the other rules on offer for tomorrow
     heatWhy: null, // what moved the Heat on the last spin: { d, parts }
     magHitN: 0, // Magnet hits tonight (Sharpshooter twist)
+    stash: 0, // Desperado: chips left behind tonight
+    lean: 0, // Desperado: tonight's bonus to wins for bringing less than the tab
+    leanSet: false, // Desperado: the first spin of the night has locked what was brought
     nrUsed: [],
     nrFirst: false, // the House's cut has been taken tonight
     minBet: 0,
@@ -5950,6 +6106,11 @@ function payout(hits) {
     for (const v of Object.values(G.bets)) stv += v;
     return { staked: stv, back: 0 };
   }
+  if (cfx('deadBack') != null && hits.some((h) => h.w === 1 && G.wheel[h.i] && G.wheel[h.i].dead)) {
+    let stv = 0;
+    for (const v of Object.values(G.bets)) stv += v;
+    return { staked: stv, back: Math.round(stv * cfx('deadBack')) };
+  }
   let staked = 0,
     back = 0;
   for (const [k, st] of Object.entries(G.bets)) {
@@ -6274,6 +6435,32 @@ function pieceFit(p, k) {
 }
 const pieceNote = (p) => (p.piece && PIECES[p.piece] ? ' ' + PIECES[p.piece].name + ': ' + TOOLS[pieceTool(p.piece)].effect + '.' : '');
 const pieceTool = (k) => Object.keys(TOOLS).find((t) => TOOLS[t].piece === k);
+/* Silas's maintenance, at closing time: with Heat at serviceHeat or more he pulls off pieces the ball met tonight (p.seen), more of them
+   at the Heat where tricks lock. Returns the line for the night's opening text. */
+function wheelService() {
+  const P = CFG.piece,
+    met = G.wheel.filter((p) => p.piece && p.seen),
+    n = G.heat >= HEAT.lock ? P.serviceHot : G.heat >= P.serviceHeat ? P.service : 0,
+    out = [];
+  for (let q = 0; q < n && met.length; q++) {
+    const p = met.splice(Math.floor(rnd() * met.length), 1)[0];
+    out.push(PIECES[p.piece].name.toLowerCase() + ' on ' + plab(p));
+    delete p.piece;
+  }
+  G.wheel.forEach((p) => delete p.seen);
+  return out.length ? ' Silas serviced the wheel: the ' + listAnd(out) + (out.length > 1 ? ' are' : ' is') + ' gone.' : '';
+}
+/* the sentence every piece's tool carries about that maintenance */
+const serviceText = () =>
+  ' Silas notices: end a night at Heat ' +
+  CFG.piece.serviceHeat +
+  ' or more and he pulls off ' +
+  numWord(CFG.piece.service) +
+  ' piece the ball met that night, ' +
+  numWord(CFG.piece.serviceHot) +
+  ' at Heat ' +
+  HEAT.lock +
+  ' or more.';
 
 /* ---------- flow ---------- */
 const ADDR = ['stranger', 'stranger', 'partner', 'friend', 'dear guest', 'regular', 'NAME', 'little thing'];
@@ -7382,6 +7569,7 @@ function startNight() {
   if (G.last) {
     for (const k in G.last) if (deadBet(k)) delete G.last[k];
   }
+  extra += wheelService();
   G.heat = Math.floor((G.heat || 0) * HEAT.nightKeep);
   G.reck = null;
   G.tabFloor = 0;
@@ -8743,6 +8931,7 @@ function spinWinMods(S) {
     }
     if (!p.void && nrNum() != null && p.num === nrNum()) S.notes.push("That is the House's number tonight. Every bet lost.");
     if (p.void) S.notes.push(fxText('voidResult') || 'The Void swallowed every bet.');
+    if (p.dead && cfx('deadBack') != null) S.notes.push('A dead pocket. Every bet lost, and ' + pctOf(cfx('deadBack')) + ' of your bets came back.');
     else {
       if (p.color === 'green' && !seen && fxText('zeroResult')) S.notes.push(fxText('zeroResult'));
       if (p.copy) S.tampered = true;
@@ -8803,6 +8992,9 @@ function spinHeat(S) {
     if (S.sp.magnet && !S.sp.magHit) S.notes.push('The Magnet missed its pocket, so it drew no Heat.' + fxText('magnetMissNote'));
     {
       const ev = (S.sp.paths || []).flatMap((p) => (p ? p.steps.filter((x) => x.ev) : []));
+      ev.forEach((x) => {
+        if (G.wheel[x.i]) G.wheel[x.i].seen = true;
+      });
       if (ev.length) S.notes.push('Wheel pieces: ' + listAnd(ev.map((x) => PIECES[x.ev].name.toLowerCase() + ' at ' + plab(G.wheel[x.i]))) + '.');
     }
     {
@@ -9126,6 +9318,10 @@ function spinSettle(S) {
 }
 // curses applied, The Hunger
 function spinAftermath(S) {
+  {
+    const al = cfx('afterLand');
+    if (al) al(S);
+  }
   S.where = G.balls.map((b) => pname(G.wheel[b.idx])).join(' and ');
   S.landed = G.balls.length ? G.balls[0].idx : -1;
   S.zl =
@@ -9449,6 +9645,11 @@ function endNight() {
   const t = toll();
   G.chips -= t;
   let notes = 'Tab paid: ' + fmt(t) + '.';
+  if (G.stash) {
+    notes += ' Your stash of ' + fmt(G.stash) + ' is back in hand.';
+    G.chips += G.stash;
+    G.stash = 0;
+  }
   const bon = [],
     early = G.spins > 0;
   if (early) {
@@ -9535,7 +9736,7 @@ function rollShop() {
       /* storage or preferences unavailable: not a game error */
     }
   }
-  const lead = G.cls || leadBuild(),
+  const lead = (G.cls && famOf(G.cls)) || leadBuild(),
     all = RELICS.filter((r) => relOpen(r) && canOwn(r.id) && (!r.cosmic || cos));
   const own = [...new Set(G.relics)];
   const wt = (x) => (x.b === lead ? 2 : 1) * (own.some((o) => o !== x.id && linked(o, x.id)) ? 2 : 1),
@@ -9975,7 +10176,7 @@ function pocketClick(i) {
     return;
   }
   if ((G.mode === 'bet' || G.mode === 'shop') && G.armed === null && G.wheel[i]) {
-    tip(pinfo(G.wheel[i], i) + pieceNote(G.wheel[i]));
+    tip(pinfo(G.wheel[i], i) + pieceNote(G.wheel[i]) + (cfx('pocketNote') ? cfx('pocketNote')(G.wheel[i]) : ''));
     render();
   }
 }
@@ -10525,7 +10726,10 @@ const SHEETS = {
           ' damage.',
       ]) +
       ((G.tier || 1) > 1
-        ? sec('Tier ' + G.tier, TIERS.slice(2, G.tier + 1).concat(tierOn(CFG.tier.classTwist) && G.cls ? ['Your twist: ' + CLASSES[G.cls].tw] : []))
+        ? sec(
+            'Tier ' + G.tier,
+            TIERS.slice(2, G.tier + 1).concat(tierOn(CFG.tier.classTwist) && G.cls && CLASSES[G.cls].tw ? ['Your twist: ' + CLASSES[G.cls].tw] : []),
+          )
         : '') +
       sec(
         'The ten rules',
@@ -10790,7 +10994,7 @@ function intro() {
     '</div>';
 }
 function pickStart() {
-  const opts = ['painter', 'sharp', 'bank', 'streak', 'gold', 'cheat', 'lucky', 'wreck'].filter((c) => CLASSES[c]),
+  const opts = ['painter', 'sharp', 'bank', 'streak', 'gold', 'cheat', 'lucky', 'wreck', 'counter', 'desperado'].filter((c) => CLASSES[c]),
     open = opts.filter(clsOpen),
     shut = opts.filter((c) => !clsOpen(c));
   const card = (c) => {
@@ -10809,7 +11013,7 @@ function pickStart() {
       '"><b>' +
       C.n +
       '</b><i class="bld">' +
-      BUILDS[c][1] +
+      (C.tag || BUILDS[c][1]) +
       '</i><span class="clsp"><u>Passive ability</u>' +
       C.p +
       '</span><span class="clsk"><u>Starts with</u><em>' +
@@ -11113,7 +11317,12 @@ function renderWheel() {
       C = polar(92, a1),
       D = polar(92, a0),
       f = (v) => v.toFixed(1);
-    const cls = (p.void ? 'void' : p.color) + (p.gold ? ' gold' : '') + (G.magnet === i ? ' mag' : '') + (G.hits.includes(i) ? ' hit' : '');
+    const cls =
+      (p.void ? 'void' : p.color) +
+      (p.gold ? ' gold' : '') +
+      (G.magnet === i ? ' mag' : '') +
+      (G.hits.includes(i) ? ' hit' : '') +
+      (p.dead ? ' dead' : '');
     s +=
       '<path class="pk ' +
       cls +
@@ -11141,6 +11350,8 @@ function renderWheel() {
       f(D[1]) +
       'Z"/>';
     s += pieceMark(p, a0, seg);
+    if (G.cls === 'painter' && runLen(i))
+      s += '<path class="runov" d="M' + polar(175, a0).map(f).join(' ') + 'A175 175 0 0 1 ' + polar(175, a1).map(f).join(' ') + '"/>';
     if (p.copy) {
       const M = polar(101, a0 + seg / 2),
         rr = Math.max(2.5, Math.min(5, seg * 0.25));
@@ -13616,6 +13827,18 @@ function magnetToggle() {
   if (G.armed) tip('Magnet: tap a number on the table, or a pocket on the wheel.');
   render();
 }
+/* the Desperado chooses what to bring tonight: v is a share of the tab, or 'all'. Open until the first spin of the night. */
+function bring(v) {
+  if (G.cls !== 'desperado' || G.mode !== 'bet' || G.leanSet || isLast()) return;
+  const all = G.chips + (G.stash || 0) + totalBets(),
+    amt = v === 'all' ? all : Math.min(all, Math.max(tableMin(), r5(toll() * +v)));
+  G.bets = {};
+  G.chips = amt;
+  G.stash = all - amt;
+  G.lean = leanBonus(amt);
+  sfx.chip();
+  render();
+}
 /* Magnet button, then a pocket. Returns true if the Magnet is now on that pocket. */
 function setMagnet(i) {
   if (G.mode !== 'bet') return false;
@@ -14198,6 +14421,9 @@ function handleTap(e) {
       renderActive();
       break;
     case 'skTap':
+      break;
+    case 'bring':
+      bring(b.dataset.v);
       break;
     case 'magnet':
       magnetToggle();
