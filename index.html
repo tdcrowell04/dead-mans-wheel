@@ -1949,7 +1949,7 @@ const ITEMS_NEW = [
     name: 'Back Spin',
     base: 35,
     u: true,
-    desc: 'The ball rolls the other way round the wheel, so every wheel piece meets it from the other side.',
+    desc: 'Before each spin, choose which way the ball rolls round the wheel, so your wheel pieces meet it from either side.',
   },
   {
     id: 'greased',
@@ -3225,7 +3225,19 @@ Object.assign(RELIC_FX, {
     betMult: (n, k, p, i) =>
       k[0] === 'n' && !p.void && i != null && nbrs(i).some((q) => q && q !== p && !q.void && q.num === p.num) ? 1 + RV.matched * n : 1,
   },
-  backspin: { reverseRoll: () => true },
+  backspin: {
+    reverseRoll: () => !!G.rollRev,
+    tableButton: () =>
+      '<button data-act="itemAct" data-id="backspin">Back Spin<small>ball rolls ' +
+      (G.rollRev ? 'clockwise' : 'counterclockwise') +
+      '</small></button>',
+    act: () => {
+      if (G.mode !== 'bet') return;
+      G.rollRev = !G.rollRev;
+      sfx.chip();
+      tip('Back Spin: the ball will roll ' + (G.rollRev ? 'clockwise' : 'counterclockwise') + ' this spin. The odds on the table follow it.');
+    },
+  },
   greased: { longRoll: () => true, heatFlat: () => ['Greased Track', RV.greased] },
   ricochet: { winMult: { at: 80, f: (n) => 1 + RV.ricochet * n * evCount('bump') } },
   flypaper: {
@@ -4512,9 +4524,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v209';
+const GAME_V = 'v210';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = '230577fb';
+const BUILD_ID = '7391904c';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -5389,6 +5401,7 @@ function checkRun(g) {
   g.pulled = Array.isArray(g.pulled) ? g.pulled.filter((x) => isObj(x) && ix(x.i) != null && typeof x.piece === 'string') : [];
   g.pawn = typeof g.pawn === 'string' && g.relics.includes(g.pawn) ? g.pawn : null;
   g.washUsed = !!g.washUsed;
+  g.rollRev = !!g.rollRev;
   g.duelMiss = Number.isInteger(g.duelMiss) && g.duelMiss > 0 ? g.duelMiss : 0;
   g.served = !!g.served;
   g.metN = Number.isInteger(g.metN) && g.metN > 0 ? g.metN : 0;
@@ -6462,6 +6475,7 @@ function freshRun(seed) {
     servedN: 0, // wheel pieces Silas has pulled this run
     pulled: [], // the pieces Silas pulled since the last spin, as { i, piece }
     pawn: null, // Pawn Ticket: the item left in the stash tonight
+    rollRev: false, // Back Spin: the ball rolls the other way
     washUsed: false, // Whitewash used tonight
     duelMiss: 0, // Duelist: Silas's misses in a row tonight
     swapA: null, // back room: the first pocket picked for a swap
@@ -7315,9 +7329,9 @@ function bellRoll() {
   G.bell = null;
   return rollOn(b);
 }
-/* bolt a piece onto a pocket (a wheel tool). Returns a reason it cannot, or '' */
+/* bolt a piece onto a pocket (a wheel tool). A pocket holds one piece. Returns a reason it cannot, or '' */
 function pieceFit(p, k) {
-  if (p.piece === k) return 'That pocket already has ' + PIECES[k].name.toLowerCase() + ' on it.';
+  if (p.piece && PIECES[p.piece]) return 'That pocket already has ' + PIECES[p.piece].name.toLowerCase() + ' on it. A pocket holds one piece.';
   p.piece = k;
   return '';
 }
@@ -7356,7 +7370,7 @@ function wheelService() {
 }
 /* the sentence every piece's tool carries about that maintenance */
 const serviceText = () =>
-  ' Silas notices: the first time your Heat reaches ' +
+  ' A pocket holds one piece. Silas notices: the first time your Heat reaches ' +
   CFG.piece.serviceHeat +
   ' in a night, he pulls off ' +
   numWord(CFG.piece.service) +
