@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trick-taker test</title>
+<style>
+:root{--bg:#120c07;--card:#1d140b;--line:#5a4426;--gold:#e6b450;--dim:#a8977c;--red:#c0392b;--good:#7fc97f;--bad:#e06c5a;--felt:#143524}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:#f1e8d6;font:16px/1.35 Georgia,serif}
+#app{max-width:560px;margin:0 auto;padding:10px 12px 24px}
+h1{font-size:20px;color:var(--gold);margin:6px 0}.hint{color:var(--dim);font-size:14px;margin:6px 0}
+.top{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}.top b{color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}td,th{border-bottom:1px solid #33271a;padding:4px 6px;text-align:center}td:first-child,th:first-child{text-align:left}th{color:var(--dim);font-weight:normal;font-size:12px}
+tr.turn td{color:var(--gold);font-weight:bold}tr.hit td:nth-child(3){color:var(--good)}tr.over td:nth-child(3){color:var(--bad)}
+.felt{position:relative;height:230px;background:var(--felt);border:2px solid var(--line);border-radius:10px;margin:8px 0}
+.slot{position:absolute;text-align:center;font-size:12px;color:#cfe3d6;width:90px}.slot.s0{left:50%;bottom:6px;margin-left:-45px}.slot.s1{left:6px;top:50%;margin-top:-45px}.slot.s2{left:50%;top:6px;margin-left:-45px}.slot.s3{right:6px;top:50%;margin-top:-45px}
+.slot .c{margin:2px auto}.slot.win .c{outline:3px solid var(--gold)}.slot.win{color:var(--gold);font-weight:bold}
+.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;color:#cfe3d6;text-align:center;width:120px}
+.c{width:44px;height:60px;border-radius:6px;background:#f4f1e8;color:#111;font-weight:bold;font-size:17px;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.05;border:0;padding:0;font-family:inherit}
+.c.r{color:var(--red)}.c.empty{background:rgba(0,0,0,.25);color:transparent}
+.hand{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:8px 0}.hand .c{width:calc((100% - 30px)/7);max-width:62px;height:76px;font-size:20px;cursor:pointer}
+.hand .c.no{opacity:.3;cursor:default}.hand .c.t{box-shadow:inset 0 0 0 2px var(--gold)}
+.row{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.row button{flex:1;min-width:40px}
+button.b{font:inherit;min-height:50px;border-radius:8px;border:1px solid var(--line);background:#2a1d10;color:#f1e8d6;cursor:pointer}
+button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}
+.msg{font-weight:bold;margin:8px 0;min-height:22px}.good{color:var(--good)}.bad{color:var(--bad)}
+.seat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.seat small{color:var(--dim)}
+</style></head><body><div id="app"></div>
+<script>
+/* Bidding trick-taker test: the rules of one night. Shared by the page, the house players and the tests. Every number lives in CFG. */
+const TT = (() => {
+  const CFG = {
+    seats: ['You', 'Stranger 1', 'Silas', 'Stranger 2'], // placeholder names; seat 0 is the player
+    cards: 7, // cards dealt to each seat, so 7 tricks a hand. The rest of the deck stays face down
+    hands: 6, // hands in a night
+    trump: '♠',
+    score: { made: 10, perTrick: 2, miss: 0 }, // hit your bid exactly: made + perTrick x bid. Miss: nothing
+  };
+  let rnd = Math.random;
+  const setRandom = (f) => (rnd = f);
+  const SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+  const rv = (c) => RANKS.indexOf(c.r);
+  const N = () => CFG.seats.length;
+  function deck() {
+    const d = [];
+    for (const s of SUITS) for (const r of RANKS) d.push({ r, s });
+    for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    return d;
+  }
+  const sortHand = (h) => h.sort((a, b) => SUITS.indexOf(a.s) - SUITS.indexOf(b.s) || rv(b) - rv(a));
+  function newRun() {
+    const R = { scores: CFG.seats.map(() => 0), handNo: 0, dealer: Math.floor(rnd() * N()), over: false, log: [], hand: null };
+    startHand(R);
+    return R;
+  }
+  function startHand(R) {
+    const d = deck(), n = N();
+    R.handNo++;
+    R.dealer = (R.dealer + 1) % n;
+    const first = (R.dealer + 1) % n;
+    R.hand = { cards: CFG.seats.map(() => sortHand(d.splice(0, CFG.cards))), bids: CFG.seats.map(() => null), taken: CFG.seats.map(() => 0), phase: 'bid', turn: first, lead: first, trick: [], tricks: [], seen: [], winner: null, dealt: null, points: null };
+    R.hand.dealt = R.hand.cards[0].map((c) => c.r + c.s).join(' ');
+  }
+  /* cards seat p may play now: follow the suit led if you can, otherwise anything */
+  function legal(R, p) {
+    const H = R.hand, h = H.cards[p];
+    if (!H.trick.length) return h.slice();
+    const led = H.trick[0].card.s, same = h.filter((c) => c.s === led);
+    return same.length ? same : h.slice();
+  }
+  /* does card a beat card b, given the suit led? */
+  const beats = (a, b, led) => (a.s === b.s ? rv(a) > rv(b) : a.s === CFG.trump ? true : b.s === CFG.trump ? false : a.s === led && b.s !== led);
+  function winning(trick) {
+    let w = trick[0];
+    for (const t of trick.slice(1)) if (beats(t.card, w.card, trick[0].card.s)) w = t;
+    return w;
+  }
+  function bid(R, n) {
+    const H = R.hand;
+    if (H.phase !== 'bid' || n < 0 || n > CFG.cards) return false;
+    H.bids[H.turn] = n;
+    H.turn = (H.turn + 1) % N();
+    if (H.bids.every((b) => b !== null)) { H.phase = 'play'; H.turn = H.lead; }
+    return true;
+  }
+  function play(R, card) {
+    const H = R.hand, p = H.turn;
+    if (H.phase !== 'play') return false;
+    const h = H.cards[p], i = h.findIndex((c) => c.r === card.r && c.s === card.s);
+    if (i < 0 || !legal(R, p).some((c) => c.r === card.r && c.s === card.s)) return false;
+    H.trick.push({ p, card: h.splice(i, 1)[0] });
+    H.seen.push(card);
+    if (H.trick.length === N()) { H.winner = winning(H.trick).p; H.taken[H.winner]++; H.phase = 'trick'; }
+    else H.turn = (p + 1) % N();
+    return true;
+  }
+  const points = (bid, took) => (bid === took ? CFG.score.made + CFG.score.perTrick * bid : CFG.score.miss);
+  /* after a finished trick: clear it. The winner leads, or the hand is scored */
+  function next(R) {
+    const H = R.hand;
+    if (H.phase !== 'trick') return false;
+    H.tricks.push(H.trick.map((t) => CFG.seats[t.p][0] + ':' + t.card.r + t.card.s).join(' ') + ' > ' + CFG.seats[H.winner]);
+    H.trick = [];
+    if (H.cards[0].length) { H.phase = 'play'; H.turn = H.lead = H.winner; H.winner = null; return true; }
+    H.points = H.bids.map((b, p) => points(b, H.taken[p]));
+    H.points.forEach((v, p) => (R.scores[p] += v));
+    H.phase = 'done';
+    R.log.push({ hand: R.handNo, dealt: H.dealt, bid: H.bids[0], took: H.taken[0], points: H.points[0], bids: H.bids.join(' '), taken: H.taken.join(' '), scores: R.scores.join(' '), tricks: H.tricks });
+    if (R.handNo >= CFG.hands) R.over = true;
+    return true;
+  }
+  function nextHand(R) {
+    if (R.hand.phase !== 'done' || R.over) return false;
+    startHand(R);
+    return true;
+  }
+  /* ---------- the house players ---------- */
+  /* how many tricks a hand looks good for */
+  function estimate(h) {
+    let t = 0;
+    const sp = h.filter((c) => c.s === CFG.trump);
+    sp.forEach((c, i) => { const v = rv(c); t += v >= 12 ? 1 : v >= 11 ? 0.8 : v >= 10 ? 0.6 : i >= 2 ? 0.5 : 0.25; });
+    for (const s of SUITS) {
+      if (s === CFG.trump) continue;
+      const cs = h.filter((c) => c.s === s);
+      cs.forEach((c) => { const v = rv(c); t += v === 12 ? 0.85 : v === 11 ? (cs.length <= 3 ? 0.5 : 0.3) : 0; });
+      if (cs.length <= 1 && sp.length >= 2) t += 0.4;
+    }
+    return Math.max(0, Math.min(CFG.cards, Math.round(t)));
+  }
+  const low = (cs) => cs.slice().sort((a, b) => (a.s === CFG.trump) - (b.s === CFG.trump) || rv(a) - rv(b))[0];
+  const high = (cs) => cs.slice().sort((a, b) => (b.s === CFG.trump) - (a.s === CFG.trump) || rv(b) - rv(a))[0];
+  /* the card a house player picks: chase tricks while short of its bid, duck once it has them */
+  function choose(R, p) {
+    const H = R.hand, L = legal(R, p), want = H.bids[p] - H.taken[p] > 0;
+    if (!H.trick.length) return want ? high(L) : low(L);
+    const led = H.trick[0].card.s, top = winning(H.trick).card;
+    const win = L.filter((c) => beats(c, top, led)), lose = L.filter((c) => !beats(c, top, led));
+    if (want) return win.length ? low(win) : low(L);
+    if (lose.length) return high(lose); // shed the biggest card that still loses
+    return H.trick.length === N() - 1 ? high(win) : low(win);
+  }
+  /* one move for whoever's turn it is, when that is not the player */
+  function houseMove(R) {
+    const H = R.hand;
+    if (H.turn === 0) return false;
+    if (H.phase === 'bid') return bid(R, estimate(H.cards[H.turn]));
+    if (H.phase === 'play') return play(R, choose(R, H.turn));
+    return false;
+  }
+  return { CFG, SUITS, setRandom, newRun, legal, beats, winning, bid, play, next, nextHand, points, estimate, choose, houseMove, rv };
+})();
+
+const E=TT,C=E.CFG,app=document.getElementById('app'),NAMES=C.seats;
+let R=null,runId=null,started=null,timer=null;
+let DB=null,saving=false,dirty=false;
+try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
+function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
+  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-a',started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
+  Promise.resolve(p).catch(()=>{}).then(()=>{saving=false;if(dirty){dirty=false;save();}});}
+function keep(){try{if(!R)localStorage.removeItem('tt-run');else localStorage.setItem('tt-run',JSON.stringify({R,runId,started}));}catch(e){}}
+const face=(c,cls,attr)=>'<'+(attr?'button':'div')+' class="c'+('♥♦'.includes(c.s)?' r':'')+(cls||'')+'"'+(attr||'')+'>'+c.r+'<span>'+c.s+'</span></'+(attr?'button':'div')+'>';
+function board(){const H=R.hand;
+  return '<table><tr><th></th><th>Bid</th><th>Took</th><th>Score</th></tr>'+NAMES.map((nm,p)=>{const b=H.bids[p],tk=H.taken[p],live=H.phase!=='done'&&H.phase!=='trick'&&H.turn===p;
+    return '<tr class="'+(live?'turn':'')+(b!==null&&tk===b?' hit':b!==null&&tk>b?' over':'')+'"><td>'+nm+(p===R.dealer?' <small>(dealer)</small>':'')+'</td><td>'+(b===null?'·':b)+'</td><td>'+tk+'</td><td>'+R.scores[p]+'</td></tr>';}).join('')+'</table>';}
+function felt(){const H=R.hand;
+  return '<div class="felt">'+NAMES.map((nm,p)=>{const t=H.trick.find(x=>x.p===p);return '<div class="slot s'+p+(H.phase==='trick'&&H.winner===p?' win':'')+'">'+(p===2||p===1||p===3?nm:'')+(t?face(t.card):'<div class="c empty">.</div>')+(p===0?'You':'')+'</div>';}).join('')+'<div class="mid">Spades '+C.trump+' beat<br>every other suit</div></div>';}
+function render(){keep();
+  if(!R){app.innerHTML='<h1>Trick-taker test</h1><p class="hint">Four at the table, 7 cards each, '+C.hands+' hands. Before each hand you say how many of the 7 tricks you will take. Hit that number exactly and you score '+C.score.made+' plus '+C.score.perTrick+' a trick. Miss it, over or under, and you score nothing.</p><p class="hint">A trick: everyone plays one card. You must play the suit that was led if you have it. The highest card of that suit wins, unless someone plays a spade. Spades beat everything.</p><button class="b big" data-a="new">Sit down</button>';return;}
+  const H=R.hand,mine=H.turn===0;
+  let h='<div class="top"><span>Hand <b>'+R.handNo+'</b> of '+C.hands+'</span><span>Trick <b>'+Math.min(C.cards,H.tricks.length+(H.phase==='done'?0:1))+'</b> of '+C.cards+'</span></div>'+board()+felt();
+  if(H.phase==='bid'){
+    h+=mine?'<p class="msg">How many tricks will you take?</p><div class="row">'+Array.from({length:C.cards+1},(_,i)=>'<button class="b" data-a="bid" data-n="'+i+'">'+i+'</button>').join('')+'</div>':'<p class="msg">'+NAMES[H.turn]+' is bidding.</p>';}
+  else if(H.phase==='play'){const need=H.bids[0]-H.taken[0];
+    h+='<p class="msg">'+(mine?(H.trick.length?'Your card.':'You lead.')+' '+(need>0?'You need '+need+' more.':need===0?'You have your '+H.bids[0]+'. Take no more.':'You are over your bid.'):NAMES[H.turn]+' is playing.')+'</p>';}
+  else if(H.phase==='trick'){h+='<p class="msg">'+(H.winner===0?'You take the trick.':NAMES[H.winner]+' takes the trick.')+'</p><button class="b big" data-a="next">'+(H.cards[0].length?'Next trick':'See the hand')+'</button>';}
+  else if(H.phase==='done'){h+='<div class="seat">'+NAMES.map((nm,p)=>'<div class="'+(H.points[p]?'good':'bad')+'">'+nm+' bid '+H.bids[p]+', took '+H.taken[p]+': +'+H.points[p]+'</div>').join('')+'</div>';
+    if(R.over){const best=Math.max(...R.scores);h+='<p class="msg">'+(R.scores[0]===best?'You finish on top with '+best+'.':'You finish with '+R.scores[0]+'. Top score was '+best+'.')+'</p><button class="b big" data-a="new">Play again</button><div class="seat"><small>Your night</small><table><tr><th>Hand</th><th>Bid</th><th>Took</th><th>Points</th></tr>'+R.log.map(l=>'<tr><td>'+l.hand+'</td><td>'+l.bid+'</td><td>'+l.took+'</td><td>'+l.points+'</td></tr>').join('')+'</table></div>';}
+    else h+='<button class="b big" data-a="hand">Next hand</button>';}
+  if(H.phase!=='done'){const L=H.phase==='play'&&mine?E.legal(R,0):[];
+    h+='<div class="hand">'+H.cards[0].map((c,i)=>{const ok=L.some(x=>x.r===c.r&&x.s===c.s);return face(c,(c.s===C.trump?' t':'')+(H.phase==='play'&&mine&&!ok?' no':''),' data-a="card" data-i="'+i+'"');}).join('')+'</div>';
+    if(H.phase==='play'&&mine&&H.trick.length&&L.length<H.cards[0].length)h+='<p class="hint">You have to follow the '+H.trick[0].card.s+' that was led.</p>';}
+  app.innerHTML=h;house();}
+/* the house players move one at a time, with a short pause so you can follow */
+function house(){clearTimeout(timer);if(!R)return;const H=R.hand;if((H.phase==='bid'||H.phase==='play')&&H.turn!==0)timer=setTimeout(()=>{E.houseMove(R);render();},H.phase==='bid'?350:600);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='new'){R=E.newRun();runId='run'+Date.now();started=new Date().toISOString();save();}
+  else if(!R)return;
+  else if(a==='bid'){if(R.hand.turn===0)E.bid(R,+b.dataset.n);}
+  else if(a==='card'){const H=R.hand;if(H.phase==='play'&&H.turn===0)E.play(R,H.cards[0][+b.dataset.i]);}
+  else if(a==='next'){E.next(R);if(R.hand.phase==='done')save();}
+  else if(a==='hand')E.nextHand(R);
+  render();});
+try{const k=JSON.parse(localStorage.getItem('tt-run')||'null');if(k&&k.R){R=k.R;runId=k.runId;started=k.started;}}catch(e){}
+render();
+</script></body></html>
