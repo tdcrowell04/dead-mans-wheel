@@ -607,6 +607,7 @@ body:not(.fs) .outs>.spot{min-height:82px}body:not(.fs) .luckwrap .spot{min-heig
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 .nrpick{margin:6px 0 8px}.nrhead{font-size:12px;color:var(--accent);margin-bottom:4px}.nrpick .nrule.next{margin:0 0 6px;opacity:.7;border-style:dashed}.nrpick .nrule.next.on{opacity:1;border-style:solid;box-shadow:0 0 0 1px var(--accent)}.nrtag{display:inline-block;font-size:10.5px;padding:1px 6px;margin-right:6px;border-radius:4px;background:rgba(217,164,65,.25);color:var(--ink)}
 .clsnote{font-size:12.5px;color:var(--ink);opacity:.9;padding:4px 2px;text-align:center}.bring{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.bring .clsnote{flex:1 0 100%}.bring button{flex:1 1 0;min-width:70px}.bring button small{display:block;font-size:11px;opacity:.8}.bring button.on{box-shadow:0 0 0 2px var(--accent)}
+.nexttab.shopbar{background:#16110b;box-shadow:0 4px 10px rgba(0,0,0,.45)}.nexttab.shopbar.bad{background:#47140c}
 </style>
 <style id="lookfeel">
 /* ===== Look and feel layer: saloon materials. Visual only, no sizes. ===== */
@@ -4524,9 +4525,9 @@ function wheelSum() {
 }
 /* Playtest reporting: when SHEET_URL is set, each run is posted there (a Google Sheet collector). */
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz-00h_6vyQpgY7xTUgFRVBor7oLyUenCy5mbZ_eWBOP13RMBqUyYzvnIzAQ0vLV-gdBA/exec';
-const GAME_V = 'v210';
+const GAME_V = 'v211';
 /* Stamped by build.js: a fingerprint of this exact build. A version name plus this id points at one file only. */
-const BUILD_ID = '7391904c';
+const BUILD_ID = '955985e5';
 const DEMO =
     BUILD_DEMO ||
     (() => {
@@ -4616,14 +4617,18 @@ const CLASS_FX = {
       const d = G.duel,
         p = G.balls.length ? G.wheel[G.balls[0].idx] : null;
       if (!d || !p) return;
-      let k = d.k;
+      let k = d.k,
+        tag = "Silas's bet on " + betName(k);
       if (fxAny('duelBait') && G.bets[k] === tableMin() && OPPOSITE[k]) {
         k = OPPOSITE[k];
+        tag = 'Silas took the bait, bet ' + betName(k) + ',';
         S.notes.push('Silas took the bait and moved his chips to ' + betName(k) + '.');
       }
+      const line = (v) => S.rc && S.rc.push([tag + (v >= 0 ? ' and missed' : ' and hit'), v, v >= 0 ? 'r' : 'b']);
       if (!matches(k, p)) {
         G.chips += d.stake;
         G.duelMiss = (G.duelMiss || 0) + 1;
+        line(d.stake);
         S.notes.push("Silas's bet on " + betName(k) + ' missed: you took his ' + fmt(d.stake) + '.');
       } else {
         G.duelMiss = 0;
@@ -4634,11 +4639,14 @@ const CLASS_FX = {
         }
         if (fxAny('duelMirror') && G.bets[k] > 0) {
           G.chips += d.stake;
+          if (S.rc) S.rc.push(["You mirrored Silas's bet and took his stake", d.stake, 'r']);
           S.notes.push("Silas's bet on " + betName(k) + ' hit, but you mirrored it: you took his ' + fmt(d.stake) + '.');
           return;
         }
         const owed = Math.min(G.chips + S.back + S.income, Math.max(0, d.stake - (G.bets[k] || 0)));
+
         G.chips -= owed;
+        if (owed) line(-owed);
         S.notes.push("Silas's bet on " + betName(k) + ' hit: ' + (owed ? 'you paid him ' + fmt(owed) + '.' : 'your chips there covered it.'));
       }
     },
@@ -6046,6 +6054,8 @@ const BRULES = {
 const BOSS_K = CFG.boss.healthMult,
   bossHP = () =>
     Math.round(((G.bossPre || Math.max(lastTab(), r5(G.chips * CFG.boss.chipShare))) * BOSS_K) / CFG.boss.healthStep) * CFG.boss.healthStep;
+/* the House never starts weaker than this, however few chips you bring */
+const bossFloorHP = () => Math.round((lastTab() * BOSS_K) / CFG.boss.healthStep) * CFG.boss.healthStep;
 const bossStartHP = () => Math.round((bossHP() + (G.debt || 0)) / CFG.boss.healthStep) * CFG.boss.healthStep;
 function weakName(w) {
   w = w || (G.boss && G.boss.weak) || [];
@@ -10385,7 +10395,15 @@ function spinWrap(S) {
   }
   if (G.spins <= 0 || G.chips <= 0) {
     G.mode = 'closing';
-    say(G.boss ? '"Out of time."' : G.chips >= toll() ? '"Closing time. Settle up, stranger."' : '"Closing time, and you\'re short."');
+    say(
+      G.boss
+        ? G.spins > 0
+          ? '"Out of chips."'
+          : '"Out of time."'
+        : G.chips >= toll()
+          ? '"Closing time. Settle up, stranger."'
+          : '"Closing time, and you\'re short."',
+    );
   } else G.mode = 'bet';
 }
 // screen, log, and what Silas says
@@ -13678,7 +13696,8 @@ function shopHTML() {
         fmt(bossStartHP()) +
         '</b> health (' +
         pctOf(CFG.boss.chipShare * CFG.boss.healthMult) +
-        ' of the chips you walked in here with' +
+        ' of the chips you walk in with, but never less than ' +
+        fmt(bossFloorHP()) +
         (G.debt > 0 ? ', plus your loan of ' + fmt(G.debt) : '') +
         ').'
       : 'You have <b>' +
@@ -14007,7 +14026,10 @@ function renderLower() {
       nudgeBtns() +
       '</span><span class="hint">Nudge moves a ball to a nearby pocket. The numbers on the wheel show what each pocket is worth.</span>';
   } else if (G.mode === 'closing') {
-    h += '<button class="big pulse" data-act="settle">' + (G.boss ? 'Out of spins' : 'Closing time: settle the tab') + '</button>';
+    h +=
+      '<button class="big pulse" data-act="settle">' +
+      (G.boss ? (G.spins > 0 ? 'Out of chips' : 'Out of spins') : 'Closing time: settle the tab') +
+      '</button>';
   } else h += '<span class="hint">No more bets...</span>';
   h += '</div></div>';
   L.innerHTML = h;
@@ -15093,10 +15115,9 @@ function handleTap(e) {
         pocketClick(idx);
         return;
       }
-      tip('Magnet: tap a single number on the table, or a pocket on the wheel.');
-      sfx.bad();
-      render();
-      return;
+      // not a number the Magnet can pull to: put the Magnet away and take the bet, so a waiting Magnet never blocks betting
+      G.armed = null;
+      tip('Magnet put away. Tap Magnet again, then a single number, to use it.');
     }
     placeBet(b.dataset.bet);
     return;
