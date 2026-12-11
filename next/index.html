@@ -4,14 +4,12 @@
 <style>
 :root{--bg:#120c07;--felt:#1f4a36;--ink:#f1e6cf;--dim:#b9a98a;--gold:#e2b34a;--red:#a3271f;--blk:#1a1512;--grn:#1f7a3f;--line:#5a4426;--good:#7fd38a;--bad:#ff8f7a}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Georgia,'Times New Roman',serif;-webkit-tap-highlight-color:transparent}
-#app{max-width:560px;margin:0 auto;padding:10px 10px 30px}
+#app{max-width:560px;margin:0 auto;padding:8px 10px 24px}
 h1{font-size:22px;margin:6px 0;color:var(--gold);letter-spacing:.5px}h2{font-size:17px;margin:14px 0 6px;color:var(--gold)}
 button{font:inherit;color:var(--ink);background:#2a1d10;border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:42px;cursor:pointer}
 button:disabled{opacity:.4}button.big{background:var(--gold);color:#1a1208;font-weight:bold;border-color:var(--gold);width:100%;font-size:17px}
 button.on{outline:2px solid var(--gold)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
-.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin:8px 0}
-.hud div{background:#1d140b;border:1px solid var(--line);border-radius:8px;padding:5px 2px}.hud b{display:block;font-size:18px;color:var(--gold)}.hud small{color:var(--dim);font-size:11px}
 .bar{height:16px;background:#1d140b;border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative;margin:4px 0}
 .bar i{display:block;height:100%;background:var(--gold);transition:width .4s}.bar.heat i{background:linear-gradient(90deg,#c9692a,#e23b2a)}
 .bar span{position:absolute;inset:0;text-align:center;font-size:11px;line-height:15px;color:#fff;text-shadow:0 1px 2px #000}
@@ -33,8 +31,19 @@ svg.wheel{display:block;width:100%;max-width:340px;margin:4px auto}
 .tally{background:#1d140b;border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0;min-height:60px}.tally div{display:flex;justify-content:space-between}
 .tally .tot{font-size:22px;color:var(--gold);font-weight:bold;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
 .hint{color:var(--dim);font-size:13px}.good{color:var(--good)}.bad{color:var(--bad)}
-.nud button{min-height:58px;font-size:13px}.nud b{display:block;font-size:16px;color:var(--gold)}
-</style></head><body><div id="app"></div>
+.nud button{min-height:58px;font-size:13px}.nud b{display:block;font-size:18px;color:var(--gold)}.nud small{display:block}
+.top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.top .bar{flex:2;min-width:120px;margin:0}.top .bar.heat{flex:1.3}.top .tn{font-size:13px;color:var(--gold)}.top .st{font-size:12px;color:var(--dim);white-space:nowrap}.top .st b{color:var(--gold);font-size:14px}
+.tbl{display:block}.slip{background:#1d140b;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;margin:4px 0}.sl{display:flex;justify-content:space-between;gap:8px}.sl.head{color:var(--dim);border-bottom:1px solid var(--line);margin-bottom:2px;padding-bottom:2px}.sl b{color:var(--gold)}
+.cm{display:flex;align-items:stretch;gap:6px;margin:4px 0}.cm div{flex:1;background:#12305a;border-radius:8px;text-align:center;padding:4px}.cm div+i+div{background:#7a1f1f}.cm .tot{background:#1d140b;border:1px solid var(--gold)}.cm small{display:block;font-size:11px;color:#dcd3bf}.cm b{font-size:24px;color:#fff}.cm .tot b{color:var(--gold)}.cm i{align-self:center;font-style:normal;font-size:18px;color:var(--dim)}
+.tally{max-height:150px;overflow:auto;font-size:13px}.tally div{padding:1px 4px;border-radius:4px}.tally div b{color:#8fc0ff}.tally div.mu b{color:#ff9d8f}.tally div.now{background:#3a2a12}
+.rig{cursor:pointer}.info{font-size:13px}
+#rot{display:none;position:fixed;inset:0;background:var(--bg);z-index:9;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:14px}#rot b{font-size:20px;color:var(--gold)}#rot i{font-size:54px;font-style:normal}
+@media (orientation:portrait) and (max-width:600px){body:not(.upright) #rot{display:flex}}
+@media (orientation:landscape){#app{max-width:980px;padding:4px max(10px,env(safe-area-inset-right)) 12px max(10px,env(safe-area-inset-left))}
+ .tbl{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:10px;align-items:start}svg.wheel{max-width:none;max-height:calc(100dvh - 78px);margin:0 auto}
+ .mod{padding:3px 8px;margin:2px 0;font-size:13px}button{min-height:38px;padding:6px 10px}.nud button{min-height:70px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+ .shopw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,38%);gap:12px;align-items:start}}
+</style></head><body><div id="rot"><i>⟳</i><b>Turn your phone sideways</b><span class="hint">This game is laid out for landscape.</span><button data-rot="1">Play upright anyway</button></div><div id="app"></div>
 <script>
 /* Dead Man's Wheel, new direction: the rules of one night. No drawing in here: the page and the test bots both call these functions,
    so a bot can only do what a player can. Every tunable number is in CFG. */
@@ -201,7 +210,7 @@ const E = (() => {
       if (wins(k, p, T)) {
         ret += c * CFG.chip * PAY[typeOf(k)];
         wonBets.push(k);
-        steps.push([betName(k), '+' + c * CFG.chip * PAY[typeOf(k)]]);
+        steps.push([betName(k) + ' (' + c + ' chip' + (c > 1 ? 's' : '') + ' x ' + PAY[typeOf(k)] + ')', '+' + c * CFG.chip * PAY[typeOf(k)], null, ret, 1]);
       } else losers += c;
     }
     const nb = held(R, 'neighbors')[0];
@@ -212,25 +221,25 @@ const E = (() => {
         for (const [k, c] of Object.entries(T.bets)) if (wins(k, q, T)) x += c * CFG.chip * PAY[typeOf(k)] * nb.neighbors;
         if (x) {
           ret += x;
-          steps.push([nb.name + ' (' + q.num + ')', '+' + x]);
+          steps.push([nb.name + ' (' + q.num + ')', '+' + x, nb.id, ret, 1]);
         }
       }
     for (const r of held(R, 'loseCash')) cash += r.loseCash * losers;
     if (p.num === 0 && held(R, 'zero').length) {
       ret += CFG.zeroCult;
-      steps.push(['Zero Cult', '+' + CFG.zeroCult]);
+      steps.push(['Zero Cult', '+' + CFG.zeroCult, 'zerocult', ret, 1]);
     }
-    if (!ret) return { total: 0, steps: [[p.num === 0 ? 'The zero is the House pocket' : 'No bet won', '0']], cash, hit: false };
+    if (!ret) return { total: 0, steps: [[p.num === 0 ? 'The zero is the House pocket' : 'No bet won', '0', null, 0, 1]], cash, hit: false, chips: 0, mult: 1 };
     const pv = p.num + (p.val || 0);
     let chips = ret + pv,
       mult = 1;
-    if (pv) steps.push(['Pocket ' + p.num, '+' + pv]);
+    if (pv) steps.push(['Pocket ' + p.num + ' (its number)', '+' + pv, null, chips, 1]);
     const won = new Set(wonBets.map(typeOf));
     for (const t of won) {
       const L = R.levels[t] || 1;
       if (L > 1) {
         mult += L - 1;
-        steps.push([TYPES[t] + ' level ' + L, '+' + (L - 1) + ' Mult']);
+        steps.push([TYPES[t] + ' level ' + L, '+' + (L - 1) + ' Mult', null, chips, mult]);
       }
     }
     const c = { p, idx, won, wonBets, heat, R, T, pv };
@@ -241,12 +250,12 @@ const E = (() => {
       c.mul = (v) => v !== 1 && ((mult *= v), (said = 'x' + Math.round(v * 100) / 100 + ' Mult'));
       c.flat = (v) => v > 0 && ((chips += v), (said = '+' + v));
       r.fx(c);
-      if (said) steps.push([r.name, said, r.id]);
+      if (said) steps.push([r.name + ' (rig)', said, r.id, chips, mult]);
     }
     if (heat > 0) {
       const h = 1 + heat / CFG.heat.per;
       mult *= h;
-      steps.push(['Heat ' + heat, 'x' + Math.round(h * 100) / 100 + ' Mult']);
+      steps.push(['Heat ' + heat, 'x' + Math.round(h * 100) / 100 + ' Mult', 'heat', chips, mult]);
     }
     if (p.fin === 'gilded') cash += CFG.gild;
     return { total: Math.round(chips * mult), steps, cash, hit: true, chips, mult: Math.round(mult * 100) / 100 };
@@ -445,7 +454,7 @@ function wheelSVG(o){o=o||{};const n=R.wheel.length,seg=360/n;let s='';
   return '<svg class="wheel" viewBox="-156 -156 312 312">'+s+'</svg>';}
 function moveBall(i){S.ball=i;const n=R.wheel.length,b=polar(92,(i+.5)*360/n),e=$('#ball');if(e){e.setAttribute('cx',b[0]);e.setAttribute('cy',b[1]);}}
 /* ---------- the betting grid ---------- */
-function gridHTML(){const W=100/14,H=36,st=(c,r,w,h)=>'left:'+(c*W).toFixed(3)+'%;top:'+r*H+'px;width:'+(w*W).toFixed(3)+'%;height:'+h*H+'px';
+function gridHTML(){const W=100/14,H=innerHeight<470&&innerWidth>innerHeight?27:36,st=(c,r,w,h)=>'left:'+(c*W).toFixed(3)+'%;top:'+r*H+'px;width:'+(w*W).toFixed(3)+'%;height:'+h*H+'px';
   const col=v=>Math.ceil(v/3),row=v=>2-((v-1)%3),on=new Set(R.wheel.map(p=>p.num));
   const cell=(k,label,cls,style)=>{const c=T.bets[k],cl=E.closedType(T,k)||(E.numsOf(k)&&E.typeOf(k)==='n'&&!on.has(E.numsOf(k)[0]));return '<div class="cell '+cls+(cl?' closed':'')+'" data-bet="'+k+'" style="'+style+'">'+label+(c?'<i class="ch">'+c+'</i>':'')+'</div>';};
   const dot=(k,x,y,cn)=>{const c=T.bets[k];return '<div class="dot'+(cn?' cn':'')+(c?' has':'')+'" data-bet="'+k+'" style="left:'+(x*W).toFixed(3)+'%;top:'+y*H+'px">'+(c?'<i class="ch">'+c+'</i>':'')+'</div>';};
@@ -469,28 +478,39 @@ function render(){
   if(S.screen==='over'){app.innerHTML='<h1>'+(R.over==='won'?'The night is yours':'The House collects')+'</h1>'+silas(R.over==='won'?'All three tables cleared.':'You came up short at table '+(R.table+1)+'.')+rigRow()+'<button class="big" data-act="new">Play again</button>';return;}
   if(S.screen==='shop'){shopScreen();return;}
   tableScreen();}
-function hud(){const q=E.quota(R);return '<div class="row" style="justify-content:space-between"><b>'+tableName()+'</b><span class="hint" style="text-align:right">$'+R.cash+(R.marker?' · 1 marker':'')+'</span></div>'+(T.mod?'<div class="mod"><b>Possessed:</b> '+E.MODS[T.mod]+(T.mod==='counter'&&T.closed?' ('+E.TYPES[T.closed]+')':'')+'</div>':'')+
-  '<div class="bar"><i style="width:'+Math.min(100,100*T.score/q)+'%"></i><span>Score '+T.score+' / '+q+'</span></div><div class="bar heat"><i style="width:'+Math.min(100,T.heat)+'%"></i><span>Heat '+T.heat+' · x'+(1+T.heat/C.heat.per).toFixed(2)+'</span></div>'+
-  '<div class="hud"><div><b>'+T.spins+'</b><small>Spins left</small></div><div><b>'+T.nudges+'</b><small>Free Nudges</small></div><div><b>'+(E.chipsNow(T)-E.placed(T))+'</b><small>Chips to place</small></div><div><b>'+Math.max(0,q-T.score)+'</b><small>Still needed</small></div></div>';}
-function tableScreen(){let h=hud()+wheelSVG({tap:S.arm==='loaded',hub:S.arm==='loaded'?'TAP A POCKET':''})+rigRow(S.fire);
-  if(S.tally){h+='<div class="tally">'+S.tally.shown.map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+(S.tally.done?'<div class="tot"><span>Score</span><span>+'+S.tally.total+'</span></div>':'')+'</div>'+(S.tally.done?(T.mode==='won'||T.mode==='lost'?'<p class="'+(T.mode==='won'?'good':'bad')+'">'+(T.mode==='won'?'Quota reached.':T.busted?'Heat hit '+C.heat.bust+'. Silas ends the table.':'Out of spins.')+'</p><button class="big" data-act="leave">'+(T.mode==='won'?'Collect':'Continue')+'</button>':'<button class="big" data-act="next">Next spin</button>'):'');}
-  else if(T.mode==='bet'&&!S.busy){const o=E.placed(T)?E.outlook(R,T):null;
-    h+=(T.heatClosed?'<p class="hint bad">Silas is watching: '+E.TYPES[T.heatClosed]+' bets are closed this spin.</p>':'')+(T.lost?'<p class="hint bad">The zero cost you a chip this spin.</p>':'')+
-    '<p class="hint">'+(o?'Hit chance <b>'+Math.round(o.hit*100)+'%</b> · average score <b>'+Math.round(o.avg)+'</b>':'Tap the table to place a chip. Dots between numbers bet on 2 or 4.')+'</p>'+gridHTML()+
-    '<div class="row">'+R.tricks.map((t,i)=>'<button data-act="trick" data-t="'+t+'" class="'+(S.arm===t?'on':'')+'" title="'+E.TRICKS[t].desc+'">'+E.TRICKS[t].name+'</button>').join('')+'<button data-act="clear">Clear</button>'+(T.last?'<button data-act="rebet">Rebet</button>':'')+'</div><div class="row" style="margin-top:8px"><button class="big" data-act="spin"'+(E.placed(T)?'':' disabled')+'>Spin</button></div>';}
+const rnd2=(v)=>Math.round(v*100)/100;
+function hud(){const q=E.quota(R),sc=T.score-(S.tally&&!S.tally.done?S.tally.total:0);return '<div class="top"><b class="tn">'+tableName()+'</b><div class="bar"><i style="width:'+Math.min(100,100*sc/q)+'%"></i><span>Score '+sc+' / '+q+'</span></div><div class="bar heat" data-act="info" data-k="heat"><i style="width:'+Math.min(100,T.heat)+'%"></i><span>Heat '+T.heat+' · Mult x'+(1+T.heat/C.heat.per).toFixed(2)+'</span></div><span class="st">Spins <b>'+T.spins+'</b></span><span class="st">Nudges <b>'+T.nudges+'</b></span><span class="st"><b>$'+R.cash+'</b></span></div>'+
+  (T.mod?'<div class="mod"><b>Possessed:</b> '+E.MODS[T.mod]+(T.mod==='counter'&&T.closed?' ('+E.TYPES[T.closed]+')':'')+'</div>':'');}
+/* the bet slip: what each chip is worth, how often it hits, and about what it becomes once your Mult is on it */
+function slip(){const ks=Object.keys(T.bets),left=E.chipsNow(T)-E.placed(T);
+  const lv=Object.keys(R.levels).filter(t=>R.levels[t]>1).map(t=>E.TYPES[t]+' +'+(R.levels[t]-1));
+  let h='<div class="slip"><div class="sl head"><span>1 chip = '+C.chip+' · '+(left?'<b>'+left+'</b> to place':'all placed')+'</span><span>Mult: 1'+(lv.length?' · '+lv.join(' · '):'')+(T.heat?' · Heat x'+(1+T.heat/C.heat.per).toFixed(2):'')+(R.rigs.length?' · rigs when they fire':'')+'</span></div>';
+  ks.forEach(k=>{const c=T.bets[k],base=c*C.chip*E.PAY[E.typeOf(k)];let n=0,sum=0;R.wheel.forEach((p,i)=>{if(E.wins(k,p,T)){n++;sum+=E.score(R,T,i,T.heat).total;}});
+    h+='<div class="sl"><span>'+E.betName(k)+' · '+c+' chip'+(c>1?'s':'')+'</span><span>hits '+Math.round(100*n/R.wheel.length)+'% · pays '+base+' · <b>scores about '+(n?Math.round(sum/n):0)+'</b></span></div>';});
+  if(!ks.length)h+='<div class="sl"><span class="hint">Tap the table to place a chip. A dot between numbers bets on 2 or 4 of them.</span></div>';
+  return h+'</div>';}
+function tableScreen(){let right='';
+  if(S.tally){const t=S.tally,last=t.shown[t.shown.length-1];
+    right='<div class="cm"><div><small>Chips</small><b>'+(last?last[3]:0)+'</b></div><i>x</i><div><small>Mult</small><b>'+(last?rnd2(last[4]):1)+'</b></div><i>=</i><div class="tot"><small>Score</small><b>'+(t.done?'+'+t.total:'...')+'</b></div></div><div class="tally">'+t.shown.map((x,i)=>'<div class="'+(i===t.shown.length-1&&!t.done?'now':'')+(/Mult/.test(x[1])?' mu':'')+'"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'+
+      (t.done?(T.mode==='won'||T.mode==='lost'?'<p class="'+(T.mode==='won'?'good':'bad')+'">'+(T.mode==='won'?'Quota reached.':T.busted?'Heat hit '+C.heat.bust+'. Silas ends the table.':'Out of spins.')+'</p><button class="big" data-act="leave">'+(T.mode==='won'?'Collect':'Continue')+'</button>':'<button class="big" data-act="next">Next spin</button>'):'');}
+  else if(T.mode==='bet'&&!S.busy){
+    right=(T.heatClosed?'<p class="hint bad">Silas is watching: '+E.TYPES[T.heatClosed]+' bets are closed this spin.</p>':'')+(T.lost?'<p class="hint bad">The zero cost you a chip this spin.</p>':'')+slip()+gridHTML()+
+    '<div class="row">'+R.tricks.map((t)=>'<button data-act="trick" data-t="'+t+'" class="'+(S.arm===t?'on':'')+'">'+E.TRICKS[t].name+'</button>').join('')+'<button data-act="clear">Clear</button>'+(T.last?'<button data-act="rebet">Rebet</button>':'')+'<button class="big" style="flex:2" data-act="spin"'+(E.placed(T)?'':' disabled')+'>Spin</button></div>';}
   else if(T.mode==='landed'&&!S.busy){const n=R.wheel.length,stay=E.score(R,T,T.land,T.heat),nh=E.nudgeHeat(R,T),can=E.canNudge(R,T);
-    const opt=(d)=>{const i=(T.land+d+n)%n,p=R.wheel[i],s=d?E.score(R,T,i,T.heat+nh):stay;return '<button data-act="'+(d?'nudge':'keep')+'" data-d="'+d+'"'+(d&&!can?' disabled':'')+'>'+(d<0?'◀ Nudge to ':d>0?'Nudge to ▶ ':'Keep ')+p.num+'<b>'+s.total+'</b>'+(d?'<small class="'+(T.heat+nh>=C.heat.bust?'bad':'hint')+'">Heat +'+nh+(T.heat+nh>=C.heat.bust?' · ends the table':'')+'</small>':'<small class="hint">no Heat</small>')+'</button>';};
-    h+='<p class="hint">Landed on <b>'+R.wheel[T.land].num+'</b>.'+(T.mod==='cold'?' No Nudges here.':'')+'</p><div class="row nud">'+opt(-1)+opt(0)+opt(1)+'</div>';}
-  app.innerHTML=h;}
+    const opt=(d)=>{const i=(T.land+d+n)%n,p=R.wheel[i],sc=d?E.score(R,T,i,T.heat+nh):stay;return '<button data-act="'+(d?'nudge':'keep')+'" data-d="'+d+'"'+(d&&!can?' disabled':'')+'>'+(d<0?'◀ Nudge to ':d>0?'Nudge to ▶ ':'Keep ')+p.num+'<b>'+sc.total+'</b><small class="hint">'+(sc.total?sc.chips+' x '+sc.mult:'no win')+'</small>'+(d?'<small class="'+(T.heat+nh>=C.heat.bust?'bad':'hint')+'">Heat +'+nh+(T.heat+nh>=C.heat.bust?' · ends the table':'')+'</small>':'<small class="hint">no Heat</small>')+'</button>';};
+    right='<p class="hint">Landed on <b>'+R.wheel[T.land].num+'</b>. Each choice shows chips x Mult.'+(T.mod==='cold'?' No Nudges here.':'')+'</p><div class="row nud">'+opt(-1)+opt(0)+opt(1)+'</div>';}
+  else right='<p class="hint">The ball is rolling...</p>';
+  const info=S.info?'<div class="card info" data-act="info" data-k=""><b>'+S.info[0]+'</b><small>'+S.info[1]+'</small></div>':'';
+  app.innerHTML=hud()+'<div class="tbl"><div class="lft">'+wheelSVG({tap:S.arm==='loaded',hub:S.arm==='loaded'?'TAP A POCKET':''})+rigRow(S.fire)+info+'</div><div class="rgt">'+right+'</div></div>';}
 function shopScreen(){const sh=R.shop,cost=(k)=>k==='remove'?E.price.remove(R):C.shop[k];
   let h='<h1>The back room</h1><div class="row" style="justify-content:space-between"><b>Cash $'+R.cash+'</b><span class="hint" style="text-align:right">Next: table '+(R.table+1)+', score '+E.quota(R)+'</span></div>'+(S.pay?'<div class="card">'+S.pay.map(x=>'<div class="row"><span>'+x[0]+'</span><b style="text-align:right">'+(x[1]?'+$'+x[1]:'')+'</b></div>').join('')+'</div>':'')+(R.table===2?'<div class="mod"><b>Next table is possessed:</b> '+E.MODS[R.mod]+'</div>':'')+
-  '<h2>Rigs ('+R.rigs.length+' of '+C.shop.slots+')</h2>'+(R.rigs.length?R.rigs.map((id,i)=>{const r=E.rig(id);return '<div class="card"><b>'+r.name+'</b><small>'+r.desc+'</small><div class="row"><button data-act="mv" data-i="'+i+'" data-d="-1">◀</button><button data-act="mv" data-i="'+i+'" data-d="1">▶</button><button data-act="sell" data-i="'+i+'">Sell $'+Math.floor(r.cost/2)+'</button></div></div>';}).join('')+'<p class="hint">Rigs fire left to right.</p>':'<p class="hint">None yet.</p>')+
-  '<h2>For sale</h2>'+sh.rigs.map((it,i)=>{const r=E.rig(it.id);return '<div class="card"><b>'+r.name+'</b><small>'+r.desc+'</small><div class="row"><button data-act="buyRig" data-i="'+i+'"'+(it.sold||R.cash<r.cost||R.rigs.length>=C.shop.slots?' disabled':'')+'>'+(it.sold?'Sold':'Buy $'+r.cost)+'</button></div></div>';}).join('')+
+  '<div class="shopw"><div><h2>Rigs ('+R.rigs.length+' of '+C.shop.slots+')</h2>'+(R.rigs.length?R.rigs.map((id,i)=>{const r=E.rig(id);return '<div class="card"><b>'+r.name+'</b><small>'+r.desc+'</small><div class="row"><button data-act="mv" data-i="'+i+'" data-d="-1">◀</button><button data-act="mv" data-i="'+i+'" data-d="1">▶</button><button data-act="sell" data-i="'+i+'">Sell $'+Math.floor(r.cost/2)+'</button></div></div>';}).join('')+'<p class="hint">Rigs fire left to right.</p>':'<p class="hint">None yet.</p>')+
+  '<h2>For sale</h2><div class="cards">'+sh.rigs.map((it,i)=>{const r=E.rig(it.id);return '<div class="card"><b>'+r.name+'</b><small>'+r.desc+'</small><div class="row"><button data-act="buyRig" data-i="'+i+'"'+(it.sold||R.cash<r.cost||R.rigs.length>=C.shop.slots?' disabled':'')+'>'+(it.sold?'Sold':'Buy $'+r.cost)+'</button></div></div>';}).join('')+
   '<div class="card"><b>'+E.TRICKS[sh.trick.id].name+'</b> (trick)<small>'+E.TRICKS[sh.trick.id].desc+'</small><div class="row"><button data-act="buyTrick"'+(sh.trick.sold||R.cash<C.shop.trick||R.tricks.length>=C.shop.trickSlots?' disabled':'')+'>'+(sh.trick.sold?'Sold':'Buy $'+C.shop.trick)+'</button></div></div>'+
   '<div class="card"><b>'+E.TYPES[sh.system.type]+' system</b><small>Your '+E.TYPES[sh.system.type]+' bets go to level '+((R.levels[sh.system.type]||1)+1)+': +1 Mult whenever one wins.</small><div class="row"><button data-act="buySystem"'+(sh.system.sold||R.cash<C.shop.system?' disabled':'')+'>'+(sh.system.sold?'Sold':'Buy $'+C.shop.system)+'</button></div></div>'+
-  '<div class="row"><button data-act="reroll"'+(R.cash<E.price.reroll(R)?' disabled':'')+'>New stock $'+E.price.reroll(R)+'</button></div>'+
-  '<h2>Workshop</h2><p class="hint">'+(S.arm?(S.arm==='swap'&&S.swapA!=null?'Now tap the pocket to trade places with.':'Tap a pocket on the wheel.'):'Pick a job, then tap a pocket. '+R.wheel.length+' pockets.')+'</p><div class="row">'+[['remove','Remove'],['paint','Paint'],['swap','Swap'],['gild','Gild'],['burn','Brand']].map(x=>'<button data-act="arm" data-k="'+x[0]+'" class="'+(S.arm===x[0]?'on':'')+'"'+(R.cash<cost(x[0])?' disabled':'')+'>'+x[1]+' $'+cost(x[0])+'</button>').join('')+'</div>'+
-  '<p class="hint">Remove takes a pocket off the wheel. Paint flips red and black. Swap trades two pockets\' places. Gild pays $'+C.gild+' when hit. Brand: the pocket gains +'+C.burn+' value each time it is hit.</p>'+wheelSVG({tap:!!S.arm})+'<button class="big" data-act="sit">To table '+(R.table+1)+'</button>';
+  '</div><div class="row"><button data-act="reroll"'+(R.cash<E.price.reroll(R)?' disabled':'')+'>New stock $'+E.price.reroll(R)+'</button></div>'+
+  '</div><div><h2>Workshop</h2><p class="hint">'+(S.arm?(S.arm==='swap'&&S.swapA!=null?'Now tap the pocket to trade places with.':'Tap a pocket on the wheel.'):'Pick a job, then tap a pocket. '+R.wheel.length+' pockets.')+'</p><div class="row">'+[['remove','Remove'],['paint','Paint'],['swap','Swap'],['gild','Gild'],['burn','Brand']].map(x=>'<button data-act="arm" data-k="'+x[0]+'" class="'+(S.arm===x[0]?'on':'')+'"'+(R.cash<cost(x[0])?' disabled':'')+'>'+x[1]+' $'+cost(x[0])+'</button>').join('')+'</div>'+
+  '<p class="hint">Remove takes a pocket off the wheel. Paint flips red and black. Swap trades two pockets\' places. Gild pays $'+C.gild+' when hit. Brand: the pocket gains +'+C.burn+' value each time it is hit.</p>'+wheelSVG({tap:!!S.arm})+'<button class="big" data-act="sit">To table '+(R.table+1)+'</button></div></div>';
   app.innerHTML=h;}
 /* ---------- the spin: roll, land, Nudge, count up ---------- */
 function runSpin(){if(!E.spin(R,T))return;S.busy=true;S.arm=null;render();const n=R.wheel.length,target=T.land,start=Math.floor(Math.random()*n),steps=2*n+((target-start+n)%n);let i=0;
@@ -498,13 +518,15 @@ function runSpin(){if(!E.spin(R,T))return;S.busy=true;S.arm=null;render();const 
     if(i>=steps){S.busy=false;render();return;}i++;setTimeout(step,left>n?22:left>12?45:left>5?110:left>2?(mine?330:220):420);};step();}
 function settle(){const h0=T.heat,landed=R.wheel[T.land].num,pk=T.peek,ld=T.loaded!=null;const res=E.resolve(R,T);if(LOG){LOG.spins.push({table:R.table+1,bets:T.last,landed,nudge:S.nd||0,heat:h0,peek:pk!=null,loaded:ld,score:res.total,lines:res.steps.map(x=>x[0]+' '+x[1]),tableScore:T.score,quota:E.quota(R),spinsLeft:T.spins,state:T.mode});S.nd=0;note('spin');}S.ball=T.land>=0?S.ball:-1;S.tally={shown:[],total:res.total,done:false};S.busy=true;let i=0;
   const step=()=>{if(i<res.steps.length){const x=res.steps[i++];S.tally.shown.push(x);S.fire=x[2]||null;tick(440+i*60,.08);render();setTimeout(step,Math.max(140,340-i*25));}else{S.tally.done=true;S.fire=null;S.busy=false;if(res.total)tick(880,.25);render();}};step();}
-app.addEventListener('click',(e)=>{const b=e.target.closest('[data-act],[data-bet],[data-p]');if(!b||S.busy&&!b.dataset.act)return;const a=b.dataset.act;
+app.addEventListener('click',(e)=>{const b=e.target.closest('[data-act],[data-bet],[data-p],[data-rig]');if(!b||S.busy&&!b.dataset.act)return;const a=b.dataset.act;
   if(b.dataset.bet&&S.screen==='table'&&T.mode==='bet'){if(!E.place(R,T,b.dataset.bet))tick(160,.1);else tick(520,.04);render();return;}
   if(b.dataset.p!=null){const i=+b.dataset.p;
     if(S.screen==='table'&&S.arm==='loaded'){E.useTrick(R,T,'loaded',i);S.arm=null;render();return;}
     if(S.screen==='shop'&&S.arm){if(S.arm==='swap'){if(S.swapA==null){S.swapA=i;render();return;}{const a0=R.wheel[S.swapA].num,b0=R.wheel[i].num;if(E.work(R,'swap',S.swapA,i))note('workshop swap',{pockets2:[a0,b0]});}S.swapA=null;}else{const n0=R.wheel[i].num;if(E.work(R,S.arm,i))note('workshop '+S.arm,{pocket:n0});}if(R.cash<(S.arm==='remove'?E.price.remove(R):C.shop[S.arm]))S.arm=null;render();}return;}
+  if(b.dataset&&e.target.closest('[data-rig]')&&!a){const r=E.rig(e.target.closest('[data-rig]').dataset.rig);S.info=S.info&&S.info[0]===r.name?null:[r.name,r.desc];render();return;}
   if(!a)return;
-  if(a==='new'){R=E.newRun();T=null;S={screen:'intro',arm:null,swapA:null,ball:-1,busy:false,tally:null,pay:null};LOG={id:'run'+Date.now(),started:new Date().toISOString(),build:'night1-b',possessed:R.mod,spins:[],events:[],result:null};note('start');}
+  if(a==='info'){S.info=b.dataset.k==='heat'&&!S.info?['Heat','Nudges and Loaded Spins add Heat. Heat multiplies your Mult (Heat '+C.heat.per+' is x2) and cools '+C.heat.cool+' a spin. At '+C.heat.watch+' Silas closes one kind of bet, at '+C.heat.zero+' the zero gets wider, at '+C.heat.bust+' the table ends.']:null;render();return;}
+  if(a==='new'){R=E.newRun();T=null;S={screen:'intro',arm:null,swapA:null,ball:-1,busy:false,tally:null,pay:null};LOG={id:'run'+Date.now(),started:new Date().toISOString(),build:'night1-c',possessed:R.mod,spins:[],events:[],result:null};note('start');}
   else if(a==='sit'){T=E.startTable(R);S.screen='table';S.arm=null;S.tally=null;S.ball=-1;S.pay=null;}
   else if(a==='clear')E.clearBets(T);
   else if(a==='rebet'){E.clearBets(T);for(const k in T.last)for(let c=0;c<T.last[k];c++)E.place(R,T,k);}
@@ -518,5 +540,7 @@ app.addEventListener('click',(e)=>{const b=e.target.closest('[data-act],[data-be
   else if(a==='buyTrick'){if(E.buyTrick(R))note('bought trick',{id:R.shop.trick.id});}else if(a==='buySystem'){if(E.buySystem(R))note('bought system',{id:R.shop.system.type});}else if(a==='reroll'){if(E.reroll(R))note('new stock',{stock:R.shop.rigs.map(x=>x.id)});}
   else if(a==='arm'){S.arm=S.arm===b.dataset.k?null:b.dataset.k;S.swapA=null;}
   render();});
+document.getElementById('rot').addEventListener('click',(e)=>{if(e.target.closest('[data-rot]'))document.body.classList.add('upright');});
+addEventListener('resize',()=>{if(!S.busy)render();});
 render();
 </script></body></html>
