@@ -117,7 +117,7 @@ const E = (() => {
     { id: 'goldrush', name: 'Gold Rush', cost: 6, desc: 'x1.25 Mult for each Gilded pocket on your wheel.', fx: (c) => c.mul(Math.pow(1.25, c.R.wheel.filter((p) => p.fin === 'gilded').length)) },
     { id: 'hothand', name: 'Hot Hand', cost: 6, desc: 'Doubles your Mult while Heat is 40 or more.', fx: (c) => c.heat >= 40 && c.mul(2) },
     { id: 'lastcall', name: 'Last Call', cost: 5, desc: 'Doubles your Mult on the last spin of a table.', fx: (c) => c.T.spins === 0 && c.mul(2) },
-    { id: 'neighbors', name: 'Good Neighbors', cost: 7, desc: 'The pocket on each side of the ball also pays your bets, at half.', neighbors: 0.5 },
+    { id: 'neighbors', name: 'Good Neighbors', cost: 7, desc: 'Bets on numbers (1, 2, 3 or 4 of them) also pay at half if the ball stops one pocket to either side.', neighbors: 0.5 },
     { id: 'cool', name: 'Cool Customer', cost: 4, desc: 'A Nudge adds half as much Heat.', nudgeHeat: 0.5 },
     { id: 'third', name: 'Light Touch', cost: 5, desc: 'One more free Nudge at every table.', nudges: 1 },
     { id: 'comp', name: 'Comp Card', cost: 4, desc: '$1 for each chip you placed that loses.', loseCash: 1 },
@@ -225,7 +225,7 @@ const E = (() => {
       for (const d of [-1, 1]) {
         const q = R.wheel[(idx + d + n) % n];
         let x = 0;
-        for (const [k, c] of Object.entries(T.bets)) if (wins(k, q, T)) x += c * CFG.chip * PAY[typeOf(k)] * nb.neighbors;
+        for (const [k, c] of Object.entries(T.bets)) if ('nsct'.includes(typeOf(k)) && wins(k, q, T)) x += c * CFG.chip * PAY[typeOf(k)] * nb.neighbors;
         if (x) {
           ret += x;
           steps.push([nb.name + ' (' + q.num + ')', '+' + x, nb.id, ret, 1]);
@@ -479,7 +479,10 @@ function gridHTML(){const W=100/14,H=gridH(),st=(c,r,w,h)=>'left:'+(c*W).toFixed
 const rigRow=(fire)=>R.rigs.length?'<div class="rigs">'+R.rigs.map(id=>{const r=E.rig(id);return '<span class="rig'+(fire===id?' fire':'')+'" data-rig="'+id+'" title="'+r.desc+'">'+r.name+(r.counter?' '+r.counter(R):'')+'</span>';}).join('')+'</div>':'';
 const silas=(t)=>'<div class="silas"><img src="'+PORTRAIT+'" alt="Silas"><p>'+t+'</p></div>';
 const tableName=()=>'Table '+(R.table+1)+' of '+C.quota.length+(R.table===2?' · possessed':'');
-function render(){
+/* the run in progress is kept on this device, so a reload or an update picks up where you left off */
+function keep(){try{if(S.busy)return;if(!R||S.screen==='menu'||S.screen==='over')localStorage.removeItem('dmw-next-run');else localStorage.setItem('dmw-next-run',JSON.stringify({R,T,S:Object.assign({},S,{tally:null,busy:false,arm:null,swapA:null,pickP:null}),LOG}));}catch(e){}}
+function render(){keep();draw();}
+function draw(){
   if(S.screen==='menu'){app.innerHTML='<h1>Dead Man\'s Wheel</h1><p class="hint">Prototype of the new direction: one night, three tables.</p>'+'<div class="card"><b>How it plays</b><small>Each spin you get '+C.chips+' chips to place. Whatever they win goes on your score. Reach the table\'s quota in '+C.spins+' spins.</small><small>When the ball lands you can Nudge it one pocket over. Nudges add Heat. Heat multiplies your score, and at '+C.heat.bust+' the table is over.</small><small>Cash from each table buys rigs in the back room.</small></div><button class="big" data-act="new">Sit down</button>';return;}
   if(S.screen==='intro'){app.innerHTML='<h1>Tonight</h1>'+silas('Three tables. The last one is not Silas\'s.')+C.quota.map((q,i)=>'<div class="card"><b>Table '+(i+1)+'</b> · score '+q+' in '+C.spins+' spins'+(i===2?'<div class="mod"><b>Possessed:</b> '+E.MODS[R.mod]+'</div>':'')+'</div>').join('')+'<button class="big" data-act="sit">Start table 1</button>';return;}
   if(S.screen==='over'){app.innerHTML='<h1>'+(R.over==='won'?'The night is yours':'The House collects')+'</h1>'+silas(R.over==='won'?'All three tables cleared.':'You came up short at table '+(R.table+1)+'.')+rigRow()+'<button class="big" data-act="new">Play again</button>';return;}
@@ -538,7 +541,7 @@ app.addEventListener('click',(e)=>{const sv=e.target.closest('svg.wheel');
   if(b.dataset&&e.target.closest('[data-rig]')&&!a){const r=E.rig(e.target.closest('[data-rig]').dataset.rig);S.info=S.info&&S.info[0]===r.name?null:[r.name,r.desc];render();return;}
   if(!a)return;
   if(a==='info'){S.info=b.dataset.k==='heat'&&!S.info?['Heat','Nudges and Loaded Spins add Heat. Heat multiplies your Mult (Heat '+C.heat.per+' is x2) and cools '+C.heat.cool+' a spin. At '+C.heat.watch+' Silas closes one kind of bet, at '+C.heat.zero+' the zero gets wider, at '+C.heat.bust+' the table ends.']:null;render();return;}
-  if(a==='new'){R=E.newRun();T=null;S={screen:'intro',arm:null,swapA:null,ball:-1,busy:false,tally:null,pay:null};LOG={id:'run'+Date.now(),started:new Date().toISOString(),build:'night1-e',possessed:R.mod,spins:[],events:[],result:null};note('start');}
+  if(a==='new'){R=E.newRun();T=null;S={screen:'intro',arm:null,swapA:null,ball:-1,busy:false,tally:null,pay:null};LOG={id:'run'+Date.now(),started:new Date().toISOString(),build:'night1-f',possessed:R.mod,spins:[],events:[],result:null};note('start');}
   else if(a==='sit'){T=E.startTable(R);S.screen='table';S.arm=null;S.tally=null;S.ball=-1;S.pay=null;}
   else if(a==='clear'){E.clearBets(T);S.order=[];}
   else if(a==='undo'){const k=(S.order||[]).pop();if(k)E.unplace(T,k);}
@@ -561,5 +564,6 @@ app.addEventListener('click',(e)=>{const sv=e.target.closest('svg.wheel');
   render();});
 document.getElementById('rot').addEventListener('click',(e)=>{if(e.target.closest('[data-rot]'))document.body.classList.add('upright');});
 addEventListener('resize',()=>{if(!S.busy)render();});
+try{const k=JSON.parse(localStorage.getItem('dmw-next-run')||'null');if(k&&k.R&&k.S){R=k.R;T=k.T;S=k.S;LOG=k.LOG;}}catch(e){}
 render();
 </script></body></html>
