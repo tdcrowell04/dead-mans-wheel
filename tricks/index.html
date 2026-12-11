@@ -153,7 +153,7 @@ let R=null,runId=null,started=null,timer=null;
 let DB=null,saving=false,dirty=false;
 try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
 function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
-  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-a',started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
+  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-b',started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
   Promise.resolve(p).catch(()=>{}).then(()=>{saving=false;if(dirty){dirty=false;save();}});}
 function keep(){try{if(!R)localStorage.removeItem('tt-run');else localStorage.setItem('tt-run',JSON.stringify({R,runId,started}));}catch(e){}}
 const face=(c,cls,attr)=>'<'+(attr?'button':'div')+' class="c'+('♥♦'.includes(c.s)?' r':'')+(cls||'')+'"'+(attr||'')+'>'+c.r+'<span>'+c.s+'</span></'+(attr?'button':'div')+'>';
@@ -161,9 +161,9 @@ function board(){const H=R.hand;
   return '<table><tr><th></th><th>Bid</th><th>Took</th><th>Score</th></tr>'+NAMES.map((nm,p)=>{const b=H.bids[p],tk=H.taken[p],live=H.phase!=='done'&&H.phase!=='trick'&&H.turn===p;
     return '<tr class="'+(live?'turn':'')+(b!==null&&tk===b?' hit':b!==null&&tk>b?' over':'')+'"><td>'+nm+(p===R.dealer?' <small>(dealer)</small>':'')+'</td><td>'+(b===null?'·':b)+'</td><td>'+tk+'</td><td>'+R.scores[p]+'</td></tr>';}).join('')+'</table>';}
 function felt(){const H=R.hand;
-  return '<div class="felt">'+NAMES.map((nm,p)=>{const t=H.trick.find(x=>x.p===p);return '<div class="slot s'+p+(H.phase==='trick'&&H.winner===p?' win':'')+'">'+(p===2||p===1||p===3?nm:'')+(t?face(t.card):'<div class="c empty">.</div>')+(p===0?'You':'')+'</div>';}).join('')+'<div class="mid">Spades '+C.trump+' beat<br>every other suit</div></div>';}
+  return '<div class="felt">'+NAMES.map((nm,p)=>{const t=H.trick.find(x=>x.p===p);return '<div class="slot s'+p+(H.phase==='trick'&&H.winner===p?' win':'')+'">'+(p===2||p===1||p===3?nm:'')+(t?face(t.card):'<div class="c empty">.</div>')+(p===0?'You':'')+'</div>';}).join('')+'<div class="mid">No partners<br>Spades '+C.trump+' beat<br>every other suit</div></div>';}
 function render(){keep();
-  if(!R){app.innerHTML='<h1>Trick-taker test</h1><p class="hint">Four at the table, 7 cards each, '+C.hands+' hands. Before each hand you say how many of the 7 tricks you will take. Hit that number exactly and you score '+C.score.made+' plus '+C.score.perTrick+' a trick. Miss it, over or under, and you score nothing.</p><p class="hint">A trick: everyone plays one card. You must play the suit that was led if you have it. The highest card of that suit wins, unless someone plays a spade. Spades beat everything.</p><button class="b big" data-a="new">Sit down</button>';return;}
+  if(!R){app.innerHTML='<h1>Trick-taker test</h1><p class="hint">Four at the table, 7 cards each, '+C.hands+' hands. Every seat plays for itself. Nobody is your partner, Silas included. Before each hand you say how many of the 7 tricks you will take. Hit that number exactly and you score '+C.score.made+' plus '+C.score.perTrick+' a trick. Miss it, over or under, and you score nothing.</p><p class="hint">A trick: everyone plays one card. You must play the suit that was led if you have it. The highest card of that suit wins, unless someone plays a spade. Spades beat everything.</p><button class="b big" data-a="new">Sit down</button>';return;}
   const H=R.hand,mine=H.turn===0;
   let h='<div class="top"><span>Hand <b>'+R.handNo+'</b> of '+C.hands+'</span><span>Trick <b>'+Math.min(C.cards,H.tricks.length+(H.phase==='done'?0:1))+'</b> of '+C.cards+'</span></div>'+board()+felt();
   if(H.phase==='bid'){
