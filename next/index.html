@@ -424,6 +424,13 @@ const PORTRAIT='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoCAYAAAB65W
 const $=(q)=>document.querySelector(q),app=$('#app');
 let R=null,T=null,S={screen:'menu',arm:null,swapA:null,ball:-1,busy:false,tally:null,pay:null};
 const C=E.CFG;
+/* ---------- run log: when the page is open as a Claude artifact, each run is saved so it can be reviewed. Elsewhere this does nothing. ---------- */
+let DB=null,LOG=null,saving=false,dirty=false;
+try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
+function save(){if(!DB||!LOG)return;if(saving){dirty=true;return;}saving=true;let p;try{p=DB.doc('runs/'+LOG.id).set(JSON.parse(JSON.stringify(LOG)));}catch(e){p=Promise.resolve();}
+  Promise.resolve(p).catch(()=>{}).then(()=>{saving=false;if(dirty){dirty=false;save();}});}
+const snap=()=>({table:R.table+1,cash:R.cash,rigs:R.rigs.slice(),levels:Object.assign({},R.levels),tricks:R.tricks.slice(),pockets:R.wheel.length,marker:R.marker});
+function note(what,more){if(!LOG)return;LOG.events.push(Object.assign({what},more||{},snap()));LOG.updated=new Date().toISOString();save();}
 /* ---------- sound: a tick per pocket, higher when the ball passes a pocket you bet on ---------- */
 let AC=null;function tick(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=.06;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.06));o.stop(AC.currentTime+(d||.06));}catch(e){}}
 /* ---------- the wheel ---------- */
@@ -489,26 +496,26 @@ function shopScreen(){const sh=R.shop,cost=(k)=>k==='remove'?E.price.remove(R):C
 function runSpin(){if(!E.spin(R,T))return;S.busy=true;S.arm=null;render();const n=R.wheel.length,target=T.land,start=Math.floor(Math.random()*n),steps=2*n+((target-start+n)%n);let i=0;
   const step=()=>{const at=(start+i)%n,p=R.wheel[at],mine=Object.keys(T.last).some(k=>E.wins(k,p,T)),left=steps-i;moveBall(at);tick(mine?660:330,left<6?.12:.05);
     if(i>=steps){S.busy=false;render();return;}i++;setTimeout(step,left>n?22:left>12?45:left>5?110:left>2?(mine?330:220):420);};step();}
-function settle(){const res=E.resolve(R,T);S.ball=T.land>=0?S.ball:-1;S.tally={shown:[],total:res.total,done:false};S.busy=true;let i=0;
+function settle(){const h0=T.heat,landed=R.wheel[T.land].num,pk=T.peek,ld=T.loaded!=null;const res=E.resolve(R,T);if(LOG){LOG.spins.push({table:R.table+1,bets:T.last,landed,nudge:S.nd||0,heat:h0,peek:pk!=null,loaded:ld,score:res.total,lines:res.steps.map(x=>x[0]+' '+x[1]),tableScore:T.score,quota:E.quota(R),spinsLeft:T.spins,state:T.mode});S.nd=0;note('spin');}S.ball=T.land>=0?S.ball:-1;S.tally={shown:[],total:res.total,done:false};S.busy=true;let i=0;
   const step=()=>{if(i<res.steps.length){const x=res.steps[i++];S.tally.shown.push(x);S.fire=x[2]||null;tick(440+i*60,.08);render();setTimeout(step,Math.max(140,340-i*25));}else{S.tally.done=true;S.fire=null;S.busy=false;if(res.total)tick(880,.25);render();}};step();}
 app.addEventListener('click',(e)=>{const b=e.target.closest('[data-act],[data-bet],[data-p]');if(!b||S.busy&&!b.dataset.act)return;const a=b.dataset.act;
   if(b.dataset.bet&&S.screen==='table'&&T.mode==='bet'){if(!E.place(R,T,b.dataset.bet))tick(160,.1);else tick(520,.04);render();return;}
   if(b.dataset.p!=null){const i=+b.dataset.p;
     if(S.screen==='table'&&S.arm==='loaded'){E.useTrick(R,T,'loaded',i);S.arm=null;render();return;}
-    if(S.screen==='shop'&&S.arm){if(S.arm==='swap'){if(S.swapA==null){S.swapA=i;render();return;}E.work(R,'swap',S.swapA,i);S.swapA=null;}else E.work(R,S.arm,i);if(R.cash<(S.arm==='remove'?E.price.remove(R):C.shop[S.arm]))S.arm=null;render();}return;}
+    if(S.screen==='shop'&&S.arm){if(S.arm==='swap'){if(S.swapA==null){S.swapA=i;render();return;}{const a0=R.wheel[S.swapA].num,b0=R.wheel[i].num;if(E.work(R,'swap',S.swapA,i))note('workshop swap',{pockets2:[a0,b0]});}S.swapA=null;}else{const n0=R.wheel[i].num;if(E.work(R,S.arm,i))note('workshop '+S.arm,{pocket:n0});}if(R.cash<(S.arm==='remove'?E.price.remove(R):C.shop[S.arm]))S.arm=null;render();}return;}
   if(!a)return;
-  if(a==='new'){R=E.newRun();T=null;S={screen:'intro',arm:null,swapA:null,ball:-1,busy:false,tally:null,pay:null};}
+  if(a==='new'){R=E.newRun();T=null;S={screen:'intro',arm:null,swapA:null,ball:-1,busy:false,tally:null,pay:null};LOG={id:'run'+Date.now(),started:new Date().toISOString(),build:'night1-b',possessed:R.mod,spins:[],events:[],result:null};note('start');}
   else if(a==='sit'){T=E.startTable(R);S.screen='table';S.arm=null;S.tally=null;S.ball=-1;S.pay=null;}
   else if(a==='clear')E.clearBets(T);
   else if(a==='rebet'){E.clearBets(T);for(const k in T.last)for(let c=0;c<T.last[k];c++)E.place(R,T,k);}
   else if(a==='trick'){const t=b.dataset.t;if(t==='peek')E.useTrick(R,T,'peek');else S.arm=S.arm==='loaded'?null:'loaded';}
   else if(a==='spin'){runSpin();return;}
-  else if(a==='nudge'){E.nudge(R,T,+b.dataset.d);moveBall(T.land);settle();return;}
+  else if(a==='nudge'){S.nd=+b.dataset.d;E.nudge(R,T,+b.dataset.d);moveBall(T.land);settle();return;}
   else if(a==='keep'){settle();return;}
   else if(a==='next'){S.tally=null;S.ball=-1;}
-  else if(a==='leave'){S.pay=E.leave(R,T);S.tally=null;S.ball=-1;S.screen=R.over?'over':'shop';}
-  else if(a==='buyRig')E.buyRig(R,+b.dataset.i);else if(a==='sell')E.sellRig(R,+b.dataset.i);else if(a==='mv')E.moveRig(R,+b.dataset.i,+b.dataset.d);
-  else if(a==='buyTrick')E.buyTrick(R);else if(a==='buySystem')E.buySystem(R);else if(a==='reroll')E.reroll(R);
+  else if(a==='leave'){const m=T.mode;S.pay=E.leave(R,T);S.tally=null;S.ball=-1;S.screen=R.over?'over':'shop';if(LOG){LOG.result=R.over;note('table '+m,{pay:S.pay,stock:R.over?null:{rigs:R.shop.rigs.map(x=>x.id),trick:R.shop.trick.id,system:R.shop.system.type}});}}
+  else if(a==='buyRig'){const id=R.shop.rigs[+b.dataset.i].id;if(E.buyRig(R,+b.dataset.i))note('bought rig',{id});}else if(a==='sell'){const id=R.rigs[+b.dataset.i];if(E.sellRig(R,+b.dataset.i))note('sold rig',{id});}else if(a==='mv')E.moveRig(R,+b.dataset.i,+b.dataset.d);
+  else if(a==='buyTrick'){if(E.buyTrick(R))note('bought trick',{id:R.shop.trick.id});}else if(a==='buySystem'){if(E.buySystem(R))note('bought system',{id:R.shop.system.type});}else if(a==='reroll'){if(E.reroll(R))note('new stock',{stock:R.shop.rigs.map(x=>x.id)});}
   else if(a==='arm'){S.arm=S.arm===b.dataset.k?null:b.dataset.k;S.swapA=null;}
   render();});
 render();
