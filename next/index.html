@@ -53,8 +53,9 @@ const E = (() => {
     chips: 3, // chips to place each spin
     spins: 4, // spins a table
     nudges: 2, // free Nudges a table
-    quota: [180, 380, 600], // the score each of the night's three tables asks for
-    heat: { nudge: 20, extraNudge: 40, loaded: 30, cool: 10, watch: 50, zero: 80, bust: 100, per: 50 },
+    quota: [220, 380, 600], // the score each of the night's three tables asks for
+    heat: { nudge: 20, extraNudge: 40, loaded: 30, cool: 10, watch: 50, zero: 80, bust: 100, per: 50, from: 50 }, // from: Heat below this adds no Mult
+    pocketPerChip: true, // true: the pocket's number counts once for each winning chip
     cash: { start: 4, table: [4, 5, 6], perSpin: 1, interestPer: 5, interestCap: 5 },
     shop: { rigs: 3, reroll: 2, system: 3, trick: 2, remove: 3, paint: 1, swap: 1, gild: 3, burn: 3, minWheel: 12, slots: 5, trickSlots: 2 },
     burn: 5, // value a Burning pocket gains each time it is hit
@@ -237,10 +238,10 @@ const E = (() => {
       steps.push(['Zero Cult', '+' + CFG.zeroCult, 'zerocult', ret, 1]);
     }
     if (!ret) return { total: 0, steps: [[p.num === 0 ? 'The zero is the House pocket' : 'No bet won', '0', null, 0, 1]], cash, hit: false, chips: 0, mult: 1 };
-    const pv = p.num + (p.val || 0);
+    const pv = (p.num + (p.val || 0)) * (CFG.pocketPerChip ? Math.max(1, wonBets.reduce((a, k) => a + T.bets[k], 0)) : 1);
     let chips = ret + pv,
       mult = 1;
-    if (pv) steps.push(['Pocket ' + p.num + ' (its number)', '+' + pv, null, chips, 1]);
+    if (pv) { const wc = pv / (p.num + (p.val || 0)); steps.push(['Pocket ' + p.num + (wc > 1 ? ' (its number, once for each of ' + wc + ' winning chips)' : ' (its number)'), '+' + pv, null, chips, 1]); }
     const won = new Set(wonBets.map(typeOf));
     for (const t of won) {
       const L = R.levels[t] || 1;
@@ -259,7 +260,7 @@ const E = (() => {
       r.fx(c);
       if (said) steps.push([r.name + ' (rig)', said, r.id, chips, mult]);
     }
-    if (heat > 0) {
+    if (heat > 0 && heat >= CFG.heat.from) {
       const h = 1 + heat / CFG.heat.per;
       mult *= h;
       steps.push(['Heat ' + heat, 'x' + Math.round(h * 100) / 100 + ' Mult', 'heat', chips, mult]);
@@ -483,7 +484,7 @@ const tableName=()=>'Table '+(R.table+1)+' of '+C.quota.length+(R.table===2?' ·
 function keep(){try{if(S.busy)return;if(!R||S.screen==='menu'||S.screen==='over')localStorage.removeItem('dmw-next-run');else localStorage.setItem('dmw-next-run',JSON.stringify({R,T,S:Object.assign({},S,{tally:null,busy:false,arm:null,swapA:null,pickP:null}),LOG}));}catch(e){}}
 function render(){keep();draw();}
 function draw(){
-  if(S.screen==='menu'){app.innerHTML='<h1>Dead Man\'s Wheel</h1><p class="hint">Prototype of the new direction: one night, three tables.</p>'+'<div class="card"><b>How it plays</b><small>Each spin you get '+C.chips+' chips to place. Whatever they win goes on your score. Reach the table\'s quota in '+C.spins+' spins.</small><small>When the ball lands you can Nudge it one pocket over. Nudges add Heat. Heat multiplies your score, and at '+C.heat.bust+' the table is over.</small><small>Cash from each table buys rigs in the back room.</small></div><button class="big" data-act="new">Sit down</button>';return;}
+  if(S.screen==='menu'){app.innerHTML='<h1>Dead Man\'s Wheel</h1><p class="hint">Prototype of the new direction: one night, three tables.</p>'+'<div class="card"><b>How it plays</b><small>Each spin you get '+C.chips+' chips to place. Whatever they win goes on your score. Reach the table\'s quota in '+C.spins+' spins.</small><small>When the ball lands you can Nudge it one pocket over. Nudges add Heat. From Heat '+C.heat.from+' up it multiplies your score, but Silas starts shutting bets, and at '+C.heat.bust+' the table is over.</small><small>Cash from each table buys rigs in the back room.</small></div><button class="big" data-act="new">Sit down</button>';return;}
   if(S.screen==='intro'){app.innerHTML='<h1>Tonight</h1>'+silas('Three tables. The last one is not Silas\'s.')+C.quota.map((q,i)=>'<div class="card"><b>Table '+(i+1)+'</b> · score '+q+' in '+C.spins+' spins'+(i===2?'<div class="mod"><b>Possessed:</b> '+E.MODS[R.mod]+'</div>':'')+'</div>').join('')+'<button class="big" data-act="sit">Start table 1</button>';return;}
   if(S.screen==='over'){app.innerHTML='<h1>'+(R.over==='won'?'The night is yours':'The House collects')+'</h1>'+silas(R.over==='won'?'All three tables cleared.':'You came up short at table '+(R.table+1)+'.')+rigRow()+'<button class="big" data-act="new">Play again</button>';return;}
   if(S.screen==='shop'){shopScreen();return;}
@@ -491,12 +492,12 @@ function draw(){
 const rnd2=(v)=>Math.round(v*100)/100;
 /* choosing a pocket: tap near it on the wheel, step with the arrows, then confirm */
 const pickBar=(go)=>'<div class="row pickbar"><button data-act="pk" data-d="-1">◀</button><b>'+(S.pickP==null?'Tap the wheel':'Pocket '+R.wheel[S.pickP].num)+'</b><button data-act="pk" data-d="1">▶</button><button class="big" data-act="pkgo"'+(S.pickP==null?' disabled':'')+'>'+go+'</button></div>';
-function hud(){const q=E.quota(R),sc=T.score-(S.tally&&!S.tally.done?S.tally.total:0);return '<div class="top"><b class="tn">'+tableName()+'</b><div class="bar"><i style="width:'+Math.min(100,100*sc/q)+'%"></i><span>Score '+sc+' / '+q+'</span></div><div class="bar heat" data-act="info" data-k="heat"><i style="width:'+Math.min(100,T.heat)+'%"></i><span>Heat '+T.heat+' · Mult x'+(1+T.heat/C.heat.per).toFixed(2)+'</span></div><span class="st">Spins <b>'+T.spins+'</b></span><span class="st">Nudges <b>'+T.nudges+'</b></span><span class="st"><b>$'+R.cash+'</b></span></div>'+
+function hud(){const q=E.quota(R),sc=T.score-(S.tally&&!S.tally.done?S.tally.total:0);return '<div class="top"><b class="tn">'+tableName()+'</b><div class="bar"><i style="width:'+Math.min(100,100*sc/q)+'%"></i><span>Score '+sc+' / '+q+'</span></div><div class="bar heat" data-act="info" data-k="heat"><i style="width:'+Math.min(100,T.heat)+'%"></i><span>Heat '+T.heat+(T.heat>=C.heat.from?' · Mult x'+(1+T.heat/C.heat.per).toFixed(2):' · no bonus under '+C.heat.from)+'</span></div><span class="st">Spins <b>'+T.spins+'</b></span><span class="st">Nudges <b>'+T.nudges+'</b></span><span class="st"><b>$'+R.cash+'</b></span></div>'+
   (T.mod?'<div class="mod"><b>Possessed:</b> '+E.MODS[T.mod]+(T.mod==='counter'&&T.closed?' ('+E.TYPES[T.closed]+')':'')+'</div>':'');}
 /* the bet slip: what each chip is worth, how often it hits, and about what it becomes once your Mult is on it */
 function slip(){const ks=Object.keys(T.bets),left=E.chipsNow(T)-E.placed(T);
   const lv=Object.keys(R.levels).filter(t=>R.levels[t]>1).map(t=>E.TYPES[t]+' +'+(R.levels[t]-1));
-  let h='<div class="slip"><div class="sl head"><span>1 chip = '+C.chip+' · '+(left?'<b>'+left+'</b> to place':'all placed')+'</span><span>Mult: 1'+(lv.length?' · '+lv.join(' · '):'')+(T.heat?' · Heat x'+(1+T.heat/C.heat.per).toFixed(2):'')+(R.rigs.length?' · rigs when they fire':'')+'</span></div>';
+  let h='<div class="slip"><div class="sl head"><span>1 chip = '+C.chip+' · '+(left?'<b>'+left+'</b> to place':'all placed')+'</span><span>Mult: 1'+(lv.length?' · '+lv.join(' · '):'')+(T.heat>=C.heat.from&&T.heat?' · Heat x'+(1+T.heat/C.heat.per).toFixed(2):'')+(R.rigs.length?' · rigs when they fire':'')+'</span></div>';
   ks.forEach(k=>{const c=T.bets[k],base=c*C.chip*E.PAY[E.typeOf(k)];let n=0,sum=0;R.wheel.forEach((p,i)=>{if(E.wins(k,p,T)){n++;sum+=E.score(R,T,i,T.heat).total;}});
     h+='<div class="sl"><span>'+E.betName(k)+' · '+c+' chip'+(c>1?'s':'')+'</span><span>hits '+Math.round(100*n/R.wheel.length)+'% · pays '+base+' · <b>scores about '+(n?Math.round(sum/n):0)+'</b></span></div>';});
   if(!ks.length)h+='<div class="sl"><span class="hint">Tap a number to bet on it. Tap the line between two numbers to bet on both, or the corner where four meet to bet on all four.</span></div>';
@@ -540,8 +541,8 @@ app.addEventListener('click',(e)=>{const sv=e.target.closest('svg.wheel');
     if(!E.place(R,T,k))tick(160,.1);else{tick(520,.04);S.order=(S.order||[]).concat(k);}render();return;}
   if(b.dataset&&e.target.closest('[data-rig]')&&!a){const r=E.rig(e.target.closest('[data-rig]').dataset.rig);S.info=S.info&&S.info[0]===r.name?null:[r.name,r.desc];render();return;}
   if(!a)return;
-  if(a==='info'){S.info=b.dataset.k==='heat'&&!S.info?['Heat','Nudges and Loaded Spins add Heat. Heat multiplies your Mult (Heat '+C.heat.per+' is x2) and cools '+C.heat.cool+' a spin. At '+C.heat.watch+' Silas closes one kind of bet, at '+C.heat.zero+' the zero gets wider, at '+C.heat.bust+' the table ends.']:null;render();return;}
-  if(a==='new'){R=E.newRun();T=null;S={screen:'intro',arm:null,swapA:null,ball:-1,busy:false,tally:null,pay:null};LOG={id:'run'+Date.now(),started:new Date().toISOString(),build:'night1-f',possessed:R.mod,spins:[],events:[],result:null};note('start');}
+  if(a==='info'){S.info=b.dataset.k==='heat'&&!S.info?['Heat','Nudges and Loaded Spins add Heat. Under '+C.heat.from+' it does nothing. From '+C.heat.from+' up it multiplies your Mult (Heat '+C.heat.per+' is x2). It cools '+C.heat.cool+' a spin. At '+C.heat.watch+' Silas closes one kind of bet, at '+C.heat.zero+' the zero gets wider, at '+C.heat.bust+' the table ends.']:null;render();return;}
+  if(a==='new'){R=E.newRun();T=null;S={screen:'intro',arm:null,swapA:null,ball:-1,busy:false,tally:null,pay:null};LOG={id:'run'+Date.now(),started:new Date().toISOString(),build:'night1-g',possessed:R.mod,spins:[],events:[],result:null};note('start');}
   else if(a==='sit'){T=E.startTable(R);S.screen='table';S.arm=null;S.tally=null;S.ball=-1;S.pay=null;}
   else if(a==='clear'){E.clearBets(T);S.order=[];}
   else if(a==='undo'){const k=(S.order||[]).pop();if(k)E.unplace(T,k);}
