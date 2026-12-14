@@ -25,7 +25,7 @@ button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}
 .heat span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;text-shadow:0 1px 2px #000}
 .say{border-left:3px solid var(--gold);padding:4px 10px;color:var(--gold);font-style:italic;margin:6px 0}
 button.cheat{border-color:#d9412b}button.b small{display:block;font-size:12px;color:var(--dim)}button.b small.w{color:#ff9d8a;font-weight:bold}button.b:disabled{opacity:.35}button.on{background:#5b1f1f}
-.slot em{display:block;font-style:normal;color:var(--gold);font-size:12px;min-height:15px}.pick div{display:flex;gap:2px;margin:2px 0}.pc{flex:1;min-width:0;height:38px;padding:0;border:0;border-radius:4px;background:#f4f1e8;color:#111;font:bold 11px Georgia,serif;cursor:pointer}.pc.r{color:var(--red)}.pc:disabled{opacity:.2}
+.slot em{display:block;font-style:normal;color:var(--gold);font-size:12px;min-height:15px}button.b.rd{color:#ff8f80}
 .it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #33271a;padding:6px 0}.it small{color:var(--dim)}.it button{min-width:92px;min-height:44px}.rc{font-size:13px;color:var(--dim);border-top:1px solid #33271a;padding:3px 0}
 .hand.palm .c{box-shadow:inset 0 0 0 3px #d9412b}
 .msg{font-weight:bold;margin:8px 0;min-height:22px}.good{color:var(--good)}.bad{color:var(--bad)}
@@ -56,8 +56,8 @@ const TT = (() => {
     top: { name: 'Top Card', heat: 5, cost: 2, desc: 'See the top card of the undealt deck, for the rest of the hand.' },
     palm: { name: 'Palm', heat: 20, cost: 4, pick: 'card', desc: 'Swap one of your cards for the top card of the undealt deck.' },
     hedge: { name: 'Hedge', heat: 25, cost: 5, pick: 'bid', when: 'play', desc: 'Move your bid up or down by one after the bidding is done.' },
-    ringer: { name: 'Ringer', heat: 30, cost: 6, pick: 'swap', desc: 'Swap one of your cards for any card you name. The deck stays changed for the rest of the night.' },
-    burn: { name: 'Burn', heat: 20, cost: 5, pick: 'any', desc: 'Name any card. It is out of the deck from the next hand on, for the rest of the night.' },
+    ringer: { name: 'Ringer', heat: 30, cost: 6, pick: 'card', choose: true, once: true, desc: 'You pick a card when you buy this. Later, swap one of your cards for it. One use. The deck stays changed for the rest of the night.' },
+    burn: { name: 'Burn', heat: 20, cost: 5, pick: 'card', desc: 'Throw one of your cards out of the deck for the rest of the night. You draw the top of the undealt deck in its place.' },
     renege: { name: 'Renege', heat: 25, cost: 5, when: 'play', desc: 'Ignore the follow-suit rule for one card.' },
   };
   let rnd = Math.random;
@@ -78,7 +78,7 @@ const TT = (() => {
   }
   const sortHand = (h) => h.sort((a, b) => SUITS.indexOf(a.s) - SUITS.indexOf(b.s) || rv(b) - rv(a));
   function newRun() {
-    const R = { deck: fullDeck(), added: [], removed: [], cash: CFG.cash.start, held: CFG.startWith.slice(), shop: null, heat: 0, scores: CFG.seats.map(() => 0), handNo: 0, dealer: Math.floor(rnd() * N()), over: false, log: [], hand: null };
+    const R = { ringer: null, deck: fullDeck(), added: [], removed: [], cash: CFG.cash.start, held: CFG.startWith.slice(), shop: null, heat: 0, scores: CFG.seats.map(() => 0), handNo: 0, dealer: Math.floor(rnd() * N()), over: false, log: [], hand: null };
     startHand(R);
     return R;
   }
@@ -173,8 +173,8 @@ const TT = (() => {
     if (!R.held.includes(id) || H.used[id] || locked(R) || H.turn !== 0 || (H.phase !== 'bid' && H.phase !== 'play')) return false;
     if (c.when && c.when !== H.phase) return false;
     if (id === 'palm') return H.stub.length > 0 && H.cards[0].length > 0;
-    if (id === 'ringer') return H.cards[0].length > 0;
-    if (id === 'burn') return R.deck.length > CFG.minDeck;
+    if (id === 'ringer') return !!R.ringer && H.cards[0].length > 0;
+    if (id === 'burn') return R.deck.length > CFG.minDeck && H.stub.length > 0 && H.cards[0].length > 0;
     if (id === 'peek' || id === 'tell') return CFG.seats.some((_, p) => canPeekAt(R, p));
     if (id === 'renege') return H.trick.length > 0 && legal(R, 0).length < H.cards[0].length;
     return true;
@@ -208,28 +208,32 @@ const TT = (() => {
       return got;
     }
     const same = (a, b) => a.r === b.r && a.s === b.s, label = (c) => c.r + c.s;
-    if (id === 'ringer') { // opt: { out: a card in your hand, in: any card }
-      const h = H.cards[0], i = h.findIndex((c) => same(c, opt.out)), di = R.deck.findIndex((c) => same(c, opt.out));
-      if (i < 0 || !opt.in || !SUITS.includes(opt.in.s) || !RANKS.includes(opt.in.r)) return false;
-      const got = { r: opt.in.r, s: opt.in.s };
+    if (id === 'ringer') { // opt: the card in your hand to swap out. The card coming in was chosen when you bought it
+      const h = H.cards[0], i = h.findIndex((c) => same(c, opt)), di = R.deck.findIndex((c) => same(c, opt));
+      if (i < 0) return false;
+      const got = { r: R.ringer.r, s: R.ringer.s };
       h.splice(i, 1, got);
       sortHand(h);
       if (di >= 0) R.deck.splice(di, 1);
       R.deck.push(got);
-      R.removed.push(label(opt.out));
+      R.removed.push(label(opt));
       R.added.push(label(got));
-      spend(R, id, label(opt.out) + '>' + label(got));
+      spend(R, id, label(opt) + '>' + label(got));
+      R.held.splice(R.held.indexOf('ringer'), 1); // one use
+      R.ringer = null;
       return got;
     }
-    if (id === 'burn') { // opt: any card still in the deck
-      const di = R.deck.findIndex((c) => same(c, opt));
-      if (di < 0) return false;
-      R.deck.splice(di, 1);
+    if (id === 'burn') { // opt: the card in your hand to throw out for good
+      const h = H.cards[0], i = h.findIndex((c) => same(c, opt)), di = R.deck.findIndex((c) => same(c, opt));
+      if (i < 0) return false;
+      h.splice(i, 1);
+      const got = H.stub.shift();
+      h.push(got);
+      sortHand(h);
+      if (di >= 0) R.deck.splice(di, 1);
       R.removed.push(label(opt));
-      const si = H.stub.findIndex((c) => same(c, opt)); // if it is sitting undealt, it is gone right now
-      if (si >= 0) H.stub.splice(si, 1);
-      spend(R, id, label(opt));
-      return true;
+      spend(R, id, label(opt) + ' gone, drew ' + label(got));
+      return got;
     }
     if (id === 'hedge') {
       const nb = H.bids[0] + opt;
@@ -251,11 +255,14 @@ const TT = (() => {
     R.shop = pool.slice(0, CFG.offers).map((id) => ({ id, sold: false }));
   }
   const sellPrice = (id) => Math.floor(CHEATS[id].cost * CFG.sellBack);
-  function buy(R, i) {
+  /* card: for a cheat that makes you choose a card when you buy it */
+  function buy(R, i, card) {
     const it = R.shop && R.shop[i];
+    if (it && CHEATS[it.id].choose && !(card && SUITS.includes(card.s) && RANKS.includes(card.r))) return false;
     if (!it || it.sold || R.hand.phase !== 'done' || R.held.length >= CFG.slots || R.cash < CHEATS[it.id].cost) return false;
     R.cash -= CHEATS[it.id].cost;
     R.held.push(it.id);
+    if (it.id === 'ringer') R.ringer = { r: card.r, s: card.s };
     it.sold = true;
     return true;
   }
@@ -263,6 +270,7 @@ const TT = (() => {
     const i = R.held.indexOf(id);
     if (i < 0 || R.hand.phase !== 'done') return false;
     R.held.splice(i, 1);
+    if (id === 'ringer') R.ringer = null;
     R.cash += sellPrice(id);
     return true;
   }
@@ -308,13 +316,13 @@ const TT = (() => {
 })();
 
 const E=TT,C=E.CFG,app=document.getElementById('app'),NAMES=C.seats;
-let R=null,runId=null,started=null,timer=null,armOut=null,arm=null,say=null,receipts=[];
+let R=null,runId=null,started=null,timer=null,shopPick=null,arm=null,say=null,receipts=[];
 /* Silas's lines are placeholders. The real ones are Triston's to write. */
 const LINES={watch:'[Silas line: he is watching now]',lock:'[Silas line: your hands are locked]',caught:'[Silas line: caught]'};
 let DB=null,saving=false,dirty=false;
 try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
 function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
-  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-i',heat:R.heat,cash:R.cash,held:R.held.join(' '),started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
+  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-j',heat:R.heat,cash:R.cash,held:R.held.join(' '),started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
   Promise.resolve(p).catch(()=>{}).then(()=>{saving=false;if(dirty){dirty=false;save();}});}
 function keep(){try{if(!R)localStorage.removeItem('tt-run');else localStorage.setItem('tt-run',JSON.stringify({R,runId,started,say,receipts}));}catch(e){}}
 const face=(c,cls,attr)=>'<'+(attr?'button':'div')+' class="c'+('♥♦'.includes(c.s)?' r':'')+(cls||'')+'"'+(attr||'')+'>'+c.r+'<span>'+c.s+'</span></'+(attr?'button':'div')+'>';
@@ -328,24 +336,23 @@ function heatBar(){const h=C.heat;return '<div class="heat"><i style="width:'+R.
 /* what using this cheat now would lead to, said before you commit */
 function warn(id){if(R.hand.used[id]||!E.canCheat(R,id))return '';const h=C.heat,to=Math.min(h.caught,R.heat+E.cheatCost(R,id));
   if(to>=h.caught)return '<br>Heat '+to+': caught';if(to>=h.lock)return '<br>Heat '+to+': locks your hands';if(R.heat<h.watch&&to>=h.watch)return '<br>Heat '+to+': cheats double after';return '';}
-/* every card, to name one */
-function chooser(ok){return '<div class="pick">'+E.SUITS.map(su=>'<div>'+E.RANKS.slice().reverse().map(r=>'<button class="pc'+('♥♦'.includes(su)?' r':'')+'" data-a="pickcard" data-r="'+r+'" data-s="'+su+'"'+(ok(r,su)?'':' disabled')+'>'+r+su+'</button>').join('')+'</div>').join('')+'</div>';}
+/* naming a card at the counter: pick the suit, then the rank */
+function drill(i){const red=su=>'♥♦'.includes(su);
+  if(!shopPick.s)return '<div class="hint">Which suit?</div><div class="row">'+E.SUITS.map(su=>'<button class="b'+(red(su)?' rd':'')+'" data-a="psuit" data-s="'+su+'" style="font-size:24px">'+su+'</button>').join('')+'</div><div class="row"><button class="b" data-a="pcancel">Cancel</button></div>';
+  return '<div class="hint">Which '+shopPick.s+'?</div><div class="row">'+E.RANKS.slice().reverse().map(r=>'<button class="b'+(red(shopPick.s)?' rd':'')+'" data-a="prank" data-r="'+r+'" style="flex:0 0 calc(25% - 5px)">'+r+shopPick.s+'</button>').join('')+'</div><div class="row"><button class="b" data-a="pback">Back to suits</button><button class="b" data-a="pcancel">Cancel</button></div>';}
 function deckLine(){return R.added.length||R.removed.length?'<p class="hint">Deck: '+R.deck.length+' cards.'+(R.added.length?' Added '+R.added.join(' ')+'.':'')+(R.removed.length?' Gone '+R.removed.join(' ')+'.':'')+'</p>':'';}
 function cheatRow(){const H=R.hand;if(H.turn!==0||(H.phase!=='bid'&&H.phase!=='play'))return '';
   if(!R.held.length)return '<p class="hint">You hold no cheats. Buy some in the back room between hands.</p>';
   const c=arm&&E.CHEATS[arm];
   if(c&&c.pick==='seat')return '<p class="hint">'+c.name+': whose hand?</p><div class="row">'+NAMES.map((nm,p)=>p?'<button class="b cheat" data-a="seat" data-p="'+p+'"'+(E.canPeekAt(R,p)?'':' disabled')+'>'+nm+'</button>':'').join('')+'<button class="b" data-a="cancel">Cancel</button></div>';
-  if(c&&c.pick==='swap'&&!armOut)return '<p class="hint">'+c.name+': tap the card in your hand to swap out.</p><div class="row"><button class="b" data-a="cancel">Cancel</button></div>';
-  if(c&&c.pick==='swap')return '<p class="hint">'+c.name+': '+armOut.r+armOut.s+' goes. Name the card you want in its place.</p>'+chooser(()=>true)+'<div class="row"><button class="b" data-a="cancel">Cancel</button></div>';
-  if(c&&c.pick==='any')return '<p class="hint">'+c.name+': name the card to take out of the deck.</p>'+chooser((r,su)=>R.deck.some(x=>x.r===r&&x.s===su))+'<div class="row"><button class="b" data-a="cancel">Cancel</button></div>';
-  if(c&&c.pick==='card')return '<p class="hint">'+c.name+': tap the card to throw away. You get the top card of the undealt deck'+(H.top?'':', unseen')+'.</p><div class="row"><button class="b" data-a="cancel">Cancel</button></div>';
+  if(c&&c.pick==='card')return '<p class="hint">'+c.name+': '+(arm==='ringer'?'tap the card to swap out for your '+R.ringer.r+R.ringer.s+'.':arm==='burn'?'tap the card to throw out of the deck for good. You draw the top of the undealt deck'+(H.top?'':', unseen')+'.':'tap the card to throw away. You get the top card of the undealt deck'+(H.top?'':', unseen')+'.')+'</p><div class="row"><button class="b" data-a="cancel">Cancel</button></div>';
   if(c&&c.pick==='bid')return '<p class="hint">'+c.name+': your bid is '+H.bids[0]+'. Move it which way?</p><div class="row"><button class="b cheat" data-a="hedge" data-d="-1"'+(H.bids[0]>0?'':' disabled')+'>Down to '+(H.bids[0]-1)+'</button><button class="b cheat" data-a="hedge" data-d="1"'+(H.bids[0]<C.cards?'':' disabled')+'>Up to '+(H.bids[0]+1)+'</button><button class="b" data-a="cancel">Cancel</button></div>';
-  return '<div class="row">'+R.held.map(id=>'<button class="b cheat" data-a="arm" data-k="'+id+'"'+(E.canCheat(R,id)?'':' disabled')+'>'+E.CHEATS[id].name+'<small'+(warn(id)?' class="w"':'')+'>'+(H.used[id]?'used this hand':'+'+E.cheatCost(R,id)+' Heat'+(R.heat>=C.heat.watch?' (double)':'')+warn(id))+'</small></button>').join('')+'</div>'+(E.locked(R)?'<p class="hint">Heat is '+C.heat.lock+' or more. No cheats until it drops.</p>':'');}
+  return '<div class="row">'+R.held.map(id=>'<button class="b cheat" data-a="arm" data-k="'+id+'"'+(E.canCheat(R,id)?'':' disabled')+'>'+E.CHEATS[id].name+(id==='ringer'&&R.ringer?' '+R.ringer.r+R.ringer.s:'')+'<small'+(warn(id)?' class="w"':'')+'>'+(H.used[id]?'used this hand':'+'+E.cheatCost(R,id)+' Heat'+(R.heat>=C.heat.watch?' (double)':'')+warn(id))+'</small></button>').join('')+'</div>'+(E.locked(R)?'<p class="hint">Heat is '+C.heat.lock+' or more. No cheats until it drops.</p>':'');}
 /* the back room: between hands, buy and sell the cheats you carry */
 function backRoom(){const full=R.held.length>=C.slots;
   let h='<div class="seat"><small>The back room · you have <b style="color:var(--gold)">$'+R.cash+'</b> · you can hold '+C.slots+' cheats</small>';
-  h+='<div class="hint" style="margin-top:6px">You hold</div>'+(R.held.length?R.held.map(id=>{const c=E.CHEATS[id];return '<div class="it"><div><b>'+c.name+'</b> <small>+'+c.heat+' Heat</small><br><small>'+c.desc+'</small></div><button class="b" data-a="sell" data-k="'+id+'">Sell $'+E.sellPrice(id)+'</button></div>';}).join(''):'<div class="hint">Nothing.</div>');
-  h+='<div class="hint" style="margin-top:8px">For sale</div>'+R.shop.map((it,i)=>{const c=E.CHEATS[it.id];return '<div class="it"><div><b>'+c.name+'</b> <small>+'+c.heat+' Heat</small><br><small>'+c.desc+'</small></div><button class="b cheat" data-a="buy" data-i="'+i+'"'+(it.sold||full||R.cash<c.cost?' disabled':'')+'>'+(it.sold?'Bought':'Buy $'+c.cost)+'</button></div>';}).join('');
+  h+='<div class="hint" style="margin-top:6px">You hold</div>'+(R.held.length?R.held.map(id=>{const c=E.CHEATS[id];return '<div class="it"><div><b>'+c.name+(id==='ringer'&&R.ringer?': '+R.ringer.r+R.ringer.s:'')+'</b> <small>+'+c.heat+' Heat</small><br><small>'+c.desc+'</small></div><button class="b" data-a="sell" data-k="'+id+'">Sell $'+E.sellPrice(id)+'</button></div>';}).join(''):'<div class="hint">Nothing.</div>');
+  h+='<div class="hint" style="margin-top:8px">For sale</div>'+R.shop.map((it,i)=>{const c=E.CHEATS[it.id];return '<div class="it"><div><b>'+c.name+'</b> <small>+'+c.heat+' Heat</small><br><small>'+c.desc+'</small></div><button class="b cheat" data-a="buy" data-i="'+i+'"'+(it.sold||full||R.cash<c.cost?' disabled':'')+'>'+(it.sold?'Bought':'Buy $'+c.cost)+'</button></div>'+(shopPick&&shopPick.i===i?drill(i):'');}).join('');
   return h+(full?'<div class="hint">Your hands are full. Sell one to make room.</div>':'')+'</div>';}
 function render(){keep();
   if(!R){app.innerHTML='<h1>Trick-taker test</h1><p class="hint">Four at the table, 7 cards each, '+C.hands+' hands. Every seat plays for itself. Nobody is your partner, Silas included. Before each hand you say how many of the 7 tricks you will take. Take at least that many and you score '+C.score.perBid+' for each trick you bid, plus '+C.score.over+' for each extra. Fall short and you lose '+(-C.score.underPerBid)+' for each trick you bid. Bid <b>nil</b> and take no tricks at all for '+C.score.nil+'. Take even one and it costs you '+(-C.score.nilFail)+'.</p><p class="hint">A trick: everyone plays one card. You must play the suit that was led if you have it. The highest card of that suit wins, unless someone plays a spade. Spades beat everything.</p><p class="hint">Silas is watching. On your turn you can use a cheat you hold, once a hand each. Every cheat adds Heat. A clean hand cools Heat by '+C.heat.clean+'. At '+C.heat.watch+' cheats cost double. At '+C.heat.lock+' you cannot cheat. End a hand at '+C.heat.caught+' and you are caught: that hand scores you minus '+C.heat.fine+' and pays nothing.</p><p class="hint">Each hand pays $'+C.cash.made+' if you made your bid and $'+C.cash.missed+' if you missed. Between hands the back room sells cheats. You can hold '+C.slots+', and sell one to make room.</p><button class="b big" data-a="new">Sit down</button>';return;}
@@ -360,7 +367,7 @@ function render(){keep();
     if(R.over){const best=Math.max(...R.scores);h+='<p class="msg">'+(R.scores[0]===best?'You finish on top with '+best+'.':'You finish with '+R.scores[0]+'. Top score was '+best+'.')+'</p><button class="b big" data-a="new">Play again</button><div class="seat"><small>Your night</small><table><tr><th>Hand</th><th>Bid</th><th>Took</th><th>Points</th></tr>'+R.log.map(l=>'<tr><td>'+l.hand+'</td><td>'+l.bid+'</td><td>'+l.took+'</td><td>'+l.points+'</td></tr>').join('')+'</table></div>';}
     else h+=deckLine()+backRoom()+'<button class="b big" data-a="hand">Deal the next hand</button>';}
   if(H.phase!=='done'){const L=H.phase==='play'&&mine?E.legal(R,0):[];
-    h+=cheatRow()+deckLine()+'<div class="hand'+(arm==='palm'||(arm==='ringer'&&!armOut)?' palm':'')+'">'+H.cards[0].map((c,i)=>{const ok=L.some(x=>x.r===c.r&&x.s===c.s);return face(c,(c.s===C.trump?' t':'')+(H.phase==='play'&&mine&&!ok&&arm!=='palm'&&arm!=='ringer'?' no':''),' data-a="card" data-i="'+i+'"');}).join('')+'</div>';
+    h+=cheatRow()+deckLine()+'<div class="hand'+(arm&&E.CHEATS[arm].pick==='card'?' palm':'')+'">'+H.cards[0].map((c,i)=>{const ok=L.some(x=>x.r===c.r&&x.s===c.s);return face(c,(c.s===C.trump?' t':'')+(H.phase==='play'&&mine&&!ok&&!(arm&&E.CHEATS[arm].pick==='card')?' no':''),' data-a="card" data-i="'+i+'"');}).join('')+'</div>';
     if(H.phase==='play'&&mine&&H.trick.length&&L.length<H.cards[0].length)h+='<p class="hint">You have to follow the '+H.trick[0].card.s+' that was led.</p>';}
   if(receipts.length)h+='<div class="seat"><small>Receipts</small>'+receipts.slice().reverse().map(t=>'<div class="rc">'+t+'</div>').join('')+'</div>';
   app.innerHTML=h;house();}
@@ -371,18 +378,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='new'){arm=null;say=null;receipts=[];R=E.newRun();runId='run'+Date.now();started=new Date().toISOString();save();}
   else if(!R)return;
   else if(a==='bid'){if(R.hand.turn===0)E.bid(R,+b.dataset.n);}
-  else if(a==='arm'){armOut=null;const k=b.dataset.k;if(E.CHEATS[k].pick)arm=k;else E.cheat(R,k);}
+  else if(a==='arm'){const k=b.dataset.k;if(E.CHEATS[k].pick)arm=k;else E.cheat(R,k);}
   else if(a==='seat'){E.cheat(R,arm,+b.dataset.p);arm=null;}
   else if(a==='hedge'){E.cheat(R,'hedge',+b.dataset.d);arm=null;}
-  else if(a==='buy')E.buy(R,+b.dataset.i);
+  else if(a==='buy'){const i=+b.dataset.i;if(E.CHEATS[R.shop[i].id].choose)shopPick={i,s:null};else E.buy(R,i);}
   else if(a==='sell')E.sell(R,b.dataset.k);
-  else if(a==='cancel'){arm=null;armOut=null;}
-  else if(a==='pickcard'){const c={r:b.dataset.r,s:b.dataset.s};if(arm==='ringer'&&armOut)E.cheat(R,'ringer',{out:armOut,in:c});else if(arm==='burn')E.cheat(R,'burn',c);arm=null;armOut=null;}
-  else if(a==='card'){const H=R.hand;if(arm==='palm'){E.cheat(R,'palm',H.cards[0][+b.dataset.i]);arm=null;}else if(arm==='ringer'){if(!armOut)armOut=H.cards[0][+b.dataset.i];}else if(H.phase==='play'&&H.turn===0)E.play(R,H.cards[0][+b.dataset.i]);}
+  else if(a==='cancel')arm=null;
+  else if(a==='psuit')shopPick.s=b.dataset.s;
+  else if(a==='pback')shopPick.s=null;
+  else if(a==='pcancel')shopPick=null;
+  else if(a==='prank'){E.buy(R,shopPick.i,{r:b.dataset.r,s:shopPick.s});shopPick=null;}
+  else if(a==='card'){const H=R.hand;if(arm&&E.CHEATS[arm].pick==='card'){E.cheat(R,arm,H.cards[0][+b.dataset.i]);arm=null;}else if(H.phase==='play'&&H.turn===0)E.play(R,H.cards[0][+b.dataset.i]);}
   else if(a==='next'){E.next(R);if(R.hand.phase==='done'){receipts.push(R.hand.receipt);if(R.hand.caught)say=LINES.caught;save();}}
-  else if(a==='hand'){E.nextHand(R);say=null;arm=null;}
+  else if(a==='hand'){E.nextHand(R);say=null;arm=null;shopPick=null;}
   if(R){const h=C.heat;if(h0<h.lock&&R.heat>=h.lock)say=LINES.lock;else if(h0<h.watch&&R.heat>=h.watch)say=LINES.watch;}
   render();});
-try{const k=JSON.parse(localStorage.getItem('tt-run')||'null');if(k&&k.R&&k.R.deck){R=k.R;runId=k.runId;started=k.started;say=k.say||null;receipts=k.receipts||[];}}catch(e){}
+try{const k=JSON.parse(localStorage.getItem('tt-run')||'null');if(k&&k.R&&k.R.deck&&'ringer' in k.R){R=k.R;runId=k.runId;started=k.started;say=k.say||null;receipts=k.receipts||[];}}catch(e){}
 render();
 </script></body></html>
