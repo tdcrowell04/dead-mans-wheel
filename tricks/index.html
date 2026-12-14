@@ -24,7 +24,7 @@ button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}
 .heat i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b8651b,#d9412b)}.heat u{position:absolute;top:0;bottom:0;width:2px;background:#fff8}
 .heat span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;text-shadow:0 1px 2px #000}
 .say{border-left:3px solid var(--gold);padding:4px 10px;color:var(--gold);font-style:italic;margin:6px 0}
-button.cheat{border-color:#d9412b}button.b small{display:block;font-size:12px;color:var(--dim)}button.b:disabled{opacity:.35}button.on{background:#5b1f1f}
+button.cheat{border-color:#d9412b}button.b small{display:block;font-size:12px;color:var(--dim)}button.b small.w{color:#ff9d8a;font-weight:bold}button.b:disabled{opacity:.35}button.on{background:#5b1f1f}
 .slot em{display:block;font-style:normal;color:var(--gold);font-size:12px;min-height:15px}.it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #33271a;padding:6px 0}.it small{color:var(--dim)}.it button{min-width:92px;min-height:44px}.rc{font-size:13px;color:var(--dim);border-top:1px solid #33271a;padding:3px 0}
 .hand.palm .c{box-shadow:inset 0 0 0 3px #d9412b}
 .msg{font-weight:bold;margin:8px 0;min-height:22px}.good{color:var(--good)}.bad{color:var(--bad)}
@@ -270,7 +270,7 @@ const LINES={watch:'[Silas line: he is watching now]',lock:'[Silas line: your ha
 let DB=null,saving=false,dirty=false;
 try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
 function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
-  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-d',heat:R.heat,cash:R.cash,held:R.held.join(' '),started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
+  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-e',heat:R.heat,cash:R.cash,held:R.held.join(' '),started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
   Promise.resolve(p).catch(()=>{}).then(()=>{saving=false;if(dirty){dirty=false;save();}});}
 function keep(){try{if(!R)localStorage.removeItem('tt-run');else localStorage.setItem('tt-run',JSON.stringify({R,runId,started,say,receipts}));}catch(e){}}
 const face=(c,cls,attr)=>'<'+(attr?'button':'div')+' class="c'+('♥♦'.includes(c.s)?' r':'')+(cls||'')+'"'+(attr||'')+'>'+c.r+'<span>'+c.s+'</span></'+(attr?'button':'div')+'>';
@@ -281,13 +281,16 @@ function felt(){const H=R.hand;
   return '<div class="felt">'+NAMES.map((nm,p)=>{const t=H.trick.find(x=>x.p===p);const sh=p?H.shown[p].filter(c=>H.cards[p].some(x=>x.r===c.r&&x.s===c.s)).map(c=>c.r+c.s).join(' '):'';const sp=p&&H.count?H.cards[p].filter(c=>c.s===C.trump).length+C.trump+' ':'';return '<div class="slot s'+p+(H.phase==='trick'&&H.winner===p?' win':'')+'">'+(p?nm+'<em>'+sp+(sh?'holds '+sh:'')+'</em>':'')+(t?face(t.card):'<div class="c empty">.</div>')+(p===0?'You':'')+'</div>';}).join('')+'<div class="mid">'+(H.top&&H.stub.length?'<b style="color:var(--gold)">Top of deck: '+H.stub[0].r+H.stub[0].s+'</b>':'No partners<br>Spades '+C.trump+' beat<br>every other suit')+'</div></div>';}
 function heatBar(){const h=C.heat;return '<div class="heat"><i style="width:'+R.heat+'%"></i><u style="left:'+h.watch+'%"></u><u style="left:'+h.lock+'%"></u><span>Heat '+R.heat+(R.heat>=h.lock?' · hands locked':R.heat>=h.watch?' · Silas is watching, cheats cost double':'')+'</span></div>';}
 /* the two cheats, offered on your turn */
+/* what using this cheat now would lead to, said before you commit */
+function warn(id){if(R.hand.used[id]||!E.canCheat(R,id))return '';const h=C.heat,to=Math.min(h.caught,R.heat+E.cheatCost(R,id));
+  if(to>=h.caught)return '<br>Heat '+to+': caught';if(to>=h.lock)return '<br>Heat '+to+': locks your hands';if(R.heat<h.watch&&to>=h.watch)return '<br>Heat '+to+': cheats double after';return '';}
 function cheatRow(){const H=R.hand;if(H.turn!==0||(H.phase!=='bid'&&H.phase!=='play'))return '';
   if(!R.held.length)return '<p class="hint">You hold no cheats. Buy some in the back room between hands.</p>';
   const c=arm&&E.CHEATS[arm];
   if(c&&c.pick==='seat')return '<p class="hint">'+c.name+': whose hand?</p><div class="row">'+NAMES.map((nm,p)=>p?'<button class="b cheat" data-a="seat" data-p="'+p+'"'+(E.canPeekAt(R,p)?'':' disabled')+'>'+nm+'</button>':'').join('')+'<button class="b" data-a="cancel">Cancel</button></div>';
   if(c&&c.pick==='card')return '<p class="hint">'+c.name+': tap the card to throw away. You get the top card of the undealt deck'+(H.top?'':', unseen')+'.</p><div class="row"><button class="b" data-a="cancel">Cancel</button></div>';
   if(c&&c.pick==='bid')return '<p class="hint">'+c.name+': your bid is '+H.bids[0]+'. Move it which way?</p><div class="row"><button class="b cheat" data-a="hedge" data-d="-1"'+(H.bids[0]>0?'':' disabled')+'>Down to '+(H.bids[0]-1)+'</button><button class="b cheat" data-a="hedge" data-d="1"'+(H.bids[0]<C.cards?'':' disabled')+'>Up to '+(H.bids[0]+1)+'</button><button class="b" data-a="cancel">Cancel</button></div>';
-  return '<div class="row">'+R.held.map(id=>'<button class="b cheat" data-a="arm" data-k="'+id+'"'+(E.canCheat(R,id)?'':' disabled')+'>'+E.CHEATS[id].name+'<small>'+(H.used[id]?'used this hand':'+'+E.cheatCost(R,id)+' Heat')+'</small></button>').join('')+'</div>'+(E.locked(R)?'<p class="hint">Heat is '+C.heat.lock+' or more. No cheats until it drops.</p>':'');}
+  return '<div class="row">'+R.held.map(id=>'<button class="b cheat" data-a="arm" data-k="'+id+'"'+(E.canCheat(R,id)?'':' disabled')+'>'+E.CHEATS[id].name+'<small'+(warn(id)?' class="w"':'')+'>'+(H.used[id]?'used this hand':'+'+E.cheatCost(R,id)+' Heat'+(R.heat>=C.heat.watch?' (double)':'')+warn(id))+'</small></button>').join('')+'</div>'+(E.locked(R)?'<p class="hint">Heat is '+C.heat.lock+' or more. No cheats until it drops.</p>':'');}
 /* the back room: between hands, buy and sell the cheats you carry */
 function backRoom(){const full=R.held.length>=C.slots;
   let h='<div class="seat"><small>The back room · you have <b style="color:var(--gold)">$'+R.cash+'</b> · you can hold '+C.slots+' cheats</small>';
