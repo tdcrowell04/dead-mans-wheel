@@ -38,7 +38,7 @@ const TT = (() => {
     cards: 7, // cards dealt to each seat, so 7 tricks a hand. The rest of the deck stays face down
     hands: 6, // hands in a night
     trump: '♠',
-    score: { made: 10, perTrick: 2, miss: 0 }, // hit your bid exactly: made + perTrick x bid. Miss: nothing
+    score: { perBid: 10, over: 1, under: 0, nil: 50, nilFail: -50 }, // make your bid: perBid a trick bid, plus `over` for each extra trick. Fall short: `under`. Bid nil (0): take nothing for `nil`, take any for `nilFail`
     heat: { clean: 5, watch: 50, watchMult: 2, lock: 75, caught: 100, fine: 10, afterCaught: 50 }, // fine is in points
     cash: { start: 3, made: 4, missed: 1 }, // money: what you sit down with, and what a hand pays if you made or missed your bid
     slots: 2, // cheats you can hold at once
@@ -115,7 +115,12 @@ const TT = (() => {
     else H.turn = (p + 1) % N();
     return true;
   }
-  const points = (bid, took) => (bid === took ? CFG.score.made + CFG.score.perTrick * bid : CFG.score.miss);
+  const made = (bid, took) => (bid === 0 ? took === 0 : took >= bid);
+  function points(bid, took) {
+    const s = CFG.score;
+    if (bid === 0) return took === 0 ? s.nil : s.nilFail;
+    return took >= bid ? s.perBid * bid + s.over * (took - bid) : s.under;
+  }
   /* after a finished trick: clear it. The winner leads, or the hand is scored */
   function next(R) {
     const H = R.hand;
@@ -133,9 +138,9 @@ const TT = (() => {
       R.heat = h.afterCaught;
       why += ', caught';
     }
-    H.pay = H.caught ? 0 : H.bids[0] === H.taken[0] ? CFG.cash.made : CFG.cash.missed;
+    H.pay = H.caught ? 0 : made(H.bids[0], H.taken[0]) ? CFG.cash.made : CFG.cash.missed;
     R.cash += H.pay;
-    H.receipt = 'Hand ' + R.handNo + ': bid ' + H.bids[0] + ', took ' + H.taken[0] + ', ' + (H.points[0] >= 0 ? '+' : '') + H.points[0] + '. Heat ' + H.heat0 + ' to ' + R.heat + ' (' + why + '). Paid $' + H.pay + '.';
+    H.receipt = 'Hand ' + R.handNo + ': bid ' + (H.bids[0] || 'nil') + ', took ' + H.taken[0] + ', ' + (H.points[0] >= 0 ? '+' : '') + H.points[0] + '. Heat ' + H.heat0 + ' to ' + R.heat + ' (' + why + '). Paid $' + H.pay + '.';
     H.points.forEach((v, p) => (R.scores[p] += v));
     H.phase = 'done';
     R.log.push({ cash: R.cash, held: R.held.join(' '), cheats: H.cheats.map((c) => c.id + (c.what ? ':' + c.what : '')).join(' '), heatBefore: H.heat0, heatAfter: R.heat, caught: H.caught, hand: R.handNo, dealt: H.dealt, bid: H.bids[0], took: H.taken[0], points: H.points[0], bids: H.bids.join(' '), taken: H.taken.join(' '), scores: R.scores.join(' '), tricks: H.tricks });
@@ -245,9 +250,13 @@ const TT = (() => {
   /* the card a house player picks: chase tricks while short of its bid, duck once it has them */
   function choose(R, p) {
     const H = R.hand, L = legal(R, p), want = H.bids[p] - H.taken[p] > 0;
-    if (!H.trick.length) return want ? high(L) : low(L);
+    const nilOut = H.bids.some((b, q) => q !== p && b === 0 && H.taken[q] === 0); // a nil bid still alive: lead low to drag them in
+    if (!H.trick.length) return want && !nilOut ? high(L) : low(L);
     const led = H.trick[0].card.s, top = winning(H.trick).card;
     const win = L.filter((c) => beats(c, top, led)), lose = L.filter((c) => !beats(c, top, led));
+    // someone bid nil and is winning this trick: leave it with them if you can
+    const wp = winning(H.trick).p;
+    if (wp !== p && H.bids[wp] === 0 && lose.length) return high(lose);
     if (want) return win.length ? low(win) : low(L);
     if (lose.length) return high(lose); // shed the biggest card that still loses
     return H.trick.length === N() - 1 ? high(win) : low(win);
@@ -260,7 +269,7 @@ const TT = (() => {
     if (H.phase === 'play') return play(R, choose(R, H.turn));
     return false;
   }
-  return { CHEATS, cheatCost, locked, canCheat, canPeekAt, cheat, buy, sell, sellPrice, CFG, SUITS, setRandom, newRun, legal, beats, winning, bid, play, next, nextHand, points, estimate, choose, houseMove, rv };
+  return { CHEATS, cheatCost, locked, canCheat, canPeekAt, cheat, buy, sell, sellPrice, CFG, SUITS, setRandom, newRun, legal, beats, winning, bid, play, next, nextHand, points, made, estimate, choose, houseMove, rv };
 })();
 
 const E=TT,C=E.CFG,app=document.getElementById('app'),NAMES=C.seats;
@@ -270,13 +279,13 @@ const LINES={watch:'[Silas line: he is watching now]',lock:'[Silas line: your ha
 let DB=null,saving=false,dirty=false;
 try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
 function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
-  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-e',heat:R.heat,cash:R.cash,held:R.held.join(' '),started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
+  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-f',heat:R.heat,cash:R.cash,held:R.held.join(' '),started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
   Promise.resolve(p).catch(()=>{}).then(()=>{saving=false;if(dirty){dirty=false;save();}});}
 function keep(){try{if(!R)localStorage.removeItem('tt-run');else localStorage.setItem('tt-run',JSON.stringify({R,runId,started,say,receipts}));}catch(e){}}
 const face=(c,cls,attr)=>'<'+(attr?'button':'div')+' class="c'+('♥♦'.includes(c.s)?' r':'')+(cls||'')+'"'+(attr||'')+'>'+c.r+'<span>'+c.s+'</span></'+(attr?'button':'div')+'>';
 function board(){const H=R.hand;
   return '<table><tr><th></th><th>Bid</th><th>Took</th><th>Score</th></tr>'+NAMES.map((nm,p)=>{const b=H.bids[p],tk=H.taken[p],live=H.phase!=='done'&&H.phase!=='trick'&&H.turn===p;
-    return '<tr class="'+(live?'turn':'')+(b!==null&&tk===b?' hit':b!==null&&tk>b?' over':'')+'"><td>'+nm+(p===R.dealer?' <small>(dealer)</small>':'')+'</td><td>'+(b===null?'·':b)+'</td><td>'+tk+'</td><td>'+R.scores[p]+'</td></tr>';}).join('')+'</table>';}
+    return '<tr class="'+(live?'turn':'')+(b!==null&&(b===0?H.phase==='done'&&tk===0:tk>=b)?' hit':b===0&&tk>0?' over':'')+'"><td>'+nm+(p===R.dealer?' <small>(dealer)</small>':'')+'</td><td>'+(b===null?'·':b===0?'Nil':b)+'</td><td>'+tk+'</td><td>'+R.scores[p]+'</td></tr>';}).join('')+'</table>';}
 function felt(){const H=R.hand;
   return '<div class="felt">'+NAMES.map((nm,p)=>{const t=H.trick.find(x=>x.p===p);const sh=p?H.shown[p].filter(c=>H.cards[p].some(x=>x.r===c.r&&x.s===c.s)).map(c=>c.r+c.s).join(' '):'';const sp=p&&H.count?H.cards[p].filter(c=>c.s===C.trump).length+C.trump+' ':'';return '<div class="slot s'+p+(H.phase==='trick'&&H.winner===p?' win':'')+'">'+(p?nm+'<em>'+sp+(sh?'holds '+sh:'')+'</em>':'')+(t?face(t.card):'<div class="c empty">.</div>')+(p===0?'You':'')+'</div>';}).join('')+'<div class="mid">'+(H.top&&H.stub.length?'<b style="color:var(--gold)">Top of deck: '+H.stub[0].r+H.stub[0].s+'</b>':'No partners<br>Spades '+C.trump+' beat<br>every other suit')+'</div></div>';}
 function heatBar(){const h=C.heat;return '<div class="heat"><i style="width:'+R.heat+'%"></i><u style="left:'+h.watch+'%"></u><u style="left:'+h.lock+'%"></u><span>Heat '+R.heat+(R.heat>=h.lock?' · hands locked':R.heat>=h.watch?' · Silas is watching, cheats cost double':'')+'</span></div>';}
@@ -298,15 +307,15 @@ function backRoom(){const full=R.held.length>=C.slots;
   h+='<div class="hint" style="margin-top:8px">For sale</div>'+R.shop.map((it,i)=>{const c=E.CHEATS[it.id];return '<div class="it"><div><b>'+c.name+'</b> <small>+'+c.heat+' Heat</small><br><small>'+c.desc+'</small></div><button class="b cheat" data-a="buy" data-i="'+i+'"'+(it.sold||full||R.cash<c.cost?' disabled':'')+'>'+(it.sold?'Bought':'Buy $'+c.cost)+'</button></div>';}).join('');
   return h+(full?'<div class="hint">Your hands are full. Sell one to make room.</div>':'')+'</div>';}
 function render(){keep();
-  if(!R){app.innerHTML='<h1>Trick-taker test</h1><p class="hint">Four at the table, 7 cards each, '+C.hands+' hands. Every seat plays for itself. Nobody is your partner, Silas included. Before each hand you say how many of the 7 tricks you will take. Hit that number exactly and you score '+C.score.made+' plus '+C.score.perTrick+' a trick. Miss it, over or under, and you score nothing.</p><p class="hint">A trick: everyone plays one card. You must play the suit that was led if you have it. The highest card of that suit wins, unless someone plays a spade. Spades beat everything.</p><p class="hint">Silas is watching. On your turn you can use a cheat you hold, once a hand each. Every cheat adds Heat. A clean hand cools Heat by '+C.heat.clean+'. At '+C.heat.watch+' cheats cost double. At '+C.heat.lock+' you cannot cheat. End a hand at '+C.heat.caught+' and you are caught: that hand scores you minus '+C.heat.fine+' and pays nothing.</p><p class="hint">Each hand pays $'+C.cash.made+' if you made your bid and $'+C.cash.missed+' if you missed. Between hands the back room sells cheats. You can hold '+C.slots+', and sell one to make room.</p><button class="b big" data-a="new">Sit down</button>';return;}
+  if(!R){app.innerHTML='<h1>Trick-taker test</h1><p class="hint">Four at the table, 7 cards each, '+C.hands+' hands. Every seat plays for itself. Nobody is your partner, Silas included. Before each hand you say how many of the 7 tricks you will take. Take at least that many and you score '+C.score.perBid+' for each trick you bid, plus '+C.score.over+' for each extra. Fall short and you score nothing. Bid <b>nil</b> and take no tricks at all for '+C.score.nil+'. Take even one and it costs you '+(-C.score.nilFail)+'.</p><p class="hint">A trick: everyone plays one card. You must play the suit that was led if you have it. The highest card of that suit wins, unless someone plays a spade. Spades beat everything.</p><p class="hint">Silas is watching. On your turn you can use a cheat you hold, once a hand each. Every cheat adds Heat. A clean hand cools Heat by '+C.heat.clean+'. At '+C.heat.watch+' cheats cost double. At '+C.heat.lock+' you cannot cheat. End a hand at '+C.heat.caught+' and you are caught: that hand scores you minus '+C.heat.fine+' and pays nothing.</p><p class="hint">Each hand pays $'+C.cash.made+' if you made your bid and $'+C.cash.missed+' if you missed. Between hands the back room sells cheats. You can hold '+C.slots+', and sell one to make room.</p><button class="b big" data-a="new">Sit down</button>';return;}
   const H=R.hand,mine=H.turn===0;
   let h='<div class="top"><span>Hand <b>'+R.handNo+'</b> of '+C.hands+'</span><span>Cash <b>$'+R.cash+'</b></span><span>Trick <b>'+Math.min(C.cards,H.tricks.length+(H.phase==='done'?0:1))+'</b> of '+C.cards+'</span></div>'+heatBar()+(say?'<div class="say">'+say+'</div>':'')+board()+felt();
   if(H.phase==='bid'){
-    h+=mine?'<p class="msg">How many tricks will you take?</p><div class="row">'+Array.from({length:C.cards+1},(_,i)=>'<button class="b" data-a="bid" data-n="'+i+'">'+i+'</button>').join('')+'</div>':'<p class="msg">'+NAMES[H.turn]+' is bidding.</p>';}
+    h+=mine?'<p class="msg">How many tricks will you take?</p><div class="row">'+Array.from({length:C.cards+1},(_,i)=>'<button class="b" data-a="bid" data-n="'+i+'">'+(i?i:'Nil')+'</button>').join('')+'</div>':'<p class="msg">'+NAMES[H.turn]+' is bidding.</p>';}
   else if(H.phase==='play'){const need=H.bids[0]-H.taken[0];
-    h+='<p class="msg">'+(mine?(H.trick.length?'Your card.':'You lead.')+' '+(need>0?'You need '+need+' more.':need===0?'You have your '+H.bids[0]+'. Take no more.':'You are over your bid.'):NAMES[H.turn]+' is playing.')+'</p>';}
+    h+='<p class="msg">'+(mine?(H.trick.length?'Your card.':'You lead.')+' '+(H.bids[0]===0?(H.taken[0]?'Your nil is broken.':'You bid nil. Take nothing.'):need>0?'You need '+need+' more.':'You have your '+H.bids[0]+'. Extras are +'+C.score.over+' each.'):NAMES[H.turn]+' is playing.')+'</p>';}
   else if(H.phase==='trick'){h+='<p class="msg">'+(H.winner===0?'You take the trick.':NAMES[H.winner]+' takes the trick.')+'</p><button class="b big" data-a="next">'+(H.cards[0].length?'Next trick':'See the hand')+'</button>';}
-  else if(H.phase==='done'){h+='<div class="seat">'+NAMES.map((nm,p)=>'<div class="'+(H.points[p]>0?'good':'bad')+'">'+nm+' bid '+H.bids[p]+', took '+H.taken[p]+': '+(H.points[p]>=0?'+':'')+H.points[p]+(p===0&&H.caught?' (caught)':'')+'</div>').join('')+'</div>';
+  else if(H.phase==='done'){h+='<div class="seat">'+NAMES.map((nm,p)=>'<div class="'+(H.points[p]>0?'good':'bad')+'">'+nm+' bid '+(H.bids[p]||'nil')+', took '+H.taken[p]+': '+(H.points[p]>=0?'+':'')+H.points[p]+(p===0&&H.caught?' (caught)':'')+'</div>').join('')+'</div>';
     if(R.over){const best=Math.max(...R.scores);h+='<p class="msg">'+(R.scores[0]===best?'You finish on top with '+best+'.':'You finish with '+R.scores[0]+'. Top score was '+best+'.')+'</p><button class="b big" data-a="new">Play again</button><div class="seat"><small>Your night</small><table><tr><th>Hand</th><th>Bid</th><th>Took</th><th>Points</th></tr>'+R.log.map(l=>'<tr><td>'+l.hand+'</td><td>'+l.bid+'</td><td>'+l.took+'</td><td>'+l.points+'</td></tr>').join('')+'</table></div>';}
     else h+=backRoom()+'<button class="b big" data-a="hand">Deal the next hand</button>';}
   if(H.phase!=='done'){const L=H.phase==='play'&&mine?E.legal(R,0):[];
