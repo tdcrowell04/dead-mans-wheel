@@ -38,8 +38,8 @@ const TT = (() => {
     cards: 7, // cards dealt to each seat, so 7 tricks a hand. The rest of the deck stays face down
     hands: 6, // hands in a night
     trump: '♠',
-    score: { perBid: 10, over: 1, under: 0, nil: 50, nilFail: -50 }, // make your bid: perBid a trick bid, plus `over` for each extra trick. Fall short: `under`. Bid nil (0): take nothing for `nil`, take any for `nilFail`
-    heat: { clean: 5, watch: 50, watchMult: 2, lock: 75, caught: 100, fine: 10, afterCaught: 50 }, // fine is in points
+    score: { perBid: 10, over: 1, underPerBid: -10, nil: 50, nilFail: -50 }, // make your bid: perBid a trick bid, plus `over` for each extra trick. Fall short: underPerBid for each trick you bid. Bid nil (0): take nothing for `nil`, take any for `nilFail`
+    heat: { clean: 10, watch: 50, watchMult: 2, lock: 75, caught: 100, fine: 10, afterCaught: 50 }, // fine is in points
     cash: { start: 3, made: 4, missed: 1 }, // money: what you sit down with, and what a hand pays if you made or missed your bid
     slots: 2, // cheats you can hold at once
     offers: 3, // cheats on sale between hands
@@ -119,7 +119,7 @@ const TT = (() => {
   function points(bid, took) {
     const s = CFG.score;
     if (bid === 0) return took === 0 ? s.nil : s.nilFail;
-    return took >= bid ? s.perBid * bid + s.over * (took - bid) : s.under;
+    return took >= bid ? s.perBid * bid + s.over * (took - bid) : s.underPerBid * bid;
   }
   /* after a finished trick: clear it. The winner leads, or the hand is scored */
   function next(R) {
@@ -279,7 +279,7 @@ const LINES={watch:'[Silas line: he is watching now]',lock:'[Silas line: your ha
 let DB=null,saving=false,dirty=false;
 try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
 function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
-  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-f',heat:R.heat,cash:R.cash,held:R.held.join(' '),started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
+  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-g',heat:R.heat,cash:R.cash,held:R.held.join(' '),started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
   Promise.resolve(p).catch(()=>{}).then(()=>{saving=false;if(dirty){dirty=false;save();}});}
 function keep(){try{if(!R)localStorage.removeItem('tt-run');else localStorage.setItem('tt-run',JSON.stringify({R,runId,started,say,receipts}));}catch(e){}}
 const face=(c,cls,attr)=>'<'+(attr?'button':'div')+' class="c'+('♥♦'.includes(c.s)?' r':'')+(cls||'')+'"'+(attr||'')+'>'+c.r+'<span>'+c.s+'</span></'+(attr?'button':'div')+'>';
@@ -307,7 +307,7 @@ function backRoom(){const full=R.held.length>=C.slots;
   h+='<div class="hint" style="margin-top:8px">For sale</div>'+R.shop.map((it,i)=>{const c=E.CHEATS[it.id];return '<div class="it"><div><b>'+c.name+'</b> <small>+'+c.heat+' Heat</small><br><small>'+c.desc+'</small></div><button class="b cheat" data-a="buy" data-i="'+i+'"'+(it.sold||full||R.cash<c.cost?' disabled':'')+'>'+(it.sold?'Bought':'Buy $'+c.cost)+'</button></div>';}).join('');
   return h+(full?'<div class="hint">Your hands are full. Sell one to make room.</div>':'')+'</div>';}
 function render(){keep();
-  if(!R){app.innerHTML='<h1>Trick-taker test</h1><p class="hint">Four at the table, 7 cards each, '+C.hands+' hands. Every seat plays for itself. Nobody is your partner, Silas included. Before each hand you say how many of the 7 tricks you will take. Take at least that many and you score '+C.score.perBid+' for each trick you bid, plus '+C.score.over+' for each extra. Fall short and you score nothing. Bid <b>nil</b> and take no tricks at all for '+C.score.nil+'. Take even one and it costs you '+(-C.score.nilFail)+'.</p><p class="hint">A trick: everyone plays one card. You must play the suit that was led if you have it. The highest card of that suit wins, unless someone plays a spade. Spades beat everything.</p><p class="hint">Silas is watching. On your turn you can use a cheat you hold, once a hand each. Every cheat adds Heat. A clean hand cools Heat by '+C.heat.clean+'. At '+C.heat.watch+' cheats cost double. At '+C.heat.lock+' you cannot cheat. End a hand at '+C.heat.caught+' and you are caught: that hand scores you minus '+C.heat.fine+' and pays nothing.</p><p class="hint">Each hand pays $'+C.cash.made+' if you made your bid and $'+C.cash.missed+' if you missed. Between hands the back room sells cheats. You can hold '+C.slots+', and sell one to make room.</p><button class="b big" data-a="new">Sit down</button>';return;}
+  if(!R){app.innerHTML='<h1>Trick-taker test</h1><p class="hint">Four at the table, 7 cards each, '+C.hands+' hands. Every seat plays for itself. Nobody is your partner, Silas included. Before each hand you say how many of the 7 tricks you will take. Take at least that many and you score '+C.score.perBid+' for each trick you bid, plus '+C.score.over+' for each extra. Fall short and you lose '+(-C.score.underPerBid)+' for each trick you bid. Bid <b>nil</b> and take no tricks at all for '+C.score.nil+'. Take even one and it costs you '+(-C.score.nilFail)+'.</p><p class="hint">A trick: everyone plays one card. You must play the suit that was led if you have it. The highest card of that suit wins, unless someone plays a spade. Spades beat everything.</p><p class="hint">Silas is watching. On your turn you can use a cheat you hold, once a hand each. Every cheat adds Heat. A clean hand cools Heat by '+C.heat.clean+'. At '+C.heat.watch+' cheats cost double. At '+C.heat.lock+' you cannot cheat. End a hand at '+C.heat.caught+' and you are caught: that hand scores you minus '+C.heat.fine+' and pays nothing.</p><p class="hint">Each hand pays $'+C.cash.made+' if you made your bid and $'+C.cash.missed+' if you missed. Between hands the back room sells cheats. You can hold '+C.slots+', and sell one to make room.</p><button class="b big" data-a="new">Sit down</button>';return;}
   const H=R.hand,mine=H.turn===0;
   let h='<div class="top"><span>Hand <b>'+R.handNo+'</b> of '+C.hands+'</span><span>Cash <b>$'+R.cash+'</b></span><span>Trick <b>'+Math.min(C.cards,H.tricks.length+(H.phase==='done'?0:1))+'</b> of '+C.cards+'</span></div>'+heatBar()+(say?'<div class="say">'+say+'</div>':'')+board()+felt();
   if(H.phase==='bid'){
