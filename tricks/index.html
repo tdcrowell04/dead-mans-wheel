@@ -39,7 +39,7 @@ const TT = (() => {
     hands: 6, // hands in a night
     trump: '♠',
     score: { perBid: 10, over: 1, underPerBid: -10, nil: 50, nilFail: -50 }, // make your bid: perBid a trick bid, plus `over` for each extra trick. Fall short: underPerBid for each trick you bid. Bid nil (0): take nothing for `nil`, take any for `nilFail`
-    heat: { clean: 10, watch: 50, watchMult: 2, lock: 75, caught: 100, fine: 10, afterCaught: 50 }, // fine is in points
+    heat: { clean: 10, watch: 50, watchMult: 2, lock: 75, caught: 100, fine: 50, afterCaught: 50 }, // fine is in points
     cash: { start: 3, made: 4, missed: 1 }, // money: what you sit down with, and what a hand pays if you made or missed your bid
     slots: 2, // cheats you can hold at once
     offers: 3, // cheats on sale between hands
@@ -279,7 +279,7 @@ const LINES={watch:'[Silas line: he is watching now]',lock:'[Silas line: your ha
 let DB=null,saving=false,dirty=false;
 try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
 function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
-  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-g',heat:R.heat,cash:R.cash,held:R.held.join(' '),started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
+  try{p=DB.doc('runs/'+runId).set({id:runId,build:'tricks-h',heat:R.heat,cash:R.cash,held:R.held.join(' '),started,updated:new Date().toISOString(),over:R.over,scores:R.scores.join(' '),hands:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
   Promise.resolve(p).catch(()=>{}).then(()=>{saving=false;if(dirty){dirty=false;save();}});}
 function keep(){try{if(!R)localStorage.removeItem('tt-run');else localStorage.setItem('tt-run',JSON.stringify({R,runId,started,say,receipts}));}catch(e){}}
 const face=(c,cls,attr)=>'<'+(attr?'button':'div')+' class="c'+('♥♦'.includes(c.s)?' r':'')+(cls||'')+'"'+(attr||'')+'>'+c.r+'<span>'+c.s+'</span></'+(attr?'button':'div')+'>';
