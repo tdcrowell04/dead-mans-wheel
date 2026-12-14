@@ -220,7 +220,7 @@ function wheelSVG(o){o=o||{};const n=R.wheel.length,cx=200,cy=200,r1=118,r2=168,
     const cov=R.phase==='place'||R.phase==='result'?(o.placed||R.placed).filter(pl=>{const c=chipOf(pl.id);return c&&E.covers(c.type,pl.where,p.num);}).length:0;
     for(let k=0;k<cov;k++){const [dx,dy]=pt(110-k*9,d0+a/2);s+='<circle cx="'+dx+'" cy="'+dy+'" r="3.4" fill="#6fb7e9"/>';}});
   return s+'<circle cx="200" cy="200" r="76" fill="#1d140b" stroke="#5a4426"/><text x="200" y="'+(o.hub2?192:200)+'" fill="#e6b450" font-size="'+(o.hubBig?40:15)+'" font-weight="bold" text-anchor="middle" dominant-baseline="central">'+(o.hub||'')+'</text>'+(o.hub2?'<text x="200" y="222" fill="#9be15d" font-size="16" font-weight="bold" text-anchor="middle">'+o.hub2+'</text>':'')+'</svg>';}
-function bar(){const t=E.target(R);return '<div class="bar'+(R.score>=t?' done':'')+'"><i style="width:'+Math.min(100,100*R.score/t)+'%"></i><span>'+num(R.score)+' of '+num(t)+'</span></div>';}
+function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class="bar'+(sc>=t?' done':'')+'"><i style="width:'+Math.min(100,100*sc/t)+'%"></i><span>'+num(sc)+' of '+num(t)+'</span></div>';}
 /* the best Mult a spot can land on, so a doctored pocket is easy to find */
 function spotBtn(c,w){const ms=R.wheel.filter(p=>E.covers(c.type,w,p.num)&&p.mult>1),top=ms.reduce((a,p)=>Math.max(a,p.mult),1);
   return '<button class="b'+(c.type==='color'?(w==='red'?' rd':' bk'):'')+'" data-a="spot" data-w="'+w+'">'+E.spotName(c.type,w)+(ms.length?'<small>'+ms.length+' pocket'+(ms.length>1?'s':'')+' up to x'+top+'</small>':'')+'</button>';}
@@ -232,7 +232,7 @@ function numGrid(){const seen={};R.wheel.forEach(p=>{(seen[p.num]=seen[p.num]||{
   return '<div class="grid g6">'+Object.keys(seen).map(Number).sort((a,b)=>a-b).map(n=>{const s=seen[n];return '<button class="nb '+(s.p.red?'rd':'bk')+(s.p.mult>1?' dr':'')+(from===n?' pick':'')+'" data-a="num" data-n="'+n+'">'+n+'<small>'+(s.p.mult>1?'x'+s.p.mult:'')+(s.n>1?' · '+s.n+' pockets':'')+'</small></button>';}).join('')+'</div>';}
 function render(){keep();
   if(!R){app.innerHTML='<h1>Roulette builder: base test</h1><p class="hint"><b>Each spin</b> you draw '+C.hand+' chips and place up to '+C.place+'. Each chip is a kind of bet. Narrow bets pay more Chips than wide ones.</p><p class="hint"><b>Every chip you put down splits the stake.</b> One chip pays in full. Two pay half each. Three pay a third each.</p><p class="hint"><b>Scoring:</b> chips that hit add their Chips into one pile. The pocket the ball lands in has a Mult. Pile x Mult is your score for the spin.</p><p class="hint"><b>The wheel</b> never grows. In the shop you can doctor a number to raise its Mult, and copy a number over another pocket so it comes up more often.</p><p class="hint">'+C.targets.length+' rounds of '+C.spins+' spins. Reach the target or the run ends. The targets climb fast.</p><button class="b big" data-a="new">Sit down</button>';return;}
-  const top='<div class="top"><span>Round <b>'+R.round+'</b> of '+C.targets.length+'</span>'+(R.phase==='shop'?'<span>The shop</span>':'<span>Spins left <b>'+R.spinsLeft+'</b></span>')+'<span>Cash <b>$'+R.cash+'</b></span></div>';
+  const top='<div class="top"><span>Round <b>'+R.round+'</b> of '+C.targets.length+'</span>'+(R.phase==='shop'?'<span>The shop</span>':'<span>Spins left <b>'+(roll?roll.spins:R.spinsLeft)+'</b></span>')+'<span>Cash <b>$'+R.cash+'</b></span></div>';
   let h=top;
   if(roll){h+=bar()+wheelSVG({land:roll.i,placed:roll.placed,hub:'...'})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';app.innerHTML=h;return;}
   if(R.phase==='place'){const k=R.placed.length;
@@ -251,7 +251,7 @@ function render(){keep();
   else if(R.phase==='over'){h+=bar()+'<p class="msg '+(R.over==='won'?'good':'bad')+'">'+(R.over==='won'?'You beat all '+C.targets.length+' rounds.':'Out of spins on round '+R.round+': '+num(R.score)+' of '+num(E.target(R))+'.')+'</p>'+wheelSVG({hub:'Your wheel'})+'<button class="b big" data-a="new">Play again</button><div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Placed</th><th>Ball</th><th>Chips</th><th>Mult</th><th>Score</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>x'+l.pocketMult+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>';}
   app.innerHTML=h;}
 /* the ball runs round the wheel and settles on the pocket the engine chose */
-function animate(res,placed){const n=R.wheel.length;let steps=n+((res.index-0+n)%n)+n,i=0,k=0;roll={i:0,placed};render();
+function animate(res,placed,was){const n=R.wheel.length;let steps=n+((res.index-0+n)%n)+n,i=0,k=0;roll={i:0,placed,score:was.score,spins:was.spins};render();
   const tick=()=>{k++;i=(i+1)%n;roll.i=i;const left=steps-k;if(left<=0){roll=null;R.lastPlaced=placed;save();render();return;}render();timer=setTimeout(tick,left<8?120:left<16?60:22);};
   timer=setTimeout(tick,22);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||roll)return;const a=b.dataset.a;
@@ -259,7 +259,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(!R)return;
   else if(a==='chip'){const id=+b.dataset.id;if(R.placed.some(p=>p.id===id)){E.unplace(R,id);sel=null;}else if(R.placed.length<C.place)sel=sel===id?null:id;}
   else if(a==='spot'){let w=b.dataset.w;if(w!=='red'&&w!=='black')w=+w;if(E.place(R,sel,w))sel=null;}
-  else if(a==='spin'){const placed=R.placed.map(p=>({id:p.id,where:p.where}));const res=E.spin(R);if(res){sel=null;animate(res,placed);return;}}
+  else if(a==='spin'){const placed=R.placed.map(p=>({id:p.id,where:p.where})),was={score:R.score,spins:R.spinsLeft};const res=E.spin(R);if(res){sel=null;animate(res,placed,was);return;}}
   else if(a==='next'){E.next(R);mode=null;from=null;if(R.phase==='shop'||R.phase==='over')save();}
   else if(a==='mode'){mode=mode===b.dataset.m?null:b.dataset.m;from=null;}
   else if(a==='num'){const n=+b.dataset.n,i=R.wheel.findIndex(p=>p.num===n);
