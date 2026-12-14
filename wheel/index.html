@@ -17,7 +17,7 @@ svg.wheel{display:block;width:100%;max-width:380px;margin:4px auto}
 .chipc.sel{border-color:#fff;background:#3a2a16}.chipc.on{border-color:var(--gold);background:#3b2c10}.chipc.on small{color:var(--gold)}.chipc.dim{opacity:.45}
 .row{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.row button{flex:1}
 button.b{font:inherit;min-height:48px;border-radius:8px;border:1px solid var(--line);background:#2a1d10;color:#f1e8d6;cursor:pointer;padding:4px 8px}
-button.b small{display:block;font-size:11px;color:var(--mult)}button.b.rd{background:#5a1a1d}button.b.bk{background:#1d1d22}
+button.b small{display:block;font-size:11px;color:var(--mult)}button.b small.od{color:#f1e8d6;font-size:12px}button.b.dead{opacity:.4}button.b.rd{background:#5a1a1d}button.b.bk{background:#1d1d22}
 button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}button.b:disabled{opacity:.35}button.b.on{background:var(--gold);color:#1a1208;font-weight:bold}
 .grid{display:grid;gap:5px;margin:6px 0}.g6{grid-template-columns:repeat(6,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
 .seat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.seat small{color:var(--dim)}
@@ -222,10 +222,12 @@ function wheelSVG(o){o=o||{};const n=R.wheel.length,cx=200,cy=200,r1=118,r2=168,
   return s+'<circle cx="200" cy="200" r="76" fill="#1d140b" stroke="#5a4426"/><text x="200" y="'+(o.hub2?192:200)+'" fill="#e6b450" font-size="'+(o.hubBig?40:15)+'" font-weight="bold" text-anchor="middle" dominant-baseline="central">'+(o.hub||'')+'</text>'+(o.hub2?'<text x="200" y="222" fill="#9be15d" font-size="16" font-weight="bold" text-anchor="middle">'+o.hub2+'</text>':'')+'</svg>';}
 function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class="bar'+(sc>=t?' done':'')+'"><i style="width:'+Math.min(100,100*sc/t)+'%"></i><span>'+num(sc)+' of '+num(t)+'</span></div>';}
 /* the best Mult a spot can land on, so a doctored pocket is easy to find */
-function spotBtn(c,w){const ms=R.wheel.filter(p=>E.covers(c.type,w,p.num)&&p.mult>1),top=ms.reduce((a,p)=>Math.max(a,p.mult),1);
-  return '<button class="b'+(c.type==='color'?(w==='red'?' rd':' bk'):'')+'" data-a="spot" data-w="'+w+'">'+E.spotName(c.type,w)+(ms.length?'<small>'+ms.length+' pocket'+(ms.length>1?'s':'')+' up to x'+top+'</small>':'')+'</button>';}
+/* live odds: counted from the wheel as it stands now, so copies and overwritten numbers change them */
+function odds(type,w){const hit=R.wheel.filter(p=>E.covers(type,w,p.num));return {n:hit.length,pct:Math.round(100*hit.length/R.wheel.length),top:hit.reduce((a,p)=>Math.max(a,p.mult),1)};}
+function spotBtn(c,w){const o=odds(c.type,w),tight=c.type==='straight';
+  return '<button class="b'+(c.type==='color'?(w==='red'?' rd':' bk'):'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'">'+E.spotName(c.type,w)+'<small class="od">'+o.pct+'%'+(tight?'':' to hit')+'</small>'+(o.top>1?'<small>'+(tight?'':'up to ')+'x'+o.top+'</small>':'')+'</button>';}
 function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),g={color:'g2',dozen:'g3',line:'g3',street:'g4',straight:'g6'}[c.type];
-  return '<div class="seat"><small>Where does the '+C.types[c.type].name+' chip go? It covers '+C.types[c.type].covers+' number'+(C.types[c.type].covers>1?'s':'')+'.</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}
+  return '<div class="seat"><small>Where does the '+C.types[c.type].name+' chip go? It covers '+C.types[c.type].covers+' number'+(C.types[c.type].covers>1?'s':'')+'. The % is the chance to hit on your wheel as it is now.</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}
 function handHTML(){return '<div class="hand">'+R.hand.map(c=>{const pl=R.placed.find(p=>p.id===c.id),full=R.placed.length>=C.place&&!pl;
   return '<button class="chipc'+(pl?' on':'')+(sel===c.id?' sel':'')+(full?' dim':'')+'" data-a="chip" data-id="'+c.id+'"><b>'+C.types[c.type].name+(c.level?' +'+c.level:'')+'</b><span class="w">'+(pl?E.paysNow(R,c):E.worth(c))+'</span><small>'+(pl?E.spotName(c.type,pl.where):'worth')+'</small></button>';}).join('')+'</div>';}
 function numGrid(){const seen={};R.wheel.forEach(p=>{(seen[p.num]=seen[p.num]||{n:0,p}).n++;});
