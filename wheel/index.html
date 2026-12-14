@@ -48,7 +48,7 @@ const RB = (() => {
     pouch: ['color', 'color', 'color', 'color', 'color', 'dozen', 'dozen', 'dozen', 'line', 'line'], // what you start with
     upgrade: 0.5, // each chip level adds this share of its base pay
     shop: { chips: 3, upgrade: 3, doctor: 3, copy: 2, remove: 2, reroll: 1, minPouch: 5 },
-    startDoctored: [17, 8], // pockets that begin at x2 so the idea is visible from the first spin
+    startDoctored: [], // blank wheel: every Mult is one the player bought
   };
   // European wheel order without the zero. The wheel never grows: copying a pocket replaces another.
   const ORDER = [32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
@@ -236,7 +236,7 @@ function render(){keep();
   let h=top;
   if(roll){h+=bar()+wheelSVG({land:roll.i,placed:roll.placed,hub:'...'})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';app.innerHTML=h;return;}
   if(R.phase==='place'){const k=R.placed.length;
-    h+=bar()+wheelSVG({hub:k?k+' chip'+(k>1?'s':'')+' down':'Place a chip'})+'<p class="msg">'+(k===0?'Tap a chip, then choose where it goes.':k===1?'One chip down. It pays in full.':k===2?'Two chips down. Each pays half.':'Three chips down. Each pays a third.')+'</p>'+handHTML()+picker()+'<p class="hint">Blue number = Chips it pays right now. Tap a placed chip to take it back. Blue dots on the wheel show what your chips cover. Green x numbers are doctored pockets.</p><button class="b big" data-a="spin"'+(k?'':' disabled')+'>Spin</button>';}
+    h+=bar()+wheelSVG({hub:k?k+' chip'+(k>1?'s':'')+' down':'Place a chip'})+'<p class="msg">'+(k===0?'Tap a chip, then choose where it goes.':k===1?'One chip down. It pays in full.':k===2?'Two chips down. Each pays half.':'Three chips down. Each pays a third.')+'</p>'+handHTML()+picker()+'<p class="hint">Blue number = Chips it pays right now. Tap a placed chip to take it back. Blue dots on the wheel show what your chips cover.'+(R.wheel.some(p=>p.mult>1)?' Green x numbers are doctored pockets.':'')+'</p><button class="b big" data-a="spin"'+(k?'':' disabled')+'>Spin</button>';}
   else if(R.phase==='result'){const L=R.last,t=E.target(R),done=R.score>=t;
     h+=bar()+wheelSVG({land:L.index,placed:R.lastPlaced,hub:String(L.pocket.num),hubBig:true,hub2:'x'+L.mult+' Mult'});
     h+='<div class="seat"><small>The ball lands on '+L.pocket.num+' '+(L.pocket.red?'red':'black')+'</small>'+(L.hits.length?L.hits.map(x=>'<div class="it"><div>'+C.types[x.type].name+' '+E.spotName(x.type,x.where)+' hits</div><b style="color:var(--chip)">+'+x.chips+' Chips</b></div>').join(''):'<div class="bad">None of your chips cover it.</div>')+'</div>';
