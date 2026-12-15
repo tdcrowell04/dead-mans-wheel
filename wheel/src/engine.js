@@ -313,11 +313,13 @@ const RB = (() => {
       text: (o) => ({ name: 'Chamber slot +' + o.add + ' Mult', kind: '', line: 'Pick one of your ' + CFG.chamber.slots + ' slots. Its Mult goes up by ' + o.add + ' for the rest of the run.' }),
     },
     pack: {
+      opens: true, // you pay to open it, and only then see what's inside (see open)
+      canOpen: (R) => R.balls.some((b) => b.finishes.length < CFG.balls.maxFinishes),
       roll(R, o) { const all = Object.keys(FINISHES).filter((f) => CFG.finishes[f]); o.finishes = shuffle(all.slice()).slice(0, CFG.offers.pack.choices); o.cost = CFG.offers.pack.cost; },
       asks: () => ['finish', 'ball'],
       ok: (R, o, a) => o.finishes.includes(a.finish) && !!R.balls[a.ball] && R.balls[a.ball].finishes.length < CFG.balls.maxFinishes,
       apply(R, o, a) { R.balls[a.ball].finishes.push(a.finish); },
-      text: (o) => ({ name: 'Ball finish pack: ' + o.finishes.map((f) => CFG.finishes[f].name).join(', '), kind: '', line: 'Pick one of these finishes, then the ball it goes on. A ball can hold ' + CFG.balls.maxFinishes + ' finishes, and they all count.' }),
+      text: (o) => ({ name: 'Ball finish pack', kind: '', line: 'Holds ' + CFG.offers.pack.choices + ' random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold ' + CFG.balls.maxFinishes + ' finishes, and they all count.' }),
     },
     cut: {
       roll(R, o) { o.cost = CFG.offers.cut.cost; },
@@ -350,13 +352,23 @@ const RB = (() => {
   const spend = (R, n) => R.phase === 'shop' && R.cash >= n && ((R.cash -= n), true);
   const asks = (o) => OFFERS[o.cat].asks(o);
   const offerText = (o) => OFFERS[o.cat].text(o);
-  /* buy offer i with the picks in a ({num, kind, at, id, s}). A bad pick charges nothing */
+  /* an offer that opens (a pack) is paid for when it is opened, and only then shows what's inside.
+     Once open it stays on the shelf, paid, until it is bought; the round can't start before that. */
+  function open(R, i) {
+    const o = R.offers && R.offers[i];
+    if (!o || o.sold || o.open || !OFFERS[o.cat].opens || !OFFERS[o.cat].canOpen(R) || !spend(R, o.cost)) return false;
+    o.open = true;
+    return true;
+  }
+  const opened = (R) => (R.offers || []).findIndex((o) => o.open && !o.sold);
+  /* buy offer i with the picks in a ({num, kind, at, id, s, finish, ball}). A bad pick charges nothing.
+     An offer that opens is opened here too if it isn't yet (bots and tests buy in one step) */
   function buy(R, i, a) {
     const o = R.offers && R.offers[i];
     a = a || {};
-    if (!o || o.sold || R.phase !== 'shop' || R.cash < o.cost || !OFFERS[o.cat].ok(R, o, a)) return false;
+    if (!o || o.sold || R.phase !== 'shop' || (!o.open && R.cash < o.cost) || !OFFERS[o.cat].ok(R, o, a)) return false;
+    if (!o.open && OFFERS[o.cat].opens) { if (!open(R, i)) return false; } else if (!o.open) spend(R, o.cost);
     OFFERS[o.cat].apply(R, o, a);
-    spend(R, o.cost);
     o.sold = true;
     return true;
   }
@@ -398,7 +410,7 @@ const RB = (() => {
     clearedPay: (cl) => 'You earn $' + cl.pay + (cl.spare ? ': $' + CFG.cash.perRound + ' plus $' + CFG.cash.perSpare * cl.spare + ' for unused spins' : '') + '.',
   };
   function nextRound(R) {
-    if (R.phase !== 'shop') return false;
+    if (R.phase !== 'shop' || opened(R) >= 0) return false; // an opened pack must be used first
     R.round++;
     R.score = 0;
     R.spinsLeft = CFG.spins;
@@ -409,6 +421,6 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, outcomes, NUMS, isZero, room, worthOn, stakeShare, mostTogether, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
+  return { CFG, ORDER, REDS, open, opened, outcomes, NUMS, isZero, room, worthOn, stakeShare, mostTogether, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 if (typeof module !== 'undefined') module.exports = RB;

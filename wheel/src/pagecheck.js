@@ -30,7 +30,7 @@ const W = 390, H = 844, STEPS = 600;
       }
       if (await page.locator('[data-a=round]').count()) {
         await snap(tag + 'shop');
-        if (await page.locator('[data-a=cancel]').count()) { if (!(await click('[data-a=pick]'))) await click('[data-a=cancel]'); continue; }
+        if (await page.locator('[data-a=cancel], [data-a=pick]').count()) { if (!(await click('[data-a=pick]'))) await click('[data-a=cancel]'); continue; } // a picking step (an opened pack has no Cancel)
         if (buys < 8 && (await click('[data-a=offer]'))) { buys++; continue; }
         if (buys < 9 && (await click('[data-a=reroll]'))) { buys = 8; buys++; continue; }
         await click('[data-a=swap][data-v="0"]'); await click('[data-a=swap][data-v="1"]'); await snap(tag + 'swapped');

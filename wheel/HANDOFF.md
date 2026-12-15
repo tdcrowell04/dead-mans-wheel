@@ -100,7 +100,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 - **Balls:** one per slot. Ball finishes stack up to 3 per ball and pay on the spin that ball fires, only if a chip hits: Gold (+$2), Silver (+10 Chips), Carved (+2 Mult), Bounce (on a miss, roll once more). Nothing is left on the pocket (the engine's `land` hook stays for a future finish; no finish uses it). Balls swap between slots for free in the shop.
 - **Scoring:** all hits pool their Chips, plus pocket Chips, times (slot Mult plus pocket Mult). One sum, one multiply.
 - **Rounds:** 8 rounds, targets 35, 50, 75, 110, 170, 260, 400, 600 (placeholders). Clearing pays $10 plus $1 per unused spin.
-- **Shop:** three shelves. The shelf (3 offers: pockets, chips, upgrade a chip, cut a chip), chamber upgrades (2: +2 Mult on a slot, +4 when rare), finish packs (2: pick 1 of 3 finishes, then the ball). New offers ($1) refreshes the shelf only.
+- **Shop:** three shelves. The shelf (3 offers: pockets, chips, upgrade a chip, cut a chip), chamber upgrades (2: +2 Mult on a slot, +4 when rare), finish packs (2: the shelf hides what's inside; you pay to open one, then pick 1 of 3 finishes and the ball. An opened pack must be used before the round starts). New offers ($1) refreshes the shelf only.
 - **Rarity is how much control you get:** a common pocket is a set number, an uncommon lets you pick from a range of six, a rare wild pocket lets you pick the number and the kind. Uncommon 7% and rare 1% plus 0.5% a round, per offer.
 
 ## What he has played and said
@@ -123,6 +123,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 - Playtest probes (`src/probe.js`) showed one chip was always best. He picked the fix: each chip that hits after the first adds +1 Mult. The chamber upgrades that tie a slot to its ball are pitched and on hold.
 - He found the placing screen a slog to read. The rule sentence became a box of what the chips can bring (chance, Chips, Mult; no score, his call).
 - Finishes pay on the spin they land, only when a chip hits, and leave nothing on the pocket. Probes: Gold alone barely shows (it's money), Silver now carries runs. Carved lost its half-Chips cost and adds +2 Mult (his call), which helps a lot.
+- Finish packs hide what's inside until you pay to open them (Triston).
 - Cash pockets now pay only when one of your chips hits. Paying for overshooting the target was rejected; unused spins keep paying.
 
 ## Next, in order

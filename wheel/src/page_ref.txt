@@ -2704,13 +2704,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x1
 slot 1
@@ -2904,13 +2904,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x1
 slot 1
@@ -3009,13 +3009,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x1
 slot 1
@@ -3232,13 +3232,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x1
 slot 1
@@ -3428,13 +3428,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x3
 slot 1
@@ -3624,13 +3624,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -3730,13 +3730,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -3836,13 +3836,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -8150,13 +8150,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Silver, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -8256,13 +8256,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Silver, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -8465,13 +8465,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Silver, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -8670,13 +8670,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Silver, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -8865,13 +8865,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Silver, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x7
 slot 1
@@ -8971,13 +8971,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Silver, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x7
 slot 1
@@ -13196,13 +13196,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x7
 slot 1
@@ -13402,13 +13402,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x7
 slot 1
@@ -13627,13 +13627,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x7
 slot 1
@@ -13850,13 +13850,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x7
 slot 1
@@ -14046,13 +14046,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -14153,13 +14153,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -15615,13 +15615,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Bounce, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -15721,13 +15721,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Bounce, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -15828,13 +15828,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Bounce, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -16056,13 +16056,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Bounce, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -16253,13 +16253,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Bounce, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x11
 slot 1
@@ -16361,13 +16361,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Bounce, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x11
 slot 1
@@ -16469,13 +16469,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Bounce, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x11
 slot 1
@@ -22074,13 +22074,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Gold, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x1
 slot 1
@@ -22293,13 +22293,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Gold, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x1
 slot 1
@@ -22492,13 +22492,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Gold, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x1
 slot 1
@@ -22709,13 +22709,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Gold, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x1
 slot 1
@@ -22898,13 +22898,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Gold, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x3
 slot 1
@@ -23087,13 +23087,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Gold, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -23162,10 +23162,10 @@ Start round 2
 ### long shop
 Round 1 of 8
 The shop
-Cash $64
+Cash $60
 Round 1 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Gold, Silver, Bounce for $4
+You opened a Ball finish pack
 Pick a finish
 Gold
 +$2 when this ball is fired, if any of your chips hit.
@@ -23176,7 +23176,6 @@ Pick
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
 Pick
-Cancel
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -23245,10 +23244,10 @@ Start round 2
 ### long shop
 Round 1 of 8
 The shop
-Cash $64
+Cash $60
 Round 1 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Gold, Silver, Bounce for $4
+You opened a Ball finish pack
 Put Gold on which ball?
 x5
 slot 1
@@ -23263,7 +23262,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -23360,13 +23359,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Bounce, Gold, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -23436,10 +23435,10 @@ Start round 2
 ### long shop
 Round 1 of 8
 The shop
-Cash $60
+Cash $56
 Round 1 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Bounce, Gold, Silver for $4
+You opened a Ball finish pack
 Pick a finish
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -23450,7 +23449,6 @@ Pick
 Silver
 +10 Chips when this ball is fired, if any of your chips hit.
 Pick
-Cancel
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -23520,10 +23518,10 @@ Start round 2
 ### long shop
 Round 1 of 8
 The shop
-Cash $60
+Cash $56
 Round 1 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Bounce, Gold, Silver for $4
+You opened a Ball finish pack
 Put Bounce on which ball?
 x5
 slot 1
@@ -23538,7 +23536,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -23636,12 +23634,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Bounce, Gold, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
@@ -23741,12 +23739,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Bounce, Gold, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
@@ -23846,12 +23844,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Bounce, Gold, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
@@ -24645,13 +24643,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -24750,13 +24748,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -24973,13 +24971,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -25196,13 +25194,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -25391,13 +25389,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x7
 slot 1
@@ -25586,13 +25584,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -25664,10 +25662,10 @@ Start round 3
 ### long shop
 Round 2 of 8
 The shop
-Cash $59
+Cash $55
 Round 2 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Bounce, Gold, Carved for $4
+You opened a Ball finish pack
 Pick a finish
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -25678,7 +25676,6 @@ Pick
 Carved
 +2 Mult when this ball is fired, if any of your chips hit.
 Pick
-Cancel
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -25750,10 +25747,10 @@ Start round 3
 ### long shop
 Round 2 of 8
 The shop
-Cash $59
+Cash $55
 Round 2 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Bounce, Gold, Carved for $4
+You opened a Ball finish pack
 Put Bounce on which ball?
 x9
 slot 1
@@ -25768,7 +25765,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -25868,13 +25865,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -25946,10 +25943,10 @@ Start round 3
 ### long shop
 Round 2 of 8
 The shop
-Cash $55
+Cash $51
 Round 2 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Bounce, Carved, Silver for $4
+You opened a Ball finish pack
 Pick a finish
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -25960,7 +25957,6 @@ Pick
 Silver
 +10 Chips when this ball is fired, if any of your chips hit.
 Pick
-Cancel
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -26032,10 +26028,10 @@ Start round 3
 ### long shop
 Round 2 of 8
 The shop
-Cash $55
+Cash $51
 Round 2 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Bounce, Carved, Silver for $4
+You opened a Ball finish pack
 Put Bounce on which ball?
 x9
 slot 1
@@ -26050,7 +26046,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -26150,12 +26146,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
@@ -26257,12 +26253,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
@@ -26364,12 +26360,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Bounce, Carved, Silver
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
@@ -28527,13 +28523,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -28752,13 +28748,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -28978,13 +28974,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -29207,13 +29203,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -29406,13 +29402,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x11
 slot 1
@@ -29605,13 +29601,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
 slot 1
@@ -29684,10 +29680,10 @@ Start round 4
 ### long shop
 Round 3 of 8
 The shop
-Cash $50
+Cash $46
 Round 3 cleared with 111 (target 1). You earn $14: $10 plus $4 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Bounce, Gold, Carved for $4
+You opened a Ball finish pack
 Pick a finish
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -29698,7 +29694,6 @@ Pick
 Carved
 +2 Mult when this ball is fired, if any of your chips hit.
 Pick
-Cancel
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
 slot 1
@@ -29771,10 +29766,10 @@ Start round 4
 ### long shop
 Round 3 of 8
 The shop
-Cash $50
+Cash $46
 Round 3 cleared with 111 (target 1). You earn $14: $10 plus $4 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Bounce, Gold, Carved for $4
+You opened a Ball finish pack
 Put Bounce on which ball?
 x13
 slot 1
@@ -29789,7 +29784,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
 slot 1
@@ -29892,13 +29887,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
 slot 1
@@ -29971,10 +29966,10 @@ Start round 4
 ### long shop
 Round 3 of 8
 The shop
-Cash $46
+Cash $42
 Round 3 cleared with 111 (target 1). You earn $14: $10 plus $4 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Silver, Bounce, Gold for $4
+You opened a Ball finish pack
 Pick a finish
 Silver
 +10 Chips when this ball is fired, if any of your chips hit.
@@ -29985,7 +29980,6 @@ Pick
 Gold
 +$2 when this ball is fired, if any of your chips hit.
 Pick
-Cancel
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
 slot 1
@@ -30058,10 +30052,10 @@ Start round 4
 ### long shop
 Round 3 of 8
 The shop
-Cash $46
+Cash $42
 Round 3 cleared with 111 (target 1). You earn $14: $10 plus $4 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Silver, Bounce, Gold for $4
+You opened a Ball finish pack
 Put Silver on which ball?
 x13
 full
@@ -30076,7 +30070,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
 slot 1
@@ -30179,12 +30173,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
@@ -30288,12 +30282,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
@@ -30397,12 +30391,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Gold, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
@@ -31212,13 +31206,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Carved, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x13
 slot 1
@@ -31322,13 +31316,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Carved, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x13
 slot 1
@@ -31555,13 +31549,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Carved, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x13
 slot 1
@@ -31788,13 +31782,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Carved, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x13
 slot 1
@@ -31991,13 +31985,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Carved, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x15
 slot 1
@@ -32194,13 +32188,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Carved, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
 slot 1
@@ -32275,10 +32269,10 @@ Start round 5
 ### long shop
 Round 4 of 8
 The shop
-Cash $42
+Cash $38
 Round 4 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Bounce, Carved, Gold for $4
+You opened a Ball finish pack
 Pick a finish
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -32289,7 +32283,6 @@ Pick
 Gold
 +$2 when this ball is fired, if any of your chips hit.
 Pick
-Cancel
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
 next
@@ -32364,10 +32357,10 @@ Start round 5
 ### long shop
 Round 4 of 8
 The shop
-Cash $42
+Cash $38
 Round 4 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Bounce, Carved, Gold for $4
+You opened a Ball finish pack
 Put Bounce on which ball?
 x17
 full
@@ -32382,7 +32375,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
 next
@@ -32487,13 +32480,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Carved, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
 slot 1
@@ -32568,10 +32561,10 @@ Start round 5
 ### long shop
 Round 4 of 8
 The shop
-Cash $38
+Cash $34
 Round 4 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Carved, Gold, Bounce for $4
+You opened a Ball finish pack
 Pick a finish
 Carved
 +2 Mult when this ball is fired, if any of your chips hit.
@@ -32582,7 +32575,6 @@ Pick
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
 Pick
-Cancel
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
 next
@@ -32657,10 +32649,10 @@ Start round 5
 ### long shop
 Round 4 of 8
 The shop
-Cash $38
+Cash $34
 Round 4 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Carved, Gold, Bounce for $4
+You opened a Ball finish pack
 Put Carved on which ball?
 x17
 full
@@ -32675,7 +32667,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
 next
@@ -32780,12 +32772,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Carved, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
@@ -32890,12 +32882,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Carved, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
@@ -33000,12 +32992,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Bounce, Carved, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Carved, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
@@ -33829,13 +33821,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x17
 slot 1
@@ -33939,13 +33931,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x17
 slot 1
@@ -34173,13 +34165,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x17
 slot 1
@@ -34283,13 +34275,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x17
 slot 1
@@ -34488,13 +34480,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x19
 slot 1
@@ -34693,13 +34685,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
 slot 1
@@ -34776,10 +34768,10 @@ Start round 6
 ### long shop
 Round 5 of 8
 The shop
-Cash $33
+Cash $29
 Round 5 cleared with 17 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Gold, Bounce, Carved for $4
+You opened a Ball finish pack
 Pick a finish
 Gold
 +$2 when this ball is fired, if any of your chips hit.
@@ -34790,7 +34782,6 @@ Pick
 Carved
 +2 Mult when this ball is fired, if any of your chips hit.
 Pick
-Cancel
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
 slot 1
@@ -34867,10 +34858,10 @@ Start round 6
 ### long shop
 Round 5 of 8
 The shop
-Cash $33
+Cash $29
 Round 5 cleared with 17 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Gold, Bounce, Carved for $4
+You opened a Ball finish pack
 Put Gold on which ball?
 x21
 full
@@ -34885,7 +34876,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
 slot 1
@@ -34990,13 +34981,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
 slot 1
@@ -35073,10 +35064,10 @@ Start round 6
 ### long shop
 Round 5 of 8
 The shop
-Cash $29
+Cash $25
 Round 5 cleared with 17 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Bounce, Silver, Carved for $4
+You opened a Ball finish pack
 Pick a finish
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -35087,7 +35078,6 @@ Pick
 Carved
 +2 Mult when this ball is fired, if any of your chips hit.
 Pick
-Cancel
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
 slot 1
@@ -35164,10 +35154,10 @@ Start round 6
 ### long shop
 Round 5 of 8
 The shop
-Cash $29
+Cash $25
 Round 5 cleared with 17 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Bounce, Silver, Carved for $4
+You opened a Ball finish pack
 Put Bounce on which ball?
 x21
 full
@@ -35182,7 +35172,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
 slot 1
@@ -35287,12 +35277,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
@@ -35398,12 +35388,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
@@ -35509,12 +35499,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Gold, Bounce, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Bounce, Silver, Carved
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
@@ -36403,13 +36393,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x21
 slot 1
@@ -36515,13 +36505,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x21
 slot 1
@@ -36752,13 +36742,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x21
 slot 1
@@ -36991,13 +36981,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x21
 slot 1
@@ -37199,13 +37189,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x23
 slot 1
@@ -37407,13 +37397,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
 slot 1
@@ -37491,10 +37481,10 @@ Start round 7
 ### long shop
 Round 6 of 8
 The shop
-Cash $27
+Cash $23
 Round 6 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Carved, Silver, Bounce for $4
+You opened a Ball finish pack
 Pick a finish
 Carved
 +2 Mult when this ball is fired, if any of your chips hit.
@@ -37505,7 +37495,6 @@ Pick
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
 Pick
-Cancel
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
 slot 1
@@ -37583,10 +37572,10 @@ Start round 7
 ### long shop
 Round 6 of 8
 The shop
-Cash $27
+Cash $23
 Round 6 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Carved, Silver, Bounce for $4
+You opened a Ball finish pack
 Put Carved on which ball?
 x25
 full
@@ -37601,7 +37590,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
 slot 1
@@ -37708,13 +37697,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
 slot 1
@@ -37792,10 +37781,10 @@ Start round 7
 ### long shop
 Round 6 of 8
 The shop
-Cash $23
+Cash $19
 Round 6 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Silver, Gold, Bounce for $4
+You opened a Ball finish pack
 Pick a finish
 Silver
 +10 Chips when this ball is fired, if any of your chips hit.
@@ -37806,7 +37795,6 @@ Pick
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
 Pick
-Cancel
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
 slot 1
@@ -37884,10 +37872,10 @@ Start round 7
 ### long shop
 Round 6 of 8
 The shop
-Cash $23
+Cash $19
 Round 6 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Silver, Gold, Bounce for $4
+You opened a Ball finish pack
 Put Silver on which ball?
 x25
 full
@@ -37902,7 +37890,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
 slot 1
@@ -38009,12 +37997,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
@@ -38122,12 +38110,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
@@ -38235,12 +38223,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Carved, Silver, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Silver, Gold, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
@@ -41224,13 +41212,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x25
 slot 1
@@ -41462,13 +41450,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x25
 slot 1
@@ -41702,13 +41690,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x25
 slot 1
@@ -41940,13 +41928,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x25
 slot 1
@@ -42151,13 +42139,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 $3
 Ball finish packs
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x27
 slot 1
@@ -42362,13 +42350,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
 slot 1
@@ -42447,10 +42435,10 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $17
+Cash $13
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Silver, Bounce, Gold for $4
+You opened a Ball finish pack
 Pick a finish
 Silver
 +10 Chips when this ball is fired, if any of your chips hit.
@@ -42461,7 +42449,6 @@ Pick
 Gold
 +$2 when this ball is fired, if any of your chips hit.
 Pick
-Cancel
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
 next
@@ -42540,10 +42527,10 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $17
+Cash $13
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Silver, Bounce, Gold for $4
+You opened a Ball finish pack
 Put Silver on which ball?
 x29
 full
@@ -42558,7 +42545,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
 next
@@ -42667,13 +42654,13 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
-$4
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
 slot 1
@@ -42752,10 +42739,10 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $13
+Cash $9
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Gold, Carved, Bounce for $4
+You opened a Ball finish pack
 Pick a finish
 Gold
 +$2 when this ball is fired, if any of your chips hit.
@@ -42766,7 +42753,6 @@ Pick
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
 Pick
-Cancel
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
 next
@@ -42845,10 +42831,10 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $13
+Cash $9
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
-Buying: Ball finish pack: Gold, Carved, Bounce for $4
+You opened a Ball finish pack
 Put Gold on which ball?
 x29
 full
@@ -42863,7 +42849,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Cancel
+Back
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
 next
@@ -42972,12 +42958,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
@@ -43086,12 +43072,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
@@ -43200,12 +43186,12 @@ Pick one of your 6 slots. Its Mult goes up by 2 for the rest of the run.
 Bought
 Ball finish packs
 COMMON
-Ball finish pack: Silver, Bounce, Gold
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 COMMON
-Ball finish pack: Gold, Carved, Bounce
-Pick one of these finishes, then the ball it goes on. A ball can hold 3 finishes, and they all count.
+Ball finish pack
+Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
 Bought
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
