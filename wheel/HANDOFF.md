@@ -8,7 +8,7 @@ Updated 2026-12-15 (second session): procedures section, decisions log, architec
 Triston's first game to sell: a roulette roguelike builder. Old west saloon sliding into cosmic horror, Silas the skeleton dealer.
 Its core loop is his own take on Bingle Bingle (a roulette builder he studied): the fun is in the shop, the spin is the payoff.
 This folder (`wheel/`) is the current game. Everything else in the repo is older prototypes that were dropped
-(the original Dead Man's Wheel at the root, `next/` roulette prototype, `blackjack/`, `tricks/`, `faro/`). Leave them alone.
+(the original Dead Man's Wheel at the root, `next/` roulette prototype, `tricks/`). Leave them alone. `faro/` and `blackjack/` were deleted on 2026-12-15 at Triston's request; they are in git history if ever needed.
 
 ## Where things are
 
