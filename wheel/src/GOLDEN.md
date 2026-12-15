@@ -13,3 +13,4 @@
 - 2026-12-15 Rule change (Triston): a chip cannot go on a bet that already holds a chip of its type. The two-chip bot used to stack two Colors on one color; it now takes the next best open spot.
 - 2026-12-15 Rule change (Triston): the wheel is 38 pockets with 0 and 00 in American order. A zero nobody bet on locks the chips for a spin; a Straight can go on a zero. Every spin line now ends with `locked`. Bots skip zeros when replacing a pocket.
 - 2026-12-15 Rule change (Triston): a chip that misses takes its share of the stake out of the pile. Every spin line now ends with `lost`. Bots now add chips one at a time through E.expect, so the two-chip bot stops hedging. New bot 'Random buys, random chips' places up to three chips at random so the split, the stake and locks stay covered.
+- 2026-12-15 Rule change (Triston): each chip that hits after the first adds +1 Mult. The planning bots now stack overlapping chips.

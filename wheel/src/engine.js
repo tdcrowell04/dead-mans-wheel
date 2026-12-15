@@ -12,6 +12,8 @@ const RB = (() => {
     // The stake behind every spin. A bet pays 36 times the stake across the numbers it covers (360), split like the stake.
     // A chip that misses takes its share of the stake out of the pile, but only when something hit: a chip on its own never loses anything.
     stake: 10,
+    // Chips hitting together: every chip that hits after the first adds this much Mult to the spin. Only overlapping bets can hit together.
+    combo: 1,
     // Bet types. covers = how many numbers. pays = Chips when it hits, before the split. Narrow bets pay more.
     // A bet covers a block of `covers` numbers in a row (1 to 12, 13 to 24...), or with by: 'color' every red or every black number.
     types: {
@@ -184,9 +186,12 @@ const RB = (() => {
     const betChips = hits.reduce((a, h) => a + h.chips, 0), pocketChips = hits.length ? bonus(p, 'chips') : 0;
     const sm = slotMult(R, R.slot), pocketMult = bonus(p, 'mult');
     const lost = hits.length ? -misses.reduce((a, m) => a + m.chips, 0) : 0; // nothing hit: nothing to take from
-    const chips = Math.max(0, betChips + pocketChips - lost), mult = sm + pocketMult;
-    return { pocket: { ...p }, index: i, slot: R.slot, hits, misses, lost, betChips, pocketChips, chips, slotMult: sm, pocketMult, mult, total: chips * mult, cash: bonus(p, 'cash'), keep };
+    const comboMult = CFG.combo * Math.max(0, hits.length - 1);
+    const chips = Math.max(0, betChips + pocketChips - lost), mult = sm + pocketMult + comboMult;
+    return { pocket: { ...p }, index: i, slot: R.slot, hits, misses, lost, betChips, pocketChips, chips, slotMult: sm, pocketMult, comboMult, mult, total: chips * mult, cash: bonus(p, 'cash'), keep };
   }
+  /* the most chips of a placement that can hit on one pocket, through scoreAt. Changes nothing */
+  const mostTogether = (R, placed = R.placed) => R.wheel.reduce((a, p, i) => Math.max(a, scoreAt(R, i, placed).hits.length), 0);
   /* the average score of a placement over every pocket, one roll, through scoreAt. For the bots; changes nothing */
   const expect = (R, placed = R.placed) => R.wheel.reduce((a, p, i) => a + scoreAt(R, i, placed).total, 0) / R.wheel.length;
   /* What landing on pocket i would leave behind: the finishes of the ball that is up. Nothing sticks to a zero. Changes nothing. */
@@ -360,7 +365,12 @@ const RB = (() => {
     // the stake split, for every count up to CFG.place: "One chip pays in full. Two pay half each. Three pay a third each."
     splitRule: () => 'One chip pays in full.' + Array.from({ length: CFG.place - 1 }, (_, i) => ' ' + word(i + 2) + ' pay ' + share(i + 2) + ' each.').join(''),
     // under the wheel while placing: how the chips down so far split
-    chipsDown: (k) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full and can\'t cost you anything.' : word(k) + ' chips down. Each pays ' + share(k) + '. A miss costs ' + stakeShare(k) + ' Chips if ' + (k === 2 ? 'the other' : 'another') + ' hits.'),
+    // together: the most of these chips that can hit on one pocket (mostTogether); the Mult for hitting together shows only when it can happen
+    chipsDown: (k, together = 0) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full and can\'t cost you anything.' : word(k) + ' chips down. Each pays ' + share(k) + '. A miss costs ' + stakeShare(k) + ' Chips if ' + (k === 2 ? 'the other' : 'another') + ' hits.' + (together < 2 ? '' : k === 2 ? ' Both hit: +' + CFG.combo + ' Mult.' : ' Each hit after the first: +' + CFG.combo + ' Mult.')),
+    // the start screen, after Scoring
+    comboRule: () => 'Each chip that hits after the first adds +' + CFG.combo + ' Mult. Bets that overlap can score big if the ball lands on a number they share.',
+    // the result screen row
+    together: (n) => word(n) + ' chips hit together',
     // the stake, for the start screen
     stakeRule: () => 'Each spin has a stake of ' + CFG.stake + ' Chips, split between your chips. If at least one hits, each chip that missed takes its share out of your pile. If nothing hits, you lose nothing, so one chip on its own can never lose. Your pile never drops below 0.',
     chamberSize: () => 'has ' + CFG.chamber.slots + ' slots, each with a ball',
@@ -385,6 +395,6 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, NUMS, isZero, room, worthOn, stakeShare, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
+  return { CFG, ORDER, REDS, NUMS, isZero, room, worthOn, stakeShare, mostTogether, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 if (typeof module !== 'undefined') module.exports = RB;
