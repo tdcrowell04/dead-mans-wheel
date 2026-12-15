@@ -38,6 +38,7 @@ const RB = (() => {
       pack: { shelf: 'packs', weight: 1, cost: 4, choices: 3 }, // a ball finish pack: pick one of `choices` finishes, then the ball it goes on
     },
     // The chamber: six slots fire in order, one per spin, and keep turning across rounds.
+    // Each slot is an object ({ mult }), read through slotMult, so a later upgrade can give a slot its own rules.
     // Six slots against seven spins means each round starts on a different slot.
     chamber: { slots: 6, start: 1 },
     balls: { maxFinishes: 3 }, // one ball per slot; finishes stack on a ball up to this many
@@ -59,7 +60,7 @@ const RB = (() => {
   // European wheel order without the zero. The wheel never grows: a bought pocket replaces one.
   const ORDER = [32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-  const SAVE_V = 4; // bump when the run's shape changes
+  const SAVE_V = 5; // bump when the run's shape changes, and add saves/v<N>.json (test.js says how)
   let rnd = Math.random;
   const setRandom = (f) => (rnd = f);
   /* a seeded random stream (mulberry32): same seed, same numbers. The bots and the golden run use it; play uses Math.random */
@@ -71,7 +72,7 @@ const RB = (() => {
   function newRun() {
     const wheel = ORDER.map((num) => pocket(num));
     // every field a run has, declared here. Saves carry the version; the page drops a save from another version
-    const R = { v: SAVE_V, wheel, chamber: Array(CFG.chamber.slots).fill(CFG.chamber.start), slot: 0, balls: Array.from({ length: CFG.chamber.slots }, () => ({ finishes: [] })),
+    const R = { v: SAVE_V, wheel, chamber: Array.from({ length: CFG.chamber.slots }, () => ({ mult: CFG.chamber.start })), slot: 0, balls: Array.from({ length: CFG.chamber.slots }, () => ({ finishes: [] })),
       pouch: CFG.pouch.map((t, i) => chip(t, i + 1)), nextId: CFG.pouch.length + 1, draw: [], discard: [], hand: [], placed: [],
       cash: CFG.cash.start, round: 1, spinsLeft: CFG.spins, score: 0, phase: 'place', last: null, over: null, cleared: null, offers: null, log: [] };
     R.draw = shuffle(R.pouch.slice());
@@ -81,6 +82,8 @@ const RB = (() => {
   /* can this saved run be continued? Only a run saved with this SAVE_V; older ones are refused, never patched up */
   const canLoad = (R) => !!R && typeof R === 'object' && R.v === SAVE_V;
   const target = (R) => CFG.targets[R.round - 1];
+  /* the Mult chamber slot i fires with. Everything that needs a slot's Mult reads it here */
+  const slotMult = (R, i) => R.chamber[i].mult;
   /* what a chip pays at full strength */
   const worth = (c) => Math.round(CFG.types[c.type].pays * (1 + CFG.upgrade * c.level));
   /* Where a chip can go, and what it covers, all from CFG.types: a bet type is one entry there.
@@ -153,9 +156,9 @@ const RB = (() => {
       if (covers(c.type, pl.where, p.num)) hits.push({ id: c.id, type: c.type, where: pl.where, chips: Math.round(paysNow(R, c, placed.length) * keep) });
     }
     const betChips = hits.reduce((a, h) => a + h.chips, 0), pocketChips = hits.length ? bonus(p, 'chips') : 0;
-    const slotMult = R.chamber[R.slot], pocketMult = bonus(p, 'mult');
-    const chips = betChips + pocketChips, mult = slotMult + pocketMult;
-    return { pocket: { ...p }, index: i, slot: R.slot, hits, betChips, pocketChips, chips, slotMult, pocketMult, mult, total: chips * mult, cash: bonus(p, 'cash'), keep };
+    const sm = slotMult(R, R.slot), pocketMult = bonus(p, 'mult');
+    const chips = betChips + pocketChips, mult = sm + pocketMult;
+    return { pocket: { ...p }, index: i, slot: R.slot, hits, betChips, pocketChips, chips, slotMult: sm, pocketMult, mult, total: chips * mult, cash: bonus(p, 'cash'), keep };
   }
   /* the average score of a placement over every pocket, one roll, through scoreAt. For the bots; changes nothing */
   const expect = (R, placed = R.placed) => R.wheel.reduce((a, p, i) => a + scoreAt(R, i, placed).total, 0) / R.wheel.length;
@@ -256,7 +259,7 @@ const RB = (() => {
       roll(R, o) { const S = CFG.offers.slot; o.tier = tierRoll(R) === 'rare' ? 'rare' : 'common'; o.add = o.tier === 'rare' ? S.rareAdd : S.add; o.cost = o.tier === 'rare' ? S.rareCost : S.cost; },
       asks: () => ['slot'],
       ok: (R, o, a) => a.s >= 0 && a.s < R.chamber.length,
-      apply(R, o, a) { R.chamber[a.s] += o.add; },
+      apply(R, o, a) { R.chamber[a.s].mult += o.add; },
       text: (o) => ({ name: 'Chamber slot +' + o.add + ' Mult', kind: '', line: 'Choose one of your ' + CFG.chamber.slots + ' slots. Every spin it fires adds ' + o.add + ' Mult, for the rest of the run.' }),
     },
     pack: {
@@ -341,6 +344,6 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, setRandom, seeded, newRun, canLoad, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
+  return { CFG, ORDER, REDS, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 if (typeof module !== 'undefined') module.exports = RB;

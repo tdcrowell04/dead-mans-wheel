@@ -13,11 +13,12 @@ function best(R, c) { let b = null; for (const w of E.spots(c.type)) { const v =
 function placeBest(R, k) { R.hand.map((c) => ({ c, b: best(R, c) })).sort((x, y) => y.b.v - x.b.v).slice(0, k).forEach((x) => E.place(R, x.c.id, x.b.where)); }
 // the pocket to replace: a plain one that is not the number we are building on
 const spare = (R, N) => { let k = R.wheel.findIndex((p) => plain(p) && p.num !== N); if (k < 0) k = R.wheel.findIndex((p) => p.num !== N); return k < 0 ? 0 : k; };
-const low = (R) => R.chamber.indexOf(Math.min(...R.chamber));
+const mults = (R) => R.chamber.map((s, i) => E.slotMult(R, i));
+const low = (R) => mults(R).indexOf(Math.min(...mults(R)));
 // the finish to take from a pack: the one that leaves the most on a pocket, Mult first, then Chips, then cash (read from what it does, not its name)
 function bestFinish(R, list) { const worth = (f) => { const p = { mult: 0, chips: 0, cash: 0 }; if (E.FINISHES[f].land) E.FINISHES[f].land(R, p, 1); return p.mult * 1000 + p.chips * 10 + p.cash * 10; }; return list.reduce((a, f) => (worth(f) > worth(a) ? f : a)); }
 // fill in every pick an offer asks for, preferring number N and kind K
-function picks(R, o, N, K) { const a = {}; for (const q of E.asks(o)) { if (q === 'num') a.num = o.nums.includes(N) ? N : o.nums[0]; if (q === 'kind') a.kind = K; if (q === 'at') a.at = spare(R, a.num || (o.nums && o.nums[0]) || N); if (q === 'slot') a.s = low(R); if (q === 'chip') a.id = R.pouch[0].id; if (q === 'finish') a.finish = bestFinish(R, o.finishes); if (q === 'ball') { let k = -1; R.balls.forEach((x, i) => { if (x.finishes.length < E.CFG.balls.maxFinishes && (k < 0 || R.chamber[i] > R.chamber[k])) k = i; }); a.ball = k; } } return a; }
+function picks(R, o, N, K) { const a = {}; for (const q of E.asks(o)) { if (q === 'num') a.num = o.nums.includes(N) ? N : o.nums[0]; if (q === 'kind') a.kind = K; if (q === 'at') a.at = spare(R, a.num || (o.nums && o.nums[0]) || N); if (q === 'slot') a.s = low(R); if (q === 'chip') a.id = R.pouch[0].id; if (q === 'finish') a.finish = bestFinish(R, o.finishes); if (q === 'ball') { let k = -1; R.balls.forEach((x, i) => { if (x.finishes.length < E.CFG.balls.maxFinishes && (k < 0 || E.slotMult(R, i) > E.slotMult(R, k))) k = i; }); a.ball = k; } } return a; }
 // focus: build on one number. Take pockets that are, or can be, that number; chamber slots; narrow chips. Reroll if nothing fits
 function focus(R) {
   const N = 1 + (R.round * 7 + R.pouch.length) % NUMBERS; // a number to build on, kept for the run below
@@ -45,7 +46,7 @@ function playRun(B, trace) {
   const R = E.newRun(); let g = 0, top = 0;
   while (!R.over && g++ < 5000) {
     if (R.phase === 'place') { placeBest(R, B.k); const r = E.spin(R); top = Math.max(top, r.total); if (trace) trace.push('spin ' + JSON.stringify(R.log[R.log.length - 1])); E.next(R); }
-    else if (R.phase === 'shop') { B.shop(R); if (trace) trace.push('shop R' + R.round + ' cash ' + R.cash + ' | bought ' + R.offers.filter((o) => o.sold).map((o) => E.offerText(o).name).join(', ') + ' | chamber ' + JSON.stringify(R.chamber) + ' | balls ' + JSON.stringify(R.balls) + ' | pouch ' + R.pouch.map((c) => c.type + c.level).join(' ') + ' | wheel ' + R.wheel.map((p) => p.num + (p.mult ? 'm' + p.mult : '') + (p.chips ? 'c' + p.chips : '') + (p.cash ? '$' + p.cash : '')).join(' ')); E.nextRound(R); }
+    else if (R.phase === 'shop') { B.shop(R); if (trace) trace.push('shop R' + R.round + ' cash ' + R.cash + ' | bought ' + R.offers.filter((o) => o.sold).map((o) => E.offerText(o).name).join(', ') + ' | chamber ' + JSON.stringify(mults(R)) + ' | balls ' + JSON.stringify(R.balls) + ' | pouch ' + R.pouch.map((c) => c.type + c.level).join(' ') + ' | wheel ' + R.wheel.map((p) => p.num + (p.mult ? 'm' + p.mult : '') + (p.chips ? 'c' + p.chips : '') + (p.cash ? '$' + p.cash : '')).join(' ')); E.nextRound(R); }
   }
   return { R, top };
 }
