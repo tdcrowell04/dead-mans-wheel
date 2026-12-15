@@ -124,6 +124,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 - He found the placing screen a slog to read. The rule sentence became a box of what the chips can bring (chance, Chips, Mult; no score, his call).
 - Finishes pay on the spin they land, only when a chip hits, and leave nothing on the pocket. Probes: Gold alone barely shows (it's money), Silver now carries runs. Carved lost its half-Chips cost and adds +2 Mult (his call), which helps a lot.
 - Finish packs hide what's inside until you pay to open them (Triston).
+- **Balls are on hold.** Triston sees a mismatch between his idea of how balls work and what's built, and will resolve it as a whole when he can. Change nothing about balls, slots or finishes placement until then. See `DECISIONS.md`.
 - Cash pockets now pay only when one of your chips hits. Paying for overshooting the target was rejected; unused spins keep paying.
 
 ## Next, in order
