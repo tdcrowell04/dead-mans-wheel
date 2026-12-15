@@ -41,19 +41,19 @@ const RB = (() => {
     // Six slots against seven spins means each round starts on a different slot.
     chamber: { slots: 6, start: 1 },
     balls: { maxFinishes: 3 }, // one ball per slot; finishes stack on a ball up to this many
-    // Ball finishes. What each does lives in FINISHES below, its numbers live here.
+    // Ball finishes. What each does lives in FINISHES below, its numbers (and its color on the page) live here.
     finishes: {
-      gold: { name: 'Gold', cash: 1 }, // the pocket it lands in pays this much more, for the rest of the run
-      carved: { name: 'Carved', mult: 1, chipsKept: 0.5 }, // the pocket gains Mult; this ball's bets score this share of their Chips
-      silver: { name: 'Silver', chips: 10 }, // the pocket gains Chips
-      bounce: { name: 'Bounce' }, // if none of your chips hit, the ball rolls once more
+      gold: { name: 'Gold', color: '#e6b450', cash: 1 }, // the pocket it lands in pays this much more, for the rest of the run
+      carved: { name: 'Carved', color: '#c9895a', mult: 1, chipsKept: 0.5 }, // the pocket gains Mult; this ball's bets score this share of their Chips
+      silver: { name: 'Silver', color: '#cfd6dc', chips: 10 }, // the pocket gains Chips
+      bounce: { name: 'Bounce', color: '#b58be0' }, // if none of your chips hit, the ball rolls once more
     },
     // Pocket bonuses. A pocket can carry any mix of them; they add up.
     // mult: adds Mult when the ball lands there. chips: adds Chips, only if one of your chips hit. cash: pays when it lands, hit or miss.
     kinds: {
-      mult: { name: 'Mult', add: 2, say: (n) => '+' + n + ' Mult', when: 'when the ball lands there' },
-      chips: { name: 'Chips', add: 30, say: (n) => '+' + n + ' Chips', when: 'when the ball lands there and one of your chips hits' },
-      cash: { name: 'Cash', add: 2, say: (n) => '$' + n, when: 'paid to you when the ball lands there, hit or miss' },
+      mult: { name: 'Mult', color: '#9be15d', add: 2, say: (n) => '+' + n + ' Mult', when: 'when the ball lands there' },
+      chips: { name: 'Chips', color: '#6fb7e9', add: 30, say: (n) => '+' + n + ' Chips', when: 'when the ball lands there and one of your chips hits' },
+      cash: { name: 'Cash', color: '#e6b450', add: 2, say: (n) => '$' + n, when: 'paid to you when the ball lands there, hit or miss' },
     },
   };
   // European wheel order without the zero. The wheel never grows: a bought pocket replaces one.
