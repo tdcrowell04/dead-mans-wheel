@@ -135,7 +135,7 @@ Why it matters: rule 3 says one route per calculation. The bots are the safety n
 
 The contract every change keeps. Each line names what enforces it. "By hand" means checked in a browser, with no automated test.
 
-1. **One route for every calculation.** `scoreAt` scores a landing, `leaves` says what a landing leaves, `paysNow` is the split, `odds` is every odds figure, and `expect` (the bots' planning) averages `scoreAt`. `spin` is the only thing that applies a result. Nothing else works out a score, a share or a chance. Enforced: "one route" test, the scoring tests, golden run.
+1. **One route for every calculation.** `scoreAt` scores a landing, `leaves` says what a landing leaves, `paysNow` is the split, `stakeShare` is what a missed chip takes out, `odds` is every odds figure, and `expect` (the bots' planning) averages `scoreAt`. `spin` is the only thing that applies a result. Nothing else works out a score, a share or a chance. Enforced: "one route" test, the scoring tests, golden run.
 2. **Every number lives in CFG, and every sentence that states a rule is built from it.** Engine text functions: `offerText`, `finishText`, `kindLine`, `kindSay`, `say.*`. Enforced: the "text comes from the numbers" tests, "page sentences" test, "the text check can fail" test, and the page check for the words on screen.
 3. **A new item is one data entry plus its CFG numbers.** Covers offers (`OFFERS`), finishes (`FINISHES`), bet types (`CFG.types`) and pocket kinds (`CFG.kinds`). Core code, the page and the bots never name one. Enforced: the made-up offer, finish and bet type tests. Pocket kinds have no made-up test yet.
 4. **Bots act only through player actions** (`place`, `spin`, `next`, `buy`, `reroll`, `swapBalls`, `nextRound`) and never write to the run. Enforced: the "bots never write" test, golden run.
@@ -143,7 +143,8 @@ The contract every change keeps. Each line names what enforces it. "By hand" mea
 6. **The chamber fires in order and keeps turning across rounds.** A slot's Mult is read only through `slotMult`. Enforced: chamber test.
 7. **The stake split applies to Chips only, never Mult.** Enforced: split and pooling tests.
 8. **Scoring is one sum then one multiply.** Enforced: pooling and pocket kind tests.
-9. **Every bet type is worth 360 across the numbers it covers.** Enforced: test.
+9. **Every bet type is worth 36 stakes (360) across the numbers it covers.** Enforced: test.
+9b. **A chip that misses takes its share of the stake out only when something hit, and a spin never scores below 0, so a lone chip never loses anything.** Enforced: stake test.
 10. **A bad pick in the shop charges nothing. New offers refreshes the main shelf only. Shop actions happen only in the shop.** Enforced: buying, shelf and refusal tests.
 11. **A landing's preview and the real landing leave the same thing, after the spin has scored.** Enforced: finish tests.
 12. **A saved run plays on exactly like one never saved.** Enforced: save round trip test.

@@ -25,7 +25,7 @@ Each layer: what it teaches, and the moment it appears.
 | # | Layer | Taught when |
 |---|---|---|
 | 1 | Chips and bets: tap a chip, pick where it goes, narrow bets pay more | First spin |
-| 2 | The split: every extra chip you place splits the Chips, and two chips of one type cannot share a bet | First time a second chip is placed |
+| 2 | The split: every extra chip you place splits the Chips, a chip that misses loses its share of the stake, and two chips of one type cannot share a bet | First time a second chip is placed |
 | 3 | Live odds on each bet | First time the bet picker opens |
 | 4 | Scoring: Chips x Mult, one line | First result screen |
 | 5 | The chamber: the lit slot is this spin's Mult, and it keeps turning | Second spin |
@@ -55,7 +55,7 @@ Cases it walks through, in order (each one is a step; add a step when a system i
 
 1. A spin that hits: one chip, the ball lands on it, Chips x Mult.
 2. A spin that misses: nothing scores, the spin is spent.
-3. Two chips: the split, one hits and one misses. A second chip of the same type cannot go on the same bet: the spot shows "Already placed".
+3. Two chips: the split, one hits and one misses, and the miss takes its share of the stake out of the pile. A second chip of the same type cannot go on the same bet: the spot shows "Already placed".
 4. The house's pocket: two chips down, the ball lands on 0. Nothing scores and both chips are locked. The next spin has one place left and the locked chips score nothing. After that spin they come off the table.
 5. The chamber: the next slot fires, then a slot with higher Mult fires and the score jumps.
 6. Clearing a round early: unused spins pay cash.
@@ -85,6 +85,7 @@ Then: "Your table." A normal run starts.
 ## Decided
 
 - Silas teaches it, in his voice (2026-12-15).
+- The stake (2026-12-15): taught inside layer 2, on the same screen as the split, since it is the same idea (the stake is split, and a miss loses its share). Text from `say.stakeRule` and `say.chipsDown`.
 - Zeros (2026-12-15): taught as layer 12 the first time the ball lands on one, and the Straight on a zero as layer 13. Their rule text comes from `say.zeroRule`, `say.lockedBy` and `say.lockedNow`.
 - The tutorial run is gentler than a normal run (2026-12-15): gentler means a scripted walkthrough that shows every case the game can produce (a hit, a miss, the chamber, and so on), not easier numbers.
 

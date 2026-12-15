@@ -25,7 +25,7 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 
 ```
 cd wheel/src
-node test.js              # all checks must pass before shipping (48 today, including the golden run and a stale-build check)
+node test.js              # all checks must pass before shipping (49 today, including the golden run and a stale-build check)
 node build.js             # writes ../index.html and stamps the build
 node pagecheck.js         # plays the built page at 390x844 on a fixed seed; every screen's text must match page_ref.txt
 node bots.js 1000 --seed 1  # rough balance read only; never tune to bots alone
@@ -88,7 +88,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 
 ## The game as built (finish build)
 
-- **Chips:** a pouch of chips; draw 5 a spin, place up to 3. Each chip is a bet type: Color (covers 18, pays 20), Dozen (12, 30), Line (6, 60), Street (3, 120), Straight (1, 360). Every extra chip placed splits the stake evenly (Chips only, never Mult). Each bet button shows its live hit chance on the current wheel.
+- **Chips:** a pouch of chips; draw 5 a spin, place up to 3. Each chip is a bet type: Color (covers 18, pays 20), Dozen (12, 30), Line (6, 60), Street (3, 120), Straight (1, 360). Every extra chip placed splits the stake evenly (Chips only, never Mult). A chip that misses takes its share of the stake (10 split between the chips down) out of the pile, only when something hit, never below 0, so a lone chip never loses anything. Each bet button shows its live hit chance on the current wheel.
 - **Wheel:** 38 pockets, a real double-zero table (American order): 1 to 36 plus the house's 0 and 00. Never grows: a bought pocket replaces a number, never a zero. Pockets carry any mix of bonuses that add up: Mult, Chips (only when a chip hits), cash (hit or miss). Nothing sticks to a zero.
 - **Zeros:** bets pay as if the zeros were not there. Land on a zero with no chip on it and every chip on the table is locked for the next spin: it takes a place and scores nothing. A Straight chip can go on 0 or 00 and pays 1.5 times there.
 - **Chamber:** six slots, each with its own Mult (start x1), fired in order one per spin. It keeps turning across rounds (7 spins a round against 6 slots, Triston's call), so each round starts on a different slot.
@@ -113,7 +113,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 - Architecture review run (read-only), then steps 1 to 11 of its order of work shipped, one commit each. Golden run and page text stayed identical through every structure step. The bot fix re-saved the golden run, with the reason logged.
 - What Triston will notice: a small build name on the start screen. A run saved by the old build cannot be continued; the start screen says so once. Closing the page while the ball rolls no longer undoes the spin. Nothing else about play changed.
 - Bots now plan through the engine and read the wheel correctly. Their win rates moved only slightly.
-- Then two rule changes he asked for: a second chip of one type cannot go on the same bet, and the wheel became a 38-pocket double-zero table (0 and 00). A zero you have no chip on locks your chips for a spin; a Straight can go on a zero and pays 1.5 times. Bots win a little less (house edge). The Red plus Black hedge is dented, not broken: see DECISIONS, open.
+- Then two rule changes he asked for: a second chip of one type cannot go on the same bet, and the wheel became a 38-pocket double-zero table (0 and 00). A zero you have no chip on locks your chips for a spin; a Straight can go on a zero and pays 1.5 times. Bots win a little less (house edge). He played it and Red plus Black was a guaranteed round 1, so a chip that misses now loses its share of the stake (his pick, with a lone chip never losing anything). Paying for overshooting the target instead of spare spins is the open second half.
 
 ## Next, in order
 

@@ -32,7 +32,9 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Nothing sticks to a zero: ball finishes leave nothing there and no pocket offer can replace one (Triston agreed).
 - 2026-12-15 Bet spots are laid out on the numbers 1 to 36, not the wheel's size (code fix, Triston agreed).
 - 2026-12-15 Calls made while building zeros, flagged to Triston: Bounce rolls off a zero like any miss, so it dodges a lock; a chip that wins on the zero means nothing is locked; switched to the American wheel order; the result and place screens say the chips are locked (placeholder words until Silas has lines).
-- open: zeros alone do not break the Red plus Black hedge. With chamber upgrades bought, the hedge still clears round 6 in 67% of bot runs against 15% for one chip (was 90% against 18%). Next lever is Triston's call.
+- ~~open: zeros alone do not break the Red plus Black hedge.~~ Triston played it: round 1 was guaranteed with Red plus Black and finished early for extra cash. Decided below.
+- 2026-12-15 The stake (Triston picked idea 1, "the table keeps your stake", but a chip on its own must never lose anything, for example Black on a wheel painted black): a chip that misses takes its share of the stake (10 Chips split between the chips down) out of the pile, only when something hit, never below 0. Red plus Black now nets 5 a spin instead of 10. A lone chip is untouched. I chose the split share over a flat 10 per miss: the game already says chips split the stake, and a flat 10 made every two-chip combo pointless (bot runs: hedge clears round 1 56% with the share, 7% with a flat 10, one chip 80% either way). Flagged.
+- open: the other idea from the same pitch, paying cash for overshooting the target instead of for spare spins. Not built (Triston: "just 1 for now").
 - open: idea 6, claiming a zero through a rare shop offer, for later.
 - 2026-12-15 A chip cannot go on a bet that already holds a chip of its type (Triston: refuse it). The spot shows "Already placed" and cannot be tapped. Two chips of different types can share numbers, and an upgraded chip counts as the same type.
 

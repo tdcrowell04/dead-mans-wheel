@@ -8,10 +8,16 @@ let brnd = Math.random; // the bots' own choices (the random bot). Seeded with t
 const KNOBS = { rerollAt: 6 }; // the focus bot rerolls the shelf while it has at least this much cash
 const NUMBERS = E.NUMS.length; // numbers on the wheel, 1 to this (the zeros are the house's)
 const plain = (p) => !Object.keys(C.kinds).some((k) => p[k]);
-// a chip's best spot: the average score of that chip alone there, worked out by the engine (E.expect, through scoreAt)
-function best(R, c) { let b = null; for (const w of E.spots(c.type)) { if (E.sameBet(R, c.type, w)) continue; const v = E.expect(R, [{ id: c.id, where: w }]); if (!b || v > b.v) b = { where: w, v }; } return b; }
-// the k chips worth most on their own, each put on its best spot still open (a chip of the same type cannot share a bet)
-function placeBest(R, k) { R.hand.map((c) => ({ c, b: best(R, c) })).sort((x, y) => y.b.v - x.b.v).slice(0, k).forEach((x) => { const b = best(R, x.c); if (b) E.place(R, x.c.id, b.where); }); }
+// up to k chips, one at a time: each time the chip and open spot that raise the average score most with what is already down (E.expect, so the split and the stake are counted).
+// A chip goes down only if it raises the average, except the first. A chip of the same type cannot share a bet
+function placeBest(R, k) {
+  for (let n = 0; n < k; n++) {
+    let b = null;
+    for (const c of R.hand) { if (R.placed.some((p) => p.id === c.id)) continue; for (const w of E.spots(c.type)) { if (E.sameBet(R, c.type, w)) continue; const v = E.expect(R, [...R.placed, { id: c.id, where: w }]); if (!b || v > b.v) b = { c, where: w, v }; } }
+    if (!b || (R.placed.length && b.v <= E.expect(R))) return;
+    E.place(R, b.c.id, b.where);
+  }
+}
 // the pocket to replace: a plain number that is not the one we are building on (a zero cannot be replaced)
 const spare = (R, N) => { const ok = (p) => !E.isZero(p.num) && p.num !== N; let k = R.wheel.findIndex((p) => plain(p) && ok(p)); if (k < 0) k = R.wheel.findIndex(ok); return k < 0 ? 0 : k; };
 const mults = (R) => R.chamber.map((s, i) => E.slotMult(R, i));
@@ -36,17 +42,20 @@ function focus(R) {
 // random: buys whatever it can afford, picks at random (number, kind and finish)
 const any = (a) => a[Math.floor(brnd() * a.length)];
 function random(R) { for (let g = 0; g < 20; g++) { const open = R.offers.map((o, i) => i).filter((i) => !R.offers[i].sold && R.cash >= R.offers[i].cost); if (!open.length) break; const i = any(open), o = R.offers[i], a = picks(R, o, 1 + Math.floor(brnd() * NUMBERS), any(Object.keys(C.kinds))); if (o.finishes) a.finish = any(o.finishes); if (!E.buy(R, i, a)) break; } }
+// up to k chips from the hand, each on a random open spot. Plays badly on purpose, so the golden run covers the split, the stake and locks
+function placeRandom(R, k) { for (const c of R.hand.slice(0, k)) { const open = E.spots(c.type).filter((w) => !E.sameBet(R, c.type, w)); if (open.length) E.place(R, c.id, any(open)); } }
 const BOTS = {
   'No shop, best chip': { k: 1, shop: () => {} },
   'Random buys, best chip': { k: 1, shop: random },
   'Builds on one number, best chip': { k: 1, shop: focus },
   'Builds on one number, best two chips': { k: 2, shop: focus },
+  'Random buys, random chips': { k: 3, shop: random, place: placeRandom },
 };
 /* one run of bot B. trace: optional array that gets one line per spin and per shop */
 function playRun(B, trace) {
   const R = E.newRun(); let g = 0, top = 0;
   while (!R.over && g++ < 5000) {
-    if (R.phase === 'place') { placeBest(R, Math.min(B.k, E.room(R))); const r = E.spin(R); top = Math.max(top, r.total); if (trace) trace.push('spin ' + JSON.stringify(R.log[R.log.length - 1])); E.next(R); }
+    if (R.phase === 'place') { (B.place || placeBest)(R, Math.min(B.k, E.room(R))); const r = E.spin(R); top = Math.max(top, r.total); if (trace) trace.push('spin ' + JSON.stringify(R.log[R.log.length - 1])); E.next(R); }
     else if (R.phase === 'shop') { B.shop(R); if (trace) trace.push('shop R' + R.round + ' cash ' + R.cash + ' | bought ' + R.offers.filter((o) => o.sold).map((o) => E.offerText(o).name).join(', ') + ' | chamber ' + JSON.stringify(mults(R)) + ' | balls ' + JSON.stringify(R.balls) + ' | pouch ' + R.pouch.map((c) => c.type + c.level).join(' ') + ' | wheel ' + R.wheel.map((p) => p.num + (p.mult ? 'm' + p.mult : '') + (p.chips ? 'c' + p.chips : '') + (p.cash ? '$' + p.cash : '')).join(' ')); E.nextRound(R); }
   }
   return { R, top };

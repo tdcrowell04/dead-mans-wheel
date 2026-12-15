@@ -9,6 +9,9 @@ const RB = (() => {
     spins: 7, // spins in a round
     targets: [35, 50, 75, 110, 170, 260, 400, 600], // score needed each round. Placeholder: set after playtests of the limited shop
     cash: { start: 4, perRound: 10, perSpare: 1 }, // paid for clearing a round, plus $1 for each spin you did not need
+    // The stake behind every spin. A bet pays 36 times the stake across the numbers it covers (360), split like the stake.
+    // A chip that misses takes its share of the stake out of the pile, but only when something hit: a chip on its own never loses anything.
+    stake: 10,
     // Bet types. covers = how many numbers. pays = Chips when it hits, before the split. Narrow bets pay more.
     // A bet covers a block of `covers` numbers in a row (1 to 12, 13 to 24...), or with by: 'color' every red or every black number.
     types: {
@@ -140,6 +143,8 @@ const RB = (() => {
   }
   /* Every chip you put down splits the stake: each pays worth / (chips placed). Mult is never split. n: chips placed, default the run's */
   const paysNow = (R, c, n = R.placed.length) => Math.round(worth(c) / Math.max(1, n));
+  /* each chip's share of the stake when n chips are down: what a chip that misses takes out of the pile */
+  const stakeShare = (n) => Math.round(CFG.stake / Math.max(1, n));
   /* the wheel pockets a bet covers */
   const covered = (R, type, where) => R.wheel.filter((p) => covers(type, where, p.num));
   /* the live odds of a bet on the wheel as it is now: pockets covered, chance in %, and the best bonus of each kind among them.
@@ -166,17 +171,19 @@ const RB = (() => {
   /* What the spin would score if the ball stopped on wheel pocket i, fired from the slot that is up. Changes nothing.
      placed: the chips on the table, default the run's; pass another list to try a placement without making it */
   function scoreAt(R, i, placed = R.placed) {
-    const p = R.wheel[i], hits = [], fc = finishCount(R.balls[R.slot]);
+    const p = R.wheel[i], hits = [], misses = [], fc = finishCount(R.balls[R.slot]);
     let keep = 1;
     for (const f in fc) if (FINISHES[f].chips) keep *= FINISHES[f].chips(R, fc[f]);
     for (const pl of placed) {
       const c = R.hand.find((x) => x.id === pl.id) || R.pouch.find((x) => x.id === pl.id);
       if (covers(c.type, pl.where, p.num)) hits.push({ id: c.id, type: c.type, where: pl.where, chips: Math.round(paysNow(R, c, placed.length) * keep * zeroMult(p.num)) });
+      else misses.push({ id: c.id, type: c.type, where: pl.where, chips: -stakeShare(placed.length) });
     }
     const betChips = hits.reduce((a, h) => a + h.chips, 0), pocketChips = hits.length ? bonus(p, 'chips') : 0;
     const sm = slotMult(R, R.slot), pocketMult = bonus(p, 'mult');
-    const chips = betChips + pocketChips, mult = sm + pocketMult;
-    return { pocket: { ...p }, index: i, slot: R.slot, hits, betChips, pocketChips, chips, slotMult: sm, pocketMult, mult, total: chips * mult, cash: bonus(p, 'cash'), keep };
+    const lost = hits.length ? -misses.reduce((a, m) => a + m.chips, 0) : 0; // nothing hit: nothing to take from
+    const chips = Math.max(0, betChips + pocketChips - lost), mult = sm + pocketMult;
+    return { pocket: { ...p }, index: i, slot: R.slot, hits, misses, lost, betChips, pocketChips, chips, slotMult: sm, pocketMult, mult, total: chips * mult, cash: bonus(p, 'cash'), keep };
   }
   /* the average score of a placement over every pocket, one roll, through scoreAt. For the bots; changes nothing */
   const expect = (R, placed = R.placed) => R.wheel.reduce((a, p, i) => a + scoreAt(R, i, placed).total, 0) / R.wheel.length;
@@ -207,7 +214,7 @@ const RB = (() => {
     R.locked = isZero(res.pocket.num) && !res.hits.length ? R.placed.map((pl) => ({ chip: R.hand.find((x) => x.id === pl.id), where: pl.where })) : [];
     res.locked = R.locked.length;
     R.last = res;
-    R.log.push({ round: R.round, spin: CFG.spins - R.spinsLeft, placed: R.placed.map((pl) => { const c = R.hand.find((x) => x.id === pl.id); return CFG.types[c.type].name + ' ' + spotName(c.type, pl.where); }).join(' + '), landed: res.pocket.num, bounced: missed.join(' '), ball: R.balls[res.slot].finishes.join('+'), pocket: KINDS().filter((k) => res.pocket[k]).map((k) => k + res.pocket[k]).join(' '), left: KINDS().filter((k) => res.left[k]).map((k) => k + '+' + res.left[k]).join(' '), slot: res.slot + 1, slotMult: res.slotMult, mult: res.mult, cash: res.cash, chips: res.chips, total: res.total, score: R.score, target: target(R), locked: res.locked });
+    R.log.push({ round: R.round, spin: CFG.spins - R.spinsLeft, placed: R.placed.map((pl) => { const c = R.hand.find((x) => x.id === pl.id); return CFG.types[c.type].name + ' ' + spotName(c.type, pl.where); }).join(' + '), landed: res.pocket.num, bounced: missed.join(' '), ball: R.balls[res.slot].finishes.join('+'), pocket: KINDS().filter((k) => res.pocket[k]).map((k) => k + res.pocket[k]).join(' '), left: KINDS().filter((k) => res.left[k]).map((k) => k + '+' + res.left[k]).join(' '), slot: res.slot + 1, slotMult: res.slotMult, mult: res.mult, cash: res.cash, chips: res.chips, total: res.total, score: R.score, target: target(R), locked: res.locked, lost: res.lost });
     R.discard.push(...R.hand.filter((c) => !R.locked.some((l) => l.chip.id === c.id)), ...freed);
     R.hand = [];
     R.phase = 'result';
@@ -351,7 +358,9 @@ const RB = (() => {
     // the stake split, for every count up to CFG.place: "One chip pays in full. Two pay half each. Three pay a third each."
     splitRule: () => 'One chip pays in full.' + Array.from({ length: CFG.place - 1 }, (_, i) => ' ' + word(i + 2) + ' pay ' + share(i + 2) + ' each.').join(''),
     // under the wheel while placing: how the chips down so far split
-    chipsDown: (k) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full.' : word(k) + ' chips down. Each pays ' + share(k) + '.'),
+    chipsDown: (k) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full.' : word(k) + ' chips down. Each pays ' + share(k) + ', and a miss costs ' + stakeShare(k) + '.'),
+    // the stake, for the start screen
+    stakeRule: () => 'A chip that misses takes its share of the stake out of your pile: ' + CFG.stake + ' Chips, split between the chips you put down. If nothing hits, nothing is taken, so a chip on its own never loses anything.',
     chamberSize: () => 'holds ' + word(CFG.chamber.slots).toLowerCase() + ' slots',
     // what clearing a round paid, from R.cleared
     // the house's pockets, for the start screen
@@ -374,6 +383,6 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, NUMS, isZero, room, worthOn, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
+  return { CFG, ORDER, REDS, NUMS, isZero, room, worthOn, stakeShare, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 if (typeof module !== 'undefined') module.exports = RB;
