@@ -71,7 +71,6 @@ Then: "Your table." A normal run starts.
 - **One list of lessons.** Each lesson is one data entry: its id, the moment that shows it (for example "first shop" or "first pack opened"), and its text built from the same functions the game uses. Adding a system means adding its lesson entry.
 - **Moments, not screens.** The game fires named moments ("first spin", "first round cleared", "first pack opened"). The tutorial listens for them. Game code never contains tutorial text.
 - **Seen lessons are saved** with the player's progress (not the run), with a version like run saves.
-- **Unlock order is data.** The teaching run's "what opens on which round" is one table in settings.
 - **Scripted outcomes use what already exists:** the spin already takes a forced landing spot (used by the tests), and shop offers are plain data the script can set. The walkthrough is a list of steps, each with its forced landing, its offers, its moment and its lesson.
 - **A test** plays the whole walkthrough with the scripted taps and checks every step shows its case (for example, step 2 really scores nothing).
 - **A test** checks that every system (every offer type, finish, and later chip and ball type) has a lesson, so nothing new ships untaught.
