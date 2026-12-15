@@ -1,0 +1,39 @@
+# Roulette builder: design ideas
+
+Triston's ideas to keep in mind as we build. Nothing here is built yet unless it says so.
+Add to it as ideas come up while playing.
+
+## Build order (agreed)
+
+1. Pocket kinds and the chamber, made fun. (built, being played)
+2. Limited shop with rarity tiers. (built, being played)
+3. Chip types.
+4. Ball types. Loading the chamber in an order arrives with the first ball types, when the order means something.
+
+## Ball ideas
+
+- A ball that scores 50% fewer Chips but adds +1 Mult to the pocket it lands in, for the rest of the run.
+
+## Chip ideas
+
+- A chip that, when its bet hits, adds +1 Mult to the pocket that scored.
+
+## Pocket ideas
+
+- Rarer pocket offers give more control: a set pocket (common), a range of numbers to pick from (uncommon), a wild card you set up fully (rare). (built)
+- Zero pockets as the house's pockets, on a wheel that is fought over. (candidate, not settled)
+
+## The house and Silas
+
+- The house pushes back in clever, sharp moments during a run, never as run-long punishments for simply playing.
+- Two well designed hostile systems in place of Bingle Bingle's quests and darts. (still to choose)
+- Bosses with one rule, shown up front.
+
+## Between runs
+
+- Unlocking higher tier items between runs, the pull to make runs go further than they can now. (later, once there is enough content to unlock)
+
+## Parked
+
+- A charge-up power that fires on its own and applies to every ball in a spin.
+- Spare turns.
