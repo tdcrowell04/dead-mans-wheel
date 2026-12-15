@@ -9,3 +9,4 @@
 ## Changes
 
 - 2026-12-15 First saved. Random-buys bot now picks finishes and pocket kinds at random so Gold, Bounce and Cash are covered.
+- 2026-12-15 Bots fixed (bot choices only, no game change): they plan through E.expect instead of their own formula, read pocket bonuses instead of a field pockets never had, take finishes by what they leave instead of by name, and take numbers from CFG.

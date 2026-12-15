@@ -5,30 +5,35 @@
 // After a change that is meant to change play or bot choices: node bots.js --save-golden, and add a line to GOLDEN.md saying why.
 const E = require('./engine.js'), C = E.CFG;
 let brnd = Math.random; // the bots' own choices (the random bot). Seeded with the game in golden runs
-// a chip's best spot and what it is worth there on average, with the slot that is up
-function best(R, c) { const m = R.chamber[R.slot]; let b = null; for (const w of E.spots(c.type)) { let v = 0; for (const p of E.covered(R, c.type, w)) v += (E.worth(c) + E.bonus(p, 'chips')) * (m + E.bonus(p, 'mult')); v /= R.wheel.length; if (!b || v > b.v) b = { where: w, v }; } return b; }
+const KNOBS = { rerollAt: 6 }; // the focus bot rerolls the shelf while it has at least this much cash
+const NUMBERS = E.ORDER.length; // numbers on the wheel, 1 to this
+const plain = (p) => !Object.keys(C.kinds).some((k) => p[k]);
+// a chip's best spot: the average score of that chip alone there, worked out by the engine (E.expect, through scoreAt)
+function best(R, c) { let b = null; for (const w of E.spots(c.type)) { const v = E.expect(R, [{ id: c.id, where: w }]); if (!b || v > b.v) b = { where: w, v }; } return b; }
 function placeBest(R, k) { R.hand.map((c) => ({ c, b: best(R, c) })).sort((x, y) => y.b.v - x.b.v).slice(0, k).forEach((x) => E.place(R, x.c.id, x.b.where)); }
 // the pocket to replace: a plain one that is not the number we are building on
-const spare = (R, N) => { let k = R.wheel.findIndex((p) => !p.kind && p.num !== N); if (k < 0) k = R.wheel.findIndex((p) => p.num !== N); return k < 0 ? 0 : k; };
+const spare = (R, N) => { let k = R.wheel.findIndex((p) => plain(p) && p.num !== N); if (k < 0) k = R.wheel.findIndex((p) => p.num !== N); return k < 0 ? 0 : k; };
 const low = (R) => R.chamber.indexOf(Math.min(...R.chamber));
+// the finish to take from a pack: the one that leaves the most on a pocket, Mult first, then Chips, then cash (read from what it does, not its name)
+function bestFinish(R, list) { const worth = (f) => { const p = { mult: 0, chips: 0, cash: 0 }; if (E.FINISHES[f].land) E.FINISHES[f].land(R, p, 1); return p.mult * 1000 + p.chips * 10 + p.cash * 10; }; return list.reduce((a, f) => (worth(f) > worth(a) ? f : a)); }
 // fill in every pick an offer asks for, preferring number N and kind K
-function picks(R, o, N, K) { const a = {}; for (const q of E.asks(o)) { if (q === 'num') a.num = o.nums.includes(N) ? N : o.nums[0]; if (q === 'kind') a.kind = K; if (q === 'at') a.at = spare(R, a.num || (o.nums && o.nums[0]) || N); if (q === 'slot') a.s = low(R); if (q === 'chip') a.id = R.pouch[0].id; if (q === 'finish') a.finish = ['carved', 'silver', 'gold', 'bounce'].find((f) => o.finishes.includes(f)); if (q === 'ball') { let k = -1; R.balls.forEach((x, i) => { if (x.finishes.length < E.CFG.balls.maxFinishes && (k < 0 || R.chamber[i] > R.chamber[k])) k = i; }); a.ball = k; } } return a; }
+function picks(R, o, N, K) { const a = {}; for (const q of E.asks(o)) { if (q === 'num') a.num = o.nums.includes(N) ? N : o.nums[0]; if (q === 'kind') a.kind = K; if (q === 'at') a.at = spare(R, a.num || (o.nums && o.nums[0]) || N); if (q === 'slot') a.s = low(R); if (q === 'chip') a.id = R.pouch[0].id; if (q === 'finish') a.finish = bestFinish(R, o.finishes); if (q === 'ball') { let k = -1; R.balls.forEach((x, i) => { if (x.finishes.length < E.CFG.balls.maxFinishes && (k < 0 || R.chamber[i] > R.chamber[k])) k = i; }); a.ball = k; } } return a; }
 // focus: build on one number. Take pockets that are, or can be, that number; chamber slots; narrow chips. Reroll if nothing fits
 function focus(R) {
-  const N = 1 + (R.round * 7 + R.pouch.length) % 36; // a number to build on, kept for the run below
-  const T = (R.wheel.find((p) => p.kind === 'mult') || {}).num || N;
+  const N = 1 + (R.round * 7 + R.pouch.length) % NUMBERS; // a number to build on, kept for the run below
+  const T = (R.wheel.find((p) => p.mult) || {}).num || N; // or the number already carrying Mult
   for (let g = 0; g < 20; g++) {
     let did = false;
     R.offers.forEach((o, i) => { if (did || o.sold || R.cash < o.cost) return;
-      const fits = o.cat === 'slot' || o.cat === 'pack' || (o.cat === 'pocket' && o.nums.includes(T) && o.kind !== 'cash') || (o.cat === 'chip' && E.CFG.types[o.type].covers <= 3);
+      const fits = o.cat === 'slot' || o.cat === 'pack' || (o.cat === 'pocket' && o.nums.includes(T) && o.kind !== 'cash') || (o.cat === 'chip' && E.CFG.types[o.type].covers <= E.CFG.offers.chip.uncommonCovers);
       if (fits) did = E.buy(R, i, picks(R, o, T, 'mult'));
     });
-    if (!did) { if (R.cash >= 6 && E.reroll(R)) continue; break; }
+    if (!did) { if (R.cash >= KNOBS.rerollAt && E.reroll(R)) continue; break; }
   }
 }
 // random: buys whatever it can afford, picks at random (number, kind and finish)
 const any = (a) => a[Math.floor(brnd() * a.length)];
-function random(R) { for (let g = 0; g < 20; g++) { const open = R.offers.map((o, i) => i).filter((i) => !R.offers[i].sold && R.cash >= R.offers[i].cost); if (!open.length) break; const i = any(open), o = R.offers[i], a = picks(R, o, 1 + Math.floor(brnd() * 36), any(Object.keys(C.kinds))); if (o.finishes) a.finish = any(o.finishes); if (!E.buy(R, i, a)) break; } }
+function random(R) { for (let g = 0; g < 20; g++) { const open = R.offers.map((o, i) => i).filter((i) => !R.offers[i].sold && R.cash >= R.offers[i].cost); if (!open.length) break; const i = any(open), o = R.offers[i], a = picks(R, o, 1 + Math.floor(brnd() * NUMBERS), any(Object.keys(C.kinds))); if (o.finishes) a.finish = any(o.finishes); if (!E.buy(R, i, a)) break; } }
 const BOTS = {
   'No shop, best chip': { k: 1, shop: () => {} },
   'Random buys, best chip': { k: 1, shop: random },
