@@ -85,7 +85,7 @@ const RB = (() => {
       cash: { name: 'Cash', add: 2, say: (n) => '$' + n, when: 'paid to you when the ball lands there, hit or miss' },
     },
   };
-  // European wheel order without the zero. The wheel never grows: copying a pocket replaces another.
+  // European wheel order without the zero. The wheel never grows: a bought pocket replaces one.
   const ORDER = [32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
   const SAVE_V = 4; // bump when the run's shape changes
@@ -334,6 +334,20 @@ const RB = (() => {
     return true;
   }
   const finishText = (f) => FINISHES[f].text();
+  /* Sentences the page shows that state a rule. Built from CFG here so a number change changes the words, and test.js can check them. */
+  const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+  const word = (n) => WORDS[n] || String(n);
+  const SHARES = { 1: 'in full', 2: 'half', 3: 'a third', 4: 'a quarter' };
+  const share = (n) => SHARES[n] || '1/' + n + ' of its Chips';
+  const say = {
+    // the stake split, for every count up to CFG.place: "One chip pays in full. Two pay half each. Three pay a third each."
+    splitRule: () => 'One chip pays in full.' + Array.from({ length: CFG.place - 1 }, (_, i) => ' ' + word(i + 2) + ' pay ' + share(i + 2) + ' each.').join(''),
+    // under the wheel while placing: how the chips down so far split
+    chipsDown: (k) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full.' : word(k) + ' chips down. Each pays ' + share(k) + '.'),
+    chamberSize: () => 'holds ' + word(CFG.chamber.slots).toLowerCase() + ' slots',
+    // what clearing a round paid, from R.cleared
+    clearedPay: (cl) => 'Paid $' + cl.pay + (cl.spare ? ' ($' + CFG.cash.perRound + ' plus $' + CFG.cash.perSpare * cl.spare + ' for unused spins)' : '') + '.',
+  };
   function nextRound(R) {
     if (R.phase !== 'shop') return false;
     R.round++;
@@ -346,30 +360,30 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, setRandom, seeded, newRun, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound };
+  return { CFG, ORDER, REDS, setRandom, seeded, newRun, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
+const BUILD='27c23fc'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer) */
 let buying=null;
 let DB=null,saving=false,dirty=false;
 try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
 function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
-  try{p=DB.doc('runs/'+runId).set({id:runId,started,updated:new Date().toISOString(),over:R.over,round:R.round,cash:R.cash,pouch:R.pouch.map(c=>C.types[c.type].name+(c.level?'+'+c.level:'')).join(' '),build:'wheel-d',chamber:R.chamber.join(' '),balls:R.balls.map(b=>b.finishes.join('+')||'-').join(' | '),wheel:R.wheel.filter(p=>pks(p).length).map(p=>p.num+' '+pks(p).map(k=>k+p[k]).join('/')).join(', '),counts:(()=>{const c={};R.wheel.forEach(p=>c[p.num]=(c[p.num]||0)+1);return Object.keys(c).filter(k=>c[k]>1).map(k=>k+'x'+c[k]).join(' ')})(),buys:buys.join(' | '),spins:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
+  try{p=DB.doc('runs/'+runId).set({id:runId,started,updated:new Date().toISOString(),over:R.over,round:R.round,cash:R.cash,pouch:R.pouch.map(c=>C.types[c.type].name+(c.level?'+'+c.level:'')).join(' '),build:'wheel-'+BUILD,chamber:R.chamber.join(' '),balls:R.balls.map(b=>b.finishes.join('+')||'-').join(' | '),wheel:R.wheel.filter(p=>pks(p).length).map(p=>p.num+' '+pks(p).map(k=>k+p[k]).join('/')).join(', '),counts:(()=>{const c={};R.wheel.forEach(p=>c[p.num]=(c[p.num]||0)+1);return Object.keys(c).filter(k=>c[k]>1).map(k=>k+'x'+c[k]).join(' ')})(),buys:buys.join(' | '),spins:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
   Promise.resolve(p).catch(()=>{}).then(()=>{saving=false;if(dirty){dirty=false;save();}});}
 function keep(){try{if(!R)localStorage.removeItem('rb-run');else if(!roll)localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys}));}catch(e){}}
 const num=n=>n.toLocaleString('en-US');
 const chipOf=id=>R.pouch.find(c=>c.id===id)||R.hand.find(c=>c.id===id);
 const KC={mult:'#9be15d',chips:'#6fb7e9',cash:'#e6b450'};
-/* short label for what a pocket adds: +2 Mult, +30 Chips, $2 */
 /* a pocket's bonuses: which kinds it carries, the main one (frame color), and its labels */
 const pks=p=>Object.keys(C.kinds).filter(k=>p[k]);
 const klab=p=>pks(p).map(k=>'<span class="k-'+k+'">'+E.kindSay(k,p[k])+'</span>').join(' ');
 const FC={gold:'#e6b450',carved:'#c9895a',silver:'#cfd6dc',bounce:'#b58be0'};
 const finDots=b=>'<span class="fin">'+b.finishes.map(f=>'<i style="background:'+(FC[f]||'#fff')+'"></i>').join('')+'</span>';
 let swapSel=null;
-/* the chamber: six slots, the one that fires next is lit. In the shop each slot is a button */
+/* the chamber: its slots, the one that fires next is lit. In the shop each slot is a button */
 function cylHTML(shop,upSlot){return '<div class="cyl">'+R.chamber.map((m,i)=>{const up=i===(upSlot==null?R.slot:upSlot);
   if(shop==='ball'){const full=R.balls[i].finishes.length>=C.balls.maxFinishes;return '<button class="slot" data-a="pick" data-k="ball" data-v="'+i+'"'+(full?' disabled':'')+'>x'+m+finDots(R.balls[i])+'<small>'+(full?'full':'slot '+(i+1))+'</small></button>';}
   if(shop==='swap')return '<button class="slot'+(swapSel===i?' swap':'')+'" data-a="swap" data-v="'+i+'">x'+m+finDots(R.balls[i])+'<small>slot '+(i+1)+'</small></button>';
@@ -425,19 +439,19 @@ function pickerShop(){const o=R.offers[buying.i],t=E.offerText(o),q=nextAsk(),a=
 /* buy once every pick is in */
 function tryBuy(){if(nextAsk())return;const o=R.offers[buying.i],t=E.offerText(o);if(E.buy(R,buying.i,buying.a)){buys.push('R'+R.round+' '+t.name+(buying.a.num&&o.nums.length>1?' as '+buying.a.num:'')+(buying.a.kind?' '+buying.a.kind:''));save();}buying=null;}
 function render(){keep();
-  if(!R){app.innerHTML='<h1>Roulette builder: finish test</h1><p class="hint"><b>Each spin</b> you draw '+C.hand+' chips and place up to '+C.place+'. Each chip is a kind of bet. Narrow bets pay more Chips than wide ones.</p><p class="hint"><b>Every chip you put down splits the stake.</b> One chip pays in full. Two pay half each. Three pay a third each.</p><p class="hint"><b>The chamber</b> holds six slots. Each spin fires the next slot, and its number is your Mult. It keeps turning between rounds, so each round starts on a different slot.</p><p class="hint"><b>Scoring:</b> chips that hit add their Chips into one pile. Pile x Mult is your score for the spin.</p><p class="hint"><b>The wheel</b> never grows. The shop offers a few random things each visit: pockets that replace one on your wheel, chips, chamber upgrades. Rarer offers give you more control. Ball finish packs put finishes on the balls in your chamber; a finished ball leaves something on every pocket it lands in. Pocket bonuses: '+Object.keys(C.kinds).map(k=>'<span class="k-'+k+'">'+E.kindLine(k)+'</span>').join('. ')+'.</p><p class="hint">'+C.targets.length+' rounds of '+C.spins+' spins. Reach the target or the run ends. The targets climb fast.</p><button class="b big" data-a="new">Sit down</button>';return;}
+  if(!R){app.innerHTML='<h1>Roulette builder: finish test</h1><p class="hint"><b>Each spin</b> you draw '+C.hand+' chips and place up to '+C.place+'. Each chip is a kind of bet. Narrow bets pay more Chips than wide ones.</p><p class="hint"><b>Every chip you put down splits the stake.</b> '+E.say.splitRule()+'</p><p class="hint"><b>The chamber</b> '+E.say.chamberSize()+'. Each spin fires the next slot, and its number is your Mult. It keeps turning between rounds, so each round starts on a different slot.</p><p class="hint"><b>Scoring:</b> chips that hit add their Chips into one pile. Pile x Mult is your score for the spin.</p><p class="hint"><b>The wheel</b> never grows. The shop offers a few random things each visit: pockets that replace one on your wheel, chips, chamber upgrades. Rarer offers give you more control. Ball finish packs put finishes on the balls in your chamber; a finished ball leaves something on every pocket it lands in. Pocket bonuses: '+Object.keys(C.kinds).map(k=>'<span class="k-'+k+'">'+E.kindLine(k)+'</span>').join('. ')+'.</p><p class="hint">'+C.targets.length+' rounds of '+C.spins+' spins. Reach the target or the run ends. The targets climb fast.</p><button class="b big" data-a="new">Sit down</button><p class="hint" style="font-size:11px;text-align:center">Build '+BUILD+'</p>';return;}
   const top='<div class="top"><span>Round <b>'+R.round+'</b> of '+C.targets.length+'</span>'+(R.phase==='shop'?'<span>The shop</span>':'<span>Spins left <b>'+(roll?roll.spins:R.spinsLeft)+'</b></span>')+'<span>Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></div>';
   let h=top;
   if(roll){h+=bar()+cylHTML(false,roll.slot)+wheelSVG({wheel:roll.wheel,land:roll.i,placed:roll.placed,hub:'x'+R.chamber[roll.slot]})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';app.innerHTML=h;return;}
   if(R.phase==='place'){const k=R.placed.length;
-    h+=bar()+cylHTML()+finLegend()+wheelSVG({hub:'x'+R.chamber[R.slot]+' next',hub2:k?k+' chip'+(k>1?'s':'')+' down':''})+'<p class="msg">'+(k===0?'Tap a chip, then choose where it goes.':k===1?'One chip down. It pays in full.':k===2?'Two chips down. Each pays half.':'Three chips down. Each pays a third.')+'</p>'+handHTML()+picker()+'<p class="hint">Blue number = Chips it pays right now. Tap a placed chip to take it back. Blue dots on the wheel show what your chips cover. The lit slot is the Mult this spin fires with.</p><button class="b big" data-a="spin"'+(k?'':' disabled')+'>Spin</button>';}
+    h+=bar()+cylHTML()+finLegend()+wheelSVG({hub:'x'+R.chamber[R.slot]+' next',hub2:k?k+' chip'+(k>1?'s':'')+' down':''})+'<p class="msg">'+E.say.chipsDown(k)+'</p>'+handHTML()+picker()+'<p class="hint">Blue number = Chips it pays right now. Tap a placed chip to take it back. Blue dots on the wheel show what your chips cover. The lit slot is the Mult this spin fires with.</p><button class="b big" data-a="spin"'+(k?'':' disabled')+'>Spin</button>';}
   else if(R.phase==='result'){const L=R.last,t=E.target(R),done=R.score>=t;
     h+=bar()+wheelSVG({land:L.index,placed:lastPlaced,hub:String(L.pocket.num),hubBig:true,hub2:L.cash?'+$'+L.cash:''});
     h+='<div class="seat"><small>'+(L.missed.length?'Bounced off '+L.missed.join(', ')+'. ':'')+'The ball lands on '+L.pocket.num+' '+(L.pocket.red?'red':'black')+'</small>'+(L.hits.length?L.hits.map(x=>'<div class="it"><div>'+C.types[x.type].name+' '+E.spotName(x.type,x.where)+' hits</div><b style="color:var(--chip)">+'+x.chips+' Chips</b></div>').join(''):'<div class="bad">None of your chips cover it.</div>')+(L.pocketChips?'<div class="it"><div>Chips pocket</div><b class="k-chips">+'+L.pocketChips+' Chips</b></div>':'')+'<div class="it"><div>Slot '+(L.slot+1)+' fired'+(R.balls[L.slot].finishes.length?' '+finDots(R.balls[L.slot]):'')+'</div><b class="k-mult">x'+L.slotMult+'</b></div>'+(L.keep<1&&L.hits.length?'<div class="it"><div>Carved ball</div><b class="c">Chips x'+L.keep+'</b></div>':'')+(L.pocketMult?'<div class="it"><div>Mult pocket</div><b class="k-mult">+'+L.pocketMult+' Mult</b></div>':'')+(L.cash?'<div class="it"><div>Cash pocket</div><b class="k-cash">+$'+L.cash+'</b></div>':'')+'</div>'+(pks(L.left).length?'<p class="hint" style="text-align:center">The ball leaves '+klab(L.left)+' on this '+L.pocket.num+' for the rest of the run.</p>':'');
     h+='<div class="calc"><span class="c">'+L.chips+' Chips</span> x <span class="m">'+L.mult+' Mult</span> = <span class="t">'+num(L.total)+'</span></div>';
     h+='<button class="b big" data-a="next">'+(done?'Target reached. To the shop':R.spinsLeft?'Next spin':'Out of spins')+'</button>';}
   else if(R.phase==='shop'){const cl=R.cleared;
-    h+='<p class="msg good">Round '+cl.round+' cleared: '+num(cl.score)+' of '+num(cl.target)+'. Paid $'+cl.pay+(cl.spare?' ($'+C.cash.perRound+' plus $'+cl.spare+' for unused spins)':'')+'.</p><p class="hint">Next target: <b style="color:#fff">'+num(C.targets[R.round])+'</b></p>';
+    h+='<p class="msg good">Round '+cl.round+' cleared: '+num(cl.score)+' of '+num(cl.target)+'. '+E.say.clearedPay(cl)+'</p><p class="hint">Next target: <b style="color:#fff">'+num(C.targets[R.round])+'</b></p>';
     h+=buying?pickerShop():shelfHTML();
     h+='<div class="seat"><small>Your chamber · slot '+(R.slot+1)+' fires first next round · '+(swapSel==null?'tap two balls to swap them, free':'now tap the ball to swap with')+'</small>'+cylHTML(buying?false:'swap')+finLegend()+'</div>';
     h+='<div class="seat"><small>Your wheel</small>'+wheelSVG({hub:'Your wheel'})+'</div>';

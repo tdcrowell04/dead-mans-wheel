@@ -15,7 +15,7 @@ const W = 390, H = 844, STEPS = 600;
   });
   await page.goto(PAGE);
   const shots = [], wide = [];
-  const snap = async (label) => { const t = await page.evaluate(() => document.getElementById('app').innerText.replace(/\s+\n/g, '\n').trim()); const sw = await page.evaluate(() => document.documentElement.scrollWidth); if (sw > W) wide.push(label + ' is ' + sw + 'px wide'); if (shots[shots.length - 1] !== t) shots.push('### ' + label + '\n' + t); };
+  const snap = async (label) => { const t = (await page.evaluate(() => document.getElementById('app').innerText.replace(/\s+\n/g, '\n').trim())).replace(/Build [0-9a-f]{7}/, 'Build (stamp)'); const sw = await page.evaluate(() => document.documentElement.scrollWidth); if (sw > W) wide.push(label + ' is ' + sw + 'px wide'); if (shots[shots.length - 1] !== t) shots.push('### ' + label + '\n' + t); };
   const click = async (sel) => { const b = page.locator(sel + ':not([disabled])').first(); if (!(await b.count())) return false; await b.click(); await page.waitForFunction(() => !document.querySelector('.wheel') || !/The ball is rolling/.test(document.body.innerText)); return true; };
   // one run, tapping through every screen. In the shop it buys what it can (every pick flow), rerolls once, swaps two balls
   const play = async (tag) => {

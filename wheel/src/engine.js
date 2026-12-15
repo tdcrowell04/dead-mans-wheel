@@ -55,7 +55,7 @@ const RB = (() => {
       cash: { name: 'Cash', add: 2, say: (n) => '$' + n, when: 'paid to you when the ball lands there, hit or miss' },
     },
   };
-  // European wheel order without the zero. The wheel never grows: copying a pocket replaces another.
+  // European wheel order without the zero. The wheel never grows: a bought pocket replaces one.
   const ORDER = [32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
   const SAVE_V = 4; // bump when the run's shape changes
@@ -304,6 +304,20 @@ const RB = (() => {
     return true;
   }
   const finishText = (f) => FINISHES[f].text();
+  /* Sentences the page shows that state a rule. Built from CFG here so a number change changes the words, and test.js can check them. */
+  const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+  const word = (n) => WORDS[n] || String(n);
+  const SHARES = { 1: 'in full', 2: 'half', 3: 'a third', 4: 'a quarter' };
+  const share = (n) => SHARES[n] || '1/' + n + ' of its Chips';
+  const say = {
+    // the stake split, for every count up to CFG.place: "One chip pays in full. Two pay half each. Three pay a third each."
+    splitRule: () => 'One chip pays in full.' + Array.from({ length: CFG.place - 1 }, (_, i) => ' ' + word(i + 2) + ' pay ' + share(i + 2) + ' each.').join(''),
+    // under the wheel while placing: how the chips down so far split
+    chipsDown: (k) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full.' : word(k) + ' chips down. Each pays ' + share(k) + '.'),
+    chamberSize: () => 'holds ' + word(CFG.chamber.slots).toLowerCase() + ' slots',
+    // what clearing a round paid, from R.cleared
+    clearedPay: (cl) => 'Paid $' + cl.pay + (cl.spare ? ' ($' + CFG.cash.perRound + ' plus $' + CFG.cash.perSpare * cl.spare + ' for unused spins)' : '') + '.',
+  };
   function nextRound(R) {
     if (R.phase !== 'shop') return false;
     R.round++;
@@ -316,6 +330,6 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, setRandom, seeded, newRun, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound };
+  return { CFG, ORDER, REDS, setRandom, seeded, newRun, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 if (typeof module !== 'undefined') module.exports = RB;

@@ -7,6 +7,7 @@ Scoring: chips that hit add their Chips into one pile. Pile x Mult is your score
 The wheel never grows. The shop offers a few random things each visit: pockets that replace one on your wheel, chips, chamber upgrades. Rarer offers give you more control. Ball finish packs put finishes on the balls in your chamber; a finished ball leaves something on every pocket it lands in. Pocket bonuses: Mult pocket: +2 Mult when the ball lands there. Chips pocket: +30 Chips when the ball lands there and one of your chips hits. Cash pocket: $2 paid to you when the ball lands there, hit or miss.
 8 rounds of 7 spins. Reach the target or the run ends. The targets climb fast.
 Sit down
+Build (stamp)
 
 ### place
 Round 1 of 8
