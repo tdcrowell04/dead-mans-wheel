@@ -22,10 +22,18 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 The story, Silas's lines and lore are Triston's to write. The game ships placeholders until then.
 - 2026-12-15 No AI art ships. The bar scene and Silas art stay. No real gambling or money elements.
 - 2026-12-15 Tutorial: Silas teaches it in his voice. The tutorial run is a scripted walkthrough that shows every case the game can produce, not easier numbers. See TUTORIAL.md.
-- open: zeros as the house's pockets.
+- ~~open: zeros as the house's pockets.~~ Decided 2026-12-15, see below.
 - open: the two hostile Silas systems that replace Bingle's quests and darts.
 - open: bosses with one rule shown up front.
 - open: unlocks between runs, later.
+- 2026-12-15 The wheel is a real double-zero table: 38 pockets, 1 to 36 plus 0 and 00, in American wheel order (Triston: 38 pockets with a 00, and something sharp on a zero). Bets pay as if the zeros were not there, so every bet hits a little less often (the house edge, 5.3%).
+- 2026-12-15 Landing on a zero you have no chip on locks every chip on the table for the next spin: it stays down, takes a place, and scores nothing (Triston picked this, idea 1 of the pitch; the real rule is "en prison"). Locked chips do not split the stake. A spin can go ahead with only locked chips. Clearing a round frees them.
+- 2026-12-15 A Straight chip can go on 0 or 00, and pays 1.5 times there (540 Chips instead of 360) (Triston picked idea 5). The 1.5 is my placeholder number, flagged.
+- 2026-12-15 Nothing sticks to a zero: ball finishes leave nothing there and no pocket offer can replace one (Triston agreed).
+- 2026-12-15 Bet spots are laid out on the numbers 1 to 36, not the wheel's size (code fix, Triston agreed).
+- 2026-12-15 Calls made while building zeros, flagged to Triston: Bounce rolls off a zero like any miss, so it dodges a lock; a chip that wins on the zero means nothing is locked; switched to the American wheel order; the result and place screens say the chips are locked (placeholder words until Silas has lines).
+- open: zeros alone do not break the Red plus Black hedge. With chamber upgrades bought, the hedge still clears round 6 in 67% of bot runs against 15% for one chip (was 90% against 18%). Next lever is Triston's call.
+- open: idea 6, claiming a zero through a rare shop offer, for later.
 - 2026-12-15 A chip cannot go on a bet that already holds a chip of its type (Triston: refuse it). The spot shows "Already placed" and cannot be tapped. Two chips of different types can share numbers, and an upgraded chip counts as the same type.
 
 - 2026-12-15 Closing the page while the ball rolls no longer undoes the spin: the spin is saved when it resolves (approved with the review's order of work).

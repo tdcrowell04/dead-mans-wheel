@@ -23,7 +23,7 @@ Add to it as ideas come up while playing. When an idea is settled it is logged i
 ## Pocket ideas
 
 - Rarer pocket offers give more control: a set pocket (common), a range of numbers to pick from (uncommon), a wild card you set up fully (rare). (built)
-- Zero pockets as the house's pockets, on a wheel that is fought over. (candidate, not settled)
+- Zero pockets as the house's pockets, on a wheel that is fought over. (built 2026-12-15: 0 and 00, a zero locks your chips for a spin, a Straight can go on one. Claiming a zero is still a candidate.)
 
 ## The house and Silas
 

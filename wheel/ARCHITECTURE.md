@@ -152,6 +152,8 @@ The contract every change keeps. Each line names what enforces it. "By hand" mea
 15. **Every build is named.** `build.js` stamps a short hash of the page. The start screen shows it, and every logged run records it as `wheel-<hash>`. Automatic.
 16. **`wheel/index.html` is always the build of the committed source.** Enforced: stale-build test, which also compiles the page's script.
 17. **Structure-only changes leave the golden run and the page text identical.** A deliberate change re-saves them with a logged reason (`GOLDEN.md`, or the commit message for `page_ref.txt`). Enforced: golden test and `pagecheck.js`.
+18. **Every chip is in exactly one place:** the draw, the discard, the hand, or locked on the table. Enforced: the zero lock tests (`conserved`).
+19. **A zero is named by text (`'0'`, `'00'`), every other pocket by its number, and `isZero` is the only test for one.** Bets are laid out on `NUMS` (1 to 36), never on the wheel's size. A zero's extra pay goes through `zeroMult`, used by `scoreAt` and `worthOn`. Enforced: zero tests.
 
 ## How upgrades and overhauls are handled
 

@@ -35,9 +35,11 @@ Each layer: what it teaches, and the moment it appears.
 | 9 | Chamber upgrades | First shop (second section) |
 | 10 | Ball finishes: a finished ball leaves something on the pocket it lands in | First pack opened |
 | 11 | Swapping balls between slots | First time a ball has a finish |
-| 12 | Chip types | When built |
-| 13 | Ball types | When built |
-| 14 | Bosses and the house | When built |
+| 12 | The house's pockets: 0 and 00, most bets lose on them, and a zero you have no chip on locks your chips for a spin | First time the ball lands on a zero |
+| 13 | A Straight chip can go on a zero and pays more there | First time a Straight chip's picker opens |
+| 14 | Chip types | When built |
+| 15 | Ball types | When built |
+| 16 | Bosses and the house | When built |
 
 ## Silas teaches it
 
@@ -54,17 +56,20 @@ Cases it walks through, in order (each one is a step; add a step when a system i
 1. A spin that hits: one chip, the ball lands on it, Chips x Mult.
 2. A spin that misses: nothing scores, the spin is spent.
 3. Two chips: the split, one hits and one misses. A second chip of the same type cannot go on the same bet: the spot shows "Already placed".
-4. The chamber: the next slot fires, then a slot with higher Mult fires and the score jumps.
-5. Clearing a round early: unused spins pay cash.
-6. The shelf: buy a pocket, choose the pocket it replaces, see the odds on a bet change.
-7. Rarity: an uncommon pocket where you choose the number.
-8. A chamber upgrade on a slot.
-9. A finish pack: put Gold on a ball, it lands and leaves $1, then lands there again and pays.
-10. Carved: half Chips now, Mult left on the pocket for later.
-11. Bounce: a miss, then the bounce hits.
-12. Pockets stacking: one pocket carrying Mult and cash at once.
-13. Swapping balls between slots.
-14. Running out of spins: Silas explains what ends a run (told, not forced).
+4. The house's pocket: two chips down, the ball lands on 0. Nothing scores and both chips are locked. The next spin has one place left and the locked chips score nothing. After that spin they come off the table.
+5. The chamber: the next slot fires, then a slot with higher Mult fires and the score jumps.
+6. Clearing a round early: unused spins pay cash.
+7. The shelf: buy a pocket, choose the pocket it replaces (the zeros cannot be picked), see the odds on a bet change.
+8. Rarity: an uncommon pocket where you choose the number.
+9. A Straight chip on 00: the ball lands there and it pays more than on a number.
+10. A chamber upgrade on a slot.
+11. A finish pack: put Gold on a ball, it lands and leaves $1, then lands there again and pays.
+12. Carved: half Chips now, Mult left on the pocket for later.
+13. Bounce: a miss, then the bounce hits.
+14. Bounce off a zero: the ball lands on 00 with no chip on it, bounces, and hits, so nothing is locked.
+15. Pockets stacking: one pocket carrying Mult and cash at once.
+16. Swapping balls between slots.
+17. Running out of spins: Silas explains what ends a run (told, not forced).
 
 Then: "Your table." A normal run starts.
 
@@ -80,6 +85,7 @@ Then: "Your table." A normal run starts.
 ## Decided
 
 - Silas teaches it, in his voice (2026-12-15).
+- Zeros (2026-12-15): taught as layer 12 the first time the ball lands on one, and the Straight on a zero as layer 13. Their rule text comes from `say.zeroRule`, `say.lockedBy` and `say.lockedNow`.
 - The tutorial run is gentler than a normal run (2026-12-15): gentler means a scripted walkthrough that shows every case the game can produce (a hit, a miss, the chamber, and so on), not easier numbers.
 
 ## Open questions for Triston

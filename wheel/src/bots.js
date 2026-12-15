@@ -6,14 +6,14 @@
 const E = require('./engine.js'), C = E.CFG;
 let brnd = Math.random; // the bots' own choices (the random bot). Seeded with the game in golden runs
 const KNOBS = { rerollAt: 6 }; // the focus bot rerolls the shelf while it has at least this much cash
-const NUMBERS = E.ORDER.length; // numbers on the wheel, 1 to this
+const NUMBERS = E.NUMS.length; // numbers on the wheel, 1 to this (the zeros are the house's)
 const plain = (p) => !Object.keys(C.kinds).some((k) => p[k]);
 // a chip's best spot: the average score of that chip alone there, worked out by the engine (E.expect, through scoreAt)
 function best(R, c) { let b = null; for (const w of E.spots(c.type)) { if (E.sameBet(R, c.type, w)) continue; const v = E.expect(R, [{ id: c.id, where: w }]); if (!b || v > b.v) b = { where: w, v }; } return b; }
 // the k chips worth most on their own, each put on its best spot still open (a chip of the same type cannot share a bet)
 function placeBest(R, k) { R.hand.map((c) => ({ c, b: best(R, c) })).sort((x, y) => y.b.v - x.b.v).slice(0, k).forEach((x) => { const b = best(R, x.c); if (b) E.place(R, x.c.id, b.where); }); }
-// the pocket to replace: a plain one that is not the number we are building on
-const spare = (R, N) => { let k = R.wheel.findIndex((p) => plain(p) && p.num !== N); if (k < 0) k = R.wheel.findIndex((p) => p.num !== N); return k < 0 ? 0 : k; };
+// the pocket to replace: a plain number that is not the one we are building on (a zero cannot be replaced)
+const spare = (R, N) => { const ok = (p) => !E.isZero(p.num) && p.num !== N; let k = R.wheel.findIndex((p) => plain(p) && ok(p)); if (k < 0) k = R.wheel.findIndex(ok); return k < 0 ? 0 : k; };
 const mults = (R) => R.chamber.map((s, i) => E.slotMult(R, i));
 const low = (R) => mults(R).indexOf(Math.min(...mults(R)));
 // the finish to take from a pack: the one that leaves the most on a pocket, Mult first, then Chips, then cash (read from what it does, not its name)
@@ -46,7 +46,7 @@ const BOTS = {
 function playRun(B, trace) {
   const R = E.newRun(); let g = 0, top = 0;
   while (!R.over && g++ < 5000) {
-    if (R.phase === 'place') { placeBest(R, B.k); const r = E.spin(R); top = Math.max(top, r.total); if (trace) trace.push('spin ' + JSON.stringify(R.log[R.log.length - 1])); E.next(R); }
+    if (R.phase === 'place') { placeBest(R, Math.min(B.k, E.room(R))); const r = E.spin(R); top = Math.max(top, r.total); if (trace) trace.push('spin ' + JSON.stringify(R.log[R.log.length - 1])); E.next(R); }
     else if (R.phase === 'shop') { B.shop(R); if (trace) trace.push('shop R' + R.round + ' cash ' + R.cash + ' | bought ' + R.offers.filter((o) => o.sold).map((o) => E.offerText(o).name).join(', ') + ' | chamber ' + JSON.stringify(mults(R)) + ' | balls ' + JSON.stringify(R.balls) + ' | pouch ' + R.pouch.map((c) => c.type + c.level).join(' ') + ' | wheel ' + R.wheel.map((p) => p.num + (p.mult ? 'm' + p.mult : '') + (p.chips ? 'c' + p.chips : '') + (p.cash ? '$' + p.cash : '')).join(' ')); E.nextRound(R); }
   }
   return { R, top };

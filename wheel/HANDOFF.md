@@ -1,7 +1,7 @@
 # Turnover: the roulette builder
 
 Written 2026-12-15 for the next working session (Claude Code or a fresh chat). Read this first, then `DECISIONS.md`, `IDEAS.md`, `TUTORIAL.md` and `ARCHITECTURE.md`.
-Updated 2026-12-15 (second session): procedures section, decisions log, architecture review, corrections, then structural steps 1 to 11 of the review shipped (see "This session" below).
+Updated 2026-12-15 (second session): procedures section, decisions log, architecture review, corrections, then structural steps 1 to 11 of the review shipped, then the same-bet rule and the double-zero wheel (see "This session" below).
 
 ## What this is
 
@@ -25,7 +25,7 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 
 ```
 cd wheel/src
-node test.js              # all checks must pass before shipping (41 today, including the golden run and a stale-build check)
+node test.js              # all checks must pass before shipping (48 today, including the golden run and a stale-build check)
 node build.js             # writes ../index.html and stamps the build
 node pagecheck.js         # plays the built page at 390x844 on a fixed seed; every screen's text must match page_ref.txt
 node bots.js 1000 --seed 1  # rough balance read only; never tune to bots alone
@@ -81,7 +81,7 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size (390x84
 2. A new item is one data entry. Shop offers live in `OFFERS`, ball finishes in `FINISHES`. Core code, the page and the bots never name a specific one. A test adds a made-up entry and buys it.
 3. Previews and real results use the same pure functions (`scoreAt`, `leaves`, `covered`); `spin` is the only thing that applies them.
 4. Bots act only through what a tap can do (`place`, `spin`, `next`, `buy`, `reroll`, `swapBalls`, `nextRound`). They never write to the run.
-5. `newRun` declares every field a run has (a test checks), and saves carry `SAVE_V` (5 today). Bump it when the run's shape changes and run `node saves/make.js`; a test fails until you do.
+5. `newRun` declares every field a run has (a test checks), and saves carry `SAVE_V` (6 today). Bump it when the run's shape changes and run `node saves/make.js`; a test fails until you do.
 6. One route for every calculation: `scoreAt`, `leaves`, `paysNow`, `odds`, `expect`, `slotMult`. Nothing else works out a score, a share, a chance or a slot's Mult.
 
 The full contract, with the test that enforces each line, is "What must remain true" in `ARCHITECTURE.md`.
@@ -89,7 +89,8 @@ The full contract, with the test that enforces each line, is "What must remain t
 ## The game as built (finish build)
 
 - **Chips:** a pouch of chips; draw 5 a spin, place up to 3. Each chip is a bet type: Color (covers 18, pays 20), Dozen (12, 30), Line (6, 60), Street (3, 120), Straight (1, 360). Every extra chip placed splits the stake evenly (Chips only, never Mult). Each bet button shows its live hit chance on the current wheel.
-- **Wheel:** 36 pockets, no zero, never grows. Pockets carry any mix of bonuses that add up: Mult, Chips (only when a chip hits), cash (hit or miss).
+- **Wheel:** 38 pockets, a real double-zero table (American order): 1 to 36 plus the house's 0 and 00. Never grows: a bought pocket replaces a number, never a zero. Pockets carry any mix of bonuses that add up: Mult, Chips (only when a chip hits), cash (hit or miss). Nothing sticks to a zero.
+- **Zeros:** bets pay as if the zeros were not there. Land on a zero with no chip on it and every chip on the table is locked for the next spin: it takes a place and scores nothing. A Straight chip can go on 0 or 00 and pays 1.5 times there.
 - **Chamber:** six slots, each with its own Mult (start x1), fired in order one per spin. It keeps turning across rounds (7 spins a round against 6 slots, Triston's call), so each round starts on a different slot.
 - **Balls:** one per slot. Ball finishes stack up to 3 per ball and leave something on the pocket the ball lands in, for the rest of the run: Gold (+$1 there), Carved (+1 Mult there, but this ball scores half Chips), Silver (+10 Chips there), Bounce (on a miss, roll once more). Balls swap between slots for free in the shop.
 - **Scoring:** all hits pool their Chips, plus pocket Chips, times (slot Mult plus pocket Mult). One sum, one multiply.
@@ -112,11 +113,12 @@ The full contract, with the test that enforces each line, is "What must remain t
 - Architecture review run (read-only), then steps 1 to 11 of its order of work shipped, one commit each. Golden run and page text stayed identical through every structure step. The bot fix re-saved the golden run, with the reason logged.
 - What Triston will notice: a small build name on the start screen. A run saved by the old build cannot be continued; the start screen says so once. Closing the page while the ball rolls no longer undoes the spin. Nothing else about play changed.
 - Bots now plan through the engine and read the wheel correctly. Their win rates moved only slightly.
+- Then two rule changes he asked for: a second chip of one type cannot go on the same bet, and the wheel became a 38-pocket double-zero table (0 and 00). A zero you have no chip on locks your chips for a spin; a Straight can go on a zero and pays 1.5 times. Bots win a little less (house edge). The Red plus Black hedge is dented, not broken: see DECISIONS, open.
 
 ## Next, in order
 
 0. Done: the structural steps 1 to 11 in `ARCHITECTURE.md`. Step 12 (module split) waits until after he has played the finish build.
-1. He plays the finish build (on the artifact, so the run is logged). Read his run (from the artifact if in claude.ai) before suggesting changes.
+1. He plays the finish build, now with zeros (on the artifact, so the run is logged). Watch how the zero lock feels and whether he hedges. He decides the next hedge lever, if any. Read his run (from the artifact if in claude.ai) before suggesting changes.
 2. Pitch two new chamber upgrades that tie the slot to its ball (promised, not yet designed). Get his OK first.
 3. Special chips: drawn from the pouch like normal chips, with abilities. First one is his: when its bet hits, the pocket that scored gains +1 Mult. He decided no always-on Joker layer for now: passives live on table things (wheel, chamber, balls).
 4. Ball types beyond finishes.
@@ -126,7 +128,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 
 - Targets: placeholders until he has played the finish build.
 - The two hostile Silas systems that replace Bingle's quests and darts.
-- Zeros as the house's pockets (candidate, not settled).
+- Zeros are built. Open: they do not break the Red plus Black hedge on their own (see DECISIONS). Claiming a zero (idea 6) is for later.
 - Bosses with one rule shown up front.
 - A way to get run data back from the GitHub Pages build (the old root game sent runs to a Google Sheet). Until then he should play the artifact, not Pages.
 - Which branch GitHub Pages serves from (see Procedures).
@@ -135,7 +137,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 ## Known rough edges
 
 - A pocket carrying three bonuses stacks three labels outward on the wheel; can crowd near the edge.
-- Mult pockets come up rarely (one pocket in 36), so pocket offers can feel weak next to chamber slots.
+- Mult pockets come up rarely (one pocket in 38), so pocket offers can feel weak next to chamber slots.
 - A pocket the ball bounces off (Bounce) pays nothing, even a Cash pocket (Triston confirmed). Open: should Cash pockets pay only on a hit, to match his reason? See `DECISIONS.md`.
 - The old-save line on the start screen is placeholder wording.
 - `bots.js` bots are simple; use them for "is anything broken or absurd", not for tuning.

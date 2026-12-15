@@ -16,8 +16,13 @@ const RB = (() => {
       dozen: { name: 'Dozen', covers: 12, pays: 30, cost: 3 },
       line: { name: 'Line', covers: 6, pays: 60, cost: 4 },
       street: { name: 'Street', covers: 3, pays: 120, cost: 5 },
-      straight: { name: 'Straight', covers: 1, pays: 360, cost: 6 },
+      straight: { name: 'Straight', covers: 1, pays: 360, cost: 6, zeros: true }, // zeros: this bet can also go on 0 or 00
     },
+    // The house's pockets, 0 and 00. Bets pay as if they were not there, so they are the house's edge.
+    // Only a bet type with zeros: true can go on one, and a chip there pays `pays` times its Chips when the ball lands on it.
+    // Land on a zero with no chip on it and every chip on the table is locked: it stays down for the next spin, takes a place, and scores nothing.
+    // Nothing sticks to a zero: finishes leave nothing there, and no pocket can replace one.
+    zeros: { pays: 1.5, color: '#1e6b3c' },
     pouch: ['color', 'color', 'color', 'color', 'color', 'dozen', 'dozen', 'dozen', 'line', 'line'], // what you start with
     upgrade: 0.5, // each chip level adds this share of its base pay
     // The shop has shelves. Each visit fills each shelf with random offers of the types that belong to it.
@@ -57,10 +62,14 @@ const RB = (() => {
       cash: { name: 'Cash', color: '#e6b450', add: 2, say: (n) => '$' + n, when: 'paid to you when the ball lands there, hit or miss' },
     },
   };
-  // European wheel order without the zero. The wheel never grows: a bought pocket replaces one.
-  const ORDER = [32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+  // American (double zero) wheel order: 1 to 36 plus the house's 0 and 00. The wheel never grows: a bought pocket replaces a number.
+  const ORDER = ['0', 28, 9, 26, 30, 11, 7, 20, 32, 17, 5, 22, 34, 15, 3, 24, 36, 13, 1, '00', 27, 10, 25, 29, 12, 8, 19, 31, 18, 6, 21, 33, 16, 4, 23, 35, 14, 2];
+  const ZEROS = ['0', '00'];
+  /* is this one of the house's pockets? Zeros are named by text ('0', '00'); every other pocket by its number */
+  const isZero = (num) => ZEROS.includes(num);
+  const NUMS = ORDER.filter((n) => !isZero(n)).sort((a, b) => a - b); // the numbers, 1 to 36: what bets are laid out on
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-  const SAVE_V = 5; // bump when the run's shape changes, and add saves/v<N>.json (test.js says how)
+  const SAVE_V = 6; // bump when the run's shape changes, and add saves/v<N>.json (test.js says how)
   let rnd = Math.random;
   const setRandom = (f) => (rnd = f);
   /* a seeded random stream (mulberry32): same seed, same numbers. The bots and the golden run use it; play uses Math.random */
@@ -74,7 +83,7 @@ const RB = (() => {
     // every field a run has, declared here. Saves carry the version; the page drops a save from another version
     const R = { v: SAVE_V, wheel, chamber: Array.from({ length: CFG.chamber.slots }, () => ({ mult: CFG.chamber.start })), slot: 0, balls: Array.from({ length: CFG.chamber.slots }, () => ({ finishes: [] })),
       pouch: CFG.pouch.map((t, i) => chip(t, i + 1)), nextId: CFG.pouch.length + 1, draw: [], discard: [], hand: [], placed: [],
-      cash: CFG.cash.start, round: 1, spinsLeft: CFG.spins, score: 0, phase: 'place', last: null, over: null, cleared: null, offers: null, log: [] };
+      locked: [], cash: CFG.cash.start, round: 1, spinsLeft: CFG.spins, score: 0, phase: 'place', last: null, over: null, cleared: null, offers: null, log: [] };
     R.draw = shuffle(R.pouch.slice());
     deal(R);
     return R;
@@ -84,20 +93,25 @@ const RB = (() => {
   const target = (R) => CFG.targets[R.round - 1];
   /* the Mult chamber slot i fires with. Everything that needs a slot's Mult reads it here */
   const slotMult = (R, i) => R.chamber[i].mult;
+  /* a zero pays more to the chip on it: the Chips a hit on pocket num is multiplied by */
+  const zeroMult = (num) => (isZero(num) ? CFG.zeros.pays : 1);
   /* what a chip pays at full strength */
   const worth = (c) => Math.round(CFG.types[c.type].pays * (1 + CFG.upgrade * c.level));
+  /* what a chip pays at full strength on a spot: more on a zero */
+  const worthOn = (c, where) => Math.round(worth(c) * zeroMult(where));
   /* Where a chip can go, and what it covers, all from CFG.types: a bet type is one entry there.
      where: 'red'/'black' for a by-color bet, else the block's number counted from 1 (Dozen 1..3, Line 1..6, Street 1..12, Straight the number itself) */
   const byColor = (type) => CFG.types[type].by === 'color';
   function covers(type, where, num) {
+    if (isZero(num) || isZero(where)) return num === where && !!CFG.types[type].zeros; // only a bet that can go on a zero covers one
     if (byColor(type)) return REDS.has(num) === (where === 'red');
     return Math.ceil(num / CFG.types[type].covers) === where;
   }
-  const spots = (type) => (byColor(type) ? ['red', 'black'] : Array.from({ length: Math.floor(ORDER.length / CFG.types[type].covers) }, (_, i) => i + 1));
+  const spots = (type) => (byColor(type) ? ['red', 'black'] : Array.from({ length: Math.floor(NUMS.length / CFG.types[type].covers) }, (_, i) => i + 1).concat(CFG.types[type].zeros ? ZEROS : []));
   function spotName(type, where) {
     if (byColor(type)) return where === 'red' ? 'Red' : 'Black';
     const size = CFG.types[type].covers;
-    return size === 1 ? String(where) : (where - 1) * size + 1 + ' to ' + where * size;
+    return size === 1 || isZero(where) ? String(where) : (where - 1) * size + 1 + ' to ' + where * size;
   }
   function deal(R) {
     R.hand = [];
@@ -109,10 +123,12 @@ const RB = (() => {
   }
   /* is a chip of this type already on this bet? Two of the same bet would split the stake and score no more than one, so it is refused */
   const sameBet = (R, type, where) => R.placed.some((p) => { const o = R.hand.find((x) => x.id === p.id); return o && o.type === type && p.where === where; });
+  /* how many more chips may go down this spin: locked chips take a place */
+  const room = (R) => CFG.place - R.placed.length - R.locked.length;
   /* put a chip from your hand on a spot */
   function place(R, id, where) {
     const c = R.hand.find((x) => x.id === id);
-    if (R.phase !== 'place' || !c || R.placed.length >= CFG.place || R.placed.some((p) => p.id === id) || !spots(c.type).includes(where) || sameBet(R, c.type, where)) return false;
+    if (R.phase !== 'place' || !c || room(R) <= 0 || R.placed.some((p) => p.id === id) || !spots(c.type).includes(where) || sameBet(R, c.type, where)) return false;
     R.placed.push({ id, where });
     return true;
   }
@@ -155,7 +171,7 @@ const RB = (() => {
     for (const f in fc) if (FINISHES[f].chips) keep *= FINISHES[f].chips(R, fc[f]);
     for (const pl of placed) {
       const c = R.hand.find((x) => x.id === pl.id) || R.pouch.find((x) => x.id === pl.id);
-      if (covers(c.type, pl.where, p.num)) hits.push({ id: c.id, type: c.type, where: pl.where, chips: Math.round(paysNow(R, c, placed.length) * keep) });
+      if (covers(c.type, pl.where, p.num)) hits.push({ id: c.id, type: c.type, where: pl.where, chips: Math.round(paysNow(R, c, placed.length) * keep * zeroMult(p.num)) });
     }
     const betChips = hits.reduce((a, h) => a + h.chips, 0), pocketChips = hits.length ? bonus(p, 'chips') : 0;
     const sm = slotMult(R, R.slot), pocketMult = bonus(p, 'mult');
@@ -164,15 +180,16 @@ const RB = (() => {
   }
   /* the average score of a placement over every pocket, one roll, through scoreAt. For the bots; changes nothing */
   const expect = (R, placed = R.placed) => R.wheel.reduce((a, p, i) => a + scoreAt(R, i, placed).total, 0) / R.wheel.length;
-  /* What landing on pocket i would leave behind: the finishes of the ball that is up. Changes nothing. */
+  /* What landing on pocket i would leave behind: the finishes of the ball that is up. Nothing sticks to a zero. Changes nothing. */
   function leaves(R, i) {
+    if (isZero(R.wheel[i].num)) return { mult: 0, chips: 0, cash: 0 };
     const p = { ...R.wheel[i] }, fc = finishCount(R.balls[R.slot]);
     for (const f in fc) if (FINISHES[f].land) FINISHES[f].land(R, p, fc[f]);
     return { mult: p.mult - R.wheel[i].mult, chips: p.chips - R.wheel[i].chips, cash: p.cash - R.wheel[i].cash };
   }
-  /* forced: a pocket index, or a list of them (one per roll), for tests */
+  /* forced: a pocket index, or a list of them (one per roll), for tests. Locked chips alone can be spun */
   function spin(R, forced) {
-    if (R.phase !== 'place' || !R.placed.length) return false;
+    if (R.phase !== 'place' || !(R.placed.length || R.locked.length)) return false;
     const fc = finishCount(R.balls[R.slot]), rolls = 1 + Object.keys(fc).filter((f) => FINISHES[f].reroll).reduce((a, f) => a + fc[f], 0);
     const roll = (k) => (forced == null ? Math.floor(rnd() * R.wheel.length) : Array.isArray(forced) ? forced[Math.min(k, forced.length - 1)] : forced);
     let res = null; const missed = [];
@@ -185,9 +202,13 @@ const RB = (() => {
     R.cash += res.cash;
     R.slot = (R.slot + 1) % R.chamber.length;
     R.spinsLeft--;
+    // locked chips have served their spin. A zero nobody bet on locks the chips just placed
+    const freed = R.locked.map((l) => l.chip);
+    R.locked = isZero(res.pocket.num) && !res.hits.length ? R.placed.map((pl) => ({ chip: R.hand.find((x) => x.id === pl.id), where: pl.where })) : [];
+    res.locked = R.locked.length;
     R.last = res;
-    R.log.push({ round: R.round, spin: CFG.spins - R.spinsLeft, placed: R.placed.map((pl) => { const c = R.hand.find((x) => x.id === pl.id); return CFG.types[c.type].name + ' ' + spotName(c.type, pl.where); }).join(' + '), landed: res.pocket.num, bounced: missed.join(' '), ball: R.balls[res.slot].finishes.join('+'), pocket: KINDS().filter((k) => res.pocket[k]).map((k) => k + res.pocket[k]).join(' '), left: KINDS().filter((k) => res.left[k]).map((k) => k + '+' + res.left[k]).join(' '), slot: res.slot + 1, slotMult: res.slotMult, mult: res.mult, cash: res.cash, chips: res.chips, total: res.total, score: R.score, target: target(R) });
-    R.discard.push(...R.hand);
+    R.log.push({ round: R.round, spin: CFG.spins - R.spinsLeft, placed: R.placed.map((pl) => { const c = R.hand.find((x) => x.id === pl.id); return CFG.types[c.type].name + ' ' + spotName(c.type, pl.where); }).join(' + '), landed: res.pocket.num, bounced: missed.join(' '), ball: R.balls[res.slot].finishes.join('+'), pocket: KINDS().filter((k) => res.pocket[k]).map((k) => k + res.pocket[k]).join(' '), left: KINDS().filter((k) => res.left[k]).map((k) => k + '+' + res.left[k]).join(' '), slot: res.slot + 1, slotMult: res.slotMult, mult: res.mult, cash: res.cash, chips: res.chips, total: res.total, score: R.score, target: target(R), locked: res.locked });
+    R.discard.push(...R.hand.filter((c) => !R.locked.some((l) => l.chip.id === c.id)), ...freed);
     R.hand = [];
     R.phase = 'result';
     return res;
@@ -199,6 +220,8 @@ const RB = (() => {
       const pay = CFG.cash.perRound + CFG.cash.perSpare * R.spinsLeft;
       R.cash += pay;
       R.cleared = { round: R.round, score: R.score, target: target(R), pay, spare: R.spinsLeft };
+      R.discard.push(...R.locked.map((l) => l.chip)); // the round is over: locked chips come off the table
+      R.locked = [];
       if (R.round >= CFG.targets.length) { R.over = 'won'; R.phase = 'over'; return true; }
       R.phase = 'shop';
       R.placed = [];
@@ -213,7 +236,6 @@ const RB = (() => {
   }
   /* ---------- the shop ---------- */
   const pick = (a) => a[Math.floor(rnd() * a.length)];
-  const NUMS = ORDER.slice().sort((a, b) => a - b);
   const colorName = (n) => (REDS.has(n) ? 'Red' : 'Black');
   /* what a pocket bonus says, e.g. "+2 Mult". n defaults to what one pocket of that kind adds */
   const kindSay = (kind, n) => (kind ? CFG.kinds[kind].say(n == null ? CFG.kinds[kind].add : n) : '');
@@ -236,7 +258,7 @@ const RB = (() => {
         else { o.nums = NUMS.slice(); o.kind = null; o.wild = true; o.cost = P.cost.rare; }
       },
       asks: (o) => (o.wild ? ['num', 'kind', 'at'] : o.nums.length > 1 ? ['num', 'at'] : ['at']),
-      ok: (R, o, a) => o.nums.includes(o.nums.length > 1 ? a.num : o.nums[0]) && !!R.wheel[a.at] && (!o.wild || !a.kind || !!CFG.kinds[a.kind]),
+      ok: (R, o, a) => o.nums.includes(o.nums.length > 1 ? a.num : o.nums[0]) && !!R.wheel[a.at] && !isZero(R.wheel[a.at].num) && (!o.wild || !a.kind || !!CFG.kinds[a.kind]),
       apply(R, o, a) { const num = o.nums.length > 1 ? a.num : o.nums[0], kind = o.wild ? a.kind || null : o.kind; R.wheel[a.at] = pocket(num); if (kind) R.wheel[a.at][kind] = CFG.kinds[kind].add; },
       // name: what you get. kind: the pocket kind's sentence, if it has one. line: how it goes on the wheel
       text: (o) => o.wild ? { name: 'Wild pocket', kind: '', line: 'You choose its number and its kind, then which pocket on your wheel it replaces.' }
@@ -332,6 +354,12 @@ const RB = (() => {
     chipsDown: (k) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full.' : word(k) + ' chips down. Each pays ' + share(k) + '.'),
     chamberSize: () => 'holds ' + word(CFG.chamber.slots).toLowerCase() + ' slots',
     // what clearing a round paid, from R.cleared
+    // the house's pockets, for the start screen
+    zeroRule: () => { const T = Object.keys(CFG.types).filter((t) => CFG.types[t].zeros).map((t) => CFG.types[t]); return 'The wheel has a ' + ZEROS.join(' and a ') + '. Most bets lose on them. ' + (T.length ? 'A ' + T.map((t) => t.name).join(' or ') + ' chip can go on one, and pays ' + T.map((t) => Math.round(t.pays * CFG.zeros.pays)).join(' or ') + ' Chips there instead of ' + T.map((t) => t.pays).join(' or ') + '. ' : '') + 'If the ball lands on a zero you have no chip on, the house locks every chip on the table: it stays down for the next spin, takes a place, and scores nothing. Nothing sticks to a zero.'; },
+    // the place screen, while chips are locked from the last spin
+    lockedNow: (n) => (n === 1 ? 'One chip is locked on the table from the zero. It takes a place and scores nothing this spin.' : word(n) + ' chips are locked on the table from the zero. They take a place and score nothing this spin.'),
+    // the result screen, when a zero locks your chips
+    lockedBy: (n) => 'The house\'s pocket. ' + (n === 1 ? 'Your chip is' : 'Your ' + word(n).toLowerCase() + ' chips are') + ' locked on the table for the next spin.',
     clearedPay: (cl) => 'Paid $' + cl.pay + (cl.spare ? ' ($' + CFG.cash.perRound + ' plus $' + CFG.cash.perSpare * cl.spare + ' for unused spins)' : '') + '.',
   };
   function nextRound(R) {
@@ -346,6 +374,6 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
+  return { CFG, ORDER, REDS, NUMS, isZero, room, worthOn, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 if (typeof module !== 'undefined') module.exports = RB;
