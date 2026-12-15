@@ -11,7 +11,7 @@ one layer at a time, in the order it was built, each one taught the moment it fi
 
 1. **One new idea at a time.** Never two new things on the same screen.
 2. **Learn by doing.** Each lesson is one short line, then the player does the thing. No walls of text.
-3. **The tutorial is a real run you choose to play.** It is offered on a new save, and it is gentler than a normal run.
+3. **The tutorial is a scripted walkthrough you choose to play.** Offered on a new save, skippable. The outcomes are set, so every case the game can produce is shown once, in order.
 4. **Shown when it matters, not before.** A system is explained the first time the player can use it.
 5. **Never in the way twice.** Every hint can be closed, shows once per save, and can be replayed from a help menu.
 6. **Words come from the numbers.** Lesson text uses the same text functions as the game, so it can never drift from the real rules.
@@ -42,14 +42,29 @@ Each layer: what it teaches, and the moment it appears.
 - Every lesson is spoken by Silas, in his voice. His lines are Triston's to write; until then each lesson carries a placeholder line plus the plain rule text underneath.
 - The plain rule text (built from the game's numbers) always shows with his line, so a player never has to decode flavor to learn a rule.
 
-## The teaching run (chosen by the player)
+## The walkthrough (chosen by the player)
 
-- Offered when a new save starts. A player can skip it.
-- It is gentler than a normal run. How (lower targets, a friendlier opening, or both) is still to be decided.
-- Round 1: the shop shows only the shelf.
-- Chamber upgrades appear from round 2, finish packs from round 3.
-- Later systems unlock in the same way, one per round, so the first run walks up the layers in order.
-- In a normal run, everything is open from the start.
+A scripted run. The player still taps everything themselves, but the ball's landing spots and the shop's offers are set,
+so each step shows one case on purpose. It ends by handing the player a normal run.
+
+Cases it walks through, in order (each one is a step; add a step when a system is added):
+
+1. A spin that hits: one chip, the ball lands on it, Chips x Mult.
+2. A spin that misses: nothing scores, the spin is spent.
+3. Two chips: the split, one hits and one misses.
+4. The chamber: the next slot fires, then a slot with higher Mult fires and the score jumps.
+5. Clearing a round early: unused spins pay cash.
+6. The shelf: buy a pocket, choose the pocket it replaces, see the odds on a bet change.
+7. Rarity: an uncommon pocket where you choose the number.
+8. A chamber upgrade on a slot.
+9. A finish pack: put Gold on a ball, it lands and leaves $1, then lands there again and pays.
+10. Carved: half Chips now, Mult left on the pocket for later.
+11. Bounce: a miss, then the bounce hits.
+12. Pockets stacking: one pocket carrying Mult and cash at once.
+13. Swapping balls between slots.
+14. Running out of spins: Silas explains what ends a run (told, not forced).
+
+Then: "Your table." A normal run starts.
 
 ## Groundwork in code (so it is cheap to build later)
 
@@ -57,13 +72,15 @@ Each layer: what it teaches, and the moment it appears.
 - **Moments, not screens.** The game fires named moments ("first spin", "first round cleared", "first pack opened"). The tutorial listens for them. Game code never contains tutorial text.
 - **Seen lessons are saved** with the player's progress (not the run), with a version like run saves.
 - **Unlock order is data.** The teaching run's "what opens on which round" is one table in settings.
+- **Scripted outcomes use what already exists:** the spin already takes a forced landing spot (used by the tests), and shop offers are plain data the script can set. The walkthrough is a list of steps, each with its forced landing, its offers, its moment and its lesson.
+- **A test** plays the whole walkthrough with the scripted taps and checks every step shows its case (for example, step 2 really scores nothing).
 - **A test** checks that every system (every offer type, finish, and later chip and ball type) has a lesson, so nothing new ships untaught.
 
 ## Decided
 
 - Silas teaches it, in his voice (2026-12-15).
-- The tutorial run is gentler than a normal run (2026-12-15).
+- The tutorial run is gentler than a normal run (2026-12-15): gentler means a scripted walkthrough that shows every case the game can produce (a hit, a miss, the chamber, and so on), not easier numbers.
 
 ## Open questions for Triston
 
-- What "gentler" means: lower targets, a friendlier opening (for example the first spin always hits), or both.
+- None right now.
