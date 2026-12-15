@@ -70,4 +70,5 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Build `wheel-5850e2c` published to the artifact (version 1797360564-c126): the plain-English wording pass.
 - 2026-12-15 Build `wheel-277c6c0` published to the artifact (version 1797361047-5a49): the full wording pass.
 - 2026-12-15 Build `wheel-52d40b0` published to the artifact (version 1797361687-b7b3): chips hitting together.
-- 2026-12-15 Build `wheel-0415e07` published to the artifact (version 1797362415-5fd6): the outcome box on the placing screen. This is the build Triston plays next.
+- 2026-12-15 Build `wheel-0415e07` published to the artifact (version 1797362415-5fd6): the outcome box on the placing screen.
+- 2026-12-15 Ranges in the outcome box read 5-10 and x1-x3, a plain hyphen instead of "to" (Triston). Bet names like "1 to 12" are unchanged. Build `wheel-433e8cc` published (version 1797362536-59af). This is the build Triston plays next.
