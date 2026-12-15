@@ -319,7 +319,7 @@ const RB = (() => {
       asks: () => ['finish', 'ball'],
       ok: (R, o, a) => o.finishes.includes(a.finish) && !!R.balls[a.ball] && R.balls[a.ball].finishes.length < CFG.balls.maxFinishes,
       apply(R, o, a) { R.balls[a.ball].finishes.push(a.finish); },
-      text: (o) => ({ name: 'Ball finish pack', kind: '', line: 'Holds ' + CFG.offers.pack.choices + ' random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold ' + CFG.balls.maxFinishes + ' finishes, and they all count.' }),
+      text: (o) => ({ name: 'Ball finish pack', kind: '', line: CFG.offers.pack.choices + ' random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to ' + CFG.balls.maxFinishes + ' finishes, and each one counts, even repeats.' }),
     },
     cut: {
       roll(R, o) { o.cost = CFG.offers.cut.cost; },

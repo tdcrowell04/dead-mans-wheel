@@ -352,7 +352,7 @@ const RB = (() => {
       asks: () => ['finish', 'ball'],
       ok: (R, o, a) => o.finishes.includes(a.finish) && !!R.balls[a.ball] && R.balls[a.ball].finishes.length < CFG.balls.maxFinishes,
       apply(R, o, a) { R.balls[a.ball].finishes.push(a.finish); },
-      text: (o) => ({ name: 'Ball finish pack', kind: '', line: 'Holds ' + CFG.offers.pack.choices + ' random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold ' + CFG.balls.maxFinishes + ' finishes, and they all count.' }),
+      text: (o) => ({ name: 'Ball finish pack', kind: '', line: CFG.offers.pack.choices + ' random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to ' + CFG.balls.maxFinishes + ' finishes, and each one counts, even repeats.' }),
     },
     cut: {
       roll(R, o) { o.cost = CFG.offers.cut.cost; },
@@ -458,7 +458,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='d9e78c9'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='5c17e99'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer) */
 let buying=null;
@@ -540,7 +540,7 @@ function pickerShop(){const o=R.offers[buying.i],t=E.offerText(o),q=nextAsk(),a=
   else if(q==='slot'){say='Pick a slot';body=cylHTML(true);}
   else if(q==='finish'){say='Pick a finish';body=o.finishes.map(f=>'<div class="it"><div><b style="color:'+FC(f)+'">'+C.finishes[f].name+'</b><br><small>'+E.finishText(f)+'</small></div><button class="b" data-a="pick" data-k="finish" data-v="'+f+'">Pick</button></div>').join('');}
   else if(q==='ball'){say='Put '+C.finishes[a.finish].name+' on which ball?';body=cylHTML('ball')+'<p class="hint">Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.</p>';}
-  return '<div class="seat"><small>'+(o.open?'You opened a <b style="color:#fff">'+t.name+'</b>':'Buying: <b style="color:#fff">'+t.name+'</b> for $'+o.cost)+'</small>'+(t.kind?'<p class="hint k-'+o.kind+'" style="margin:4px 0">'+t.kind+'</p>':'')+'<p class="msg">'+say+'</p>'+body+(!o.open?'<div class="row"><button class="b" data-a="cancel">Cancel</button></div>':a.finish?'<div class="row"><button class="b" data-a="back">Back</button></div>':'')+'</div>';}
+  return '<div class="seat"><small>'+(o.open?'<b style="color:#fff">'+t.name+'</b>':'Buying: <b style="color:#fff">'+t.name+'</b> for $'+o.cost)+'</small>'+(t.kind?'<p class="hint k-'+o.kind+'" style="margin:4px 0">'+t.kind+'</p>':'')+'<p class="msg">'+say+'</p>'+body+(!o.open?'<div class="row"><button class="b" data-a="cancel">Cancel</button></div>':a.finish?'<div class="row"><button class="b" data-a="back">Change finish</button></div>':'')+'</div>';}
 /* buy once every pick is in */
 function tryBuy(){if(nextAsk())return;const o=R.offers[buying.i],t=E.offerText(o);if(E.buy(R,buying.i,buying.a)){buys.push('R'+R.round+' '+t.name+(buying.a.num&&o.nums.length>1?' as '+buying.a.num:'')+(buying.a.kind?' '+buying.a.kind:'')+(buying.a.finish?' took '+C.finishes[buying.a.finish].name+' on ball '+(buying.a.ball+1):''));save();}buying=null;}
 function render(){keep();

@@ -2705,11 +2705,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x1
@@ -2905,11 +2905,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x1
@@ -3010,11 +3010,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x1
@@ -3233,11 +3233,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x1
@@ -3429,11 +3429,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x3
@@ -3625,11 +3625,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x5
@@ -3731,11 +3731,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x5
@@ -3837,11 +3837,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 5 fires first next round · tap two balls to swap them (free)
 x5
@@ -8151,11 +8151,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x5
@@ -8257,11 +8257,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x5
@@ -8466,11 +8466,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x5
@@ -8671,11 +8671,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x5
@@ -8866,11 +8866,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x7
@@ -8972,11 +8972,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x7
@@ -13197,11 +13197,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x7
@@ -13403,11 +13403,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x7
@@ -13628,11 +13628,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x7
@@ -13851,11 +13851,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x7
@@ -14047,11 +14047,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x9
@@ -14154,11 +14154,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x9
@@ -15616,11 +15616,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x9
@@ -15722,11 +15722,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x9
@@ -15829,11 +15829,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x9
@@ -16057,11 +16057,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x9
@@ -16254,11 +16254,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x11
@@ -16362,11 +16362,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x11
@@ -16470,11 +16470,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x11
@@ -22075,11 +22075,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x1
@@ -22294,11 +22294,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x1
@@ -22493,11 +22493,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x1
@@ -22710,11 +22710,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x1
@@ -22899,11 +22899,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x3
@@ -23088,11 +23088,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
@@ -23165,7 +23165,7 @@ The shop
 Cash $60
 Round 1 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Gold
 +$2 when this ball is fired, if any of your chips hit.
@@ -23247,7 +23247,7 @@ The shop
 Cash $60
 Round 1 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Gold on which ball?
 x5
 slot 1
@@ -23262,7 +23262,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -23360,11 +23360,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
@@ -23438,7 +23438,7 @@ The shop
 Cash $56
 Round 1 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -23521,7 +23521,7 @@ The shop
 Cash $56
 Round 1 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Bounce on which ball?
 x5
 slot 1
@@ -23536,7 +23536,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
 slot 1
@@ -23635,11 +23635,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
@@ -23740,11 +23740,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
@@ -23845,11 +23845,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x5
@@ -24644,11 +24644,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x5
@@ -24749,11 +24749,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x5
@@ -24972,11 +24972,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x5
@@ -25195,11 +25195,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x5
@@ -25390,11 +25390,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x7
@@ -25585,11 +25585,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
@@ -25665,7 +25665,7 @@ The shop
 Cash $55
 Round 2 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -25750,7 +25750,7 @@ The shop
 Cash $55
 Round 2 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Bounce on which ball?
 x9
 slot 1
@@ -25765,7 +25765,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -25866,11 +25866,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
@@ -25946,7 +25946,7 @@ The shop
 Cash $51
 Round 2 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -26031,7 +26031,7 @@ The shop
 Cash $51
 Round 2 cleared with 1 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Bounce on which ball?
 x9
 slot 1
@@ -26046,7 +26046,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
 slot 1
@@ -26147,11 +26147,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
@@ -26254,11 +26254,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
@@ -26361,11 +26361,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x9
@@ -28524,11 +28524,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x9
@@ -28749,11 +28749,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x9
@@ -28975,11 +28975,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x9
@@ -29204,11 +29204,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x9
@@ -29403,11 +29403,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x11
@@ -29602,11 +29602,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
@@ -29683,7 +29683,7 @@ The shop
 Cash $46
 Round 3 cleared with 111 (target 1). You earn $14: $10 plus $4 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -29769,7 +29769,7 @@ The shop
 Cash $46
 Round 3 cleared with 111 (target 1). You earn $14: $10 plus $4 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Bounce on which ball?
 x13
 slot 1
@@ -29784,7 +29784,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
 slot 1
@@ -29888,11 +29888,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
@@ -29969,7 +29969,7 @@ The shop
 Cash $42
 Round 3 cleared with 111 (target 1). You earn $14: $10 plus $4 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Silver
 +10 Chips when this ball is fired, if any of your chips hit.
@@ -30055,7 +30055,7 @@ The shop
 Cash $42
 Round 3 cleared with 111 (target 1). You earn $14: $10 plus $4 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Silver on which ball?
 x13
 full
@@ -30070,7 +30070,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
 slot 1
@@ -30174,11 +30174,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
@@ -30283,11 +30283,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
@@ -30392,11 +30392,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
 x13
@@ -31207,11 +31207,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x13
@@ -31317,11 +31317,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x13
@@ -31550,11 +31550,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x13
@@ -31783,11 +31783,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x13
@@ -31986,11 +31986,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x15
@@ -32189,11 +32189,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
@@ -32272,7 +32272,7 @@ The shop
 Cash $38
 Round 4 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -32360,7 +32360,7 @@ The shop
 Cash $38
 Round 4 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Bounce on which ball?
 x17
 full
@@ -32375,7 +32375,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
 next
@@ -32481,11 +32481,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
@@ -32564,7 +32564,7 @@ The shop
 Cash $34
 Round 4 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Carved
 +2 Mult when this ball is fired, if any of your chips hit.
@@ -32652,7 +32652,7 @@ The shop
 Cash $34
 Round 4 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Carved on which ball?
 x17
 full
@@ -32667,7 +32667,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
 next
@@ -32773,11 +32773,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
@@ -32883,11 +32883,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
@@ -32993,11 +32993,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x17
@@ -33822,11 +33822,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x17
@@ -33932,11 +33932,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x17
@@ -34166,11 +34166,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x17
@@ -34276,11 +34276,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x17
@@ -34481,11 +34481,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x19
@@ -34686,11 +34686,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
@@ -34771,7 +34771,7 @@ The shop
 Cash $29
 Round 5 cleared with 17 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Gold
 +$2 when this ball is fired, if any of your chips hit.
@@ -34861,7 +34861,7 @@ The shop
 Cash $29
 Round 5 cleared with 17 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Gold on which ball?
 x21
 full
@@ -34876,7 +34876,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
 slot 1
@@ -34982,11 +34982,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
@@ -35067,7 +35067,7 @@ The shop
 Cash $25
 Round 5 cleared with 17 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -35157,7 +35157,7 @@ The shop
 Cash $25
 Round 5 cleared with 17 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Bounce on which ball?
 x21
 full
@@ -35172,7 +35172,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
 slot 1
@@ -35278,11 +35278,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
@@ -35389,11 +35389,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
@@ -35500,11 +35500,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
 x21
@@ -36394,11 +36394,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x21
@@ -36506,11 +36506,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x21
@@ -36743,11 +36743,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x21
@@ -36982,11 +36982,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x21
@@ -37190,11 +37190,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x23
@@ -37398,11 +37398,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
@@ -37484,7 +37484,7 @@ The shop
 Cash $23
 Round 6 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Carved
 +2 Mult when this ball is fired, if any of your chips hit.
@@ -37575,7 +37575,7 @@ The shop
 Cash $23
 Round 6 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Carved on which ball?
 x25
 full
@@ -37590,7 +37590,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
 slot 1
@@ -37698,11 +37698,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
@@ -37784,7 +37784,7 @@ The shop
 Cash $19
 Round 6 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Silver
 +10 Chips when this ball is fired, if any of your chips hit.
@@ -37875,7 +37875,7 @@ The shop
 Cash $19
 Round 6 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Silver on which ball?
 x25
 full
@@ -37890,7 +37890,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
 slot 1
@@ -37998,11 +37998,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
@@ -38111,11 +38111,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
@@ -38224,11 +38224,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
 x25
@@ -41213,11 +41213,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x25
@@ -41451,11 +41451,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x25
@@ -41691,11 +41691,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x25
@@ -41929,11 +41929,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x25
@@ -42140,11 +42140,11 @@ $3
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x27
@@ -42351,11 +42351,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
@@ -42438,7 +42438,7 @@ The shop
 Cash $13
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Silver
 +10 Chips when this ball is fired, if any of your chips hit.
@@ -42530,7 +42530,7 @@ The shop
 Cash $13
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Silver on which ball?
 x29
 full
@@ -42545,7 +42545,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
 next
@@ -42655,11 +42655,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Open · $4
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
@@ -42742,7 +42742,7 @@ The shop
 Cash $9
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Pick a finish
 Gold
 +$2 when this ball is fired, if any of your chips hit.
@@ -42834,7 +42834,7 @@ The shop
 Cash $9
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
-You opened a Ball finish pack
+Ball finish pack
 Put Gold on which ball?
 x29
 full
@@ -42849,7 +42849,7 @@ slot 5
 x1
 slot 6
 Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.
-Back
+Change finish
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
 next
@@ -42959,11 +42959,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
@@ -43073,11 +43073,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
@@ -43187,11 +43187,11 @@ Bought
 Ball finish packs
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 COMMON
 Ball finish pack
-Holds 3 random finishes. Open it, pick one, then pick the ball it goes on. A ball can hold 3 finishes, and they all count.
+3 random finishes inside. Pick one, then pick the ball it goes on. You have to take one. A ball holds up to 3 finishes, and each one counts, even repeats.
 Bought
 Your chamber · slot 1 fires first next round · tap two balls to swap them (free)
 x29
