@@ -4,3 +4,170 @@ Senior-engineer review of `wheel/src`, run read-only on 2026-12-15 at Triston's 
 Read this before any structural change. The "What must remain true" list is the contract every change keeps; the "Suggested order of work" is the plan, and Triston picks which steps run and when.
 Standing rule: when a step below ships, mark it done here with the date, and move any invariant it makes testable from "aspirational" to the test that now enforces it.
 
+What I ran: `node test.js` prints `20 checks passed`. `node bots.js 200` runs in 0.2 s and prints:
+
+```
+No shop, best chip                 won   0.0% | cleared R1 84 R2 63 R3 28 R4 3 R5 0 R6 0 R7 0 R8 0 | best 60
+Random buys, best chip             won   0.5% | cleared R1 86 R2 64 R3 45 R4 27 R5 14 R6 6 R7 2 R8 1 | best 1080
+Builds on one number, best chip    won   0.0% | cleared R1 81 R2 54 R3 32 R4 21 R5 13 R6 6 R7 1 R8 0 | best 3240
+Builds on one number, best two chips won   1.0% | cleared R1 83 R2 67 R3 46 R4 31 R5 14 R6 9 R7 4 R8 1 | best 1330
+```
+
+A fresh build from the committed source is byte-identical to the committed `wheel/index.html`. The bots are not seeded, so their numbers move a little from run to run.
+
+## Verdict
+
+The engine is sound for its size. The rules are in one 319-line file, the data tables (`CFG`, `OFFERS`, `FINISHES`) are the right shape, previews and real spins share pure functions, bots go through player actions only, and the 20 checks cover most of the rules a player meets. This is already far past the bar the old root game was held to.
+
+The biggest risk to a paying player is in `page.html`, not the engine. The page restates rules in its own words with typed numbers, and one of those is already wrong in a way a number change exposes (the "plus $N for unused spins" line). No test runs the page, so page text can drift with nothing to catch it. Second: the run is not saved during the ball animation, so closing the tab mid-roll undoes a spin. Third: nothing seeds the game RNG in play or in the bots, so there is no golden run to pin behaviour before the module split the roadmap will want.
+
+## What is solid (leave alone)
+
+- `CFG` holds the tunables, grouped and commented (engine.js:6-57). Offer text and finish text read from it (engine.js:128-131, 224-261). Test 12 and test 20 prove four offer texts and two finish texts follow the numbers.
+- `OFFERS` is a true registry: `roll`, `asks`, `ok`, `apply`, `text` per entry (engine.js:211-263). `makeOffer`, `stock`, `buy`, `asks`, `offerText` never name an offer (grep of lines 264-296: zero offer ids). Test 11 adds a made-up offer and buys it.
+- `FINISHES` is a true registry with `chips`, `land`, `reroll`, `text` hooks (engine.js:127-132). `scoreAt`, `leaves` and `spin` iterate the hooks and never name a finish. My probe added a made-up finish `rust` as one `FINISHES` entry plus one `CFG.finishes` entry: it rolled into a pack, bought, landed and left its bonus (probe 2).
+- `scoreAt` and `leaves` are pure. Probe 7: JSON of the run is identical before and after calling both with a ball carrying gold, carved and silver. `spin` is their only caller (grep: engine.js:161, 163; the page and bots never call them).
+- Bots write nothing to the run. Grep of `bots.js` for `R.x =`, `+=`, `++`, `.push(`, `.splice(`, `p.x =`: zero hits. The one write is `C.targets` from the `TARGETS` env var (bots.js:4), a declared knob.
+- `newRun` declares every field. Fifteen fields are assigned anywhere in engine.js and all are in `newRun` (engine.js:71-73). The page assigns no `R.` field (grep: zero). Test 13 walks a full run and checks. `SAVE_V` is 4 and checked on load (page.html:146). A saved run round-trips through JSON without loss and plays on identically (probe 5).
+- One `render()` and one click listener with `data-a` dispatch (page.html:107-127, 132-145). The shop "buying" flow is driven by `E.asks(offer)` (page.html:92-106), so a new offer with existing pick types needs no page change.
+- Build is tiny and correct: `build.js` uses a replacer function for `{{engine}}`, so `$` in the engine cannot corrupt the page. Built output matches the committed page.
+- Test 9 pins the 360 invariant across bet types. Tests 15, 17, 18, 19 cover chamber wrap across rounds, Carved half-Chips per carving, Bounce rerolling once per bounce and stopping on a hit, the 3-finish cap and ball swap.
+
+## Problems, ranked by risk to a paying player
+
+**1. Page text restates rules in its own words, and one is already wrong.** `page.html:120` prints `'Paid $'+cl.pay+' ($'+C.cash.perRound+' plus $'+cl.spare+' for unused spins)'`. It prints the count of spare spins as dollars. That is only true while `CFG.cash.perSpare` is 1. Probe 4 with `perSpare=2` and 6 spare spins: pay is 22, the page says "Paid $22 ($10 plus $6 for unused spins)". `page.html:108` says "The chamber holds six slots" and "Two pay half each. Three pay a third each." with typed words, not `C.chamber.slots` or `C.place`. `page.html:113` has four hand-written messages for 0, 1, 2 and 3 chips down; with `place` set to 4 the fourth chip would still say "Three chips down". Why it matters: Triston reads definitions closely and these are the first sentences a player sees. Size: small.
+
+**2. Closing the tab during the ball animation undoes the spin.** `keep()` at `page.html:41` skips saving while `roll` is set. The spin result is applied to `R` at `page.html:137` (`E.spin(R)`) but the next save happens only when the animation ends (`page.html:130`). The last save on disk is the place phase with the chips down. Reload mid-roll and the player spins again with a fresh random. Why it matters: a free re-spin on every bad roll is exactly the kind of exploit a paying player finds and then feels bad about. Fix is one line: call `keep()` right after `E.spin(R)` or let `keep()` save during the roll. Size: small. Note: this changes what a player can do (closes an exploit), so flag it to the owner.
+
+**3. Hard-coded numbers outside CFG.** Every instance I found:
+- `engine.js:84-86` `covers()` types 12, 6, 3 for dozen, line, street. These are `CFG.types[t].covers` typed again.
+- `engine.js:89` `spots()` has `{ dozen: 3, line: 6, street: 12, straight: 36 }`, which is 36 divided by `covers`, typed.
+- `engine.js:93` `spotName()` has `{ dozen: 12, line: 6, street: 3 }`, `covers` typed a third time.
+- `page.html:14` `.hand{grid-template-columns:repeat(5,1fr)}` must match `CFG.hand`.
+- `page.html:27` `.cyl{grid-template-columns:repeat(6,1fr)}` must match `CFG.chamber.slots`.
+- `page.html:108` "six slots", "Two pay half each. Three pay a third each."
+- `page.html:113` the four "chips down" messages.
+- `page.html:120` the unused-spins dollars (problem 1).
+- `bots.js:21` `covers <= 3` (should be `CFG.offers.chip.uncommonCovers` or a bot knob), `bots.js:24` `R.cash >= 6`, `bots.js:16` and `bots.js:28` `36` for the wheel size (`R.wheel.length`).
+Why it matters: changing `covers`, `hand`, `place` or `chamber.slots` in CFG silently breaks placement, layout or words. The checklist's rule 1 says every number lives in CFG; today the chip geometry lives in CFG and in three functions. Size: small.
+
+**4. Second routes for a calculation.** Every instance:
+- `bots.js:6` `best()` computes expected value as `(worth + pocketChips) * (slotMult + pocketMult) / 36`. It ignores the stake split (`paysNow`), Carved's `keep`, and Bounce. It is a planning heuristic, not a displayed result, but it is a scoring formula that is not `scoreAt`. If `scoreAt` changes (special chips, slot rules), the bots silently plan with the old rules.
+- `page.html:73` `odds()` computes the hit percent itself from `E.covered`. Small, but it is an odds figure computed outside the engine.
+- `page.html:113` restates `paysNow` in words ("pays in full", "half", "a third").
+- `page.html:135` repeats the `placed.length < C.place` guard that `place()` already enforces.
+Why it matters: rule 3 says one route per calculation. The bots are the safety net for the refactors ahead, and a safety net that uses its own formula cannot catch a scoring regression. Fix: give the engine `scoreAt(R, i, placedOverride)` or an `expect(R, placed)` helper and an `odds(R, type, where)`; have bots and page call those. Size: small to medium.
+
+**5. No seed in play or in bots, so no golden run.** `rnd = Math.random` (engine.js:62). `setRandom` exists but only `test.js:3` calls it, with `Math.random`. The page and `bots.js` never seed, and the run does not store a seed. Probe 1 shows the plumbing works: injecting a seeded function gives two identical runs through player actions only, and a different seed differs. Why it matters: the roadmap (module split, special chips, slot rules, ball types) needs a pinned reference. Without a seed, "bot output is identical" cannot be said. Also a run logged to the artifact database cannot be replayed. Size: small (seed the bots, store a seed in `newRun`, add `--seed`).
+
+**6. Page names finishes, kinds and chip types that the engine keeps as data.** `page.html:116` prints the label "Carved ball" whenever `L.keep < 1`. Any future finish with a `chips` hook is labelled Carved (probe 2: my `rust` finish got `keep 0.9` and would show "Carved ball"). `page.html:49` `FC` colour map lists the four finish ids; `finDots` (line 50) falls back to white but `finLegend` (line 58) and the finish picker (line 102) read `FC[f]` with no fallback, so a new finish gets `background:undefined`. `page.html:74` orders kinds as `['mult','chips','cash']` instead of `Object.keys(C.kinds)` and tests `c.type==='straight'`. `page.html:76` has a grid class per chip type. `page.html:44` `KC` colour map lists the kind ids. Why it matters: rule 2 says the page never names a specific one. Today a new finish is one engine entry and two page edits (colour, and the Carved label). Fix: put `color` in `CFG.finishes[f]` and `CFG.kinds[k]`, label the keep line with the finish names that have a `chips` hook. Size: small.
+
+**7. Bots name finishes and kinds, and one bot is broken by a field that no longer exists.** `bots.js:13` prefers `['carved','silver','gold','bounce']` by id. `bots.js:21` names `slot`, `pack`, `pocket`, `chip` and `cash`. `bots.js:10` and `bots.js:17` read `p.kind`, but pockets have fields `num, red, mult, chips, cash` (engine.js:67) and never `kind`. So `spare()` treats every pocket as plain and will overwrite the bot's own Mult pocket, and `T` is always `N` (probe 6). The "builds on one number" bot does not do what its name says. Why it matters: the HANDOFF tells the next session to read the bots for "is anything absurd"; a bot that misreads the wheel gives a false read. Size: small.
+
+**8. A new chip type is five edits, not one.** Probe 3 added `CFG.types.corner = { covers: 4, pays: 90, cost: 5 }`: `spots()` returns `[]`, `place()` returns false, `covers()` falls through to the Straight rule, `spotName()` returns "NaN to NaN", and the page grid class (line 76) would be undefined. Roadmap item 3 is special chips. Fix: derive `spots`, `covers` and `spotName` from `covers` (the block size) for all block types and make the page grid class a function of the spot count. Size: small to medium.
+
+**9. Old saves are dropped silently and then deleted.** `page.html:146` keeps a save only if `k.R.v === E.SAVE_V`. If not, `R` stays null, the first `render()` calls `keep()` and `keep()` removes `rb-run` (line 41). No message, no copy kept aside. Why it matters: every `SAVE_V` bump wipes the player's run in progress without a word. Acceptable before release; not after. Fix: keep the old save under another key and say "Your run was from an older build" on the start screen. Size: small.
+
+**10. Errors are swallowed in the page and nowhere else handled.** Five catches: `page.html:37` (feature detection, fine), `39` and `40` (database save failures, silent), `41` (`localStorage` write failure, silent, so a full or private-mode storage means no save and nobody knows), `146` (corrupt save, silent). The engine has no try/catch, which is right, but the click listener has none either, so an engine exception leaves the page frozen with no note. Size: small (one `window.onerror` that shows a line and the run id; report `keep()` failure once).
+
+**11. The text check cannot prove it would fail, and the page is outside it.** Test 12 and test 20 change six numbers and check six engine strings. The page builds its own sentences (problem 1) and runs only in a browser, so none of its text is checked. There is no planted-drift build. The perSpare line is the proof: a text that drifts, and no test moved. Size: small for a planted-drift check on engine text; medium to cover page text (move page sentences into engine text functions, then test them in node).
+
+**12. Dense one-liners.** `page.html:108` is 1,289 chars, `:116` 1,172, `:126` 708, `:113` 601, `:39` 642; `engine.js:171` is 639 (the log line). The perSpare bug lived in a 400-char line. Not wrong, but review and diffs suffer. Size: small, cosmetic.
+
+**13. Leftovers.** `engine.js:58` comment says "copying a pocket replaces another", copying was removed. `page.html:45-46` two stacked comments, the first orphaned. `timer` (page.html:33, 130, 131) is set and never cleared. The title "Roulette builder: finish test" is typed at lines 3 and 108. `build:'wheel-d'` (page.html:39) is a hand-typed build tag that only the database sees. `ORDER` is exported and used by nobody. Size: small.
+
+**14. Build and copies.** No version or fingerprint in the built page, so a report from the GitHub Pages copy and one from the artifact copy cannot be told apart, and the artifact is republished by hand. Nothing checks that `wheel/index.html` was rebuilt after a source change (today it is identical; the last commit touching `index.html` is 032369a and the last touching the source is 15e9f8e, which happened to be a no-op for the page). Size: small (stamp a content hash in the title and footer; a test that rebuilds to a temp file and compares).
+
+## Rules scorecard
+
+1. Every number lives in CFG: **partial.** Engine tunables are in CFG except the chip geometry typed three times (engine.js:84-86, 89, 93). Page text types "six", "half", "a third" and the unused-spins dollars (page.html:108, 113, 120).
+2. A new item is one data entry: **partial.** Offers and finishes are one engine entry (tests 11 and probe 2). The page names finishes and kinds (page.html:49, 116, 74), bots name finishes (bots.js:13). A chip type is five edits (probe 3).
+3. Previews and real results share pure functions; spin is the only writer: **pass with one note.** Probe 7 and the grep confirm. The bots' `best()` is a second scoring formula (bots.js:6), and `leaves` passes the live `R` to `land` hooks, which is a purity hazard for future finishes.
+4. Bots act only through player actions: **pass.** Zero run writes in bots.js. The one write is the `TARGETS` env knob to `C.targets`.
+5. newRun declares every field, SAVE_V checked: **pass.** All 15 assigned fields are declared; test 13 checks; page checks `v` on load. Old saves are deleted silently (problem 9).
+
+## Test gaps
+
+- Reroll: charges `CFG.shop.reroll`, refused at $0 (probe 9 shows refusal works, nothing pins it). Test 10 runs with cash 1e6 and never checks the deduction.
+- Rarity odds: `tierRoll` gives rare 1% in round 1 and 4.5% in round 8, uncommon 7% (probe 8 measured 0.95%, 4.48%, 7.2%). No test. A seeded sample over a few thousand rolls would do.
+- Winning end state: no test asserts `R.over === 'won'`. Probe 10 shows it works. Test 8 covers lost only.
+- Save round trip: no test that a JSON-copied run plays on identically (probe 5 shows it does).
+- The text check cannot fail on purpose: no planted-drift copy. Page text is not checked at all.
+- Chip offer tiers: narrow chips (covers 3 or fewer) come only as uncommon (engine.js:229). No test.
+- Rare slot offer: `+4` for `$5` (engine.js:243). No test.
+- Cut refused at `minPouch` and the pouch never goes below it. Probe 9 shows the refusal; no test.
+- Buy, reroll and swap refused outside the shop phase. No test.
+- `deal()` reshuffles the discard when the draw runs dry (engine.js:100). With a 5-chip pouch this path runs every spin. No test.
+- Bounce and pocket Cash: a missed pocket's Cash is not paid on a bounce (only the final pocket's `cash`, engine.js:167). Intended or not, no test and the Bounce text does not say.
+- Bounce with Carved on the same ball: `keep` applies to the final roll only by construction. No test.
+- The run log (`R.log`) shape: no test. The database export depends on it.
+- A test that builds `index.html` to a temp file, compares it to the committed one, and runs `node --check` on the inlined script.
+- Bots: a seeded golden run with a saved reference (needs problem 5 first).
+- Test harness: `t()` (test.js:3) does not print the failing test's name; a failure shows a stack only.
+
+## Growth
+
+**Special chips (abilities, first one: on hit the scoring pocket gains +1 Mult).** Today a chip is `{ id, type, level }` and a type is a row in `CFG.types` plus three branches in `covers`, `spots`, `spotName` (engine.js:82-95), plus the page grid (page.html:76) and `tight` (page.html:74), plus the bots' `best()` formula. An on-hit ability has no hook: it would go inside `scoreAt` (for the preview) and `spin` (to apply). That is about eight places. Change first: derive `spots`, `covers` and `spotName` for block types from `covers` alone, so `CFG.types` is the only place a type's geometry lives. Then add a `CHIPS` registry like `FINISHES` with hooks `chips(R, c, hit)` and `land(R, c, p)` that `scoreAt` and `spin` iterate exactly as they do finishes. Then a special chip is one `CFG.types` row plus one `CHIPS` entry.
+
+**Chamber upgrades tied to a slot's ball.** Today a slot is a number (`R.chamber[i]`, read as `slotMult` at engine.js:145, written by `OFFERS.slot.apply`). The page reads `R.chamber` 4 times, bots 5 times. A slot rule ("this slot's ball counts its finishes twice") has nowhere to live. Change first: make a slot an object `{ mult }` behind accessors (`slotMult(R, i)`) used by engine, page and bots; this is a run-shape change, so bump `SAVE_V`. Then add a `SLOTS` or `UPGRADES` registry with hooks `mult(R, i)` and `finishCount(R, ball)` that `scoreAt` and `spin` call. Then a slot upgrade is one `OFFERS` entry plus one registry entry.
+
+**Ball types.** Today a ball is `{ finishes: [] }`, no type. `finishCount` (engine.js:134) is the single point where a ball's effects are read, which is good. Change first: add `type` to the ball (`SAVE_V` bump), a `BALLS` registry with the same hook names as `FINISHES` (`chips`, `land`, `reroll`, `text`, plus `color`), and make `scoreAt`, `leaves` and `spin` iterate the ball's type hooks and its finishes' hooks through one `effects(ball)` list. Move the finish colours into `CFG.finishes[f].color` so the page's `FC` map goes away. Then a ball type is one `CFG` row plus one registry entry, and the pack picker and legend read its colour and text from data.
+
+## What must remain true
+
+Each line says whether it holds today and which test enforces it.
+
+1. One route for every calculation. `scoreAt` and `leaves` are the only code that computes a spin's score or what it leaves; `spin` applies them and nothing else; every displayed odds figure comes from `covered`. Holds for the engine (probe 7, grep). Does not hold for the bots (`best()` has its own formula) or the page's `odds()` percent. No test. Aspirational until problem 4 is fixed.
+2. Every number lives in CFG and every player-facing text reads it from CFG. Holds for the engine except the chip geometry (engine.js:84-93). Does not hold for page text (page.html:108, 113, 120). Tests 12 and 20 cover six engine strings; no test covers the page. Aspirational.
+3. A new offer, finish, chip type, pocket kind or ball type is one data entry plus its CFG numbers; core code, the page and the bots never name a specific id. Holds for offers (test 11) and for finishes in the engine (no test, probe 2). Fails for finishes in the page and bots, and for chip types. Aspirational.
+4. Bots act only through `place`, `spin`, `next`, `buy`, `reroll`, `swapBalls`, `nextRound`, and never write to the run. Holds today (grep). No test; a grep in the test runner for run writes in bots.js would enforce it.
+5. `newRun` declares every field a run ever gets, and `SAVE_V` bumps whenever the run's shape changes. The first half holds (test 13). The second is a discipline with no test; a fixture save per version would make it checkable.
+6. The chamber fires slots in order and keeps turning across rounds, one slot per spin, with `spins` not a multiple of `slots`. Holds (test 15).
+7. The stake split applies to Chips only, never Mult: each placed chip pays `worth / placed`, Mult is slot plus pocket with no division. Holds (tests 4 and 5).
+8. Scoring is one sum then one multiply: pooled Chips (bet Chips plus pocket Chips on a hit) times (slot Mult plus pocket Mult). Holds (tests 5 and 14).
+9. Every bet type is worth 360 across the numbers it covers. Holds (test 9).
+10. A bad pick in the shop charges nothing. Holds (test 9).
+11. New offers refreshes the main shelf only. Holds (test 10).
+12. A pocket preview (`leaves`) and the real landing leave the same thing, after the spin has scored. Holds (test 16).
+13. A saved run reloaded before any action plays on identically to one never saved. Holds (probe 5). No test. Aspirational as a gate.
+14. Saves from another `SAVE_V` are never silently destroyed. Does not hold (problem 9). No test. Aspirational.
+15. The build tag in page.html changes with every change that alters play. Today the tag is `build:'wheel-d'` (page.html:39), set by hand and shown to nobody but the database. No test. Aspirational; the fix is a content hash stamped by `build.js`.
+16. `wheel/index.html` is always the build of the committed source. Holds today (byte-identical). No test.
+
+## How upgrades and overhauls are handled
+
+**(1) A small upgrade: a new offer, a new finish, or a CFG number.**
+1. Read `wheel/HANDOFF.md`, `wheel/IDEAS.md`, `wheel/DECISIONS.md`. Get the owner's OK for any design or balance change.
+2. Edit the one table. A number: `CFG` only, then grep engine.js and page.html for the old value as a digit and as a word (today "six", "half", "a third" would be missed by a digit grep). A new offer: one `OFFERS` entry plus its `CFG.offers` row. A new finish: one `FINISHES` entry plus its `CFG.finishes` row (and, until problem 6 is fixed, its colour in `FC` and a look at page.html:116). If it needs a new pick type, add it to `ASKKEY` and `pickerShop` in the page.
+3. If this is a new kind of thing (a registry that did not exist), add the made-up-entry test for it in the style of test 11, and a text test in the style of test 20.
+4. `cd wheel/src && node test.js`. Must print all checks passed. Add or adjust the check that pins the new behaviour; a rule with no check is not done.
+5. `node bots.js 1000`. Look for broken or absurd, not for balance.
+6. `node build.js`. Open `wheel/index.html` on a phone-sized screen (390x844) and play through the screens the change touches.
+7. Bump the build tag (today `build:'wheel-d'` at page.html:39; after step 3 of the work order below it is stamped by `build.js`) and `SAVE_V` if the run's shape changed.
+8. Commit as Triston with the source and the built page in the same commit. Push.
+9. If working from claude.ai, republish the artifact from the same built file.
+10. In the same change: add the decision to `DECISIONS.md`, update `HANDOFF.md` ("The game as built" and the test count), `IDEAS.md` if an idea was built or parked, `TUTORIAL.md` for every new system.
+
+**(2) An overhaul: a module split, or a change to the run's shape.**
+1. Freeze features. No design or balance change rides along with the restructuring; the owner plays the last feature build first.
+2. Pin behaviour before touching structure. Add a seed: `newRun` stores `seed`, the engine seeds `rnd` from it, `bots.js` takes `--seed` and prints per-spin lines (round, spin, placed, landed, chips, mult, total, cash, and every buy). Save that output as `tests/golden_ref.txt` with a one-line log entry saying why it changed. Add the save round-trip check (probe 5 as a test) and a save fixture for the current `SAVE_V`.
+3. Make the structural change with no play change. One step at a time: move a function, run the gate, commit.
+4. Prove it. For this codebase "no play change" means: `node test.js` all pass; the seeded bot run is byte-identical to `golden_ref.txt`; a fresh `node build.js` output differs from the previous `index.html` only in the moved code; the `SAVE_V` fixture still loads and plays on identically. Today none of this is possible because nothing seeds the bots, which is why step 2 comes first. If the run's shape changes, bump `SAVE_V`, add a fixture for the new version, and write the migration or the "older build" message before shipping.
+5. Ship: build, phone check, tag, commit, republish, HANDOFF.
+
+## Suggested order of work
+
+Smallest safe steps first. Each can ship and be played alone. None changes how the game plays unless flagged.
+
+1. Fix the unused-spins text (page.html:120) to compute from `C.cash.perSpare`, and replace "six slots", "half", "a third" and the four chips-down messages with text built from `C.chamber.slots`, `C.place` and `E.paysNow`. Structure only; words read the same today.
+2. Seed: store `seed` in `newRun`, seed `rnd` from it, give `bots.js` a `--seed` flag and per-spin output, save `golden_ref.txt`. Structure only. This is the safety net for everything below.
+3. Build stamp: `build.js` writes a short content hash into the title and the start screen and into the database `build` field. Structure only.
+4. Tests: reroll cost and refusal, won state, save round trip, rarity odds (seeded), cut at minPouch, actions refused outside the shop, planted-drift check for engine text, rebuild-and-compare for `index.html`, and print the failing test's name. Structure only.
+5. Fix bots: replace `p.kind` with `pks`-style reads of `mult`, `chips`, `cash`; take the typed 3, 6 and 36 from CFG or `R.wheel.length`; take finish preference from the registry (for example prefer finishes with a `land` hook). Re-save the golden reference with a log line. Changes bot play only, not the game.
+6. One route: add `E.odds(R, type, where)` and `E.expect(R, placed)` (or `scoreAt` with a placed override) in the engine; the page and bots call them. Golden identical.
+7. Derive chip geometry from `covers`: `covers()`, `spots()`, `spotName()` read `CFG.types[t].covers`; page grid columns from spot count. Golden identical. This is the step that makes a chip type one entry.
+8. Colours into data: `CFG.finishes[f].color`, `CFG.kinds[k].color`; remove `FC` and `KC`; label the keep line from the finishes that have a `chips` hook. Golden identical.
+9. Save after `E.spin` before the animation starts, so a reload mid-roll shows the result. **Flag: this changes play.** It removes a free re-spin a player can get today by closing the tab. Owner's call, but I recommend it.
+10. Old saves: keep the previous save under `rb-run-old` and show one line on the start screen. Structure only; add `window.onerror` with the build stamp and run id at the same time.
+11. Chamber slots as objects behind `slotMult(R, i)`, `SAVE_V` 5 with a fixture. Golden identical. This prepares the slot-ball upgrades.
+12. Split engine.js into `config.js`, `data.js` (OFFERS, FINISHES), `rules.js`, `state.js` with `build.js` concatenating. Golden identical, built page differs only in order. Only after steps 2 and 4; not before the owner has played the finish build.
