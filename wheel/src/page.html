@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Roulette builder: finish test</title>
+<style>
+:root{--bg:#120c07;--card:#1d140b;--line:#5a4426;--gold:#e6b450;--dim:#a8977c;--good:#7fc97f;--bad:#e06c5a;--red:#a8262b;--blk:#1b1b1f;--chip:#6fb7e9;--mult:#9be15d}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:#f1e8d6;font:16px/1.35 Georgia,serif}
+#app{max-width:560px;margin:0 auto;padding:10px 12px 28px}
+h1{font-size:20px;color:var(--gold);margin:6px 0}.hint{color:var(--dim);font-size:14px;margin:6px 0}
+.top{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);gap:8px}.top b{color:#fff}
+.bar{position:relative;height:28px;border:1px solid var(--line);border-radius:6px;background:#0b0704;margin:8px 0;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8a6a1f,var(--gold));transition:width .3s}.bar.done i{background:linear-gradient(90deg,#3f8a4a,var(--good))}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;text-shadow:0 1px 2px #000}
+svg.wheel{display:block;width:100%;max-width:380px;margin:4px auto}
+.hand{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}
+.chipc{border-radius:8px;border:2px solid var(--line);background:#2a1d10;color:#f1e8d6;font:inherit;padding:6px 2px;min-height:84px;cursor:pointer;font-size:13px;line-height:1.2}
+.chipc b{display:block;font-size:14px}.chipc .w{color:var(--chip);font-weight:bold;font-size:15px}.chipc small{display:block;color:var(--dim);font-size:11px}
+.chipc.sel{border-color:#fff;background:#3a2a16}.chipc.on{border-color:var(--gold);background:#3b2c10}.chipc.on small{color:var(--gold)}.chipc.dim{opacity:.45}
+.row{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.row button{flex:1}
+button.b{font:inherit;min-height:48px;border-radius:8px;border:1px solid var(--line);background:#2a1d10;color:#f1e8d6;cursor:pointer;padding:4px 8px}
+button.b small{display:block;font-size:11px;color:var(--mult)}button.b small.od{color:#f1e8d6;font-size:12px}button.b.dead{opacity:.4}button.b.rd{background:#5a1a1d}button.b.bk{background:#1d1d22}
+button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}button.b:disabled{opacity:.35}button.b.on{background:var(--gold);color:#1a1208;font-weight:bold}
+.grid{display:grid;gap:5px;margin:6px 0}.g6{grid-template-columns:repeat(6,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.seat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.seat small{color:var(--dim)}
+.it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #33271a;padding:6px 0}.it:first-of-type{border-top:0}.it small{color:var(--dim)}.it button{min-width:80px;min-height:44px;flex:none}
+.calc{text-align:center;font-size:22px;font-weight:bold;margin:8px 0}.calc .c{color:var(--chip)}.calc .m{color:var(--mult)}.calc .t{color:var(--gold);font-size:28px}
+.msg{font-weight:bold;margin:8px 0;font-size:17px}.good{color:var(--good)}.bad{color:var(--bad)}
+.nb{position:relative;min-height:50px;border-radius:6px;border:0;font:bold 16px Georgia,serif;color:#fff;cursor:pointer}.nb.rd{background:var(--red)}.nb.bk{background:#2a2a30}.nb small{display:block;font-size:10px;font-weight:normal;color:#ddd}.k-mult{color:#9be15d}.k-chips{color:#6fb7e9}.k-cash{color:#e6b450}.cyl{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:8px 0}.slot{border:2px solid var(--line);border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0704;font-weight:bold;color:var(--mult);font-size:16px}.slot small{font-size:10px;color:var(--dim);font-weight:normal}.fin{display:flex;gap:2px;justify-content:center;min-height:9px;margin-top:1px}.fin i{width:8px;height:8px;border-radius:50%;display:inline-block}.slot.swap{border-color:#6fb7e9;box-shadow:0 0 10px #6fb7e988}.slot.up{border-color:#fff;background:#3b2c10;box-shadow:0 0 10px #e6b45088}.slot.up small{color:#fff}.slot.fired{opacity:.45}button.slot{font:inherit;font-weight:bold;cursor:pointer;padding:0}button.slot:disabled{opacity:.35}.nb.dr{box-shadow:inset 0 0 0 3px var(--gold)}.nb.pick{outline:3px solid #fff}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #33271a;padding:3px 4px;text-align:left}th{color:var(--gold)}
+</style></head><body><div id="app"></div>
+<script>
+{{engine}}
+const E=RB,C=E.CFG,app=document.getElementById('app');
+let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
+/* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer) */
+let buying=null;
+let DB=null,saving=false,dirty=false;
+try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
+function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
+  try{p=DB.doc('runs/'+runId).set({id:runId,started,updated:new Date().toISOString(),over:R.over,round:R.round,cash:R.cash,pouch:R.pouch.map(c=>C.types[c.type].name+(c.level?'+'+c.level:'')).join(' '),build:'wheel-d',chamber:R.chamber.join(' '),balls:R.balls.map(b=>b.finishes.join('+')||'-').join(' | '),wheel:R.wheel.filter(p=>pks(p).length).map(p=>p.num+' '+pks(p).map(k=>k+p[k]).join('/')).join(', '),counts:(()=>{const c={};R.wheel.forEach(p=>c[p.num]=(c[p.num]||0)+1);return Object.keys(c).filter(k=>c[k]>1).map(k=>k+'x'+c[k]).join(' ')})(),buys:buys.join(' | '),spins:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
+  Promise.resolve(p).catch(()=>{}).then(()=>{saving=false;if(dirty){dirty=false;save();}});}
+function keep(){try{if(!R)localStorage.removeItem('rb-run');else if(!roll)localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys}));}catch(e){}}
+const num=n=>n.toLocaleString('en-US');
+const chipOf=id=>R.pouch.find(c=>c.id===id)||R.hand.find(c=>c.id===id);
+const KC={mult:'#9be15d',chips:'#6fb7e9',cash:'#e6b450'};
+/* short label for what a pocket adds: +2 Mult, +30 Chips, $2 */
+/* a pocket's bonuses: which kinds it carries, the main one (frame color), and its labels */
+const pks=p=>Object.keys(C.kinds).filter(k=>p[k]);
+const klab=p=>pks(p).map(k=>'<span class="k-'+k+'">'+E.kindSay(k,p[k])+'</span>').join(' ');
+const FC={gold:'#e6b450',carved:'#c9895a',silver:'#cfd6dc',bounce:'#b58be0'};
+const finDots=b=>'<span class="fin">'+b.finishes.map(f=>'<i style="background:'+(FC[f]||'#fff')+'"></i>').join('')+'</span>';
+let swapSel=null;
+/* the chamber: six slots, the one that fires next is lit. In the shop each slot is a button */
+function cylHTML(shop,upSlot){return '<div class="cyl">'+R.chamber.map((m,i)=>{const up=i===(upSlot==null?R.slot:upSlot);
+  if(shop==='ball'){const full=R.balls[i].finishes.length>=C.balls.maxFinishes;return '<button class="slot" data-a="pick" data-k="ball" data-v="'+i+'"'+(full?' disabled':'')+'>x'+m+finDots(R.balls[i])+'<small>'+(full?'full':'slot '+(i+1))+'</small></button>';}
+  if(shop==='swap')return '<button class="slot'+(swapSel===i?' swap':'')+'" data-a="swap" data-v="'+i+'">x'+m+finDots(R.balls[i])+'<small>slot '+(i+1)+'</small></button>';
+  return shop?'<button class="slot" data-a="pick" data-k="s" data-v="'+i+'">x'+m+finDots(R.balls[i])+'<small>slot '+(i+1)+'</small></button>':'<div class="slot'+(up?' up':'')+'">x'+m+finDots(R.balls[i])+'<small>'+(up?'next':'slot '+(i+1))+'</small></div>';}).join('')+'</div>';}
+/* what each finish on the chamber's balls does, one line each, for the finishes in play */
+function finLegend(){const used=[...new Set(R.balls.flatMap(b=>b.finishes))];return used.length?'<div class="hint">'+used.map(f=>'<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+FC[f]+'"></i> <b>'+C.finishes[f].name+':</b> '+E.finishText(f)).join('<br>')+'</div>':'';}
+/* the wheel: every pocket shows its number. A pocket with a kind has a colored frame and its bonus. Blue dots = your chips covering it */
+function wheelSVG(o){o=o||{};const W=o.wheel||R.wheel,n=W.length,cx=200,cy=200,r1=118,r2=168,a=360/n;
+  const pt=(r,d)=>{const t=(d-90)*Math.PI/180;return [cx+r*Math.cos(t),cy+r*Math.sin(t)];};
+  let s='<svg class="wheel" viewBox="-18 -18 436 436"><circle cx="200" cy="200" r="196" fill="#0b0704" stroke="#5a4426" stroke-width="2"/>';
+  W.forEach((p,i)=>{const d0=i*a,d1=(i+1)*a,[x0,y0]=pt(r2,d0),[x1,y1]=pt(r2,d1),[x2,y2]=pt(r1,d1),[x3,y3]=pt(r1,d0),hot=o.land===i;
+    s+='<path d="M'+x0+' '+y0+'A'+r2+' '+r2+' 0 0 1 '+x1+' '+y1+'L'+x2+' '+y2+'A'+r1+' '+r1+' 0 0 0 '+x3+' '+y3+'Z" fill="'+(p.red?'#a8262b':'#232329')+'" stroke="'+(hot?'#fff':pks(p).length?KC[pks(p)[0]]:'#0b0704')+'" stroke-width="'+(hot?4:pks(p).length?2.5:1)+'"'+(hot?' filter="brightness(1.7)"':'')+'/>';
+    const [tx,ty]=pt(143,d0+a/2);s+='<text x="'+tx+'" y="'+ty+'" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" transform="rotate('+(d0+a/2)+' '+tx+' '+ty+')">'+p.num+'</text>';
+    pks(p).forEach((k,j)=>{const [mx,my]=pt(180+j*12,d0+a/2);s+='<text x="'+mx+'" y="'+my+'" fill="'+KC[k]+'" font-size="10" font-weight="bold" text-anchor="middle" dominant-baseline="central">'+E.kindSay(k,p[k]).split(' ')[0]+'</text>';});
+    const cov=R.phase==='place'||R.phase==='result'?(o.placed||(R.phase==='result'?lastPlaced:R.placed)).filter(pl=>{const c=chipOf(pl.id);return c&&E.covers(c.type,pl.where,p.num);}).length:0;
+    for(let k=0;k<cov;k++){const [dx,dy]=pt(110-k*9,d0+a/2);s+='<circle cx="'+dx+'" cy="'+dy+'" r="3.4" fill="#6fb7e9"/>';}});
+  return s+'<circle cx="200" cy="200" r="76" fill="#1d140b" stroke="#5a4426"/><text x="200" y="'+(o.hub2?192:200)+'" fill="#e6b450" font-size="'+(o.hubBig?40:15)+'" font-weight="bold" text-anchor="middle" dominant-baseline="central">'+(o.hub||'')+'</text>'+(o.hub2?'<text x="200" y="222" fill="#9be15d" font-size="16" font-weight="bold" text-anchor="middle">'+o.hub2+'</text>':'')+'</svg>';}
+function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class="bar'+(sc>=t?' done':'')+'"><i style="width:'+Math.min(100,100*sc/t)+'%"></i><span>'+num(sc)+' of '+num(t)+'</span></div>';}
+/* live odds: counted from the wheel as it stands now, so copies and overwritten numbers change them.
+   Under the odds: the pocket kinds this spot covers, best of each, colored */
+function odds(type,w){const hit=E.covered(R,type,w),top={};hit.forEach(p=>pks(p).forEach(k=>{top[k]=Math.max(top[k]||0,p[k]);}));return {n:hit.length,pct:Math.round(100*hit.length/R.wheel.length),top};}
+function spotBtn(c,w){const o=odds(c.type,w),tight=c.type==='straight',ks=['mult','chips','cash'].filter(k=>o.top[k]);
+  return '<button class="b'+(c.type==='color'?(w==='red'?' rd':' bk'):'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'">'+E.spotName(c.type,w)+'<small class="od">'+o.pct+'%'+(tight?'':' to hit')+'</small>'+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+'</button>';}
+function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),g={color:'g2',dozen:'g3',line:'g3',street:'g4',straight:'g6'}[c.type];
+  return '<div class="seat"><small>Where does the '+C.types[c.type].name+' chip go? It covers '+C.types[c.type].covers+' number'+(C.types[c.type].covers>1?'s':'')+'. The % is the chance to hit on your wheel as it is now.</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}
+function handHTML(){return '<div class="hand">'+R.hand.map(c=>{const pl=R.placed.find(p=>p.id===c.id),full=R.placed.length>=C.place&&!pl;
+  return '<button class="chipc'+(pl?' on':'')+(sel===c.id?' sel':'')+(full?' dim':'')+'" data-a="chip" data-id="'+c.id+'"><b>'+C.types[c.type].name+(c.level?' +'+c.level:'')+'</b><span class="w">'+(pl?E.paysNow(R,c):E.worth(c))+'</span><small>'+(pl?E.spotName(c.type,pl.where):'worth')+'</small></button>';}).join('')+'</div>';}
+/* ---------- shop ---------- */
+const TIERC={common:'#a8977c',uncommon:'#6fb7e9',rare:'#e6b450'};
+const pouchSorted=()=>R.pouch.slice().sort((a,b)=>C.types[b.type].covers-C.types[a.type].covers||b.level-a.level);
+function pouchList(pickable){return pouchSorted().map(c=>'<div class="it"><div><b>'+C.types[c.type].name+(c.level?' +'+c.level:'')+'</b> <small>worth '+E.worth(c)+'</small></div>'+(pickable?'<button class="b" data-a="pick" data-k="id" data-v="'+c.id+'">Pick</button>':'')+'</div>').join('');}
+/* the shelf: each offer with its rarity, its own text from the engine, and its price */
+const SHELF={main:'The shelf',chamber:'Chamber upgrades',packs:'Ball finish packs'};
+function offerRow(o,i){const t=E.offerText(o);
+  return '<div class="it"><div><small style="color:'+TIERC[o.tier]+';text-transform:uppercase;letter-spacing:1px;font-size:10px">'+o.tier+'</small><br><b>'+t.name+'</b>'+(t.kind?'<br><small class="k-'+o.kind+'">'+t.kind+'</small>':'')+'<br><small>'+t.line+'</small></div><button class="b" data-a="offer" data-i="'+i+'"'+(o.sold||R.cash<o.cost?' disabled':'')+'>'+(o.sold?'Bought':'$'+o.cost)+'</button></div>';}
+/* the shop: one section per shelf, each with its own offers. New offers refreshes the main shelf */
+function shelfHTML(){return Object.keys(C.shelves).map(sh=>'<div class="seat"><small>'+SHELF[sh]+(sh==='main'?' · $'+R.cash+' to spend':'')+'</small>'+R.offers.map((o,i)=>o.shelf===sh?offerRow(o,i):'').join('')
+  +(sh==='main'?'<div class="row"><button class="b" data-a="reroll"'+(R.cash<C.shop.reroll?' disabled':'')+'>New offers on this shelf $'+C.shop.reroll+'</button></div>':'')+'</div>').join('');}
+/* the next pick an offer still needs, or null when it has them all */
+const ASKKEY={num:'num',kind:'kind',at:'at',chip:'id',slot:'s',finish:'finish',ball:'ball'};
+const nextAsk=()=>E.asks(R.offers[buying.i]).find(q=>!(ASKKEY[q] in buying.a));
+/* one step of buying: show only what this step needs */
+function pickerShop(){const o=R.offers[buying.i],t=E.offerText(o),q=nextAsk(),a=buying.a;let body='',say='';
+  if(q==='num'){say='Pick the number';body='<div class="grid g6">'+o.nums.map(n=>{const c=R.wheel.filter(p=>p.num===n).length;return '<button class="nb '+(E.REDS.has(n)?'rd':'bk')+'" data-a="pick" data-k="num" data-v="'+n+'">'+n+'<small>'+(c?'on wheel x'+c:'not on wheel')+'</small></button>';}).join('')+'</div>';}
+  else if(q==='kind'){say='Pick the kind for '+a.num;body='<div class="grid g2"><button class="b" data-a="pick" data-k="kind" data-v="">Plain</button>'+Object.keys(C.kinds).map(k=>'<button class="b" data-a="pick" data-k="kind" data-v="'+k+'"><span class="k-'+k+'">'+C.kinds[k].name+' pocket</span><small style="color:var(--dim)">'+E.kindSay(k)+' '+C.kinds[k].when+'</small></button>').join('')+'</div>';}
+  else if(q==='at'){const n=a.num||o.nums[0],k=o.wild?a.kind:o.kind;say='Pick the pocket to replace with '+n+(k?', '+E.kindSay(k):'')+'. Shown in wheel order';
+    body='<div class="grid g6">'+R.wheel.map((p,i)=>'<button class="nb '+(p.red?'rd':'bk')+'" data-a="pick" data-k="at" data-v="'+i+'"'+(pks(p).length?' style="box-shadow:inset 0 0 0 3px '+KC[pks(p)[0]]+'"':'')+'>'+p.num+'<small>'+klab(p)+'</small></button>').join('')+'</div>';}
+  else if(q==='chip'){say='Pick a chip';body=pouchList(true);}
+  else if(q==='slot'){say='Pick a slot';body=cylHTML(true);}
+  else if(q==='finish'){say='Pick a finish';body=o.finishes.map(f=>'<div class="it"><div><b style="color:'+FC[f]+'">'+C.finishes[f].name+'</b><br><small>'+E.finishText(f)+'</small></div><button class="b" data-a="pick" data-k="finish" data-v="'+f+'">Pick</button></div>').join('');}
+  else if(q==='ball'){say='Put '+C.finishes[a.finish].name+' on which ball?';body=cylHTML('ball')+'<p class="hint">The dots are the finishes a ball already has. Its slot\'s Mult stays with the slot.</p>';}
+  return '<div class="seat"><small>Buying: <b style="color:#fff">'+t.name+'</b> for $'+o.cost+'</small>'+(t.kind?'<p class="hint k-'+o.kind+'" style="margin:4px 0">'+t.kind+'</p>':'')+'<p class="msg">'+say+'</p>'+body+'<div class="row"><button class="b" data-a="cancel">Cancel</button></div></div>';}
+/* buy once every pick is in */
+function tryBuy(){if(nextAsk())return;const o=R.offers[buying.i],t=E.offerText(o);if(E.buy(R,buying.i,buying.a)){buys.push('R'+R.round+' '+t.name+(buying.a.num&&o.nums.length>1?' as '+buying.a.num:'')+(buying.a.kind?' '+buying.a.kind:''));save();}buying=null;}
+function render(){keep();
+  if(!R){app.innerHTML='<h1>Roulette builder: finish test</h1><p class="hint"><b>Each spin</b> you draw '+C.hand+' chips and place up to '+C.place+'. Each chip is a kind of bet. Narrow bets pay more Chips than wide ones.</p><p class="hint"><b>Every chip you put down splits the stake.</b> One chip pays in full. Two pay half each. Three pay a third each.</p><p class="hint"><b>The chamber</b> holds six slots. Each spin fires the next slot, and its number is your Mult. It keeps turning between rounds, so each round starts on a different slot.</p><p class="hint"><b>Scoring:</b> chips that hit add their Chips into one pile. Pile x Mult is your score for the spin.</p><p class="hint"><b>The wheel</b> never grows. The shop offers a few random things each visit: pockets that replace one on your wheel, chips, chamber upgrades. Rarer offers give you more control. Ball finish packs put finishes on the balls in your chamber; a finished ball leaves something on every pocket it lands in. Pocket bonuses: '+Object.keys(C.kinds).map(k=>'<span class="k-'+k+'">'+E.kindLine(k)+'</span>').join('. ')+'.</p><p class="hint">'+C.targets.length+' rounds of '+C.spins+' spins. Reach the target or the run ends. The targets climb fast.</p><button class="b big" data-a="new">Sit down</button>';return;}
+  const top='<div class="top"><span>Round <b>'+R.round+'</b> of '+C.targets.length+'</span>'+(R.phase==='shop'?'<span>The shop</span>':'<span>Spins left <b>'+(roll?roll.spins:R.spinsLeft)+'</b></span>')+'<span>Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></div>';
+  let h=top;
+  if(roll){h+=bar()+cylHTML(false,roll.slot)+wheelSVG({wheel:roll.wheel,land:roll.i,placed:roll.placed,hub:'x'+R.chamber[roll.slot]})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';app.innerHTML=h;return;}
+  if(R.phase==='place'){const k=R.placed.length;
+    h+=bar()+cylHTML()+finLegend()+wheelSVG({hub:'x'+R.chamber[R.slot]+' next',hub2:k?k+' chip'+(k>1?'s':'')+' down':''})+'<p class="msg">'+(k===0?'Tap a chip, then choose where it goes.':k===1?'One chip down. It pays in full.':k===2?'Two chips down. Each pays half.':'Three chips down. Each pays a third.')+'</p>'+handHTML()+picker()+'<p class="hint">Blue number = Chips it pays right now. Tap a placed chip to take it back. Blue dots on the wheel show what your chips cover. The lit slot is the Mult this spin fires with.</p><button class="b big" data-a="spin"'+(k?'':' disabled')+'>Spin</button>';}
+  else if(R.phase==='result'){const L=R.last,t=E.target(R),done=R.score>=t;
+    h+=bar()+wheelSVG({land:L.index,placed:lastPlaced,hub:String(L.pocket.num),hubBig:true,hub2:L.cash?'+$'+L.cash:''});
+    h+='<div class="seat"><small>'+(L.missed.length?'Bounced off '+L.missed.join(', ')+'. ':'')+'The ball lands on '+L.pocket.num+' '+(L.pocket.red?'red':'black')+'</small>'+(L.hits.length?L.hits.map(x=>'<div class="it"><div>'+C.types[x.type].name+' '+E.spotName(x.type,x.where)+' hits</div><b style="color:var(--chip)">+'+x.chips+' Chips</b></div>').join(''):'<div class="bad">None of your chips cover it.</div>')+(L.pocketChips?'<div class="it"><div>Chips pocket</div><b class="k-chips">+'+L.pocketChips+' Chips</b></div>':'')+'<div class="it"><div>Slot '+(L.slot+1)+' fired'+(R.balls[L.slot].finishes.length?' '+finDots(R.balls[L.slot]):'')+'</div><b class="k-mult">x'+L.slotMult+'</b></div>'+(L.keep<1&&L.hits.length?'<div class="it"><div>Carved ball</div><b class="c">Chips x'+L.keep+'</b></div>':'')+(L.pocketMult?'<div class="it"><div>Mult pocket</div><b class="k-mult">+'+L.pocketMult+' Mult</b></div>':'')+(L.cash?'<div class="it"><div>Cash pocket</div><b class="k-cash">+$'+L.cash+'</b></div>':'')+'</div>'+(pks(L.left).length?'<p class="hint" style="text-align:center">The ball leaves '+klab(L.left)+' on this '+L.pocket.num+' for the rest of the run.</p>':'');
+    h+='<div class="calc"><span class="c">'+L.chips+' Chips</span> x <span class="m">'+L.mult+' Mult</span> = <span class="t">'+num(L.total)+'</span></div>';
+    h+='<button class="b big" data-a="next">'+(done?'Target reached. To the shop':R.spinsLeft?'Next spin':'Out of spins')+'</button>';}
+  else if(R.phase==='shop'){const cl=R.cleared;
+    h+='<p class="msg good">Round '+cl.round+' cleared: '+num(cl.score)+' of '+num(cl.target)+'. Paid $'+cl.pay+(cl.spare?' ($'+C.cash.perRound+' plus $'+cl.spare+' for unused spins)':'')+'.</p><p class="hint">Next target: <b style="color:#fff">'+num(C.targets[R.round])+'</b></p>';
+    h+=buying?pickerShop():shelfHTML();
+    h+='<div class="seat"><small>Your chamber · slot '+(R.slot+1)+' fires first next round · '+(swapSel==null?'tap two balls to swap them, free':'now tap the ball to swap with')+'</small>'+cylHTML(buying?false:'swap')+finLegend()+'</div>';
+    h+='<div class="seat"><small>Your wheel</small>'+wheelSVG({hub:'Your wheel'})+'</div>';
+    h+='<div class="seat"><small>Your pouch · '+R.pouch.length+' chips · you draw '+C.hand+' a spin</small>'+pouchList(false)+'</div>';
+    h+='<button class="b big" data-a="round"'+(buying?' disabled':'')+'>Start round '+(R.round+1)+'</button>';}
+  else if(R.phase==='over'){h+=bar()+'<p class="msg '+(R.over==='won'?'good':'bad')+'">'+(R.over==='won'?'You beat all '+C.targets.length+' rounds.':'Out of spins on round '+R.round+': '+num(R.score)+' of '+num(E.target(R))+'.')+'</p>'+wheelSVG({hub:'Your wheel'})+'<button class="b big" data-a="new">Play again</button><div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Placed</th><th>Ball</th><th>Chips</th><th>Slot</th><th>Left</th><th>Mult</th><th>Score</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>'+l.slot+'</td><td>'+(l.left||'')+'</td><td>x'+l.mult+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>';}
+  app.innerHTML=h;}
+/* the ball runs round the wheel and settles on the pocket the engine chose */
+function animate(res,placed,was){const n=R.wheel.length;let steps=n+((res.index-0+n)%n)+n,i=0,k=0;roll={i:0,placed,score:was.score,spins:was.spins,slot:was.slot,cash:was.cash,wheel:was.wheel};render();
+  const tick=()=>{k++;i=(i+1)%n;roll.i=i;const left=steps-k;if(left<=0){roll=null;lastPlaced=placed;save();render();return;}render();timer=setTimeout(tick,left<8?120:left<16?60:22);};
+  timer=setTimeout(tick,22);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||roll)return;const a=b.dataset.a;
+  if(a==='new'){R=E.newRun();runId='run'+Date.now();started=new Date().toISOString();sel=null;buying=null;buys=[];save();}
+  else if(!R)return;
+  else if(a==='chip'){const id=+b.dataset.id;if(R.placed.some(p=>p.id===id)){E.unplace(R,id);sel=null;}else if(R.placed.length<C.place)sel=sel===id?null:id;}
+  else if(a==='spot'){let w=b.dataset.w;if(w!=='red'&&w!=='black')w=+w;if(E.place(R,sel,w))sel=null;}
+  else if(a==='spin'){const placed=R.placed.map(p=>({id:p.id,where:p.where})),was={score:R.score,spins:R.spinsLeft,slot:R.slot,cash:R.cash,wheel:JSON.parse(JSON.stringify(R.wheel))};const res=E.spin(R);if(res){sel=null;animate(res,placed,was);return;}}
+  else if(a==='next'){E.next(R);buying=null;if(R.phase==='shop'||R.phase==='over')save();}
+  else if(a==='offer'){swapSel=null;buying={i:+b.dataset.i,a:{}};tryBuy();}
+  else if(a==='pick'&&buying){const k=b.dataset.k,v=b.dataset.v;buying.a[k]=k==='kind'?(v||null):k==='finish'?v:+v;tryBuy();}
+  else if(a==='cancel')buying=null;
+  else if(a==='swap'){const v=+b.dataset.v;if(swapSel==null)swapSel=v;else{if(E.swapBalls(R,swapSel,v))buys.push('R'+R.round+' swap '+(swapSel+1)+' and '+(v+1));swapSel=null;}}
+  else if(a==='reroll'){if(E.reroll(R))buys.push('R'+R.round+' new offers');}
+  else if(a==='round'){E.nextRound(R);buying=null;sel=null;swapSel=null;}
+  render();});
+try{const k=JSON.parse(localStorage.getItem('rb-run')||'null');if(k&&k.R&&k.R.v===E.SAVE_V){R=k.R;runId=k.runId;started=k.started;buys=k.buys||[];}}catch(e){}
+render();
+</script></body></html>
