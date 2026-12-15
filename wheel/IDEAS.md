@@ -18,7 +18,7 @@ Add to it as ideas come up while playing. When an idea is settled it is logged i
 
 - Special chips are drawn from the pouch like normal chips and carry an ability. No always-on Joker layer for now; passives live on table things. (decided 2026-12-15)
 - The first special chip: when its bet hits, adds +1 Mult to the pocket that scored. (Triston's, next after the chamber upgrades)
-- Placing the same chip type twice on one bet scores the same as once. Refuse it, or make the split clearer. (open)
+- Placing the same chip type twice on one bet scores the same as once. (decided 2026-12-15: refused, built)
 
 ## Pocket ideas
 

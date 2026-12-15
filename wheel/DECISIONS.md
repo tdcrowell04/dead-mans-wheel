@@ -26,11 +26,12 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - open: the two hostile Silas systems that replace Bingle's quests and darts.
 - open: bosses with one rule shown up front.
 - open: unlocks between runs, later.
-- open: placing the same chip type twice on the same bet is a wasted tap today (seen twice in the 2026-12-15 winning run). Refuse it, or make the split clearer. Triston to decide.
+- 2026-12-15 A chip cannot go on a bet that already holds a chip of its type (Triston: refuse it). The spot shows "Already placed" and cannot be tapped. Two chips of different types can share numbers, and an upgraded chip counts as the same type.
 
 - 2026-12-15 Closing the page while the ball rolls no longer undoes the spin: the spin is saved when it resolves (approved with the review's order of work).
 - 2026-12-15 A run saved by an older version is kept aside and the start screen says it cannot be continued. Wording is a placeholder.
-- open: Bounce and pocket Cash. A pocket the ball bounces off pays nothing, even a Cash pocket. That is how it works today and a test pins it. Is it the intended rule?
+- 2026-12-15 Bounce: a pocket the ball bounces off pays nothing, even a Cash pocket. Triston: "you don't win the pocket modifier unless you bet on it." Already how it worked; the test now records his reason.
+- open: Cash pockets pay "hit or miss" today, so landing on a Cash pocket you did not bet on still pays. Triston's reason above (you only win a pocket you bet on) points the other way. Asked whether Cash should pay only on a hit.
 
 ## Process
 
@@ -46,3 +47,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Build names are automatic: a short hash stamped by `build.js`, shown on the start screen and logged as `wheel-<hash>`. The hand-typed `wheel-a` to `wheel-d` tags are retired.
 - 2026-12-15 Save version 5 (chamber slots are objects). Every save version has a mid-run fixture in `wheel/src/saves/`; `node saves/make.js` writes the current one.
 - 2026-12-15 Build `wheel-b0f2536` published to the artifact and GitHub Pages: the finish build plus the structural steps. This is the build Triston plays next.
+- 2026-12-15 Build `wheel-44bf3a4` published to the artifact and GitHub Pages: adds the refusal of a second same-type chip on one bet. This is the build Triston plays next.

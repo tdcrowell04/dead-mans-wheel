@@ -107,10 +107,12 @@ const RB = (() => {
       R.hand.push(R.draw.pop());
     }
   }
+  /* is a chip of this type already on this bet? Two of the same bet would split the stake and score no more than one, so it is refused */
+  const sameBet = (R, type, where) => R.placed.some((p) => { const o = R.hand.find((x) => x.id === p.id); return o && o.type === type && p.where === where; });
   /* put a chip from your hand on a spot */
   function place(R, id, where) {
     const c = R.hand.find((x) => x.id === id);
-    if (R.phase !== 'place' || !c || R.placed.length >= CFG.place || R.placed.some((p) => p.id === id) || !spots(c.type).includes(where)) return false;
+    if (R.phase !== 'place' || !c || R.placed.length >= CFG.place || R.placed.some((p) => p.id === id) || !spots(c.type).includes(where) || sameBet(R, c.type, where)) return false;
     R.placed.push({ id, where });
     return true;
   }
@@ -344,6 +346,6 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
+  return { CFG, ORDER, REDS, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 if (typeof module !== 'undefined') module.exports = RB;

@@ -9,8 +9,9 @@ const KNOBS = { rerollAt: 6 }; // the focus bot rerolls the shelf while it has a
 const NUMBERS = E.ORDER.length; // numbers on the wheel, 1 to this
 const plain = (p) => !Object.keys(C.kinds).some((k) => p[k]);
 // a chip's best spot: the average score of that chip alone there, worked out by the engine (E.expect, through scoreAt)
-function best(R, c) { let b = null; for (const w of E.spots(c.type)) { const v = E.expect(R, [{ id: c.id, where: w }]); if (!b || v > b.v) b = { where: w, v }; } return b; }
-function placeBest(R, k) { R.hand.map((c) => ({ c, b: best(R, c) })).sort((x, y) => y.b.v - x.b.v).slice(0, k).forEach((x) => E.place(R, x.c.id, x.b.where)); }
+function best(R, c) { let b = null; for (const w of E.spots(c.type)) { if (E.sameBet(R, c.type, w)) continue; const v = E.expect(R, [{ id: c.id, where: w }]); if (!b || v > b.v) b = { where: w, v }; } return b; }
+// the k chips worth most on their own, each put on its best spot still open (a chip of the same type cannot share a bet)
+function placeBest(R, k) { R.hand.map((c) => ({ c, b: best(R, c) })).sort((x, y) => y.b.v - x.b.v).slice(0, k).forEach((x) => { const b = best(R, x.c); if (b) E.place(R, x.c.id, b.where); }); }
 // the pocket to replace: a plain one that is not the number we are building on
 const spare = (R, N) => { let k = R.wheel.findIndex((p) => plain(p) && p.num !== N); if (k < 0) k = R.wheel.findIndex((p) => p.num !== N); return k < 0 ? 0 : k; };
 const mults = (R) => R.chamber.map((s, i) => E.slotMult(R, i));

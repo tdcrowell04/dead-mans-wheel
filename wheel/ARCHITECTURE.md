@@ -17,7 +17,7 @@ The gate now, from `wheel/src`: `node test.js` (41 checks, including the golden 
 - The page still names the shop's shelves (`SHELF` labels and `'main'` for the reroll) and the tier colors. They are layout, not items, so they stay until a shelf is added.
 - Dense one-liners in page.html (problem 12) and small leftovers: `timer` is set and never cleared, `ORDER` is exported unused, and the title is typed twice.
 - A seed is not stored in the run, so a logged player run cannot be replayed. That needs the RNG state saved too, so it was deferred until there is a reason to replay.
-- Bounce and pocket Cash: a pocket the ball bounces off pays nothing. That is the current rule, now pinned by a test. Triston to decide whether it is the intended rule.
+- Bounce and pocket Cash: settled. A pocket the ball bounces off pays nothing (Triston). Whether Cash should pay only on a hit is open in `DECISIONS.md`.
 - Special chips need a hook registry like FINISHES (see Growth). It gets built with the first special chip, not before.
 
 The rest of this file is the review as written against commit c938bd1. Line numbers and problem descriptions refer to that code. Problems 1 to 11 and 14 are fixed. Problem 13 is partly fixed.

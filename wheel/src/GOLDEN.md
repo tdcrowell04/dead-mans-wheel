@@ -10,3 +10,4 @@
 
 - 2026-12-15 First saved. Random-buys bot now picks finishes and pocket kinds at random so Gold, Bounce and Cash are covered.
 - 2026-12-15 Bots fixed (bot choices only, no game change): they plan through E.expect instead of their own formula, read pocket bonuses instead of a field pockets never had, take finishes by what they leave instead of by name, and take numbers from CFG.
+- 2026-12-15 Rule change (Triston): a chip cannot go on a bet that already holds a chip of its type. The two-chip bot used to stack two Colors on one color; it now takes the next best open spot.

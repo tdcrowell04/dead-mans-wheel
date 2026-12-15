@@ -25,7 +25,7 @@ Each layer: what it teaches, and the moment it appears.
 | # | Layer | Taught when |
 |---|---|---|
 | 1 | Chips and bets: tap a chip, pick where it goes, narrow bets pay more | First spin |
-| 2 | The split: every extra chip you place splits the Chips | First time a second chip is placed |
+| 2 | The split: every extra chip you place splits the Chips, and two chips of one type cannot share a bet | First time a second chip is placed |
 | 3 | Live odds on each bet | First time the bet picker opens |
 | 4 | Scoring: Chips x Mult, one line | First result screen |
 | 5 | The chamber: the lit slot is this spin's Mult, and it keeps turning | Second spin |
@@ -53,7 +53,7 @@ Cases it walks through, in order (each one is a step; add a step when a system i
 
 1. A spin that hits: one chip, the ball lands on it, Chips x Mult.
 2. A spin that misses: nothing scores, the spin is spent.
-3. Two chips: the split, one hits and one misses.
+3. Two chips: the split, one hits and one misses. A second chip of the same type cannot go on the same bet: the spot shows "Already placed".
 4. The chamber: the next slot fires, then a slot with higher Mult fires and the score jumps.
 5. Clearing a round early: unused spins pay cash.
 6. The shelf: buy a pocket, choose the pocket it replaces, see the odds on a bet change.

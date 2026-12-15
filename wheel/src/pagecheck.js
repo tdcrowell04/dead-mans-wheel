@@ -19,13 +19,14 @@ const W = 390, H = 844, STEPS = 600;
   const click = async (sel) => { const b = page.locator(sel + ':not([disabled])').first(); if (!(await b.count())) return false; await b.click(); await page.waitForFunction(() => !document.querySelector('.wheel') || !/The ball is rolling/.test(document.body.innerText)); return true; };
   // one run, tapping through every screen. In the shop it buys what it can (every pick flow), rerolls once, swaps two balls
   const play = async (tag) => {
-    for (let k = 0, buys = 0; k < STEPS; k++) {
+    for (let k = 0, buys = 0, stuck = false; k < STEPS; k++) {
       const txt = await page.evaluate(() => document.getElementById('app').innerText);
       if (await page.locator('[data-a=next]').count()) { await snap(tag + 'result'); await click('[data-a=next]'); buys = 0; continue; }
       if (await page.locator('[data-a=spin]').count()) {
         await snap(tag + 'place');
-        if ((await page.locator('.chipc.on').count()) < 3 && (await page.locator('.chipc:not(.on):not(.dim)').count())) { await click('.chipc:not(.on):not(.dim)'); await snap(tag + 'picker'); await click('[data-a=spot]:not(.dead)'); continue; }
-        await click('[data-a=spin]'); continue;
+        // place up to 3 chips; a chip with no open spot (its bets are all taken) is put back and the spin goes ahead
+        if (!stuck && (await page.locator('.chipc.on').count()) < 3 && (await page.locator('.chipc:not(.on):not(.dim)').count())) { await click('.chipc:not(.on):not(.dim)'); await snap(tag + 'picker'); if (!(await click('[data-a=spot]:not(.dead)'))) { await click('.chipc.sel'); stuck = true; } continue; }
+        stuck = false; await click('[data-a=spin]'); continue;
       }
       if (await page.locator('[data-a=round]').count()) {
         await snap(tag + 'shop');

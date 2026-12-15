@@ -139,10 +139,12 @@ const RB = (() => {
       R.hand.push(R.draw.pop());
     }
   }
+  /* is a chip of this type already on this bet? Two of the same bet would split the stake and score no more than one, so it is refused */
+  const sameBet = (R, type, where) => R.placed.some((p) => { const o = R.hand.find((x) => x.id === p.id); return o && o.type === type && p.where === where; });
   /* put a chip from your hand on a spot */
   function place(R, id, where) {
     const c = R.hand.find((x) => x.id === id);
-    if (R.phase !== 'place' || !c || R.placed.length >= CFG.place || R.placed.some((p) => p.id === id) || !spots(c.type).includes(where)) return false;
+    if (R.phase !== 'place' || !c || R.placed.length >= CFG.place || R.placed.some((p) => p.id === id) || !spots(c.type).includes(where) || sameBet(R, c.type, where)) return false;
     R.placed.push({ id, where });
     return true;
   }
@@ -376,11 +378,11 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
+  return { CFG, ORDER, REDS, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='b0f2536'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='44bf3a4'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer) */
 let buying=null;
@@ -424,8 +426,8 @@ function wheelSVG(o){o=o||{};const W=o.wheel||R.wheel,n=W.length,cx=200,cy=200,r
   return s+'<circle cx="200" cy="200" r="76" fill="#1d140b" stroke="#5a4426"/><text x="200" y="'+(o.hub2?192:200)+'" fill="#e6b450" font-size="'+(o.hubBig?40:15)+'" font-weight="bold" text-anchor="middle" dominant-baseline="central">'+(o.hub||'')+'</text>'+(o.hub2?'<text x="200" y="222" fill="#9be15d" font-size="16" font-weight="bold" text-anchor="middle">'+o.hub2+'</text>':'')+'</svg>';}
 function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class="bar'+(sc>=t?' done':'')+'"><i style="width:'+Math.min(100,100*sc/t)+'%"></i><span>'+num(sc)+' of '+num(t)+'</span></div>';}
 /* a spot button: live odds from the engine (E.odds), and under them the best bonus of each kind this spot covers, colored */
-function spotBtn(c,w){const o=E.odds(R,c.type,w),tight=C.types[c.type].covers===1,ks=Object.keys(C.kinds).filter(k=>o.top[k]);
-  return '<button class="b'+(w==='red'?' rd':w==='black'?' bk':'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'">'+E.spotName(c.type,w)+'<small class="od">'+o.pct+'%'+(tight?'':' to hit')+'</small>'+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+'</button>';}
+function spotBtn(c,w){const o=E.odds(R,c.type,w),tight=C.types[c.type].covers===1,ks=Object.keys(C.kinds).filter(k=>o.top[k]),same=E.sameBet(R,c.type,w); /* same: a chip of this type is already here, so it cannot go here too */
+  return '<button class="b'+(w==='red'?' rd':w==='black'?' bk':'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'"'+(same?' disabled':'')+'>'+E.spotName(c.type,w)+'<small class="od">'+(same?'Already placed':o.pct+'%'+(tight?'':' to hit'))+'</small>'+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+'</button>';}
 function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),n=sp.length,g=n<=3?'g'+n:n<=6?'g3':n<=12?'g4':'g6'; /* grid columns from how many spots the bet has */
   return '<div class="seat"><small>Where does the '+C.types[c.type].name+' chip go? It covers '+C.types[c.type].covers+' number'+(C.types[c.type].covers>1?'s':'')+'. The % is the chance to hit on your wheel as it is now.</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}
 function handHTML(){return '<div class="hand" style="grid-template-columns:repeat('+C.hand+',1fr)">'+R.hand.map(c=>{const pl=R.placed.find(p=>p.id===c.id),full=R.placed.length>=C.place&&!pl;

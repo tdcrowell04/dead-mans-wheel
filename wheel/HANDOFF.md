@@ -104,7 +104,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 - Limited shop: "way more fun". Won his first run, 600 of 600 on the last spin. Flagged definitions as unclear (fixed) and uncommons as too common (fixed).
 - Felt scoring may not keep up late (his best spin was 225): every bonus was flat. That led to ball finishes, which grow the wheel through play.
 - **The finish build has not been played yet** (checked 2026-12-15: no `wheel-d` run in the log). Bots do worse with it (Carved pays off later), so watch whether the targets feel too hard.
-- In his winning run he twice placed the same chip type twice on one bet (two Dozens, then two Colors). Two identical chips score what one does, so those taps were wasted. Open decision: refuse duplicates or make the split clearer.
+- In his winning run he twice placed the same chip type twice on one bet. That is now refused (his call): the spot shows "Already placed".
 
 ## This session (2026-12-15, second session)
 
@@ -136,6 +136,6 @@ The full contract, with the test that enforces each line, is "What must remain t
 
 - A pocket carrying three bonuses stacks three labels outward on the wheel; can crowd near the edge.
 - Mult pockets come up rarely (one pocket in 36), so pocket offers can feel weak next to chamber slots.
-- A pocket the ball bounces off (Bounce) pays nothing, even a Cash pocket. Current rule, pinned by a test; open question for Triston.
+- A pocket the ball bounces off (Bounce) pays nothing, even a Cash pocket (Triston confirmed). Open: should Cash pockets pay only on a hit, to match his reason? See `DECISIONS.md`.
 - The old-save line on the start screen is placeholder wording.
 - `bots.js` bots are simple; use them for "is anything broken or absurd", not for tuning.
