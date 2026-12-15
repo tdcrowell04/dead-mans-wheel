@@ -22,8 +22,8 @@ function placeBest(R, k) {
 const spare = (R, N) => { const ok = (p) => !E.isZero(p.num) && p.num !== N; let k = R.wheel.findIndex((p) => plain(p) && ok(p)); if (k < 0) k = R.wheel.findIndex(ok); return k < 0 ? 0 : k; };
 const mults = (R) => R.chamber.map((s, i) => E.slotMult(R, i));
 const low = (R) => mults(R).indexOf(Math.min(...mults(R)));
-// the finish to take from a pack: the one that leaves the most on a pocket, Mult first, then Chips, then cash (read from what it does, not its name)
-function bestFinish(R, list) { const worth = (f) => { const p = { mult: 0, chips: 0, cash: 0 }; if (E.FINISHES[f].land) E.FINISHES[f].land(R, p, 1); return p.mult * 1000 + p.chips * 10 + p.cash * 10; }; return list.reduce((a, f) => (worth(f) > worth(a) ? f : a)); }
+// the finish to take from a pack: the one that adds the most, Mult first, then Chips, then cash (read from what it does, not its name)
+function bestFinish(R, list) { const worth = (f) => { const p = { mult: 0, chips: 0, cash: 0 }; if (E.FINISHES[f].land) E.FINISHES[f].land(R, p, 1); if (E.FINISHES[f].now) { const g = E.FINISHES[f].now(R, 1); for (const k in p) p[k] += g[k] || 0; } return p.mult * 1000 + p.chips * 10 + p.cash * 10; }; return list.reduce((a, f) => (worth(f) > worth(a) ? f : a)); }
 // fill in every pick an offer asks for, preferring number N and kind K
 function picks(R, o, N, K) { const a = {}; for (const q of E.asks(o)) { if (q === 'num') a.num = o.nums.includes(N) ? N : o.nums[0]; if (q === 'kind') a.kind = K; if (q === 'at') a.at = spare(R, a.num || (o.nums && o.nums[0]) || N); if (q === 'slot') a.s = low(R); if (q === 'chip') a.id = R.pouch[0].id; if (q === 'finish') a.finish = bestFinish(R, o.finishes); if (q === 'ball') { let k = -1; R.balls.forEach((x, i) => { if (x.finishes.length < E.CFG.balls.maxFinishes && (k < 0 || E.slotMult(R, i) > E.slotMult(R, k))) k = i; }); a.ball = k; } } return a; }
 // focus: build on one number. Take pockets that are, or can be, that number; chamber slots; narrow chips. Reroll if nothing fits

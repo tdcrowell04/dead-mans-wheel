@@ -97,7 +97,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 - **Wheel:** 38 pockets, a real double-zero table (American order): 1 to 36 plus the house's 0 and 00. Never grows: a bought pocket replaces a number, never a zero. Pockets carry any mix of bonuses that add up: Mult, Chips (only when a chip hits), cash (only when a chip hits). Nothing sticks to a zero.
 - **Zeros:** bets pay as if the zeros were not there. Land on a zero with no chip on it and every chip on the table is locked for the next spin: it takes a place and scores nothing. A Straight chip can go on 0 or 00 and pays 1.5 times there.
 - **Chamber:** six slots, each with its own Mult (start x1), fired in order one per spin. It keeps turning across rounds (7 spins a round against 6 slots, Triston's call), so each round starts on a different slot.
-- **Balls:** one per slot. Ball finishes stack up to 3 per ball and leave something on the pocket the ball lands in, for the rest of the run: Gold (+$1 there), Carved (+1 Mult there, but this ball scores half Chips), Silver (+10 Chips there), Bounce (on a miss, roll once more). Balls swap between slots for free in the shop.
+- **Balls:** one per slot. Ball finishes stack up to 3 per ball and pay on the spin that ball fires, only if a chip hits: Gold (+$2), Silver (+10 Chips), Carved (+4 Mult, but this ball's bets score half their Chips), Bounce (on a miss, roll once more). Nothing is left on the pocket (the engine's `land` hook stays for a future finish; no finish uses it). Balls swap between slots for free in the shop.
 - **Scoring:** all hits pool their Chips, plus pocket Chips, times (slot Mult plus pocket Mult). One sum, one multiply.
 - **Rounds:** 8 rounds, targets 35, 50, 75, 110, 170, 260, 400, 600 (placeholders). Clearing pays $10 plus $1 per unused spin.
 - **Shop:** three shelves. The shelf (3 offers: pockets, chips, upgrade a chip, cut a chip), chamber upgrades (2: +2 Mult on a slot, +4 when rare), finish packs (2: pick 1 of 3 finishes, then the ball). New offers ($1) refreshes the shelf only.
@@ -109,7 +109,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 - Chamber build: "undoubtedly getting more fun".
 - Limited shop: "way more fun". Won his first run, 600 of 600 on the last spin. Flagged definitions as unclear (fixed) and uncommons as too common (fixed).
 - Felt scoring may not keep up late (his best spin was 225): every bonus was flat. That led to ball finishes, which grow the wheel through play.
-- **The finish build has not been played yet** (checked 2026-12-15: no `wheel-d` run in the log). Bots do worse with it (Carved pays off later), so watch whether the targets feel too hard.
+- **The finish build has not been played yet** (checked 2026-12-15: no `wheel-d` run in the log). Finishes now pay on the spin (2026-12-15), so watch whether they feel worth buying.
 - In his winning run he twice placed the same chip type twice on one bet. That is now refused (his call): the spot shows "Already placed".
 
 ## This session (2026-12-15, second session)
@@ -122,6 +122,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 - All game text went past a plain-English reviewer (now a standing step, `WORDING.md`).
 - Playtest probes (`src/probe.js`) showed one chip was always best. He picked the fix: each chip that hits after the first adds +1 Mult. The chamber upgrades that tie a slot to its ball are pitched and on hold.
 - He found the placing screen a slog to read. The rule sentence became a box of what the chips can bring (chance, Chips, Mult; no score, his call).
+- Finishes pay on the spin they land, only when a chip hits, and leave nothing on the pocket. Probes: Gold alone barely shows (it's money), Silver now carries runs, Carved helps a little.
 - Cash pockets now pay only when one of your chips hits. Paying for overshooting the target was rejected; unused spins keep paying.
 
 ## Next, in order

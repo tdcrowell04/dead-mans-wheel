@@ -34,7 +34,7 @@ Each layer: what it teaches, and the moment it appears.
 | 7 | The shelf: pockets replace a pocket on your wheel, chips, upgrades, cut | First shop |
 | 8 | Rarity: uncommon and rare give you more control | First uncommon offer seen |
 | 9 | Chamber upgrades | First shop (second section) |
-| 10 | Ball finishes: a finished ball leaves something on the pocket it lands in | First pack opened |
+| 10 | Ball finishes: a finished ball pays extra on the spin it fires, if a chip hits | First pack opened |
 | 11 | Swapping balls between slots | First time a ball has a finish |
 | 12 | The house's pockets: 0 and 00, most bets lose on them, and a zero you have no chip on locks your chips for a spin | First time the ball lands on a zero |
 | 13 | A Straight chip can go on a zero and pays more there | First time a Straight chip's picker opens |
@@ -65,8 +65,8 @@ Cases it walks through, in order (each one is a step; add a step when a system i
 8. Rarity: an uncommon pocket where you choose the number.
 9. A Straight chip on 00: the ball lands there and it pays more than on a number.
 10. A chamber upgrade on a slot.
-11. A finish pack: put Gold on a ball, it lands and leaves $1, then lands there again and pays.
-12. Carved: half Chips now, Mult left on the pocket for later.
+11. A finish pack: put Gold on a ball. Its slot fires, a chip hits, and the result shows +$2 from the Gold ball.
+12. Carved: half Chips, but a big Mult when a chip hits.
 13. Bounce: a miss, then the bounce hits.
 14. Bounce off a zero: the ball lands on 00 with no chip on it, bounces, and hits, so nothing is locked.
 15. Pockets stacking: one pocket carrying Mult and cash at once.

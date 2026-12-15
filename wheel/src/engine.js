@@ -26,7 +26,7 @@ const RB = (() => {
     // The house's pockets, 0 and 00. Bets pay as if they were not there, so they are the house's edge.
     // Only a bet type with zeros: true can go on one, and a chip there pays `pays` times its Chips when the ball lands on it.
     // Land on a zero with no chip on it and every chip on the table is locked: it stays down for the next spin, takes a place, and scores nothing.
-    // Nothing sticks to a zero: finishes leave nothing there, and no pocket can replace one.
+    // Nothing sticks to a zero: a finish's land hook leaves nothing there, and no pocket can replace one.
     zeros: { pays: 1.5, color: '#1e6b3c' },
     pouch: ['color', 'color', 'color', 'color', 'color', 'dozen', 'dozen', 'dozen', 'line', 'line'], // what you start with
     upgrade: 0.5, // each chip level adds this share of its base pay
@@ -54,9 +54,9 @@ const RB = (() => {
     balls: { maxFinishes: 3 }, // one ball per slot; finishes stack on a ball up to this many
     // Ball finishes. What each does lives in FINISHES below, its numbers (and its color on the page) live here.
     finishes: {
-      gold: { name: 'Gold', color: '#e6b450', cash: 1 }, // the pocket it lands in pays this much more, for the rest of the run
-      carved: { name: 'Carved', color: '#c9895a', mult: 1, chipsKept: 0.5 }, // the pocket gains Mult; this ball's bets score this share of their Chips
-      silver: { name: 'Silver', color: '#cfd6dc', chips: 10 }, // the pocket gains Chips
+      gold: { name: 'Gold', color: '#e6b450', cash: 2 }, // pays this much cash on the spin, if a chip hits
+      carved: { name: 'Carved', color: '#c9895a', mult: 4, chipsKept: 0.5 }, // adds Mult on the spin, if a chip hits; this ball's bets score this share of their Chips
+      silver: { name: 'Silver', color: '#cfd6dc', chips: 10 }, // adds Chips on the spin, if a chip hits
       bounce: { name: 'Bounce', color: '#b58be0' }, // if none of your chips hit, the ball rolls once more
     },
     // Pocket bonuses. A pocket can carry any mix of them; they add up.
@@ -160,12 +160,13 @@ const RB = (() => {
   const bonus = (p, kind) => p[kind] || 0;
   const KINDS = () => Object.keys(CFG.kinds);
   /* Every ball finish, in one place: its text, and what it does. Core spin code never names a finish.
-     chips(R, n): share of bet Chips this ball keeps. land(R, p, n): what it leaves on the pocket it landed in. reroll: rolls again on a miss.
+     chips(R, n): share of bet Chips this ball keeps. now(R, n): what it adds to the spin ({ chips, mult, cash }), only if a chip hits.
+     land(R, p, n): what it leaves on the pocket it landed in (no finish uses it today). reroll: rolls again on a miss.
      n is how many of this finish the ball carries. */
   const FINISHES = {
-    gold: { land: (R, p, n) => { p.cash += CFG.finishes.gold.cash * n; }, text: () => 'Every pocket it lands in gets +$' + CFG.finishes.gold.cash + ' for the rest of the run.' },
-    carved: { chips: (R, n) => Math.pow(CFG.finishes.carved.chipsKept, n), land: (R, p, n) => { p.mult += CFG.finishes.carved.mult * n; }, text: () => 'Every pocket it lands in gets +' + CFG.finishes.carved.mult + ' Mult for the rest of the run. But your bets on this ball score ' + part(CFG.finishes.carved.chipsKept) + ' their Chips.' },
-    silver: { land: (R, p, n) => { p.chips += CFG.finishes.silver.chips * n; }, text: () => 'Every pocket it lands in gets +' + CFG.finishes.silver.chips + ' Chips for the rest of the run.' },
+    gold: { now: (R, n) => ({ cash: CFG.finishes.gold.cash * n }), text: () => '+$' + CFG.finishes.gold.cash + ' when this ball is fired, if any of your chips hit.' },
+    carved: { chips: (R, n) => Math.pow(CFG.finishes.carved.chipsKept, n), now: (R, n) => ({ mult: CFG.finishes.carved.mult * n }), text: () => '+' + CFG.finishes.carved.mult + ' Mult when this ball is fired, if any of your chips hit. That spin, your bets score ' + part(CFG.finishes.carved.chipsKept) + ' their Chips, hit or not.' },
+    silver: { now: (R, n) => ({ chips: CFG.finishes.silver.chips * n }), text: () => '+' + CFG.finishes.silver.chips + ' Chips when this ball is fired, if any of your chips hit.' },
     bounce: { reroll: true, text: () => 'If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.' },
   };
   /* a share in words for finish text: 0.5 'half', 0.25 'a quarter of', else a percent 'of' */
@@ -187,8 +188,11 @@ const RB = (() => {
     const sm = slotMult(R, R.slot), pocketMult = bonus(p, 'mult');
     const lost = hits.length ? -misses.reduce((a, m) => a + m.chips, 0) : 0; // nothing hit: nothing to take from
     const comboMult = CFG.combo * Math.max(0, hits.length - 1);
-    const chips = Math.max(0, betChips + pocketChips - lost), mult = sm + pocketMult + comboMult;
-    return { pocket: { ...p }, index: i, slot: R.slot, hits, misses, lost, betChips, pocketChips, chips, slotMult: sm, pocketMult, comboMult, mult, total: chips * mult, cash: hits.length ? bonus(p, 'cash') : 0, keep };
+    // the ball's finishes pay on this spin, only if a chip hit. ballBy: one entry per finish, for the page
+    const ballBy = [], ball = { chips: 0, mult: 0, cash: 0 };
+    if (hits.length) for (const f in fc) if (FINISHES[f].now) { const g = FINISHES[f].now(R, fc[f]), e = { finish: f, chips: g.chips || 0, mult: g.mult || 0, cash: g.cash || 0 }; ballBy.push(e); for (const k in ball) ball[k] += e[k]; }
+    const chips = Math.max(0, betChips + pocketChips + ball.chips - lost), mult = sm + pocketMult + comboMult + ball.mult;
+    return { pocket: { ...p }, index: i, slot: R.slot, hits, misses, lost, betChips, pocketChips, ballChips: ball.chips, ballMult: ball.mult, ballCash: ball.cash, ballBy, chips, slotMult: sm, pocketMult, comboMult, mult, total: chips * mult, cash: hits.length ? bonus(p, 'cash') + ball.cash : 0, keep };
   }
   /* the most chips of a placement that can hit on one pocket, through scoreAt. Changes nothing */
   const mostTogether = (R, placed = R.placed) => R.wheel.reduce((a, p, i) => Math.max(a, scoreAt(R, i, placed).hits.length), 0);
@@ -388,7 +392,7 @@ const RB = (() => {
     chamberSize: () => 'has ' + CFG.chamber.slots + ' slots, each with a ball',
     // what clearing a round paid, from R.cleared
     // the house's pockets, for the start screen
-    zeroRule: () => { const T = Object.keys(CFG.types).filter((t) => CFG.types[t].zeros).map((t) => CFG.types[t]); return 'The wheel has a ' + ZEROS.join(' and a ') + '. ' + (T.length ? 'Only a ' + T.map((t) => t.name).join(' or ') + ' chip on that number wins there, and it pays ' + T.map((t) => Math.round(t.pays * CFG.zeros.pays)).join(' or ') + ' Chips instead of ' + T.map((t) => t.pays).join(' or ') + '. ' : 'No bet wins there. ') + 'If the ball lands on a zero you don\'t have a chip on, every chip on the table is locked: it stays put for the next spin, takes up one of your ' + CFG.place + ' spots, and scores nothing. Then it comes off. Finishes never leave anything on a zero.'; },
+    zeroRule: () => { const T = Object.keys(CFG.types).filter((t) => CFG.types[t].zeros).map((t) => CFG.types[t]); return 'The wheel has a ' + ZEROS.join(' and a ') + '. ' + (T.length ? 'Only a ' + T.map((t) => t.name).join(' or ') + ' chip on that number wins there, and it pays ' + T.map((t) => Math.round(t.pays * CFG.zeros.pays)).join(' or ') + ' Chips instead of ' + T.map((t) => t.pays).join(' or ') + '. ' : 'No bet wins there. ') + 'If the ball lands on a zero you don\'t have a chip on, every chip on the table is locked: it stays put for the next spin, takes up one of your ' + CFG.place + ' spots, and scores nothing. Then it comes off.'; },
     // the place screen, while chips are locked from the last spin
     lockedNow: (n) => (n === 1 ? 'One chip is still locked from the zero. It takes up a spot and scores nothing this spin.' : word(n) + ' chips are still locked from the zero. Each takes up a spot and scores nothing this spin.'),
     // the result screen, when a zero locks your chips

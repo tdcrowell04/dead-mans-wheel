@@ -45,6 +45,8 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 A run saved by an older version is kept aside and the start screen says it cannot be continued. Wording is a placeholder.
 - 2026-12-15 Bounce: a pocket the ball bounces off pays nothing, even a Cash pocket. Triston: "you don't win the pocket modifier unless you bet on it." Already how it worked; the test now records his reason.
 - 2026-12-15 Cash pockets pay only when one of your chips hits (Triston: "Cash only pays when your chip hits yes"). Gold's cash follows the same rule, since it adds to the pocket's cash. Same wording as Chips: "when the ball lands there, if any of your chips hit".
+- 2026-12-15 Finishes pay on the spin, not on the pocket (Triston: "Let's try it with pay now finishes across the board"). Gold, Silver and Carved pay only on the spin their ball fires, and only if a chip hits. Nothing is left on the pocket, so this replaces "ball finishes grow the wheel" above. Why: a pocket bonus only came back when the ball hit that exact pocket again (1 in 38 a spin), so Gold returned under $1 a run on $4 packs. Numbers are my calls from a probe sweep, flagged to him: Gold +$2 (was $1 on the pocket), Silver +10 Chips (unchanged), Carved +4 Mult (was +1) with its half-Chips cost kept. Bounce unchanged. End-of-run table: the Leaves column became Ball, shown as finish dots.
+- open: Carved keeps its half-Chips cost, which was there to pay for a Mult that stayed on the pocket. Probe: +4 Mult with half Chips helps a little; +2 Mult with no cost helps a lot. Asked Triston whether to keep the cost.
 
 ## Process
 
