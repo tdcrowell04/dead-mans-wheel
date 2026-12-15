@@ -1,11 +1,13 @@
-// Bots for the roulette builder. Run: node bots.js [runs]   env TARGETS=40,70,...
+// Bots for the roulette builder. Run: node bots.js [runs] [--seed N]   env TARGETS=40,70,...
+// Rough balance reads only: "is anything broken or absurd". Never tune to bots alone.
+// Bots only act through the functions a tap uses (E.place, E.spin, E.next, E.buy, E.reroll, E.swapBalls, E.nextRound). They never write to the run.
+// The golden run (golden.txt) is these bots on fixed seeds, one line per spin and per shop. test.js checks it is unchanged.
+// After a change that is meant to change play or bot choices: node bots.js --save-golden, and add a line to GOLDEN.md saying why.
 const E = require('./engine.js'), C = E.CFG;
-const runs = +process.argv[2] || 2000;
-if (process.env.TARGETS) C.targets = process.env.TARGETS.split(',').map(Number);
+let brnd = Math.random; // the bots' own choices (the random bot). Seeded with the game in golden runs
 // a chip's best spot and what it is worth there on average, with the slot that is up
 function best(R, c) { const m = R.chamber[R.slot]; let b = null; for (const w of E.spots(c.type)) { let v = 0; for (const p of E.covered(R, c.type, w)) v += (E.worth(c) + E.bonus(p, 'chips')) * (m + E.bonus(p, 'mult')); v /= R.wheel.length; if (!b || v > b.v) b = { where: w, v }; } return b; }
 function placeBest(R, k) { R.hand.map((c) => ({ c, b: best(R, c) })).sort((x, y) => y.b.v - x.b.v).slice(0, k).forEach((x) => E.place(R, x.c.id, x.b.where)); }
-// Bots only act through the functions a tap uses (E.place, E.spin, E.next, E.buy, E.reroll, E.nextRound). They never write to the run.
 // the pocket to replace: a plain one that is not the number we are building on
 const spare = (R, N) => { let k = R.wheel.findIndex((p) => !p.kind && p.num !== N); if (k < 0) k = R.wheel.findIndex((p) => p.num !== N); return k < 0 ? 0 : k; };
 const low = (R) => R.chamber.indexOf(Math.min(...R.chamber));
@@ -24,23 +26,56 @@ function focus(R) {
     if (!did) { if (R.cash >= 6 && E.reroll(R)) continue; break; }
   }
 }
-// random: buys whatever it can afford, picks at random
-function random(R) { for (let g = 0; g < 20; g++) { const open = R.offers.map((o, i) => i).filter((i) => !R.offers[i].sold && R.cash >= R.offers[i].cost); if (!open.length) break; const i = open[Math.floor(Math.random() * open.length)], o = R.offers[i]; if (!E.buy(R, i, picks(R, o, 1 + Math.floor(Math.random() * 36), 'mult'))) break; } }
+// random: buys whatever it can afford, picks at random (number, kind and finish)
+const any = (a) => a[Math.floor(brnd() * a.length)];
+function random(R) { for (let g = 0; g < 20; g++) { const open = R.offers.map((o, i) => i).filter((i) => !R.offers[i].sold && R.cash >= R.offers[i].cost); if (!open.length) break; const i = any(open), o = R.offers[i], a = picks(R, o, 1 + Math.floor(brnd() * 36), any(Object.keys(C.kinds))); if (o.finishes) a.finish = any(o.finishes); if (!E.buy(R, i, a)) break; } }
 const BOTS = {
   'No shop, best chip': { k: 1, shop: () => {} },
   'Random buys, best chip': { k: 1, shop: random },
   'Builds on one number, best chip': { k: 1, shop: focus },
   'Builds on one number, best two chips': { k: 2, shop: focus },
 };
-for (const [name, B] of Object.entries(BOTS)) {
-  const cleared = C.targets.map(() => 0); let won = 0, top = 0;
-  for (let k = 0; k < runs; k++) {
-    const R = E.newRun(); let g = 0;
-    while (!R.over && g++ < 5000) {
-      if (R.phase === 'place') { placeBest(R, B.k); const r = E.spin(R); top = Math.max(top, r.total); E.next(R); }
-      else if (R.phase === 'shop') { cleared[R.round - 1]++; B.shop(R); E.nextRound(R); }
-    }
-    if (R.over === 'won') { won++; cleared[C.targets.length - 1]++; }
+/* one run of bot B. trace: optional array that gets one line per spin and per shop */
+function playRun(B, trace) {
+  const R = E.newRun(); let g = 0, top = 0;
+  while (!R.over && g++ < 5000) {
+    if (R.phase === 'place') { placeBest(R, B.k); const r = E.spin(R); top = Math.max(top, r.total); if (trace) trace.push('spin ' + JSON.stringify(R.log[R.log.length - 1])); E.next(R); }
+    else if (R.phase === 'shop') { B.shop(R); if (trace) trace.push('shop R' + R.round + ' cash ' + R.cash + ' | bought ' + R.offers.filter((o) => o.sold).map((o) => E.offerText(o).name).join(', ') + ' | chamber ' + JSON.stringify(R.chamber) + ' | balls ' + JSON.stringify(R.balls) + ' | pouch ' + R.pouch.map((c) => c.type + c.level).join(' ') + ' | wheel ' + R.wheel.map((p) => p.num + (p.mult ? 'm' + p.mult : '') + (p.chips ? 'c' + p.chips : '') + (p.cash ? '$' + p.cash : '')).join(' ')); E.nextRound(R); }
   }
-  console.log(name.padEnd(34), 'won', (100 * won / runs).toFixed(1).padStart(5) + '%', '| cleared', cleared.map((c, i) => 'R' + (i + 1) + ' ' + Math.round(100 * c / runs)).join(' '), '| best', top);
+  return { R, top };
+}
+/* the golden run: every bot, a few runs each, on fixed seeds. Returns the trace as text */
+function golden(runs = 8) {
+  const out = [];
+  try {
+    for (const [name, B] of Object.entries(BOTS)) for (let k = 0; k < runs; k++) {
+      E.setRandom(E.seeded(1000 + k)); brnd = E.seeded(5000 + k);
+      out.push('== ' + name + ' run ' + (k + 1));
+      const { R } = playRun(B, out);
+      out.push('end ' + R.over + ' round ' + R.round + ' score ' + R.score + ' cash ' + R.cash);
+    }
+    // easy targets, so the golden run also reaches the end of a won run
+    const was = C.targets; C.targets = was.map((t) => Math.round(t / 10));
+    try { for (let k = 0; k < 3; k++) { E.setRandom(E.seeded(9000 + k)); brnd = E.seeded(9500 + k); out.push('== easy targets, random buys run ' + (k + 1)); const { R } = playRun(BOTS['Random buys, best chip'], out); out.push('end ' + R.over + ' round ' + R.round + ' score ' + R.score + ' cash ' + R.cash); } } finally { C.targets = was; }
+  } finally { E.setRandom(Math.random); brnd = Math.random; }
+  return out.join('\n') + '\n';
+}
+module.exports = { BOTS, golden };
+if (require.main === module) {
+  const fs = require('fs'), args = process.argv.slice(2);
+  if (args.includes('--save-golden')) { fs.writeFileSync(__dirname + '/golden.txt', golden()); console.log('golden.txt saved. Add a line to GOLDEN.md saying why it changed.'); process.exit(0); }
+  const si = args.indexOf('--seed'), seed = si >= 0 ? +args[si + 1] : null;
+  const runs = +args.find((a, i) => /^\d+$/.test(a) && i !== si + 1) || 2000;
+  if (process.env.TARGETS) C.targets = process.env.TARGETS.split(',').map(Number);
+  if (seed != null) { E.setRandom(E.seeded(seed)); brnd = E.seeded(seed + 1); }
+  for (const [name, B] of Object.entries(BOTS)) {
+    const cleared = C.targets.map(() => 0); let won = 0, top = 0;
+    for (let k = 0; k < runs; k++) {
+      const { R, top: t } = playRun(B);
+      top = Math.max(top, t);
+      for (let r = 1; r < R.round; r++) cleared[r - 1]++;
+      if (R.over === 'won') { won++; cleared[C.targets.length - 1]++; }
+    }
+    console.log(name.padEnd(34), 'won', (100 * won / runs).toFixed(1).padStart(5) + '%', '| cleared', cleared.map((c, i) => 'R' + (i + 1) + ' ' + Math.round(100 * c / runs)).join(' '), '| best', top);
+  }
 }
