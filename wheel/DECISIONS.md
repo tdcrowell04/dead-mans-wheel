@@ -60,4 +60,5 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Build `wheel-b0f2536` published to the artifact and GitHub Pages: the finish build plus the structural steps. This is the build Triston plays next.
 - 2026-12-15 Build `wheel-44bf3a4` published to the artifact and GitHub Pages: adds the refusal of a second same-type chip on one bet. This is the build Triston plays next.
 - 2026-12-15 Build `wheel-2deb1b2` published to the artifact (version 1797358926-af0b): the double-zero wheel.
-- 2026-12-15 Build `wheel-4a7cec3` published to the artifact (version 1797359757-6094): the stake. This is the build Triston plays next.
+- 2026-12-15 Build `wheel-4a7cec3` published to the artifact (version 1797359757-6094): the stake.
+- 2026-12-15 Build `wheel-5850e2c` published to the artifact (version 1797360564-c126): the plain-English wording pass. This is the build Triston plays next.
