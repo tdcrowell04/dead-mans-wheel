@@ -416,7 +416,7 @@ Both hit
 x2
 One hits
 47% chance
-5 to 25
+5-25
 x1
 Both miss
 45% chance
@@ -506,7 +506,7 @@ Both hit
 x2
 One hits
 47% chance
-5 to 25
+5-25
 x1
 Both miss
 45% chance
@@ -1744,7 +1744,7 @@ Both hit
 x2
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 37% chance
@@ -1834,7 +1834,7 @@ Both hit
 x2
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 37% chance
@@ -1937,11 +1937,11 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 39% chance
-1 to 4
+1-4
 x1
 All miss
 37% chance
@@ -4139,7 +4139,7 @@ x1
 It misses
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 30
 1 to 12
@@ -4226,7 +4226,7 @@ x1
 It misses
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 30
 1 to 12
@@ -4318,12 +4318,12 @@ Both hit
 x2
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 37% chance
 0
-x1 to x3
+x1-x3
 Dozen
 15
 1 to 12
@@ -4409,12 +4409,12 @@ Both hit
 x2
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 37% chance
 0
-x1 to x3
+x1-x3
 Dozen
 15
 1 to 12
@@ -4502,12 +4502,12 @@ Chips
 Mult
 Two hit
 32% chance
-14 to 17
+14-17
 x2
 One hits
 63% chance
-1 to 4
-x1 to x3
+1-4
+x1-x3
 All miss
 5% chance
 0
@@ -4815,7 +4815,7 @@ x1
 It misses
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 30
 1 to 12
@@ -4902,7 +4902,7 @@ x1
 It misses
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 30
 1 to 12
@@ -5007,7 +5007,7 @@ x1
 Both miss
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 15
 1 to 12
@@ -5098,7 +5098,7 @@ x1
 Both miss
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 15
 1 to 12
@@ -5190,16 +5190,16 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 39% chance
-1 to 4
+1-4
 x1
 All miss
 37% chance
 0
-x1 to x3
+x1-x3
 Dozen
 10
 1 to 12
@@ -5496,7 +5496,7 @@ x5
 It misses
 53% chance
 0
-x5 to x7
+x5-x7
 Color
 20
 Red
@@ -5583,7 +5583,7 @@ x5
 It misses
 53% chance
 0
-x5 to x7
+x5-x7
 Color
 20
 Red
@@ -5683,12 +5683,12 @@ Both hit
 x6
 One hits
 47% chance
-5 to 25
+5-25
 x5
 Both miss
 45% chance
 0
-x5 to x7
+x5-x7
 Color
 10
 Red
@@ -5774,12 +5774,12 @@ Both hit
 x6
 One hits
 47% chance
-5 to 25
+5-25
 x5
 Both miss
 45% chance
 0
-x5 to x7
+x5-x7
 Color
 10
 Red
@@ -5873,16 +5873,16 @@ All three hit
 x7
 Two hit
 16% chance
-14 to 27
+14-27
 x6
 One hits
 39% chance
-1 to 4
+1-4
 x5
 All miss
 37% chance
 0
-x5 to x7
+x5-x7
 Color
 7
 Red
@@ -6186,7 +6186,7 @@ x1
 It misses
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 30
 1 to 12
@@ -6273,7 +6273,7 @@ x1
 It misses
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 30
 1 to 12
@@ -6368,7 +6368,7 @@ x1
 Both miss
 37% chance
 0
-x1 to x3
+x1-x3
 Dozen
 15
 1 to 12
@@ -6455,7 +6455,7 @@ x1
 Both miss
 37% chance
 0
-x1 to x3
+x1-x3
 Dozen
 15
 1 to 12
@@ -6547,12 +6547,12 @@ Two hit
 x2
 One hits
 47% chance
-1 to 4
+1-4
 x1
 All miss
 21% chance
 0
-x1 to x3
+x1-x3
 Dozen
 10
 1 to 12
@@ -6981,7 +6981,7 @@ x1
 It misses
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 30
 1 to 12
@@ -7068,7 +7068,7 @@ x1
 It misses
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 30
 1 to 12
@@ -7165,7 +7165,7 @@ x1
 Both miss
 37% chance
 0
-x1 to x3
+x1-x3
 Dozen
 15
 1 to 12
@@ -7256,7 +7256,7 @@ x1
 Both miss
 37% chance
 0
-x1 to x3
+x1-x3
 Dozen
 15
 1 to 12
@@ -7344,12 +7344,12 @@ Chips
 Mult
 Two hit
 32% chance
-14 to 17
+14-17
 x2
 One hits
 63% chance
-1 to 4
-x1 to x3
+1-4
+x1-x3
 All miss
 5% chance
 0
@@ -7657,7 +7657,7 @@ x1
 It misses
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 30
 1 to 12
@@ -7744,7 +7744,7 @@ x1
 It misses
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 30
 1 to 12
@@ -7836,12 +7836,12 @@ Both hit
 x2
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 37% chance
 0
-x1 to x3
+x1-x3
 Dozen
 15
 1 to 12
@@ -7927,12 +7927,12 @@ Both hit
 x2
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 37% chance
 0
-x1 to x3
+x1-x3
 Dozen
 15
 1 to 12
@@ -8032,16 +8032,16 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 39% chance
-1 to 4
+1-4
 x1
 All miss
 37% chance
 0
-x1 to x3
+x1-x3
 Dozen
 10
 1 to 12
@@ -9280,7 +9280,7 @@ x1
 It misses
 84% chance
 0
-x1 to x3
+x1-x3
 Line
 60
 1 to 6
@@ -9367,7 +9367,7 @@ x1
 It misses
 84% chance
 0
-x1 to x3
+x1-x3
 Line
 60
 1 to 6
@@ -9459,12 +9459,12 @@ Both hit
 x2
 One hits
 47% chance
-5 to 25
+5-25
 x1
 Both miss
 45% chance
 0
-x1 to x3
+x1-x3
 Line
 30
 1 to 6
@@ -9550,12 +9550,12 @@ Both hit
 x2
 One hits
 47% chance
-5 to 25
+5-25
 x1
 Both miss
 45% chance
 0
-x1 to x3
+x1-x3
 Line
 30
 1 to 6
@@ -9655,12 +9655,12 @@ Two hit
 x2
 One hits
 47% chance
-1 to 14
+1-14
 x1
 All miss
 37% chance
 0
-x1 to x3
+x1-x3
 Line
 20
 1 to 6
@@ -9962,7 +9962,7 @@ x7
 It misses
 53% chance
 0
-x7 to x9
+x7-x9
 Color
 20
 Red
@@ -10049,7 +10049,7 @@ x7
 It misses
 53% chance
 0
-x7 to x9
+x7-x9
 Color
 20
 Red
@@ -10137,8 +10137,8 @@ Chips
 Mult
 One hits
 95% chance
-5 to 10
-x7 to x9
+5-10
+x7-x9
 Both miss
 5% chance
 0
@@ -10224,8 +10224,8 @@ Chips
 Mult
 One hits
 95% chance
-5 to 10
-x7 to x9
+5-10
+x7-x9
 Both miss
 5% chance
 0
@@ -10325,12 +10325,12 @@ Chips
 Mult
 Two hit
 16% chance
-24 to 27
+24-27
 x8
 One hits
 79% chance
-1 to 4
-x7 to x9
+1-4
+x7-x9
 All miss
 5% chance
 0
@@ -10636,7 +10636,7 @@ x1
 It misses
 53% chance
 0
-x1 to x3
+x1-x3
 Color
 20
 Red
@@ -10723,7 +10723,7 @@ x1
 It misses
 53% chance
 0
-x1 to x3
+x1-x3
 Color
 20
 Red
@@ -10823,12 +10823,12 @@ Both hit
 x2
 One hits
 47% chance
-5 to 25
+5-25
 x1
 Both miss
 45% chance
 0
-x1 to x3
+x1-x3
 Color
 10
 Red
@@ -10914,12 +10914,12 @@ Both hit
 x2
 One hits
 47% chance
-5 to 25
+5-25
 x1
 Both miss
 45% chance
 0
-x1 to x3
+x1-x3
 Color
 10
 Red
@@ -11013,16 +11013,16 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 39% chance
-1 to 4
+1-4
 x1
 All miss
 37% chance
 0
-x1 to x3
+x1-x3
 Color
 7
 Red
@@ -11332,7 +11332,7 @@ x1
 It misses
 84% chance
 0
-x1 to x3
+x1-x3
 Line
 60
 1 to 6
@@ -11419,7 +11419,7 @@ x1
 It misses
 84% chance
 0
-x1 to x3
+x1-x3
 Line
 60
 1 to 6
@@ -11518,7 +11518,7 @@ x1
 Both miss
 68% chance
 0
-x1 to x3
+x1-x3
 Line
 30
 1 to 6
@@ -11609,7 +11609,7 @@ x1
 Both miss
 68% chance
 0
-x1 to x3
+x1-x3
 Line
 30
 1 to 6
@@ -11701,16 +11701,16 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 39% chance
-1 to 4
+1-4
 x1
 All miss
 37% chance
 0
-x1 to x3
+x1-x3
 Line
 20
 1 to 6
@@ -12012,7 +12012,7 @@ x1
 It misses
 53% chance
 0
-x1 to x3
+x1-x3
 Color
 20
 Red
@@ -12099,7 +12099,7 @@ x1
 It misses
 53% chance
 0
-x1 to x3
+x1-x3
 Color
 20
 Red
@@ -12193,12 +12193,12 @@ Both hit
 x2
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 37% chance
 0
-x1 to x3
+x1-x3
 Color
 10
 Red
@@ -12284,12 +12284,12 @@ Both hit
 x2
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 37% chance
 0
-x1 to x3
+x1-x3
 Color
 10
 Red
@@ -12389,16 +12389,16 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 39% chance
-1 to 4
+1-4
 x1
 All miss
 37% chance
 0
-x1 to x3
+x1-x3
 Color
 7
 Red
@@ -12702,7 +12702,7 @@ x1
 It misses
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 30
 1 to 12
@@ -12789,7 +12789,7 @@ x1
 It misses
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 30
 1 to 12
@@ -12894,7 +12894,7 @@ x1
 Both miss
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 15
 1 to 12
@@ -12985,7 +12985,7 @@ x1
 Both miss
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 15
 1 to 12
@@ -13086,7 +13086,7 @@ x2
 All miss
 68% chance
 0
-x1 to x3
+x1-x3
 Dozen
 10
 1 to 12
@@ -14450,7 +14450,7 @@ Mult
 It hits
 50% chance
 20
-x1 to x3
+x1-x3
 It misses
 50% chance
 0
@@ -14537,7 +14537,7 @@ Mult
 It hits
 50% chance
 20
-x1 to x3
+x1-x3
 It misses
 50% chance
 0
@@ -14632,10 +14632,10 @@ Mult
 Both hit
 18% chance
 25
-x2 to x4
+x2-x4
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 34% chance
@@ -14723,10 +14723,10 @@ Mult
 Both hit
 18% chance
 25
-x2 to x4
+x2-x4
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 34% chance
@@ -14822,10 +14822,10 @@ Mult
 Two hit
 34% chance
 14
-x2 to x4
+x2-x4
 One hits
 47% chance
-1 to 4
+1-4
 x1
 All miss
 18% chance
@@ -15128,7 +15128,7 @@ Mult
 It hits
 50% chance
 20
-x9 to x11
+x9-x11
 It misses
 50% chance
 0
@@ -15215,7 +15215,7 @@ Mult
 It hits
 50% chance
 20
-x9 to x11
+x9-x11
 It misses
 50% chance
 0
@@ -15310,10 +15310,10 @@ Mult
 Both hit
 18% chance
 25
-x10 to x12
+x10-x12
 One hits
 47% chance
-5 to 10
+5-10
 x9
 Both miss
 34% chance
@@ -15401,10 +15401,10 @@ Mult
 Both hit
 18% chance
 25
-x10 to x12
+x10-x12
 One hits
 47% chance
-5 to 10
+5-10
 x9
 Both miss
 34% chance
@@ -15498,7 +15498,7 @@ Mult
 Two hit
 34% chance
 14
-x10 to x12
+x10-x12
 One hits
 61% chance
 1
@@ -16951,7 +16951,7 @@ Both hit
 x2
 One hits
 50% chance
-15 to 25
+15-25
 x1
 Both miss
 42% chance
@@ -17041,7 +17041,7 @@ Both hit
 x2
 One hits
 50% chance
-15 to 25
+15-25
 x1
 Both miss
 42% chance
@@ -17144,7 +17144,7 @@ Two hit
 x2
 One hits
 50% chance
-7 to 14
+7-14
 x1
 All miss
 34% chance
@@ -17812,11 +17812,11 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 42% chance
-1 to 4
+1-4
 x1
 All miss
 34% chance
@@ -18296,7 +18296,7 @@ Both hit
 x2
 One hits
 50% chance
-5 to 10
+5-10
 x1
 Both miss
 34% chance
@@ -18386,7 +18386,7 @@ Both hit
 x2
 One hits
 50% chance
-5 to 10
+5-10
 x1
 Both miss
 34% chance
@@ -19887,7 +19887,7 @@ Two hit
 x2
 One hits
 92% chance
-1 to 7
+1-7
 x1
 All miss
 5% chance
@@ -21772,7 +21772,7 @@ Both hit
 x2
 One hits
 47% chance
-5 to 25
+5-25
 x1
 Both miss
 45% chance
@@ -21862,7 +21862,7 @@ Both hit
 x2
 One hits
 47% chance
-5 to 25
+5-25
 x1
 Both miss
 45% chance
@@ -21959,11 +21959,11 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 39% chance
-1 to 4
+1-4
 x1
 All miss
 37% chance
@@ -24336,7 +24336,7 @@ Both hit
 x2
 One hits
 50% chance
-5 to 25
+5-25
 x1
 Both miss
 42% chance
@@ -24428,7 +24428,7 @@ Both hit
 x2
 One hits
 50% chance
-5 to 25
+5-25
 x1
 Both miss
 42% chance
@@ -24527,11 +24527,11 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 42% chance
-1 to 4
+1-4
 x1
 All miss
 34% chance
@@ -26875,7 +26875,7 @@ Both hit
 x2
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 37% chance
@@ -26968,7 +26968,7 @@ Both hit
 x2
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 37% chance
@@ -27069,7 +27069,7 @@ Two hit
 x2
 One hits
 50% chance
-1 to 4
+1-4
 x1
 All miss
 18% chance
@@ -27762,11 +27762,11 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 39% chance
-1 to 4
+1-4
 x1
 All miss
 37% chance
@@ -28259,7 +28259,7 @@ Both hit
 x2
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 37% chance
@@ -28352,7 +28352,7 @@ Both hit
 x2
 One hits
 47% chance
-5 to 10
+5-10
 x1
 Both miss
 37% chance
@@ -28459,11 +28459,11 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 39% chance
-1 to 4
+1-4
 x1
 All miss
 37% chance
@@ -30795,7 +30795,7 @@ x1
 It misses
 84% chance
 0
-x1 to x3
+x1-x3
 Line
 60
 1 to 6
@@ -30886,7 +30886,7 @@ x1
 It misses
 84% chance
 0
-x1 to x3
+x1-x3
 Line
 60
 1 to 6
@@ -30988,7 +30988,7 @@ Mult
 One hits
 34% chance
 25
-x1 to x3
+x1-x3
 Both miss
 66% chance
 0
@@ -31079,7 +31079,7 @@ Mult
 One hits
 34% chance
 25
-x1 to x3
+x1-x3
 Both miss
 66% chance
 0
@@ -31176,10 +31176,10 @@ Mult
 Two hit
 18% chance
 24
-x2 to x4
+x2-x4
 One hits
 47% chance
-1 to 14
+1-14
 x1
 All miss
 34% chance
@@ -33617,7 +33617,7 @@ Both hit
 x18
 One hits
 50% chance
-5 to 40
+5-40
 x17
 Both miss
 34% chance
@@ -33713,7 +33713,7 @@ Both hit
 x18
 One hits
 50% chance
-5 to 40
+5-40
 x17
 Both miss
 34% chance
@@ -33824,11 +33824,11 @@ All three hit
 x19
 Two hit
 18% chance
-14 to 57
+14-57
 x18
 One hits
 39% chance
-1 to 4
+1-4
 x17
 All miss
 34% chance
@@ -36455,7 +36455,7 @@ Two hit
 x2
 One hits
 50% chance
-1 to 14
+1-14
 x1
 All miss
 42% chance
@@ -39605,7 +39605,7 @@ x1
 It misses
 97% chance
 0
-x1 to x2
+x1-x2
 Straight
 360
 1
@@ -39699,7 +39699,7 @@ x1
 It misses
 97% chance
 0
-x1 to x2
+x1-x2
 Straight
 360
 1
@@ -39813,7 +39813,7 @@ x1
 Both miss
 84% chance
 0
-x1 to x2
+x1-x2
 Straight
 180
 1
@@ -39911,7 +39911,7 @@ x1
 Both miss
 84% chance
 0
-x1 to x2
+x1-x2
 Straight
 180
 1
@@ -40014,8 +40014,8 @@ Two hit
 x2
 One hits
 50% chance
-0 to 4
-x1 to x2
+0-4
+x1-x2
 All miss
 42% chance
 0
@@ -40346,11 +40346,11 @@ Mult
 It hits
 50% chance
 20
-x1 to x2
+x1-x2
 It misses
 50% chance
 0
-x1 to x2
+x1-x2
 Color
 20
 Red
@@ -40442,11 +40442,11 @@ Mult
 It hits
 50% chance
 20
-x1 to x2
+x1-x2
 It misses
 50% chance
 0
-x1 to x2
+x1-x2
 Color
 20
 Red
@@ -40551,8 +40551,8 @@ Both hit
 x2
 One hits
 50% chance
-5 to 20
-x1 to x2
+5-20
+x1-x2
 Both miss
 34% chance
 0
@@ -40651,8 +40651,8 @@ Both hit
 x2
 One hits
 50% chance
-5 to 20
-x1 to x2
+5-20
+x1-x2
 Both miss
 34% chance
 0
@@ -40768,12 +40768,12 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 42% chance
-1 to 14
-x1 to x2
+1-14
+x1-x2
 All miss
 34% chance
 0
@@ -41105,12 +41105,12 @@ Chips
 Mult
 It hits
 32% chance
-30 to 40
-x1 to x2
+30-40
+x1-x2
 It misses
 68% chance
 0
-x1 to x2
+x1-x2
 Dozen
 30
 1 to 12
@@ -41201,12 +41201,12 @@ Chips
 Mult
 It hits
 32% chance
-30 to 40
-x1 to x2
+30-40
+x1-x2
 It misses
 68% chance
 0
-x1 to x2
+x1-x2
 Dozen
 30
 1 to 12
@@ -41308,8 +41308,8 @@ Both hit
 x2
 One hits
 50% chance
-5 to 20
-x1 to x2
+5-20
+x1-x2
 Both miss
 34% chance
 0
@@ -41408,8 +41408,8 @@ Both hit
 x2
 One hits
 50% chance
-5 to 20
-x1 to x2
+5-20
+x1-x2
 Both miss
 34% chance
 0
@@ -41525,12 +41525,12 @@ All three hit
 x3
 Two hit
 16% chance
-14 to 27
+14-27
 x2
 One hits
 42% chance
-1 to 14
-x1 to x2
+1-14
+x1-x2
 All miss
 34% chance
 0
@@ -44165,7 +44165,7 @@ x29
 It misses
 97% chance
 0
-x29 to x31
+x29-x31
 Straight
 360
 1
@@ -44262,7 +44262,7 @@ x29
 It misses
 97% chance
 0
-x29 to x31
+x29-x31
 Straight
 360
 1
@@ -44380,7 +44380,7 @@ x29
 Both miss
 84% chance
 0
-x29 to x31
+x29-x31
 Straight
 180
 1
@@ -44481,7 +44481,7 @@ x29
 Both miss
 84% chance
 0
-x29 to x31
+x29-x31
 Straight
 180
 1
@@ -44591,12 +44591,12 @@ Two hit
 x30
 One hits
 18% chance
-4 to 14
-x29 to x31
+4-14
+x29-x31
 All miss
 66% chance
 0
-x29 to x30
+x29-x30
 Straight
 120
 1
@@ -44933,12 +44933,12 @@ Chips
 Mult
 It hits
 34% chance
-30 to 40
-x1 to x3
+30-40
+x1-x3
 It misses
 66% chance
 0
-x1 to x2
+x1-x2
 Dozen
 30
 1 to 12
@@ -45031,12 +45031,12 @@ Chips
 Mult
 It hits
 34% chance
-30 to 40
-x1 to x3
+30-40
+x1-x3
 It misses
 66% chance
 0
-x1 to x2
+x1-x2
 Dozen
 30
 1 to 12
@@ -45139,8 +45139,8 @@ Chips
 Mult
 One hits
 66% chance
-10 to 20
-x1 to x3
+10-20
+x1-x3
 Both miss
 34% chance
 0
@@ -45237,8 +45237,8 @@ Chips
 Mult
 One hits
 66% chance
-10 to 20
-x1 to x3
+10-20
+x1-x3
 Both miss
 34% chance
 0
@@ -45343,11 +45343,11 @@ Mult
 Two hit
 32% chance
 14
-x2 to x3
+x2-x3
 One hits
 50% chance
-1 to 14
-x1 to x3
+1-14
+x1-x3
 All miss
 18% chance
 0

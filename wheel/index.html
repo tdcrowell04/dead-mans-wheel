@@ -444,7 +444,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='0415e07'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='433e8cc'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer) */
 let buying=null;
@@ -496,7 +496,7 @@ function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class
 function spotBtn(c,w){const o=E.odds(R,c.type,w),tight=C.types[c.type].covers===1,ks=Object.keys(C.kinds).filter(k=>o.top[k]),same=E.sameBet(R,c.type,w); /* same: a chip of this type is already here, so it cannot go here too */
   return '<button class="b'+(w==='red'?' rd':w==='black'?' bk':'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'"'+(E.isZero(w)?' style="background:'+C.zeros.color+'"':'')+(same?' disabled':'')+'>'+E.spotName(c.type,w)+'<small class="od">'+(same?'Already placed':o.pct+'%'+(tight?'':' to hit'))+'</small>'+(E.isZero(w)?'<small style="color:var(--chip)">pays '+E.worthOn(c,w)+'</small>':'')+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+'</button>';}
 /* what the chips down can bring this spin (E.outcomes): one row per number of chips hitting, with its chance, Chips and Mult. No score: the player sees that when the ball lands */
-const rng=(a,pre)=>a[0]===a[1]?pre+num(a[0]):pre+num(a[0])+' to '+pre+num(a[1]);
+const rng=(a,pre)=>a[0]===a[1]?pre+num(a[0]):pre+num(a[0])+'-'+pre+num(a[1]); /* a range in the box: 5-10, x1-x3 (a plain hyphen) */
 function outBox(){return '<div class="seat"><small>This spin can score</small><div class="ob"><span></span><small>Chips</small><small>Mult</small>'+E.outcomes(R).map(o=>'<div>'+E.say.outcome(o.hits,R.placed.length)+'<small>'+o.pct+'% chance</small></div><b class="c'+(o.chips[1]?'':' bad')+'">'+rng(o.chips,'')+'</b><b class="m">'+rng(o.mult,'x')+'</b>').join('')+'</div></div>';}
 function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),n=sp.length,g=n<=3?'g'+n:n<=6?'g3':n<=12?'g4':'g6'; /* grid columns from how many spots the bet has */
   return '<div class="seat"><small>Where does your '+C.types[c.type].name+' chip go? It covers '+C.types[c.type].covers+' number'+(C.types[c.type].covers>1?'s':'')+'. The % is its chance to hit on your wheel right now.</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}
