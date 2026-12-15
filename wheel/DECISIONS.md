@@ -80,3 +80,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Cash pockets pay only on a hit (see above). Build `wheel-f3e0c0b` published (version 1797363000-d2a7).
 - 2026-12-15 Finishes pay on the spin, wording from the plain-English review ("+$2 when this ball is fired, if any of your chips hit"; result rows "Gold finish", Carved cost "Bet Chips x0.5"; end table column Finish). Build `wheel-04e53c0` published (version 1797363875-09c6).
 - 2026-12-15 Carved +2 Mult with no Chips cost. Build `wheel-9a03e24` published (version 1797370599-1d9d).
+- 2026-12-15 Finish packs hide what's inside until opened. Build `wheel-5c17e99` published (version 1797372048-93e7).
