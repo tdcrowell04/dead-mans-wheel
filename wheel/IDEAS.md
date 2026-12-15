@@ -39,3 +39,12 @@ Add to it as ideas come up while playing. When an idea is settled it is logged i
 
 - A charge-up power that fires on its own and applies to every ball in a spin.
 - Spare turns.
+
+## For the UI/UX design pass (Triston liked all of these, 2026-12-15; build them when the UI is designed, not before)
+
+Show, don't tell: let the screen carry what words carry now.
+- The wheel shows what your chips cover: covered pockets light up, the rest dim, in place of the blue dots. Where chips overlap glows brighter, so a stack shows where it would hit together.
+- Locked chips sit in your hand, greyed with a lock, in place of the red sentence.
+- On the result screen your chips light up green or red, hit or miss, in place of a text row per chip.
+- A bet button lights its numbers on the wheel, so "1 to 12" shows itself (weaker on a phone, where you tap without hovering).
+
