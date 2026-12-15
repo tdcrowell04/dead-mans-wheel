@@ -10,8 +10,9 @@ const RB = (() => {
     targets: [35, 50, 75, 110, 170, 260, 400, 600], // score needed each round. Placeholder: set after playtests of the limited shop
     cash: { start: 4, perRound: 10, perSpare: 1 }, // paid for clearing a round, plus $1 for each spin you did not need
     // Bet types. covers = how many numbers. pays = Chips when it hits, before the split. Narrow bets pay more.
+    // A bet covers a block of `covers` numbers in a row (1 to 12, 13 to 24...), or with by: 'color' every red or every black number.
     types: {
-      color: { name: 'Color', covers: 18, pays: 20, cost: 2 },
+      color: { name: 'Color', covers: 18, pays: 20, cost: 2, by: 'color' },
       dozen: { name: 'Dozen', covers: 12, pays: 30, cost: 3 },
       line: { name: 'Line', covers: 6, pays: 60, cost: 4 },
       street: { name: 'Street', covers: 3, pays: 120, cost: 5 },
@@ -80,20 +81,18 @@ const RB = (() => {
   const target = (R) => CFG.targets[R.round - 1];
   /* what a chip pays at full strength */
   const worth = (c) => Math.round(CFG.types[c.type].pays * (1 + CFG.upgrade * c.level));
-  /* the numbers a placed chip covers. where: 'red'/'black' for Color, 1..3 for Dozen, 1..6 for Line, 1..12 for Street, the number for Straight */
+  /* Where a chip can go, and what it covers, all from CFG.types: a bet type is one entry there.
+     where: 'red'/'black' for a by-color bet, else the block's number counted from 1 (Dozen 1..3, Line 1..6, Street 1..12, Straight the number itself) */
+  const byColor = (type) => CFG.types[type].by === 'color';
   function covers(type, where, num) {
-    if (type === 'color') return REDS.has(num) === (where === 'red');
-    if (type === 'dozen') return Math.ceil(num / 12) === where;
-    if (type === 'line') return Math.ceil(num / 6) === where;
-    if (type === 'street') return Math.ceil(num / 3) === where;
-    return num === where;
+    if (byColor(type)) return REDS.has(num) === (where === 'red');
+    return Math.ceil(num / CFG.types[type].covers) === where;
   }
-  const spots = (type) => (type === 'color' ? ['red', 'black'] : Array.from({ length: { dozen: 3, line: 6, street: 12, straight: 36 }[type] }, (_, i) => i + 1));
+  const spots = (type) => (byColor(type) ? ['red', 'black'] : Array.from({ length: Math.floor(ORDER.length / CFG.types[type].covers) }, (_, i) => i + 1));
   function spotName(type, where) {
-    if (type === 'color') return where === 'red' ? 'Red' : 'Black';
-    if (type === 'straight') return String(where);
-    const size = { dozen: 12, line: 6, street: 3 }[type];
-    return (where - 1) * size + 1 + ' to ' + where * size;
+    if (byColor(type)) return where === 'red' ? 'Red' : 'Black';
+    const size = CFG.types[type].covers;
+    return size === 1 ? String(where) : (where - 1) * size + 1 + ' to ' + where * size;
   }
   function deal(R) {
     R.hand = [];

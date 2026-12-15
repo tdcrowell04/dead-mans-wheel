@@ -40,8 +40,9 @@ const RB = (() => {
     targets: [35, 50, 75, 110, 170, 260, 400, 600], // score needed each round. Placeholder: set after playtests of the limited shop
     cash: { start: 4, perRound: 10, perSpare: 1 }, // paid for clearing a round, plus $1 for each spin you did not need
     // Bet types. covers = how many numbers. pays = Chips when it hits, before the split. Narrow bets pay more.
+    // A bet covers a block of `covers` numbers in a row (1 to 12, 13 to 24...), or with by: 'color' every red or every black number.
     types: {
-      color: { name: 'Color', covers: 18, pays: 20, cost: 2 },
+      color: { name: 'Color', covers: 18, pays: 20, cost: 2, by: 'color' },
       dozen: { name: 'Dozen', covers: 12, pays: 30, cost: 3 },
       line: { name: 'Line', covers: 6, pays: 60, cost: 4 },
       street: { name: 'Street', covers: 3, pays: 120, cost: 5 },
@@ -110,20 +111,18 @@ const RB = (() => {
   const target = (R) => CFG.targets[R.round - 1];
   /* what a chip pays at full strength */
   const worth = (c) => Math.round(CFG.types[c.type].pays * (1 + CFG.upgrade * c.level));
-  /* the numbers a placed chip covers. where: 'red'/'black' for Color, 1..3 for Dozen, 1..6 for Line, 1..12 for Street, the number for Straight */
+  /* Where a chip can go, and what it covers, all from CFG.types: a bet type is one entry there.
+     where: 'red'/'black' for a by-color bet, else the block's number counted from 1 (Dozen 1..3, Line 1..6, Street 1..12, Straight the number itself) */
+  const byColor = (type) => CFG.types[type].by === 'color';
   function covers(type, where, num) {
-    if (type === 'color') return REDS.has(num) === (where === 'red');
-    if (type === 'dozen') return Math.ceil(num / 12) === where;
-    if (type === 'line') return Math.ceil(num / 6) === where;
-    if (type === 'street') return Math.ceil(num / 3) === where;
-    return num === where;
+    if (byColor(type)) return REDS.has(num) === (where === 'red');
+    return Math.ceil(num / CFG.types[type].covers) === where;
   }
-  const spots = (type) => (type === 'color' ? ['red', 'black'] : Array.from({ length: { dozen: 3, line: 6, street: 12, straight: 36 }[type] }, (_, i) => i + 1));
+  const spots = (type) => (byColor(type) ? ['red', 'black'] : Array.from({ length: Math.floor(ORDER.length / CFG.types[type].covers) }, (_, i) => i + 1));
   function spotName(type, where) {
-    if (type === 'color') return where === 'red' ? 'Red' : 'Black';
-    if (type === 'straight') return String(where);
-    const size = { dozen: 12, line: 6, street: 3 }[type];
-    return (where - 1) * size + 1 + ' to ' + where * size;
+    if (byColor(type)) return where === 'red' ? 'Red' : 'Black';
+    const size = CFG.types[type].covers;
+    return size === 1 ? String(where) : (where - 1) * size + 1 + ' to ' + where * size;
   }
   function deal(R) {
     R.hand = [];
@@ -364,7 +363,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='27c23fc'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='cb68cf1'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer) */
 let buying=null;
@@ -405,9 +404,9 @@ function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class
 /* live odds: counted from the wheel as it stands now, so copies and overwritten numbers change them.
    Under the odds: the pocket kinds this spot covers, best of each, colored */
 function odds(type,w){const hit=E.covered(R,type,w),top={};hit.forEach(p=>pks(p).forEach(k=>{top[k]=Math.max(top[k]||0,p[k]);}));return {n:hit.length,pct:Math.round(100*hit.length/R.wheel.length),top};}
-function spotBtn(c,w){const o=odds(c.type,w),tight=c.type==='straight',ks=['mult','chips','cash'].filter(k=>o.top[k]);
-  return '<button class="b'+(c.type==='color'?(w==='red'?' rd':' bk'):'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'">'+E.spotName(c.type,w)+'<small class="od">'+o.pct+'%'+(tight?'':' to hit')+'</small>'+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+'</button>';}
-function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),g={color:'g2',dozen:'g3',line:'g3',street:'g4',straight:'g6'}[c.type];
+function spotBtn(c,w){const o=odds(c.type,w),tight=C.types[c.type].covers===1,ks=['mult','chips','cash'].filter(k=>o.top[k]);
+  return '<button class="b'+(w==='red'?' rd':w==='black'?' bk':'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'">'+E.spotName(c.type,w)+'<small class="od">'+o.pct+'%'+(tight?'':' to hit')+'</small>'+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+'</button>';}
+function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),n=sp.length,g=n<=3?'g'+n:n<=6?'g3':n<=12?'g4':'g6'; /* grid columns from how many spots the bet has */
   return '<div class="seat"><small>Where does the '+C.types[c.type].name+' chip go? It covers '+C.types[c.type].covers+' number'+(C.types[c.type].covers>1?'s':'')+'. The % is the chance to hit on your wheel as it is now.</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}
 function handHTML(){return '<div class="hand">'+R.hand.map(c=>{const pl=R.placed.find(p=>p.id===c.id),full=R.placed.length>=C.place&&!pl;
   return '<button class="chipc'+(pl?' on':'')+(sel===c.id?' sel':'')+(full?' dim':'')+'" data-a="chip" data-id="'+c.id+'"><b>'+C.types[c.type].name+(c.level?' +'+c.level:'')+'</b><span class="w">'+(pl?E.paysNow(R,c):E.worth(c))+'</span><small>'+(pl?E.spotName(c.type,pl.where):'worth')+'</small></button>';}).join('')+'</div>';}
