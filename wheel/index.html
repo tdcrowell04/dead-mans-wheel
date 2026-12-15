@@ -88,7 +88,7 @@ const RB = (() => {
     // Ball finishes. What each does lives in FINISHES below, its numbers (and its color on the page) live here.
     finishes: {
       gold: { name: 'Gold', color: '#e6b450', cash: 2 }, // pays this much cash on the spin, if a chip hits
-      carved: { name: 'Carved', color: '#c9895a', mult: 4, chipsKept: 0.5 }, // adds Mult on the spin, if a chip hits; this ball's bets score this share of their Chips
+      carved: { name: 'Carved', color: '#c9895a', mult: 2 }, // adds Mult on the spin, if a chip hits
       silver: { name: 'Silver', color: '#cfd6dc', chips: 10 }, // adds Chips on the spin, if a chip hits
       bounce: { name: 'Bounce', color: '#b58be0' }, // if none of your chips hit, the ball rolls once more
     },
@@ -193,17 +193,15 @@ const RB = (() => {
   const bonus = (p, kind) => p[kind] || 0;
   const KINDS = () => Object.keys(CFG.kinds);
   /* Every ball finish, in one place: its text, and what it does. Core spin code never names a finish.
-     chips(R, n): share of bet Chips this ball keeps. now(R, n): what it adds to the spin ({ chips, mult, cash }), only if a chip hits.
+     chips(R, n): share of bet Chips this ball keeps (no finish uses it today). now(R, n): what it adds to the spin ({ chips, mult, cash }), only if a chip hits.
      land(R, p, n): what it leaves on the pocket it landed in (no finish uses it today). reroll: rolls again on a miss.
      n is how many of this finish the ball carries. */
   const FINISHES = {
     gold: { now: (R, n) => ({ cash: CFG.finishes.gold.cash * n }), text: () => '+$' + CFG.finishes.gold.cash + ' when this ball is fired, if any of your chips hit.' },
-    carved: { chips: (R, n) => Math.pow(CFG.finishes.carved.chipsKept, n), now: (R, n) => ({ mult: CFG.finishes.carved.mult * n }), text: () => '+' + CFG.finishes.carved.mult + ' Mult when this ball is fired, if any of your chips hit. That spin, your bets score ' + part(CFG.finishes.carved.chipsKept) + ' their Chips, hit or not.' },
+    carved: { now: (R, n) => ({ mult: CFG.finishes.carved.mult * n }), text: () => '+' + CFG.finishes.carved.mult + ' Mult when this ball is fired, if any of your chips hit.' },
     silver: { now: (R, n) => ({ chips: CFG.finishes.silver.chips * n }), text: () => '+' + CFG.finishes.silver.chips + ' Chips when this ball is fired, if any of your chips hit.' },
     bounce: { reroll: true, text: () => 'If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.' },
   };
-  /* a share in words for finish text: 0.5 'half', 0.25 'a quarter of', else a percent 'of' */
-  const part = (x) => (x === 0.5 ? 'half' : x === 0.25 ? 'a quarter of' : Math.round(x * 100) + '% of');
   /* how many of each finish a ball carries, e.g. { gold: 2 } */
   const finishCount = (ball) => ball.finishes.reduce((a, f) => ((a[f] = (a[f] || 0) + 1), a), {});
   /* What the spin would score if the ball stopped on wheel pocket i, fired from the slot that is up. Changes nothing.
@@ -448,7 +446,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='04e53c0'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='9a03e24'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer) */
 let buying=null;

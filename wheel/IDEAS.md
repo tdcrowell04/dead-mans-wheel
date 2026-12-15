@@ -12,7 +12,7 @@ Add to it as ideas come up while playing. When an idea is settled it is logged i
 
 ## Ball ideas
 
-- A ball that scores 50% fewer Chips but adds +1 Mult to the pocket it lands in, for the rest of the run. (built as the Carved finish; since 2026-12-15 it adds +4 Mult on the spin instead, see DECISIONS)
+- A ball that scores 50% fewer Chips but adds +1 Mult to the pocket it lands in, for the rest of the run. (built as the Carved finish; since 2026-12-15 it adds +2 Mult on the spin with no Chips cost, see DECISIONS)
 
 - On hold (Triston asked 2026-12-15, my lean: a purchase, not the default): a rare upgrade or finish that makes a ball also leave its finishes on the pocket it lands in, for the rest of the run. Pays only if you aim chips at that pocket, so it makes a build. Wait until he has played the pay-now finishes. The engine's `land` hook already supports it.
 

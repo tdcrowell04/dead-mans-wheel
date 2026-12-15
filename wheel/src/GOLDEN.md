@@ -16,3 +16,4 @@
 - 2026-12-15 Rule change (Triston): each chip that hits after the first adds +1 Mult. The planning bots now stack overlapping chips.
 - 2026-12-15 Rule change (Triston): a Cash pocket (and Gold's cash) pays only when one of your chips hits. Misses on Cash pockets now show cash 0.
 - 2026-12-15 Rule change (Triston): finishes pay on the spin they land, only when a chip hits (Gold +$2, Silver +10 Chips, Carved +4 Mult and half Chips). Nothing is left on the pocket, so `left` is empty. Bots rank finishes by what they add now.
+- 2026-12-15 Rule change (Triston): Carved drops its half-Chips cost and adds +2 Mult on a hit.

@@ -66,7 +66,7 @@ Cases it walks through, in order (each one is a step; add a step when a system i
 9. A Straight chip on 00: the ball lands there and it pays more than on a number.
 10. A chamber upgrade on a slot.
 11. A finish pack: put Gold on a ball. Its slot fires, a chip hits, and the result shows +$2 from the Gold ball.
-12. Carved: half Chips, but a big Mult when a chip hits.
+12. Carved: a chip hits and the result shows +2 Mult from the Carved ball.
 13. Bounce: a miss, then the bounce hits.
 14. Bounce off a zero: the ball lands on 00 with no chip on it, bounces, and hits, so nothing is locked.
 15. Pockets stacking: one pocket carrying Mult and cash at once.

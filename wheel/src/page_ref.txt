@@ -25676,7 +25676,7 @@ Gold
 +$2 when this ball is fired, if any of your chips hit.
 Pick
 Carved
-+4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
++2 Mult when this ball is fired, if any of your chips hit.
 Pick
 Cancel
 Your chamber · slot 3 fires first next round · tap two balls to swap them (free)
@@ -25955,7 +25955,7 @@ Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
 Pick
 Carved
-+4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
++2 Mult when this ball is fired, if any of your chips hit.
 Pick
 Silver
 +10 Chips when this ball is fired, if any of your chips hit.
@@ -29696,7 +29696,7 @@ Gold
 +$2 when this ball is fired, if any of your chips hit.
 Pick
 Carved
-+4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
++2 Mult when this ball is fired, if any of your chips hit.
 Pick
 Cancel
 Your chamber · slot 6 fires first next round · tap two balls to swap them (free)
@@ -32284,7 +32284,7 @@ Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
 Pick
 Carved
-+4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
++2 Mult when this ball is fired, if any of your chips hit.
 Pick
 Gold
 +$2 when this ball is fired, if any of your chips hit.
@@ -32574,7 +32574,7 @@ Next target: 1
 Buying: Ball finish pack: Carved, Gold, Bounce for $4
 Pick a finish
 Carved
-+4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
++2 Mult when this ball is fired, if any of your chips hit.
 Pick
 Gold
 +$2 when this ball is fired, if any of your chips hit.
@@ -32803,7 +32803,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 6
@@ -32913,7 +32913,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 6
@@ -33023,7 +33023,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 6
@@ -33099,7 +33099,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 6
 +30
@@ -33179,7 +33179,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 6
 +30
@@ -33265,7 +33265,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 6
 +30
@@ -33356,7 +33356,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 6
 +30
@@ -33455,7 +33455,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 6
 +30
@@ -33550,7 +33550,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 6
 +30
@@ -33659,7 +33659,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 6
 +30
@@ -33852,7 +33852,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 6
@@ -33962,7 +33962,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 6
@@ -34085,7 +34085,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 6
@@ -34196,7 +34196,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -34306,7 +34306,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -34400,7 +34400,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -34511,7 +34511,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -34605,7 +34605,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -34716,7 +34716,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -34788,7 +34788,7 @@ Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
 Pick
 Carved
-+4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
++2 Mult when this ball is fired, if any of your chips hit.
 Pick
 Cancel
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
@@ -34807,7 +34807,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -34902,7 +34902,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -35013,7 +35013,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -35085,7 +35085,7 @@ Silver
 +10 Chips when this ball is fired, if any of your chips hit.
 Pick
 Carved
-+4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
++2 Mult when this ball is fired, if any of your chips hit.
 Pick
 Cancel
 Your chamber · slot 2 fires first next round · tap two balls to swap them (free)
@@ -35104,7 +35104,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -35199,7 +35199,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -35310,7 +35310,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -35421,7 +35421,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -35532,7 +35532,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -35609,7 +35609,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 25
 9
@@ -35688,7 +35688,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 25
 9
@@ -35780,7 +35780,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 25
 9
@@ -35870,7 +35870,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 25
 9
@@ -36039,7 +36039,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 25
 9
@@ -36133,7 +36133,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 25
 9
@@ -36232,7 +36232,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 25
 9
@@ -36426,7 +36426,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -36538,7 +36538,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -36662,7 +36662,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 25
@@ -36775,7 +36775,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 12
@@ -36900,7 +36900,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 12
@@ -37014,7 +37014,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -37109,7 +37109,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -37222,7 +37222,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -37317,7 +37317,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -37430,7 +37430,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -37497,7 +37497,7 @@ Next target: 1
 Buying: Ball finish pack: Carved, Silver, Bounce for $4
 Pick a finish
 Carved
-+4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
++2 Mult when this ball is fired, if any of your chips hit.
 Pick
 Silver
 +10 Chips when this ball is fired, if any of your chips hit.
@@ -37522,7 +37522,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -37618,7 +37618,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -37731,7 +37731,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -37823,7 +37823,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -37919,7 +37919,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -38032,7 +38032,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -38145,7 +38145,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -38258,7 +38258,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -38336,7 +38336,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -38415,7 +38415,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -38507,7 +38507,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -38553,8 +38553,8 @@ Chips
 Mult
 It hits
 16% chance
-30
-x5
+60
+x3
 It misses
 84% chance
 0
@@ -38597,7 +38597,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -38643,8 +38643,8 @@ Chips
 Mult
 It hits
 16% chance
-30
-x5
+60
+x3
 It misses
 84% chance
 0
@@ -38700,7 +38700,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -38746,8 +38746,8 @@ Chips
 Mult
 One hits
 32% chance
-10
-x5
+25
+x3
 Both miss
 68% chance
 0
@@ -38790,7 +38790,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -38836,8 +38836,8 @@ Chips
 Mult
 One hits
 32% chance
-10
-x5
+25
+x3
 Both miss
 68% chance
 0
@@ -38893,7 +38893,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -38939,8 +38939,8 @@ Chips
 Mult
 One hits
 47% chance
-4
-x5
+14
+x3
 All miss
 53% chance
 0
@@ -39034,7 +39034,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -39113,7 +39113,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -39271,7 +39271,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -39317,8 +39317,8 @@ Chips
 Mult
 It hits
 3% chance
-190
-x5
+370
+x3
 It misses
 97% chance
 0
@@ -39361,7 +39361,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -39407,8 +39407,8 @@ Chips
 Mult
 It hits
 3% chance
-190
-x5
+370
+x3
 It misses
 97% chance
 0
@@ -39464,7 +39464,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -39510,12 +39510,12 @@ Chips
 Mult
 Both hit
 3% chance
-115
-x6
+220
+x4
 One hits
 13% chance
-20
-x5
+35
+x3
 Both miss
 84% chance
 0
@@ -39558,7 +39558,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -39604,12 +39604,12 @@ Chips
 Mult
 Both hit
 3% chance
-115
-x6
+220
+x4
 One hits
 13% chance
-20
-x5
+35
+x3
 Both miss
 84% chance
 0
@@ -39657,7 +39657,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -39703,16 +39703,16 @@ Chips
 Mult
 All three hit
 3% chance
-84
-x7
+157
+x5
 Two hit
 5% chance
-21
-x6
+34
+x4
 One hits
 50% chance
-8-14
-x5
+11-24
+x3
 All miss
 42% chance
 0
@@ -39806,7 +39806,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -39885,7 +39885,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -39969,7 +39969,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -40059,7 +40059,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -40156,7 +40156,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -40250,7 +40250,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -40357,7 +40357,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -40506,7 +40506,7 @@ next
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -40585,7 +40585,7 @@ next
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -40671,7 +40671,7 @@ next
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -40761,7 +40761,7 @@ next
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -40856,7 +40856,7 @@ next
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -40950,7 +40950,7 @@ next
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -41057,7 +41057,7 @@ next
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 23
 9
@@ -41247,7 +41247,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -41371,7 +41371,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 23
@@ -41485,7 +41485,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 29
@@ -41610,7 +41610,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 29
@@ -41725,7 +41725,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 16
@@ -41849,7 +41849,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 16
@@ -41963,7 +41963,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -42059,7 +42059,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -42174,7 +42174,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -42270,7 +42270,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -42385,7 +42385,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -42478,7 +42478,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -42575,7 +42575,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -42690,7 +42690,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -42761,7 +42761,7 @@ Gold
 +$2 when this ball is fired, if any of your chips hit.
 Pick
 Carved
-+4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
++2 Mult when this ball is fired, if any of your chips hit.
 Pick
 Bounce
 If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
@@ -42783,7 +42783,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -42880,7 +42880,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -42995,7 +42995,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -43109,7 +43109,7 @@ slot 6
  Gold: +$2 when this ball is fired, if any of your chips hit.
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -43223,7 +43223,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 Your wheel
 0
 8
@@ -43302,7 +43302,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -43382,7 +43382,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -43542,7 +43542,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -43633,7 +43633,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -43738,7 +43738,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -43833,7 +43833,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -43936,7 +43936,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -44087,7 +44087,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -44167,7 +44167,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -44255,7 +44255,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -44346,7 +44346,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -44445,7 +44445,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -44536,7 +44536,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
@@ -44633,7 +44633,7 @@ slot 6
  Bounce: If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.
  Silver: +10 Chips when this ball is fired, if any of your chips hit.
  Gold: +$2 when this ball is fired, if any of your chips hit.
- Carved: +4 Mult when this ball is fired, if any of your chips hit. That spin, your bets score half their Chips, hit or not.
+ Carved: +2 Mult when this ball is fired, if any of your chips hit.
 0
 8
 +2
