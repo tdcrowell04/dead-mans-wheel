@@ -11,7 +11,7 @@ one layer at a time, in the order it was built, each one taught the moment it fi
 
 1. **One new idea at a time.** Never two new things on the same screen.
 2. **Learn by doing.** Each lesson is one short line, then the player does the thing. No walls of text.
-3. **The first run is the tutorial.** It is a real run with a gentler opening, not a separate mode.
+3. **The tutorial is a real run you choose to play.** It is offered on a new save, and it is gentler than a normal run.
 4. **Shown when it matters, not before.** A system is explained the first time the player can use it.
 5. **Never in the way twice.** Every hint can be closed, shows once per save, and can be replayed from a help menu.
 6. **Words come from the numbers.** Lesson text uses the same text functions as the game, so it can never drift from the real rules.
@@ -37,12 +37,19 @@ Each layer: what it teaches, and the moment it appears.
 | 13 | Ball types | When built |
 | 14 | Bosses and the house | When built |
 
-## The teaching run (first run on a new save)
+## Silas teaches it
 
+- Every lesson is spoken by Silas, in his voice. His lines are Triston's to write; until then each lesson carries a placeholder line plus the plain rule text underneath.
+- The plain rule text (built from the game's numbers) always shows with his line, so a player never has to decode flavor to learn a rule.
+
+## The teaching run (chosen by the player)
+
+- Offered when a new save starts. A player can skip it.
+- It is gentler than a normal run. How (lower targets, a friendlier opening, or both) is still to be decided.
 - Round 1: the shop shows only the shelf.
 - Chamber upgrades appear from round 2, finish packs from round 3.
 - Later systems unlock in the same way, one per round, so the first run walks up the layers in order.
-- From the second run on, everything is open from the start.
+- In a normal run, everything is open from the start.
 
 ## Groundwork in code (so it is cheap to build later)
 
@@ -52,7 +59,11 @@ Each layer: what it teaches, and the moment it appears.
 - **Unlock order is data.** The teaching run's "what opens on which round" is one table in settings.
 - **A test** checks that every system (every offer type, finish, and later chip and ball type) has a lesson, so nothing new ships untaught.
 
+## Decided
+
+- Silas teaches it, in his voice (2026-12-15).
+- The tutorial run is gentler than a normal run (2026-12-15).
+
 ## Open questions for Triston
 
-- Should Silas teach it, in his voice? His lines are yours to write; the plan only needs to know whether lessons come from him or from plain hints.
-- Gentler opening: lower first targets on the teaching run, or the same targets with a guaranteed hit on the first spin?
+- What "gentler" means: lower targets, a friendlier opening (for example the first spin always hits), or both.
