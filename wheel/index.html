@@ -375,7 +375,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='4ca138d'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='d3b9ef9'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer) */
 let buying=null;
@@ -387,7 +387,8 @@ function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=t
 /* a one-line notice across the top, shown once: a crash, or a browser that will not save */
 function warn(msg){if(document.getElementById('warn'))return;document.body.insertAdjacentHTML('afterbegin','<div id="warn" style="background:#5a1a1d;color:#fff;font-size:13px;padding:6px 10px">'+msg+'</div>');}
 window.onerror=m=>{warn('Something went wrong: '+m+'. Build '+BUILD+(runId?', '+runId:'')+'.');};
-function keep(){try{if(!R)localStorage.removeItem('rb-run');else if(!roll)localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys}));}catch(e){warn('This browser is not saving your run. If you close the page, the run is lost.');}}
+/* save the run. A spin is saved the moment it resolves, before the ball animation, so closing the page mid-roll cannot undo it */
+function keep(){try{if(!R)localStorage.removeItem('rb-run');else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;}}catch(e){warn('This browser is not saving your run. If you close the page, the run is lost.');}}
 const num=n=>n.toLocaleString('en-US');
 const chipOf=id=>R.pouch.find(c=>c.id===id)||R.hand.find(c=>c.id===id);
 /* colors come from CFG: each pocket kind and each finish carries its own, so the page names none of them */
@@ -481,7 +482,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(!R)return;
   else if(a==='chip'){const id=+b.dataset.id;if(R.placed.some(p=>p.id===id)){E.unplace(R,id);sel=null;}else if(R.placed.length<C.place)sel=sel===id?null:id;}
   else if(a==='spot'){let w=b.dataset.w;if(w!=='red'&&w!=='black')w=+w;if(E.place(R,sel,w))sel=null;}
-  else if(a==='spin'){const placed=R.placed.map(p=>({id:p.id,where:p.where})),was={score:R.score,spins:R.spinsLeft,slot:R.slot,cash:R.cash,wheel:JSON.parse(JSON.stringify(R.wheel))};const res=E.spin(R);if(res){sel=null;animate(res,placed,was);return;}}
+  else if(a==='spin'){const placed=R.placed.map(p=>({id:p.id,where:p.where})),was={score:R.score,spins:R.spinsLeft,slot:R.slot,cash:R.cash,wheel:JSON.parse(JSON.stringify(R.wheel))};const res=E.spin(R);if(res){sel=null;save();animate(res,placed,was);return;}}
   else if(a==='next'){E.next(R);buying=null;if(R.phase==='shop'||R.phase==='over')save();}
   else if(a==='offer'){swapSel=null;buying={i:+b.dataset.i,a:{}};tryBuy();}
   else if(a==='pick'&&buying){const k=b.dataset.k,v=b.dataset.v;buying.a[k]=k==='kind'?(v||null):k==='finish'?v:+v;tryBuy();}
@@ -492,6 +493,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   render();});
 /* load the saved run. One from an older build cannot be continued: it is kept aside under rb-run-old and the start screen says so */
 let oldSave=false;
-try{const raw=localStorage.getItem('rb-run');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(k&&E.canLoad(k.R)){R=k.R;runId=k.runId;started=k.started;buys=k.buys||[];}else{localStorage.setItem('rb-run-old',raw);oldSave=true;}}}catch(e){}
+try{const raw=localStorage.getItem('rb-run');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(k&&E.canLoad(k.R)){R=k.R;runId=k.runId;started=k.started;buys=k.buys||[];lastPlaced=k.lp||[];}else{localStorage.setItem('rb-run-old',raw);oldSave=true;}}}catch(e){}
 render();
 </script></body></html>
