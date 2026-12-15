@@ -1,7 +1,7 @@
 # Turnover: the roulette builder
 
 Written 2026-12-15 for the next working session (Claude Code or a fresh chat). Read this first, then `DECISIONS.md`, `IDEAS.md`, `TUTORIAL.md` and `ARCHITECTURE.md`.
-Updated 2026-12-15 (second session): procedures section, decisions log, architecture review, corrections.
+Updated 2026-12-15 (second session): procedures section, decisions log, architecture review, corrections, then structural steps 1 to 11 of the review shipped (see "This session" below).
 
 ## What this is
 
@@ -25,13 +25,16 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 
 ```
 cd wheel/src
-node test.js        # all checks must pass before shipping (20 today)
-node build.js       # writes ../index.html
-node bots.js 1000   # rough balance read only; never tune to bots alone
+node test.js              # all checks must pass before shipping (41 today, including the golden run and a stale-build check)
+node build.js             # writes ../index.html and stamps the build
+node pagecheck.js         # plays the built page at 390x844 on a fixed seed; every screen's text must match page_ref.txt
+node bots.js 1000 --seed 1  # rough balance read only; never tune to bots alone
 ```
 
+What each file is: `wheel/src/README.md`. When the golden run or page text should change, see `GOLDEN.md` and the top of `pagecheck.js`.
+
 Commit as Triston: `git -c user.name="Triston" -c user.email="tdcrowell04@users.noreply.github.com" commit ...` and push.
-Every change goes to GitHub. Check the page on a phone-sized screen (390x844) before shipping; Triston plays on his iPhone.
+Every change goes to GitHub. `pagecheck.js` plays the page at phone size (390x844) on every change. For a change to how something looks, also look at a screenshot; Triston plays on his iPhone.
 
 ## Procedures
 
@@ -40,17 +43,17 @@ Every change goes to GitHub. Check the page on a phone-sized screen (390x844) be
 **Shipping one change, in order.**
 1. Edit the source in `wheel/src`. Rules go in `engine.js`, screen in `page.html`.
 2. If it adds a new kind of thing (offer, finish, chip type, pocket kind), add its data entry and make sure the made-up-entry test still covers that table.
-3. If it changes how the game plays, bump the build tag in `page.html` (`build:'wheel-d'` today: next is `wheel-e`). One tag means one build, so a logged run can always be traced.
-4. If the run's shape changed, bump `SAVE_V` and add the field to `newRun`.
-5. `node test.js` must print all checks passed. Add a check for the new rule first if none exists.
-6. `node build.js`, then open `wheel/index.html` at 390x844 and tap through the changed screen.
+3. The build name is automatic: `build.js` stamps a short hash, shown on the start screen and logged with every run as `wheel-<hash>`. Note the hash of each build Triston plays in `DECISIONS.md`.
+4. If the run's shape changed, bump `SAVE_V`, add the field to `newRun`, and run `node saves/make.js`.
+5. `node test.js` must print all checks passed. Add a check for the new rule first if none exists. A meant change to the golden run: `node bots.js --save-golden` and a line in `GOLDEN.md`.
+6. `node build.js`, then `node pagecheck.js`. A meant change to the words: `node pagecheck.js --save` and say why in the commit.
 7. Update `TUTORIAL.md` (step, layer, lesson), `IDEAS.md` if an idea moved, and `DECISIONS.md`.
 8. Commit as Triston, push. Republish the artifact from the built `index.html` (slug above, keep its `db` declaration). Push to `main` so Pages updates.
 9. Tell Triston in a few lines what changed and what to look for when he plays.
 
 **Branch.** Everything goes to `main` (Triston's call, 2026-12-15). GitHub Pages serves from `main`. A Claude Code session may start on a session branch (`claude/...`); push the same commits to `main` as well so Pages and the repo front page never lag.
 
-**Reading a run.** The artifact's database has one collection, `runs`, one document per run, keyed by run id. Fields: `build` (which build it was played on), `over` (`won`, `lost` or null while live), `round`, `cash`, `pouch`, `chamber` (slot Mults), `balls` (finishes per slot), `wheel` (pockets with bonuses), `counts` (numbers that appear more than once), `buys` (every purchase by round), `spins` (one entry a spin: round, spin, slot, placed bets, landed pocket, chips, mult, score, running total, target). From Claude Code use the artifact database list tool on collection `runs`; from a claude.ai chat ask it to read the artifact's data. Check the `build` field first: a run on an older build says nothing about the current one.
+**Reading a run.** The artifact's database has one collection, `runs`, one document per run, keyed by run id. Fields: `build` (which build it was played on: `wheel-a` to `wheel-d` were hand-typed, from 2026-12-15 it is `wheel-<hash>`), `over` (`won`, `lost` or null while live), `round`, `cash`, `pouch`, `chamber` (slot Mults, still a list of numbers), `balls` (finishes per slot), `wheel` (pockets with bonuses), `counts` (numbers that appear more than once), `buys` (every purchase by round), `spins` (one entry a spin: round, spin, slot, placed bets, landed pocket, chips, mult, score, running total, target). From Claude Code use the artifact database list tool on collection `runs`; from a claude.ai chat ask it to read the artifact's data. Check the `build` field first: a run on an older build says nothing about the current one.
 
 **Structural work (overhauls).** Follow `ARCHITECTURE.md`: pin behaviour with tests first, change structure with no play change, prove tests and bot output are identical, then ship. Triston approves the order of work before it starts. Structure changes and play changes never ship in the same commit.
 
@@ -78,7 +81,10 @@ Every change goes to GitHub. Check the page on a phone-sized screen (390x844) be
 2. A new item is one data entry. Shop offers live in `OFFERS`, ball finishes in `FINISHES`. Core code, the page and the bots never name a specific one. A test adds a made-up entry and buys it.
 3. Previews and real results use the same pure functions (`scoreAt`, `leaves`, `covered`); `spin` is the only thing that applies them.
 4. Bots act only through what a tap can do (`place`, `spin`, `next`, `buy`, `reroll`, `swapBalls`, `nextRound`). They never write to the run.
-5. `newRun` declares every field a run has (a test checks), and saves carry `SAVE_V`. Bump it when the run's shape changes.
+5. `newRun` declares every field a run has (a test checks), and saves carry `SAVE_V` (5 today). Bump it when the run's shape changes and run `node saves/make.js`; a test fails until you do.
+6. One route for every calculation: `scoreAt`, `leaves`, `paysNow`, `odds`, `expect`, `slotMult`. Nothing else works out a score, a share, a chance or a slot's Mult.
+
+The full contract, with the test that enforces each line, is "What must remain true" in `ARCHITECTURE.md`.
 
 ## The game as built (finish build)
 
@@ -100,9 +106,16 @@ Every change goes to GitHub. Check the page on a phone-sized screen (390x844) be
 - **The finish build has not been played yet** (checked 2026-12-15: no `wheel-d` run in the log). Bots do worse with it (Carved pays off later), so watch whether the targets feel too hard.
 - In his winning run he twice placed the same chip type twice on one bet (two Dozens, then two Colors). Two identical chips score what one does, so those taps were wasted. Open decision: refuse duplicates or make the split clearer.
 
+## This session (2026-12-15, second session)
+
+- Turnover fixed: procedures, decisions log, corrections. Faro and blackjack deleted. Everything goes to `main` now.
+- Architecture review run (read-only), then steps 1 to 11 of its order of work shipped, one commit each. Golden run and page text stayed identical through every structure step. The bot fix re-saved the golden run, with the reason logged.
+- What Triston will notice: a small build name on the start screen. A run saved by the old build cannot be continued; the start screen says so once. Closing the page while the ball rolls no longer undoes the spin. Nothing else about play changed.
+- Bots now plan through the engine and read the wheel correctly. Their win rates moved only slightly.
+
 ## Next, in order
 
-0. Triston reads `ARCHITECTURE.md` and picks which structural steps to take and when. None of them changes play, so they can run between the design steps below.
+0. Done: the structural steps 1 to 11 in `ARCHITECTURE.md`. Step 12 (module split) waits until after he has played the finish build.
 1. He plays the finish build (on the artifact, so the run is logged). Read his run (from the artifact if in claude.ai) before suggesting changes.
 2. Pitch two new chamber upgrades that tie the slot to its ball (promised, not yet designed). Get his OK first.
 3. Special chips: drawn from the pouch like normal chips, with abilities. First one is his: when its bet hits, the pocket that scored gains +1 Mult. He decided no always-on Joker layer for now: passives live on table things (wheel, chamber, balls).
@@ -123,4 +136,6 @@ Every change goes to GitHub. Check the page on a phone-sized screen (390x844) be
 
 - A pocket carrying three bonuses stacks three labels outward on the wheel; can crowd near the edge.
 - Mult pockets come up rarely (one pocket in 36), so pocket offers can feel weak next to chamber slots.
+- A pocket the ball bounces off (Bounce) pays nothing, even a Cash pocket. Current rule, pinned by a test; open question for Triston.
+- The old-save line on the start screen is placeholder wording.
 - `bots.js` bots are simple; use them for "is anything broken or absurd", not for tuning.

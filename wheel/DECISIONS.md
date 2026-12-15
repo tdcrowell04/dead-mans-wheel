@@ -28,6 +28,10 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - open: unlocks between runs, later.
 - open: placing the same chip type twice on the same bet is a wasted tap today (seen twice in the 2026-12-15 winning run). Refuse it, or make the split clearer. Triston to decide.
 
+- 2026-12-15 Closing the page while the ball rolls no longer undoes the spin: the spin is saved when it resolves (approved with the review's order of work).
+- 2026-12-15 A run saved by an older version is kept aside and the start screen says it cannot be continued. Wording is a placeholder.
+- open: Bounce and pocket Cash. A pocket the ball bounces off pays nothing, even a Cash pocket. That is how it works today and a test pins it. Is it the intended rule?
+
 ## Process
 
 - 2026-12-15 Every new system updates TUTORIAL.md in the same change (its step, layer and lesson).
@@ -37,3 +41,8 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Code review standard: one route for every calculation, no hard-coded numbers outside CFG, a new item is one data entry. What must remain true is listed in ARCHITECTURE.md and the tests enforce it.
 - 2026-12-15 The faro and blackjack prototypes were deleted from the repo (Triston's ask). The root game, next/ and tricks/ stay for now.
 - 2026-12-15 Claude Code pushes straight to `main` (Triston's call). GitHub Pages serves from `main`, so every change goes live there.
+- 2026-12-15 Triston approved the architecture review's order of work. Steps 1 to 11 shipped the same day. Step 12 (module split) waits until he has played the finish build. The seed and golden run went first, ahead of the text fix, so every later step could prove it changed nothing.
+- 2026-12-15 The gate is `node test.js`, `node build.js`, `node pagecheck.js`. The golden run (`golden.txt`) and the page text (`page_ref.txt`) only change on purpose, with the reason logged (`GOLDEN.md`, or the commit message).
+- 2026-12-15 Build names are automatic: a short hash stamped by `build.js`, shown on the start screen and logged as `wheel-<hash>`. The hand-typed `wheel-a` to `wheel-d` tags are retired.
+- 2026-12-15 Save version 5 (chamber slots are objects). Every save version has a mid-run fixture in `wheel/src/saves/`; `node saves/make.js` writes the current one.
+- 2026-12-15 Build `wheel-fef6a10` published to the artifact and GitHub Pages: the finish build plus the structural steps. This is the build Triston plays next.
