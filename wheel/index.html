@@ -24,6 +24,7 @@ button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}butt
 .grid{display:grid;gap:5px;margin:6px 0}.g6{grid-template-columns:repeat(6,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
 .seat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.seat small{color:var(--dim)}
 .it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #33271a;padding:6px 0}.it:first-of-type{border-top:0}.it small{color:var(--dim)}.it button{min-width:80px;min-height:44px;flex:none}
+.ob{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;margin-top:4px}.ob>small{color:var(--dim);text-align:right}.ob>b{text-align:right;font-size:17px}.ob>div small{display:block;color:var(--dim);font-size:12px}.ob .c{color:var(--chip)}.ob .m{color:var(--mult)}.ob .bad{color:var(--dim)}
 .calc{text-align:center;font-size:22px;font-weight:bold;margin:8px 0}.calc .c{color:var(--chip)}.calc .m{color:var(--mult)}.calc .t{color:var(--gold);font-size:28px}
 .msg{font-weight:bold;margin:8px 0;font-size:17px}.good{color:var(--good)}.bad{color:var(--bad)}
 .nb{position:relative;min-height:50px;border-radius:6px;border:0;font:bold 16px Georgia,serif;color:#fff;cursor:pointer}.nb.rd{background:var(--red)}.nb.bk{background:#2a2a30}.nb small{display:block;font-size:10px;font-weight:normal;color:#ddd}.cyl{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:8px 0}.slot{border:2px solid var(--line);border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0704;font-weight:bold;color:var(--mult);font-size:16px}.slot small{font-size:10px;color:var(--dim);font-weight:normal}.fin{display:flex;gap:2px;justify-content:center;min-height:9px;margin-top:1px}.fin i{width:8px;height:8px;border-radius:50%;display:inline-block}.slot.swap{border-color:#6fb7e9;box-shadow:0 0 10px #6fb7e988}.slot.up{border-color:#fff;background:#3b2c10;box-shadow:0 0 10px #e6b45088}.slot.up small{color:#fff}.slot.fired{opacity:.45}button.slot{font:inherit;font-weight:bold;cursor:pointer;padding:0}button.slot:disabled{opacity:.35}.nb.dr{box-shadow:inset 0 0 0 3px var(--gold)}.nb.pick{outline:3px solid #fff}.nb:disabled{opacity:.6}
@@ -224,6 +225,16 @@ const RB = (() => {
   }
   /* the most chips of a placement that can hit on one pocket, through scoreAt. Changes nothing */
   const mostTogether = (R, placed = R.placed) => R.wheel.reduce((a, p, i) => Math.max(a, scoreAt(R, i, placed).hits.length), 0);
+  /* what a placement can bring this spin, grouped by how many chips hit: the chance, and the range of Chips and of Mult for each.
+     Through scoreAt, so the split, the stake, chips hitting together and pocket bonuses are all counted. Changes nothing */
+  function outcomes(R, placed = R.placed) {
+    const g = {};
+    R.wheel.forEach((p, i) => {
+      const s = scoreAt(R, i, placed), k = s.hits.length, o = g[k] || (g[k] = { hits: k, n: 0, chips: [Infinity, 0], mult: [Infinity, 0] });
+      o.n++; o.chips = [Math.min(o.chips[0], s.chips), Math.max(o.chips[1], s.chips)]; o.mult = [Math.min(o.mult[0], s.mult), Math.max(o.mult[1], s.mult)];
+    });
+    return Object.values(g).sort((a, b) => b.hits - a.hits).map((o) => ({ ...o, pct: Math.round((100 * o.n) / R.wheel.length) }));
+  }
   /* the average score of a placement over every pocket, one roll, through scoreAt. For the bots; changes nothing */
   const expect = (R, placed = R.placed) => R.wheel.reduce((a, p, i) => a + scoreAt(R, i, placed).total, 0) / R.wheel.length;
   /* What landing on pocket i would leave behind: the finishes of the ball that is up. Nothing sticks to a zero. Changes nothing. */
@@ -400,6 +411,8 @@ const RB = (() => {
     // together: the most of these chips that can hit on one pocket (mostTogether); the Mult for hitting together shows only when it can happen
     chipsDown: (k, together = 0) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full and can\'t cost you anything.' : word(k) + ' chips down. Each pays ' + share(k) + '. A miss costs ' + stakeShare(k) + ' Chips if ' + (k === 2 ? 'the other' : 'another') + ' hits.' + (together < 2 ? '' : k === 2 ? ' Both hit: +' + CFG.combo + ' Mult.' : ' Each hit after the first: +' + CFG.combo + ' Mult.')),
     // the start screen, after Scoring
+    // a row of the outcome box: how many of the k chips down hit
+    outcome: (hits, k) => (k === 1 ? (hits ? 'It hits' : 'It misses') : hits === k ? (k === 2 ? 'Both hit' : 'All ' + word(k).toLowerCase() + ' hit') : hits === 0 ? (k === 2 ? 'Both miss' : 'All miss') : hits === 1 ? 'One hits' : word(hits) + ' hit'),
     comboRule: () => 'Each chip that hits after the first adds +' + CFG.combo + ' Mult. Bets that overlap can score big if the ball lands on a number they share.',
     // the result screen row
     together: (n) => word(n) + ' chips hit together',
@@ -427,11 +440,11 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, NUMS, isZero, room, worthOn, stakeShare, mostTogether, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
+  return { CFG, ORDER, REDS, outcomes, NUMS, isZero, room, worthOn, stakeShare, mostTogether, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='52d40b0'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='0415e07'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer) */
 let buying=null;
@@ -482,6 +495,9 @@ function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class
 /* a spot button: live odds from the engine (E.odds), and under them the best bonus of each kind this spot covers, colored */
 function spotBtn(c,w){const o=E.odds(R,c.type,w),tight=C.types[c.type].covers===1,ks=Object.keys(C.kinds).filter(k=>o.top[k]),same=E.sameBet(R,c.type,w); /* same: a chip of this type is already here, so it cannot go here too */
   return '<button class="b'+(w==='red'?' rd':w==='black'?' bk':'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'"'+(E.isZero(w)?' style="background:'+C.zeros.color+'"':'')+(same?' disabled':'')+'>'+E.spotName(c.type,w)+'<small class="od">'+(same?'Already placed':o.pct+'%'+(tight?'':' to hit'))+'</small>'+(E.isZero(w)?'<small style="color:var(--chip)">pays '+E.worthOn(c,w)+'</small>':'')+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+'</button>';}
+/* what the chips down can bring this spin (E.outcomes): one row per number of chips hitting, with its chance, Chips and Mult. No score: the player sees that when the ball lands */
+const rng=(a,pre)=>a[0]===a[1]?pre+num(a[0]):pre+num(a[0])+' to '+pre+num(a[1]);
+function outBox(){return '<div class="seat"><small>This spin can score</small><div class="ob"><span></span><small>Chips</small><small>Mult</small>'+E.outcomes(R).map(o=>'<div>'+E.say.outcome(o.hits,R.placed.length)+'<small>'+o.pct+'% chance</small></div><b class="c'+(o.chips[1]?'':' bad')+'">'+rng(o.chips,'')+'</b><b class="m">'+rng(o.mult,'x')+'</b>').join('')+'</div></div>';}
 function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),n=sp.length,g=n<=3?'g'+n:n<=6?'g3':n<=12?'g4':'g6'; /* grid columns from how many spots the bet has */
   return '<div class="seat"><small>Where does your '+C.types[c.type].name+' chip go? It covers '+C.types[c.type].covers+' number'+(C.types[c.type].covers>1?'s':'')+'. The % is its chance to hit on your wheel right now.</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}
 function handHTML(){return '<div class="hand" style="grid-template-columns:repeat('+C.hand+',1fr)">'+R.hand.map(c=>{const pl=R.placed.find(p=>p.id===c.id),full=E.room(R)<=0&&!pl;
@@ -519,7 +535,7 @@ function render(){keep();
   let h=top;
   if(roll){h+=bar()+cylHTML(false,roll.slot)+wheelSVG({wheel:roll.wheel,land:roll.i,placed:roll.placed,hub:'x'+E.slotMult(R,roll.slot)})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';app.innerHTML=h;return;}
   if(R.phase==='place'){const k=R.placed.length;
-    h+=bar()+cylHTML()+finLegend()+wheelSVG({hub:'Next: x'+E.slotMult(R,R.slot)+' Mult',hub2:k?k+' chip'+(k>1?'s':'')+' down':''})+'<p class="msg">'+E.say.chipsDown(k,E.mostTogether(R))+'</p>'+(R.locked.length?'<p class="hint bad">'+E.say.lockedNow(R.locked.length)+' '+R.locked.map(l=>C.types[l.chip.type].name+' '+E.spotName(l.chip.type,l.where)).join(', ')+'.</p>':'')+handHTML()+picker()+'<p class="hint">The blue number is what it pays right now. Tap a placed chip to take it back. Blue dots on the wheel show what your chips cover. The lit slot fires this spin, and its Mult is your Mult.</p><button class="b big" data-a="spin"'+(k||R.locked.length?'':' disabled')+'>Spin</button>';}
+    h+=bar()+cylHTML()+finLegend()+wheelSVG({hub:'Next: x'+E.slotMult(R,R.slot)+' Mult',hub2:k?k+' chip'+(k>1?'s':'')+' down':''})+(k?outBox():'<p class="msg">'+E.say.chipsDown(0)+'</p>')+(R.locked.length?'<p class="hint bad">'+E.say.lockedNow(R.locked.length)+' '+R.locked.map(l=>C.types[l.chip.type].name+' '+E.spotName(l.chip.type,l.where)).join(', ')+'.</p>':'')+handHTML()+picker()+'<p class="hint">Tap a chip you placed to take it back.</p><button class="b big" data-a="spin"'+(k||R.locked.length?'':' disabled')+'>Spin</button>';}
   else if(R.phase==='result'){const L=R.last,t=E.target(R),done=R.score>=t;
     h+=bar()+wheelSVG({land:L.index,placed:lastPlaced,hub:String(L.pocket.num),hubBig:true,hub2:L.cash?'+$'+L.cash:''});
     h+='<div class="seat"><small>'+(L.missed.length?'The ball bounces off '+andJoin(L.missed)+' (no pay) and lands on ':'The ball lands on ')+(L.pocket.red?'red':E.isZero(L.pocket.num)?'green':'black')+' '+L.pocket.num+'.</small>'+(L.locked?'<div class="bad">'+E.say.lockedBy(L.locked)+'</div>':'')+(L.hits.length?L.hits.map(x=>'<div class="it"><div>'+C.types[x.type].name+' '+E.spotName(x.type,x.where)+' hits</div><b style="color:var(--chip)">+'+x.chips+' Chips</b></div>').join('')+(L.lost?(L.misses||[]).map(x=>'<div class="it"><div>'+C.types[x.type].name+' '+E.spotName(x.type,x.where)+' misses, loses its share</div><b class="bad">'+x.chips+' Chips</b></div>').join(''):''):'<div class="bad">None of your chips cover it.</div>')+(L.pocketChips?'<div class="it"><div>Chips pocket</div><b class="k-chips">+'+L.pocketChips+' Chips</b></div>':'')+'<div class="it"><div>Slot '+(L.slot+1)+' fired'+(R.balls[L.slot].finishes.length?' '+finDots(R.balls[L.slot]):'')+'</div><b class="k-mult">x'+L.slotMult+'</b></div>'+(L.keep<1&&L.hits.length?'<div class="it"><div>'+[...new Set(R.balls[L.slot].finishes)].filter(f=>E.FINISHES[f].chips).map(f=>C.finishes[f].name).join(' and ')+' ball: your bets\' Chips</div><b class="c">x'+L.keep+'</b></div>':'')+(L.comboMult?'<div class="it"><div>'+E.say.together(L.hits.length)+'</div><b class="k-mult">+'+L.comboMult+' Mult</b></div>':'')+(L.pocketMult?'<div class="it"><div>Mult pocket</div><b class="k-mult">+'+L.pocketMult+' Mult</b></div>':'')+(L.cash?'<div class="it"><div>Cash pocket</div><b class="k-cash">+$'+L.cash+'</b></div>':'')+'</div>'+(pks(L.left).length?'<p class="hint" style="text-align:center">The ball leaves '+andJoin(pks(L.left).map(k=>'<span class="k-'+k+'">'+plus(E.kindSay(k,L.left[k]))+'</span>'))+' on '+L.pocket.num+' for the rest of the run.</p>':'');

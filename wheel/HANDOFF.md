@@ -26,7 +26,7 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 
 ```
 cd wheel/src
-node test.js              # all checks must pass before shipping (50 today, including the golden run and a stale-build check)
+node test.js              # all checks must pass before shipping (51 today, including the golden run and a stale-build check)
 node build.js             # writes ../index.html and stamps the build
 node pagecheck.js         # plays the built page at 390x844 on a fixed seed; every screen's text must match page_ref.txt
 node bots.js 1000 --seed 1  # rough balance read only; never tune to bots alone
@@ -120,6 +120,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 - Then two rule changes he asked for: a second chip of one type cannot go on the same bet, and the wheel became a 38-pocket double-zero table (0 and 00). A zero you have no chip on locks your chips for a spin; a Straight can go on a zero and pays 1.5 times. Bots win a little less (house edge). He played it and Red plus Black was a guaranteed round 1, so a chip that misses now loses its share of the stake (his pick, with a lone chip never losing anything). Paying for overshooting the target instead of spare spins is the open second half.
 - All game text went past a plain-English reviewer (now a standing step, `WORDING.md`).
 - Playtest probes (`src/probe.js`) showed one chip was always best. He picked the fix: each chip that hits after the first adds +1 Mult. The chamber upgrades that tie a slot to its ball are pitched and on hold.
+- He found the placing screen a slog to read. The rule sentence became a box of what the chips can bring (chance, Chips, Mult; no score, his call).
 
 ## Next, in order
 

@@ -192,6 +192,16 @@ const RB = (() => {
   }
   /* the most chips of a placement that can hit on one pocket, through scoreAt. Changes nothing */
   const mostTogether = (R, placed = R.placed) => R.wheel.reduce((a, p, i) => Math.max(a, scoreAt(R, i, placed).hits.length), 0);
+  /* what a placement can bring this spin, grouped by how many chips hit: the chance, and the range of Chips and of Mult for each.
+     Through scoreAt, so the split, the stake, chips hitting together and pocket bonuses are all counted. Changes nothing */
+  function outcomes(R, placed = R.placed) {
+    const g = {};
+    R.wheel.forEach((p, i) => {
+      const s = scoreAt(R, i, placed), k = s.hits.length, o = g[k] || (g[k] = { hits: k, n: 0, chips: [Infinity, 0], mult: [Infinity, 0] });
+      o.n++; o.chips = [Math.min(o.chips[0], s.chips), Math.max(o.chips[1], s.chips)]; o.mult = [Math.min(o.mult[0], s.mult), Math.max(o.mult[1], s.mult)];
+    });
+    return Object.values(g).sort((a, b) => b.hits - a.hits).map((o) => ({ ...o, pct: Math.round((100 * o.n) / R.wheel.length) }));
+  }
   /* the average score of a placement over every pocket, one roll, through scoreAt. For the bots; changes nothing */
   const expect = (R, placed = R.placed) => R.wheel.reduce((a, p, i) => a + scoreAt(R, i, placed).total, 0) / R.wheel.length;
   /* What landing on pocket i would leave behind: the finishes of the ball that is up. Nothing sticks to a zero. Changes nothing. */
@@ -368,6 +378,8 @@ const RB = (() => {
     // together: the most of these chips that can hit on one pocket (mostTogether); the Mult for hitting together shows only when it can happen
     chipsDown: (k, together = 0) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full and can\'t cost you anything.' : word(k) + ' chips down. Each pays ' + share(k) + '. A miss costs ' + stakeShare(k) + ' Chips if ' + (k === 2 ? 'the other' : 'another') + ' hits.' + (together < 2 ? '' : k === 2 ? ' Both hit: +' + CFG.combo + ' Mult.' : ' Each hit after the first: +' + CFG.combo + ' Mult.')),
     // the start screen, after Scoring
+    // a row of the outcome box: how many of the k chips down hit
+    outcome: (hits, k) => (k === 1 ? (hits ? 'It hits' : 'It misses') : hits === k ? (k === 2 ? 'Both hit' : 'All ' + word(k).toLowerCase() + ' hit') : hits === 0 ? (k === 2 ? 'Both miss' : 'All miss') : hits === 1 ? 'One hits' : word(hits) + ' hit'),
     comboRule: () => 'Each chip that hits after the first adds +' + CFG.combo + ' Mult. Bets that overlap can score big if the ball lands on a number they share.',
     // the result screen row
     together: (n) => word(n) + ' chips hit together',
@@ -395,6 +407,6 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, NUMS, isZero, room, worthOn, stakeShare, mostTogether, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
+  return { CFG, ORDER, REDS, outcomes, NUMS, isZero, room, worthOn, stakeShare, mostTogether, setRandom, seeded, newRun, canLoad, target, slotMult, worth, covers, spots, spotName, sameBet, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 if (typeof module !== 'undefined') module.exports = RB;

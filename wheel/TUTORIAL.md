@@ -87,6 +87,7 @@ Then: "Your table." A normal run starts.
 ## Decided
 
 - Silas teaches it, in his voice (2026-12-15).
+- The outcome box (2026-12-15): the placing screen shows what the chips down can bring (chance, Chips, Mult per row) instead of a rule sentence. Lessons 2 and 3b point at it: the split, the stake and the together bonus all show up there as numbers. The tips it replaced (blue number, blue dots, the lit slot) become lessons 1, 3 and 5.
 - Chips hitting together (2026-12-15): its own layer (3b), right after the split, taught when the player first places two chips that overlap. Text from `say.comboRule`, `say.together` and `say.chipsDown`.
 - The stake (2026-12-15): taught inside layer 2, on the same screen as the split, since it is the same idea (the stake is split, and a miss loses its share). Text from `say.stakeRule` and `say.chipsDown`.
 - Zeros (2026-12-15): taught as layer 12 the first time the ball lands on one, and the Straight on a zero as layer 13. Their rule text comes from `say.zeroRule`, `say.lockedBy` and `say.lockedNow`.
