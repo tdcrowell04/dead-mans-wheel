@@ -61,8 +61,8 @@ const RB = (() => {
     // mult: adds Mult when the ball lands there. chips: adds Chips, only if one of your chips hit. cash: pays when it lands, hit or miss.
     kinds: {
       mult: { name: 'Mult', color: '#9be15d', add: 2, say: (n) => '+' + n + ' Mult', when: 'when the ball lands there' },
-      chips: { name: 'Chips', color: '#6fb7e9', add: 30, say: (n) => '+' + n + ' Chips', when: 'when the ball lands there and one of your chips hits' },
-      cash: { name: 'Cash', color: '#e6b450', add: 2, say: (n) => '$' + n, when: 'paid to you when the ball lands there, hit or miss' },
+      chips: { name: 'Chips', color: '#6fb7e9', add: 30, say: (n) => '+' + n + ' Chips', when: 'when the ball lands there, if any of your chips hit' },
+      cash: { name: 'Cash', color: '#e6b450', add: 2, say: (n) => '$' + n, when: 'when the ball lands there, hit or miss' },
     },
   };
   // American (double zero) wheel order: 1 to 36 plus the house's 0 and 00. The wheel never grows: a bought pocket replaces a number.
@@ -161,11 +161,13 @@ const RB = (() => {
      chips(R, n): share of bet Chips this ball keeps. land(R, p, n): what it leaves on the pocket it landed in. reroll: rolls again on a miss.
      n is how many of this finish the ball carries. */
   const FINISHES = {
-    gold: { land: (R, p, n) => { p.cash += CFG.finishes.gold.cash * n; }, text: () => 'The pocket it lands in pays $' + CFG.finishes.gold.cash + ' more, for the rest of the run.' },
-    carved: { chips: (R, n) => Math.pow(CFG.finishes.carved.chipsKept, n), land: (R, p, n) => { p.mult += CFG.finishes.carved.mult * n; }, text: () => 'The pocket it lands in gains +' + CFG.finishes.carved.mult + ' Mult for the rest of the run. Your bets score ' + Math.round(CFG.finishes.carved.chipsKept * 100) + '% of their Chips on this ball.' },
-    silver: { land: (R, p, n) => { p.chips += CFG.finishes.silver.chips * n; }, text: () => 'The pocket it lands in gains +' + CFG.finishes.silver.chips + ' Chips for the rest of the run.' },
-    bounce: { reroll: true, text: () => 'If none of your chips hit, the ball rolls once more.' },
+    gold: { land: (R, p, n) => { p.cash += CFG.finishes.gold.cash * n; }, text: () => 'Every pocket it lands in gets +$' + CFG.finishes.gold.cash + ' for the rest of the run.' },
+    carved: { chips: (R, n) => Math.pow(CFG.finishes.carved.chipsKept, n), land: (R, p, n) => { p.mult += CFG.finishes.carved.mult * n; }, text: () => 'Every pocket it lands in gets +' + CFG.finishes.carved.mult + ' Mult for the rest of the run. But your bets on this ball score ' + part(CFG.finishes.carved.chipsKept) + ' their Chips.' },
+    silver: { land: (R, p, n) => { p.chips += CFG.finishes.silver.chips * n; }, text: () => 'Every pocket it lands in gets +' + CFG.finishes.silver.chips + ' Chips for the rest of the run.' },
+    bounce: { reroll: true, text: () => 'If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.' },
   };
+  /* a share in words for finish text: 0.5 'half', 0.25 'a quarter of', else a percent 'of' */
+  const part = (x) => (x === 0.5 ? 'half' : x === 0.25 ? 'a quarter of' : Math.round(x * 100) + '% of');
   /* how many of each finish a ball carries, e.g. { gold: 2 } */
   const finishCount = (ball) => ball.finishes.reduce((a, f) => ((a[f] = (a[f] || 0) + 1), a), {});
   /* What the spin would score if the ball stopped on wheel pocket i, fired from the slot that is up. Changes nothing.
@@ -268,9 +270,9 @@ const RB = (() => {
       ok: (R, o, a) => o.nums.includes(o.nums.length > 1 ? a.num : o.nums[0]) && !!R.wheel[a.at] && !isZero(R.wheel[a.at].num) && (!o.wild || !a.kind || !!CFG.kinds[a.kind]),
       apply(R, o, a) { const num = o.nums.length > 1 ? a.num : o.nums[0], kind = o.wild ? a.kind || null : o.kind; R.wheel[a.at] = pocket(num); if (kind) R.wheel[a.at][kind] = CFG.kinds[kind].add; },
       // name: what you get. kind: the pocket kind's sentence, if it has one. line: how it goes on the wheel
-      text: (o) => o.wild ? { name: 'Wild pocket', kind: '', line: 'You choose its number and its kind, then which pocket on your wheel it replaces.' }
-        : o.nums.length > 1 ? { name: 'A pocket from ' + o.nums[0] + ' to ' + o.nums[o.nums.length - 1], kind: kindLine(o.kind), line: 'You choose its number, then which pocket on your wheel it replaces.' }
-        : { name: colorName(o.nums[0]) + ' ' + o.nums[0] + ' pocket', kind: kindLine(o.kind), line: 'Adds a ' + o.nums[0] + ' to your wheel. You choose which pocket it replaces.' },
+      text: (o) => o.wild ? { name: 'Wild pocket', kind: '', line: 'You pick its number and bonus, then which of your pockets it replaces.' }
+        : o.nums.length > 1 ? { name: 'A pocket from ' + o.nums[0] + ' to ' + o.nums[o.nums.length - 1], kind: kindLine(o.kind), line: 'You pick its number, then which of your pockets it replaces.' }
+        : { name: colorName(o.nums[0]) + ' ' + o.nums[0] + ' pocket', kind: kindLine(o.kind), line: 'Puts a ' + colorName(o.nums[0]).toLowerCase() + ' ' + o.nums[0] + ' on your wheel. You pick which pocket it replaces.' },
     },
     chip: {
       roll(R, o) { o.tier = tierRoll(R) === 'common' ? 'common' : 'uncommon'; const narrow = (t) => CFG.types[t].covers <= CFG.offers.chip.uncommonCovers; o.type = pick(Object.keys(CFG.types).filter((t) => narrow(t) === (o.tier === 'uncommon'))); o.cost = CFG.types[o.type].cost; },
@@ -284,28 +286,28 @@ const RB = (() => {
       asks: () => ['chip'],
       ok: (R, o, a) => R.pouch.some((x) => x.id === a.id),
       apply(R, o, a) { R.pouch.find((x) => x.id === a.id).level++; },
-      text: () => { const t = CFG.types.color, up = Math.round(t.pays * (1 + CFG.upgrade)); return { name: 'Upgrade a chip', kind: '', line: 'Choose a chip in your pouch. It pays more for the rest of the run: a ' + t.name + ' chip goes from ' + t.pays + ' to ' + up + '.' }; },
+      text: () => { const t = CFG.types.color, up = Math.round(t.pays * (1 + CFG.upgrade)); return { name: 'Upgrade a chip', kind: '', line: 'Pick a chip in your pouch. It pays more for the rest of the run (a ' + t.name + ' chip goes from ' + t.pays + ' to ' + up + ').' }; },
     },
     slot: {
       roll(R, o) { const S = CFG.offers.slot; o.tier = tierRoll(R) === 'rare' ? 'rare' : 'common'; o.add = o.tier === 'rare' ? S.rareAdd : S.add; o.cost = o.tier === 'rare' ? S.rareCost : S.cost; },
       asks: () => ['slot'],
       ok: (R, o, a) => a.s >= 0 && a.s < R.chamber.length,
       apply(R, o, a) { R.chamber[a.s].mult += o.add; },
-      text: (o) => ({ name: 'Chamber slot +' + o.add + ' Mult', kind: '', line: 'Choose one of your ' + CFG.chamber.slots + ' slots. Every spin it fires adds ' + o.add + ' Mult, for the rest of the run.' }),
+      text: (o) => ({ name: 'Chamber slot +' + o.add + ' Mult', kind: '', line: 'Pick one of your ' + CFG.chamber.slots + ' slots. Its Mult goes up by ' + o.add + ' for the rest of the run.' }),
     },
     pack: {
       roll(R, o) { const all = Object.keys(FINISHES).filter((f) => CFG.finishes[f]); o.finishes = shuffle(all.slice()).slice(0, CFG.offers.pack.choices); o.cost = CFG.offers.pack.cost; },
       asks: () => ['finish', 'ball'],
       ok: (R, o, a) => o.finishes.includes(a.finish) && !!R.balls[a.ball] && R.balls[a.ball].finishes.length < CFG.balls.maxFinishes,
       apply(R, o, a) { R.balls[a.ball].finishes.push(a.finish); },
-      text: (o) => ({ name: 'Ball finish pack: ' + o.finishes.map((f) => CFG.finishes[f].name).join(', '), kind: '', line: 'Pick one of these finishes, then the ball it goes on. A ball holds up to ' + CFG.balls.maxFinishes + ' and they stack.' }),
+      text: (o) => ({ name: 'Ball finish pack: ' + o.finishes.map((f) => CFG.finishes[f].name).join(', '), kind: '', line: 'Pick one of these finishes, then the ball it goes on. A ball can hold ' + CFG.balls.maxFinishes + ' finishes, and they all count.' }),
     },
     cut: {
       roll(R, o) { o.cost = CFG.offers.cut.cost; },
       asks: () => ['chip'],
       ok: (R, o, a) => R.pouch.some((x) => x.id === a.id) && R.pouch.length > CFG.shop.minPouch,
       apply(R, o, a) { R.pouch.splice(R.pouch.findIndex((x) => x.id === a.id), 1); },
-      text: () => ({ name: 'Cut a chip', kind: '', line: 'Take one chip out of your pouch for good, so your best chips come up more. You keep at least ' + CFG.shop.minPouch + '.' }),
+      text: () => ({ name: 'Cut a chip', kind: '', line: 'Remove a chip from your pouch for good, so your best chips come up more often. Your pouch can\'t go below ' + CFG.shop.minPouch + '.' }),
     },
   };
   /* one random offer for a shelf, from the weights in CFG.offers */
@@ -361,7 +363,7 @@ const RB = (() => {
     chipsDown: (k) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full and can\'t cost you anything.' : word(k) + ' chips down. Each pays ' + share(k) + '. A miss costs ' + stakeShare(k) + ' Chips if ' + (k === 2 ? 'the other' : 'another') + ' hits.'),
     // the stake, for the start screen
     stakeRule: () => 'Each spin has a stake of ' + CFG.stake + ' Chips, split between your chips. If at least one hits, each chip that missed takes its share out of your pile. If nothing hits, you lose nothing, so one chip on its own can never lose. Your pile never drops below 0.',
-    chamberSize: () => 'holds ' + word(CFG.chamber.slots).toLowerCase() + ' slots',
+    chamberSize: () => 'has ' + CFG.chamber.slots + ' slots, each with a ball',
     // what clearing a round paid, from R.cleared
     // the house's pockets, for the start screen
     zeroRule: () => { const T = Object.keys(CFG.types).filter((t) => CFG.types[t].zeros).map((t) => CFG.types[t]); return 'The wheel has a ' + ZEROS.join(' and a ') + '. ' + (T.length ? 'Only a ' + T.map((t) => t.name).join(' or ') + ' chip on that number wins there, and it pays ' + T.map((t) => Math.round(t.pays * CFG.zeros.pays)).join(' or ') + ' Chips instead of ' + T.map((t) => t.pays).join(' or ') + '. ' : 'No bet wins there. ') + 'If the ball lands on a zero you don\'t have a chip on, every chip on the table is locked: it stays put for the next spin, takes up one of your ' + CFG.place + ' spots, and scores nothing. Then it comes off. Finishes never leave anything on a zero.'; },
@@ -369,7 +371,7 @@ const RB = (() => {
     lockedNow: (n) => (n === 1 ? 'One chip is still locked from the zero. It takes up a spot and scores nothing this spin.' : word(n) + ' chips are still locked from the zero. Each takes up a spot and scores nothing this spin.'),
     // the result screen, when a zero locks your chips
     lockedBy: (n) => 'You had no chip on it, so ' + (n === 1 ? 'your chip is' : 'your ' + word(n).toLowerCase() + ' chips are') + ' locked on the table for the next spin.',
-    clearedPay: (cl) => 'Paid $' + cl.pay + (cl.spare ? ' ($' + CFG.cash.perRound + ' plus $' + CFG.cash.perSpare * cl.spare + ' for unused spins)' : '') + '.',
+    clearedPay: (cl) => 'You earn $' + cl.pay + (cl.spare ? ': $' + CFG.cash.perRound + ' plus $' + CFG.cash.perSpare * cl.spare + ' for unused spins' : '') + '.',
   };
   function nextRound(R) {
     if (R.phase !== 'shop') return false;

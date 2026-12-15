@@ -93,8 +93,8 @@ const RB = (() => {
     // mult: adds Mult when the ball lands there. chips: adds Chips, only if one of your chips hit. cash: pays when it lands, hit or miss.
     kinds: {
       mult: { name: 'Mult', color: '#9be15d', add: 2, say: (n) => '+' + n + ' Mult', when: 'when the ball lands there' },
-      chips: { name: 'Chips', color: '#6fb7e9', add: 30, say: (n) => '+' + n + ' Chips', when: 'when the ball lands there and one of your chips hits' },
-      cash: { name: 'Cash', color: '#e6b450', add: 2, say: (n) => '$' + n, when: 'paid to you when the ball lands there, hit or miss' },
+      chips: { name: 'Chips', color: '#6fb7e9', add: 30, say: (n) => '+' + n + ' Chips', when: 'when the ball lands there, if any of your chips hit' },
+      cash: { name: 'Cash', color: '#e6b450', add: 2, say: (n) => '$' + n, when: 'when the ball lands there, hit or miss' },
     },
   };
   // American (double zero) wheel order: 1 to 36 plus the house's 0 and 00. The wheel never grows: a bought pocket replaces a number.
@@ -193,11 +193,13 @@ const RB = (() => {
      chips(R, n): share of bet Chips this ball keeps. land(R, p, n): what it leaves on the pocket it landed in. reroll: rolls again on a miss.
      n is how many of this finish the ball carries. */
   const FINISHES = {
-    gold: { land: (R, p, n) => { p.cash += CFG.finishes.gold.cash * n; }, text: () => 'The pocket it lands in pays $' + CFG.finishes.gold.cash + ' more, for the rest of the run.' },
-    carved: { chips: (R, n) => Math.pow(CFG.finishes.carved.chipsKept, n), land: (R, p, n) => { p.mult += CFG.finishes.carved.mult * n; }, text: () => 'The pocket it lands in gains +' + CFG.finishes.carved.mult + ' Mult for the rest of the run. Your bets score ' + Math.round(CFG.finishes.carved.chipsKept * 100) + '% of their Chips on this ball.' },
-    silver: { land: (R, p, n) => { p.chips += CFG.finishes.silver.chips * n; }, text: () => 'The pocket it lands in gains +' + CFG.finishes.silver.chips + ' Chips for the rest of the run.' },
-    bounce: { reroll: true, text: () => 'If none of your chips hit, the ball rolls once more.' },
+    gold: { land: (R, p, n) => { p.cash += CFG.finishes.gold.cash * n; }, text: () => 'Every pocket it lands in gets +$' + CFG.finishes.gold.cash + ' for the rest of the run.' },
+    carved: { chips: (R, n) => Math.pow(CFG.finishes.carved.chipsKept, n), land: (R, p, n) => { p.mult += CFG.finishes.carved.mult * n; }, text: () => 'Every pocket it lands in gets +' + CFG.finishes.carved.mult + ' Mult for the rest of the run. But your bets on this ball score ' + part(CFG.finishes.carved.chipsKept) + ' their Chips.' },
+    silver: { land: (R, p, n) => { p.chips += CFG.finishes.silver.chips * n; }, text: () => 'Every pocket it lands in gets +' + CFG.finishes.silver.chips + ' Chips for the rest of the run.' },
+    bounce: { reroll: true, text: () => 'If none of your chips hit, the ball rolls once more. The pocket it bounced off pays nothing.' },
   };
+  /* a share in words for finish text: 0.5 'half', 0.25 'a quarter of', else a percent 'of' */
+  const part = (x) => (x === 0.5 ? 'half' : x === 0.25 ? 'a quarter of' : Math.round(x * 100) + '% of');
   /* how many of each finish a ball carries, e.g. { gold: 2 } */
   const finishCount = (ball) => ball.finishes.reduce((a, f) => ((a[f] = (a[f] || 0) + 1), a), {});
   /* What the spin would score if the ball stopped on wheel pocket i, fired from the slot that is up. Changes nothing.
@@ -300,9 +302,9 @@ const RB = (() => {
       ok: (R, o, a) => o.nums.includes(o.nums.length > 1 ? a.num : o.nums[0]) && !!R.wheel[a.at] && !isZero(R.wheel[a.at].num) && (!o.wild || !a.kind || !!CFG.kinds[a.kind]),
       apply(R, o, a) { const num = o.nums.length > 1 ? a.num : o.nums[0], kind = o.wild ? a.kind || null : o.kind; R.wheel[a.at] = pocket(num); if (kind) R.wheel[a.at][kind] = CFG.kinds[kind].add; },
       // name: what you get. kind: the pocket kind's sentence, if it has one. line: how it goes on the wheel
-      text: (o) => o.wild ? { name: 'Wild pocket', kind: '', line: 'You choose its number and its kind, then which pocket on your wheel it replaces.' }
-        : o.nums.length > 1 ? { name: 'A pocket from ' + o.nums[0] + ' to ' + o.nums[o.nums.length - 1], kind: kindLine(o.kind), line: 'You choose its number, then which pocket on your wheel it replaces.' }
-        : { name: colorName(o.nums[0]) + ' ' + o.nums[0] + ' pocket', kind: kindLine(o.kind), line: 'Adds a ' + o.nums[0] + ' to your wheel. You choose which pocket it replaces.' },
+      text: (o) => o.wild ? { name: 'Wild pocket', kind: '', line: 'You pick its number and bonus, then which of your pockets it replaces.' }
+        : o.nums.length > 1 ? { name: 'A pocket from ' + o.nums[0] + ' to ' + o.nums[o.nums.length - 1], kind: kindLine(o.kind), line: 'You pick its number, then which of your pockets it replaces.' }
+        : { name: colorName(o.nums[0]) + ' ' + o.nums[0] + ' pocket', kind: kindLine(o.kind), line: 'Puts a ' + colorName(o.nums[0]).toLowerCase() + ' ' + o.nums[0] + ' on your wheel. You pick which pocket it replaces.' },
     },
     chip: {
       roll(R, o) { o.tier = tierRoll(R) === 'common' ? 'common' : 'uncommon'; const narrow = (t) => CFG.types[t].covers <= CFG.offers.chip.uncommonCovers; o.type = pick(Object.keys(CFG.types).filter((t) => narrow(t) === (o.tier === 'uncommon'))); o.cost = CFG.types[o.type].cost; },
@@ -316,28 +318,28 @@ const RB = (() => {
       asks: () => ['chip'],
       ok: (R, o, a) => R.pouch.some((x) => x.id === a.id),
       apply(R, o, a) { R.pouch.find((x) => x.id === a.id).level++; },
-      text: () => { const t = CFG.types.color, up = Math.round(t.pays * (1 + CFG.upgrade)); return { name: 'Upgrade a chip', kind: '', line: 'Choose a chip in your pouch. It pays more for the rest of the run: a ' + t.name + ' chip goes from ' + t.pays + ' to ' + up + '.' }; },
+      text: () => { const t = CFG.types.color, up = Math.round(t.pays * (1 + CFG.upgrade)); return { name: 'Upgrade a chip', kind: '', line: 'Pick a chip in your pouch. It pays more for the rest of the run (a ' + t.name + ' chip goes from ' + t.pays + ' to ' + up + ').' }; },
     },
     slot: {
       roll(R, o) { const S = CFG.offers.slot; o.tier = tierRoll(R) === 'rare' ? 'rare' : 'common'; o.add = o.tier === 'rare' ? S.rareAdd : S.add; o.cost = o.tier === 'rare' ? S.rareCost : S.cost; },
       asks: () => ['slot'],
       ok: (R, o, a) => a.s >= 0 && a.s < R.chamber.length,
       apply(R, o, a) { R.chamber[a.s].mult += o.add; },
-      text: (o) => ({ name: 'Chamber slot +' + o.add + ' Mult', kind: '', line: 'Choose one of your ' + CFG.chamber.slots + ' slots. Every spin it fires adds ' + o.add + ' Mult, for the rest of the run.' }),
+      text: (o) => ({ name: 'Chamber slot +' + o.add + ' Mult', kind: '', line: 'Pick one of your ' + CFG.chamber.slots + ' slots. Its Mult goes up by ' + o.add + ' for the rest of the run.' }),
     },
     pack: {
       roll(R, o) { const all = Object.keys(FINISHES).filter((f) => CFG.finishes[f]); o.finishes = shuffle(all.slice()).slice(0, CFG.offers.pack.choices); o.cost = CFG.offers.pack.cost; },
       asks: () => ['finish', 'ball'],
       ok: (R, o, a) => o.finishes.includes(a.finish) && !!R.balls[a.ball] && R.balls[a.ball].finishes.length < CFG.balls.maxFinishes,
       apply(R, o, a) { R.balls[a.ball].finishes.push(a.finish); },
-      text: (o) => ({ name: 'Ball finish pack: ' + o.finishes.map((f) => CFG.finishes[f].name).join(', '), kind: '', line: 'Pick one of these finishes, then the ball it goes on. A ball holds up to ' + CFG.balls.maxFinishes + ' and they stack.' }),
+      text: (o) => ({ name: 'Ball finish pack: ' + o.finishes.map((f) => CFG.finishes[f].name).join(', '), kind: '', line: 'Pick one of these finishes, then the ball it goes on. A ball can hold ' + CFG.balls.maxFinishes + ' finishes, and they all count.' }),
     },
     cut: {
       roll(R, o) { o.cost = CFG.offers.cut.cost; },
       asks: () => ['chip'],
       ok: (R, o, a) => R.pouch.some((x) => x.id === a.id) && R.pouch.length > CFG.shop.minPouch,
       apply(R, o, a) { R.pouch.splice(R.pouch.findIndex((x) => x.id === a.id), 1); },
-      text: () => ({ name: 'Cut a chip', kind: '', line: 'Take one chip out of your pouch for good, so your best chips come up more. You keep at least ' + CFG.shop.minPouch + '.' }),
+      text: () => ({ name: 'Cut a chip', kind: '', line: 'Remove a chip from your pouch for good, so your best chips come up more often. Your pouch can\'t go below ' + CFG.shop.minPouch + '.' }),
     },
   };
   /* one random offer for a shelf, from the weights in CFG.offers */
@@ -393,7 +395,7 @@ const RB = (() => {
     chipsDown: (k) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full and can\'t cost you anything.' : word(k) + ' chips down. Each pays ' + share(k) + '. A miss costs ' + stakeShare(k) + ' Chips if ' + (k === 2 ? 'the other' : 'another') + ' hits.'),
     // the stake, for the start screen
     stakeRule: () => 'Each spin has a stake of ' + CFG.stake + ' Chips, split between your chips. If at least one hits, each chip that missed takes its share out of your pile. If nothing hits, you lose nothing, so one chip on its own can never lose. Your pile never drops below 0.',
-    chamberSize: () => 'holds ' + word(CFG.chamber.slots).toLowerCase() + ' slots',
+    chamberSize: () => 'has ' + CFG.chamber.slots + ' slots, each with a ball',
     // what clearing a round paid, from R.cleared
     // the house's pockets, for the start screen
     zeroRule: () => { const T = Object.keys(CFG.types).filter((t) => CFG.types[t].zeros).map((t) => CFG.types[t]); return 'The wheel has a ' + ZEROS.join(' and a ') + '. ' + (T.length ? 'Only a ' + T.map((t) => t.name).join(' or ') + ' chip on that number wins there, and it pays ' + T.map((t) => Math.round(t.pays * CFG.zeros.pays)).join(' or ') + ' Chips instead of ' + T.map((t) => t.pays).join(' or ') + '. ' : 'No bet wins there. ') + 'If the ball lands on a zero you don\'t have a chip on, every chip on the table is locked: it stays put for the next spin, takes up one of your ' + CFG.place + ' spots, and scores nothing. Then it comes off. Finishes never leave anything on a zero.'; },
@@ -401,7 +403,7 @@ const RB = (() => {
     lockedNow: (n) => (n === 1 ? 'One chip is still locked from the zero. It takes up a spot and scores nothing this spin.' : word(n) + ' chips are still locked from the zero. Each takes up a spot and scores nothing this spin.'),
     // the result screen, when a zero locks your chips
     lockedBy: (n) => 'You had no chip on it, so ' + (n === 1 ? 'your chip is' : 'your ' + word(n).toLowerCase() + ' chips are') + ' locked on the table for the next spin.',
-    clearedPay: (cl) => 'Paid $' + cl.pay + (cl.spare ? ' ($' + CFG.cash.perRound + ' plus $' + CFG.cash.perSpare * cl.spare + ' for unused spins)' : '') + '.',
+    clearedPay: (cl) => 'You earn $' + cl.pay + (cl.spare ? ': $' + CFG.cash.perRound + ' plus $' + CFG.cash.perSpare * cl.spare + ' for unused spins' : '') + '.',
   };
   function nextRound(R) {
     if (R.phase !== 'shop') return false;
@@ -419,7 +421,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='5850e2c'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='277c6c0'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer) */
 let buying=null;
@@ -432,7 +434,7 @@ function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=t
 function warn(msg){if(document.getElementById('warn'))return;document.body.insertAdjacentHTML('afterbegin','<div id="warn" style="background:#5a1a1d;color:#fff;font-size:13px;padding:6px 10px">'+msg+'</div>');}
 window.onerror=m=>{warn('Something went wrong: '+m+'. Build '+BUILD+(runId?', '+runId:'')+'.');};
 /* save the run. A spin is saved the moment it resolves, before the ball animation, so closing the page mid-roll cannot undo it */
-function keep(){try{if(!R)localStorage.removeItem('rb-run');else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;}}catch(e){warn('This browser is not saving your run. If you close the page, the run is lost.');}}
+function keep(){try{if(!R)localStorage.removeItem('rb-run');else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;}}catch(e){warn('This browser isn\'t saving your run. If you close the page, you\'ll lose it.');}}
 const num=n=>n.toLocaleString('en-US');
 const chipOf=id=>R.pouch.find(c=>c.id===id)||R.hand.find(c=>c.id===id);
 /* colors come from CFG: each pocket kind and each finish carries its own, so the page names none of them */
@@ -440,6 +442,9 @@ const KC=k=>C.kinds[k].color,FC=f=>(C.finishes[f]&&C.finishes[f].color)||'#fff';
 document.head.insertAdjacentHTML('beforeend','<style>'+Object.keys(C.kinds).map(k=>'.k-'+k+'{color:'+KC(k)+'}').join('')+'</style>');
 /* a pocket's bonuses: which kinds it carries, the main one (frame color), and its labels */
 const pks=p=>Object.keys(C.kinds).filter(k=>p[k]);
+/* a list read out loud: "a", "a and b", "a, b and c" */
+const andJoin=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const plus=t=>t[0]==='+'?t:'+'+t;
 /* a number button's color: red, black, or the house's green for a zero */
 const nbc=n=>E.isZero(n)?'nb" style="background:'+C.zeros.color:'nb '+(E.REDS.has(n)?'rd':'bk');
 const klab=p=>pks(p).map(k=>'<span class="k-'+k+'">'+E.kindSay(k,p[k])+'</span>').join(' ');
@@ -468,56 +473,56 @@ function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class
 function spotBtn(c,w){const o=E.odds(R,c.type,w),tight=C.types[c.type].covers===1,ks=Object.keys(C.kinds).filter(k=>o.top[k]),same=E.sameBet(R,c.type,w); /* same: a chip of this type is already here, so it cannot go here too */
   return '<button class="b'+(w==='red'?' rd':w==='black'?' bk':'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'"'+(E.isZero(w)?' style="background:'+C.zeros.color+'"':'')+(same?' disabled':'')+'>'+E.spotName(c.type,w)+'<small class="od">'+(same?'Already placed':o.pct+'%'+(tight?'':' to hit'))+'</small>'+(E.isZero(w)?'<small style="color:var(--chip)">pays '+E.worthOn(c,w)+'</small>':'')+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+'</button>';}
 function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),n=sp.length,g=n<=3?'g'+n:n<=6?'g3':n<=12?'g4':'g6'; /* grid columns from how many spots the bet has */
-  return '<div class="seat"><small>Where does the '+C.types[c.type].name+' chip go? It covers '+C.types[c.type].covers+' number'+(C.types[c.type].covers>1?'s':'')+'. The % is the chance to hit on your wheel as it is now.</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}
+  return '<div class="seat"><small>Where does your '+C.types[c.type].name+' chip go? It covers '+C.types[c.type].covers+' number'+(C.types[c.type].covers>1?'s':'')+'. The % is its chance to hit on your wheel right now.</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}
 function handHTML(){return '<div class="hand" style="grid-template-columns:repeat('+C.hand+',1fr)">'+R.hand.map(c=>{const pl=R.placed.find(p=>p.id===c.id),full=E.room(R)<=0&&!pl;
-  return '<button class="chipc'+(pl?' on':'')+(sel===c.id?' sel':'')+(full?' dim':'')+'" data-a="chip" data-id="'+c.id+'"><b>'+C.types[c.type].name+(c.level?' +'+c.level:'')+'</b><span class="w">'+(pl?E.paysNow(R,c):E.worth(c))+'</span><small>'+(pl?E.spotName(c.type,pl.where):'worth')+'</small></button>';}).join('')+'</div>';}
+  return '<button class="chipc'+(pl?' on':'')+(sel===c.id?' sel':'')+(full?' dim':'')+'" data-a="chip" data-id="'+c.id+'"><b>'+C.types[c.type].name+(c.level?' +'+c.level:'')+'</b><span class="w">'+(pl?E.paysNow(R,c):E.worth(c))+'</span><small>'+(pl?E.spotName(c.type,pl.where):'pays')+'</small></button>';}).join('')+'</div>';}
 /* ---------- shop ---------- */
 const TIERC={common:'#a8977c',uncommon:'#6fb7e9',rare:'#e6b450'};
 const pouchSorted=()=>R.pouch.slice().sort((a,b)=>C.types[b.type].covers-C.types[a.type].covers||b.level-a.level);
-function pouchList(pickable){return pouchSorted().map(c=>'<div class="it"><div><b>'+C.types[c.type].name+(c.level?' +'+c.level:'')+'</b> <small>worth '+E.worth(c)+'</small></div>'+(pickable?'<button class="b" data-a="pick" data-k="id" data-v="'+c.id+'">Pick</button>':'')+'</div>').join('');}
+function pouchList(pickable){return pouchSorted().map(c=>'<div class="it"><div><b>'+C.types[c.type].name+(c.level?' +'+c.level:'')+'</b> <small>pays '+E.worth(c)+'</small></div>'+(pickable?'<button class="b" data-a="pick" data-k="id" data-v="'+c.id+'">Pick</button>':'')+'</div>').join('');}
 /* the shelf: each offer with its rarity, its own text from the engine, and its price */
-const SHELF={main:'The shelf',chamber:'Chamber upgrades',packs:'Ball finish packs'};
+const SHELF={main:'Main shelf',chamber:'Chamber upgrades',packs:'Ball finish packs'};
 function offerRow(o,i){const t=E.offerText(o);
   return '<div class="it"><div><small style="color:'+TIERC[o.tier]+';text-transform:uppercase;letter-spacing:1px;font-size:10px">'+o.tier+'</small><br><b>'+t.name+'</b>'+(t.kind?'<br><small class="k-'+o.kind+'">'+t.kind+'</small>':'')+'<br><small>'+t.line+'</small></div><button class="b" data-a="offer" data-i="'+i+'"'+(o.sold||R.cash<o.cost?' disabled':'')+'>'+(o.sold?'Bought':'$'+o.cost)+'</button></div>';}
 /* the shop: one section per shelf, each with its own offers. New offers refreshes the main shelf */
-function shelfHTML(){return Object.keys(C.shelves).map(sh=>'<div class="seat"><small>'+SHELF[sh]+(sh==='main'?' · $'+R.cash+' to spend':'')+'</small>'+R.offers.map((o,i)=>o.shelf===sh?offerRow(o,i):'').join('')
-  +(sh==='main'?'<div class="row"><button class="b" data-a="reroll"'+(R.cash<C.shop.reroll?' disabled':'')+'>New offers on this shelf $'+C.shop.reroll+'</button></div>':'')+'</div>').join('');}
+function shelfHTML(){return Object.keys(C.shelves).map(sh=>'<div class="seat"><small>'+SHELF[sh]+'</small>'+R.offers.map((o,i)=>o.shelf===sh?offerRow(o,i):'').join('')
+  +(sh==='main'?'<div class="row"><button class="b" data-a="reroll"'+(R.cash<C.shop.reroll?' disabled':'')+'>New offers on this shelf · $'+C.shop.reroll+'</button></div>':'')+'</div>').join('');}
 /* the next pick an offer still needs, or null when it has them all */
 const ASKKEY={num:'num',kind:'kind',at:'at',chip:'id',slot:'s',finish:'finish',ball:'ball'};
 const nextAsk=()=>E.asks(R.offers[buying.i]).find(q=>!(ASKKEY[q] in buying.a));
 /* one step of buying: show only what this step needs */
 function pickerShop(){const o=R.offers[buying.i],t=E.offerText(o),q=nextAsk(),a=buying.a;let body='',say='';
-  if(q==='num'){say='Pick the number';body='<div class="grid g6">'+o.nums.map(n=>{const c=R.wheel.filter(p=>p.num===n).length;return '<button class="nb '+(E.REDS.has(n)?'rd':'bk')+'" data-a="pick" data-k="num" data-v="'+n+'">'+n+'<small>'+(c?'on wheel x'+c:'not on wheel')+'</small></button>';}).join('')+'</div>';}
-  else if(q==='kind'){say='Pick the kind for '+a.num;body='<div class="grid g2"><button class="b" data-a="pick" data-k="kind" data-v="">Plain</button>'+Object.keys(C.kinds).map(k=>'<button class="b" data-a="pick" data-k="kind" data-v="'+k+'"><span class="k-'+k+'">'+C.kinds[k].name+' pocket</span><small style="color:var(--dim)">'+E.kindSay(k)+' '+C.kinds[k].when+'</small></button>').join('')+'</div>';}
-  else if(q==='at'){const n=a.num||o.nums[0],k=o.wild?a.kind:o.kind;say='Pick the pocket to replace with '+n+(k?', '+E.kindSay(k):'')+'. Shown in wheel order';
+  if(q==='num'){say='Pick the number';body='<div class="grid g6">'+o.nums.map(n=>{const c=R.wheel.filter(p=>p.num===n).length;return '<button class="nb '+(E.REDS.has(n)?'rd':'bk')+'" data-a="pick" data-k="num" data-v="'+n+'">'+n+'<small>'+(c?c+' on your wheel':'none on your wheel')+'</small></button>';}).join('')+'</div>';}
+  else if(q==='kind'){say='Pick a bonus for '+a.num;body='<div class="grid g2"><button class="b" data-a="pick" data-k="kind" data-v="">No bonus</button>'+Object.keys(C.kinds).map(k=>'<button class="b" data-a="pick" data-k="kind" data-v="'+k+'"><span class="k-'+k+'">'+C.kinds[k].name+' pocket</span><small style="color:var(--dim)">'+E.kindSay(k)+' '+C.kinds[k].when+'</small></button>').join('')+'</div>';}
+  else if(q==='at'){const n=a.num||o.nums[0],k=o.wild?a.kind:o.kind;say='Which pocket should your '+n+(k?' ('+E.kindSay(k)+')':'')+' replace? Shown in wheel order.';
     body='<div class="grid g6">'+R.wheel.map((p,i)=>E.isZero(p.num)?'<button class="'+nbc(p.num)+'" disabled>'+p.num+'<small>can\'t replace</small></button>':'<button class="nb '+(p.red?'rd':'bk')+'" data-a="pick" data-k="at" data-v="'+i+'"'+(pks(p).length?' style="box-shadow:inset 0 0 0 3px '+KC(pks(p)[0])+'"':'')+'>'+p.num+'<small>'+klab(p)+'</small></button>').join('')+'</div>';}
   else if(q==='chip'){say='Pick a chip';body=pouchList(true);}
   else if(q==='slot'){say='Pick a slot';body=cylHTML(true);}
   else if(q==='finish'){say='Pick a finish';body=o.finishes.map(f=>'<div class="it"><div><b style="color:'+FC(f)+'">'+C.finishes[f].name+'</b><br><small>'+E.finishText(f)+'</small></div><button class="b" data-a="pick" data-k="finish" data-v="'+f+'">Pick</button></div>').join('');}
-  else if(q==='ball'){say='Put '+C.finishes[a.finish].name+' on which ball?';body=cylHTML('ball')+'<p class="hint">The dots are the finishes a ball already has. Its slot\'s Mult stays with the slot.</p>';}
+  else if(q==='ball'){say='Put '+C.finishes[a.finish].name+' on which ball?';body=cylHTML('ball')+'<p class="hint">Dots show the finishes each ball already has. The Mult belongs to the slot, not the ball.</p>';}
   return '<div class="seat"><small>Buying: <b style="color:#fff">'+t.name+'</b> for $'+o.cost+'</small>'+(t.kind?'<p class="hint k-'+o.kind+'" style="margin:4px 0">'+t.kind+'</p>':'')+'<p class="msg">'+say+'</p>'+body+'<div class="row"><button class="b" data-a="cancel">Cancel</button></div></div>';}
 /* buy once every pick is in */
 function tryBuy(){if(nextAsk())return;const o=R.offers[buying.i],t=E.offerText(o);if(E.buy(R,buying.i,buying.a)){buys.push('R'+R.round+' '+t.name+(buying.a.num&&o.nums.length>1?' as '+buying.a.num:'')+(buying.a.kind?' '+buying.a.kind:''));save();}buying=null;}
 function render(){keep();
-  if(!R){app.innerHTML='<h1>Roulette builder: finish test</h1>'+(oldSave?'<p class="hint bad">Your last run was saved by an older version of the game, so it cannot be continued.</p>':'')+'<p class="hint"><b>Each spin</b> you draw '+C.hand+' chips and place up to '+C.place+'. Each chip is a kind of bet. Narrow bets pay more Chips than wide ones.</p><p class="hint"><b>Every chip you put down splits the stake.</b> '+E.say.splitRule()+' '+E.say.stakeRule()+'</p><p class="hint"><b>The chamber</b> '+E.say.chamberSize()+'. Each spin fires the next slot, and its number is your Mult. It keeps turning between rounds, so each round starts on a different slot.</p><p class="hint"><b>Scoring:</b> chips that hit add their Chips into one pile. Pile x Mult is your score for the spin.</p><p class="hint"><b>The wheel</b> never grows. The shop offers a few random things each visit: pockets that replace one on your wheel, chips, chamber upgrades. Rarer offers give you more control. Ball finish packs put finishes on the balls in your chamber; a finished ball leaves something on every pocket it lands in. Pocket bonuses: '+Object.keys(C.kinds).map(k=>'<span class="k-'+k+'">'+E.kindLine(k)+'</span>').join('. ')+'.</p><p class="hint"><b>The zeros:</b> '+E.say.zeroRule()+'</p><p class="hint">'+C.targets.length+' rounds of '+C.spins+' spins. Reach the target or the run ends. The targets climb fast.</p><button class="b big" data-a="new">Sit down</button><p class="hint" style="font-size:11px;text-align:center">Build '+BUILD+'</p>';return;}
+  if(!R){app.innerHTML='<h1>Roulette builder: finish test</h1>'+(oldSave?'<p class="hint bad">Your last run is from an older version of the game, so it can\'t be continued.</p>':'')+'<p class="hint"><b>Each spin</b> you draw '+C.hand+' chips and place up to '+C.place+'. Each chip is one kind of bet. The fewer numbers a bet covers, the more Chips it pays.</p><p class="hint"><b>Your chips share the pay and the stake.</b> '+E.say.splitRule()+' '+E.say.stakeRule()+'</p><p class="hint"><b>The chamber</b> '+E.say.chamberSize()+'. Each spin fires the next slot, and that slot\'s Mult is your Mult. It doesn\'t reset between rounds. The next round picks up where the last one stopped.</p><p class="hint"><b>Scoring:</b> chips that hit add their Chips to one pile. The pile times Mult is your score for the spin.</p><p class="hint"><b>The wheel</b> never grows. The shop offers a few random things each visit: pockets that replace one on your wheel, chips, chamber upgrades. Rarer offers give you more control. Ball finish packs put finishes on your balls. A finished ball leaves a bonus on every pocket it lands in. '+Object.keys(C.kinds).map(k=>'<span class="k-'+k+'">'+E.kindLine(k)+'</span>').join('. ')+'.</p><p class="hint"><b>The zeros:</b> '+E.say.zeroRule()+'</p><p class="hint">'+C.targets.length+' rounds of '+C.spins+' spins. Miss a round\'s target and the run ends. Targets climb fast.</p><button class="b big" data-a="new">Sit down</button><p class="hint" style="font-size:11px;text-align:center">Build '+BUILD+'</p>';return;}
   const top='<div class="top"><span>Round <b>'+R.round+'</b> of '+C.targets.length+'</span>'+(R.phase==='shop'?'<span>The shop</span>':'<span>Spins left <b>'+(roll?roll.spins:R.spinsLeft)+'</b></span>')+'<span>Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></div>';
   let h=top;
   if(roll){h+=bar()+cylHTML(false,roll.slot)+wheelSVG({wheel:roll.wheel,land:roll.i,placed:roll.placed,hub:'x'+E.slotMult(R,roll.slot)})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';app.innerHTML=h;return;}
   if(R.phase==='place'){const k=R.placed.length;
-    h+=bar()+cylHTML()+finLegend()+wheelSVG({hub:'x'+E.slotMult(R,R.slot)+' next',hub2:k?k+' chip'+(k>1?'s':'')+' down':''})+'<p class="msg">'+E.say.chipsDown(k)+'</p>'+(R.locked.length?'<p class="hint bad">'+E.say.lockedNow(R.locked.length)+' '+R.locked.map(l=>C.types[l.chip.type].name+' '+E.spotName(l.chip.type,l.where)).join(', ')+'.</p>':'')+handHTML()+picker()+'<p class="hint">Blue number = Chips it pays right now. Tap a placed chip to take it back. Blue dots on the wheel show what your chips cover. The lit slot is the Mult this spin fires with.</p><button class="b big" data-a="spin"'+(k||R.locked.length?'':' disabled')+'>Spin</button>';}
+    h+=bar()+cylHTML()+finLegend()+wheelSVG({hub:'Next: x'+E.slotMult(R,R.slot)+' Mult',hub2:k?k+' chip'+(k>1?'s':'')+' down':''})+'<p class="msg">'+E.say.chipsDown(k)+'</p>'+(R.locked.length?'<p class="hint bad">'+E.say.lockedNow(R.locked.length)+' '+R.locked.map(l=>C.types[l.chip.type].name+' '+E.spotName(l.chip.type,l.where)).join(', ')+'.</p>':'')+handHTML()+picker()+'<p class="hint">The blue number is what it pays right now. Tap a placed chip to take it back. Blue dots on the wheel show what your chips cover. The lit slot fires this spin, and its Mult is your Mult.</p><button class="b big" data-a="spin"'+(k||R.locked.length?'':' disabled')+'>Spin</button>';}
   else if(R.phase==='result'){const L=R.last,t=E.target(R),done=R.score>=t;
     h+=bar()+wheelSVG({land:L.index,placed:lastPlaced,hub:String(L.pocket.num),hubBig:true,hub2:L.cash?'+$'+L.cash:''});
-    h+='<div class="seat"><small>'+(L.missed.length?'Bounced off '+L.missed.join(', ')+'. ':'')+'The ball lands on '+L.pocket.num+' '+(L.pocket.red?'red':E.isZero(L.pocket.num)?'green':'black')+'</small>'+(L.locked?'<div class="bad">'+E.say.lockedBy(L.locked)+'</div>':'')+(L.hits.length?L.hits.map(x=>'<div class="it"><div>'+C.types[x.type].name+' '+E.spotName(x.type,x.where)+' hits</div><b style="color:var(--chip)">+'+x.chips+' Chips</b></div>').join('')+(L.lost?(L.misses||[]).map(x=>'<div class="it"><div>'+C.types[x.type].name+' '+E.spotName(x.type,x.where)+' misses, loses its share</div><b class="bad">'+x.chips+' Chips</b></div>').join(''):''):'<div class="bad">None of your chips cover it.</div>')+(L.pocketChips?'<div class="it"><div>Chips pocket</div><b class="k-chips">+'+L.pocketChips+' Chips</b></div>':'')+'<div class="it"><div>Slot '+(L.slot+1)+' fired'+(R.balls[L.slot].finishes.length?' '+finDots(R.balls[L.slot]):'')+'</div><b class="k-mult">x'+L.slotMult+'</b></div>'+(L.keep<1&&L.hits.length?'<div class="it"><div>'+[...new Set(R.balls[L.slot].finishes)].filter(f=>E.FINISHES[f].chips).map(f=>C.finishes[f].name).join(' and ')+' ball</div><b class="c">Chips x'+L.keep+'</b></div>':'')+(L.pocketMult?'<div class="it"><div>Mult pocket</div><b class="k-mult">+'+L.pocketMult+' Mult</b></div>':'')+(L.cash?'<div class="it"><div>Cash pocket</div><b class="k-cash">+$'+L.cash+'</b></div>':'')+'</div>'+(pks(L.left).length?'<p class="hint" style="text-align:center">The ball leaves '+klab(L.left)+' on this '+L.pocket.num+' for the rest of the run.</p>':'');
+    h+='<div class="seat"><small>'+(L.missed.length?'The ball bounces off '+andJoin(L.missed)+' (no pay) and lands on ':'The ball lands on ')+(L.pocket.red?'red':E.isZero(L.pocket.num)?'green':'black')+' '+L.pocket.num+'.</small>'+(L.locked?'<div class="bad">'+E.say.lockedBy(L.locked)+'</div>':'')+(L.hits.length?L.hits.map(x=>'<div class="it"><div>'+C.types[x.type].name+' '+E.spotName(x.type,x.where)+' hits</div><b style="color:var(--chip)">+'+x.chips+' Chips</b></div>').join('')+(L.lost?(L.misses||[]).map(x=>'<div class="it"><div>'+C.types[x.type].name+' '+E.spotName(x.type,x.where)+' misses, loses its share</div><b class="bad">'+x.chips+' Chips</b></div>').join(''):''):'<div class="bad">None of your chips cover it.</div>')+(L.pocketChips?'<div class="it"><div>Chips pocket</div><b class="k-chips">+'+L.pocketChips+' Chips</b></div>':'')+'<div class="it"><div>Slot '+(L.slot+1)+' fired'+(R.balls[L.slot].finishes.length?' '+finDots(R.balls[L.slot]):'')+'</div><b class="k-mult">x'+L.slotMult+'</b></div>'+(L.keep<1&&L.hits.length?'<div class="it"><div>'+[...new Set(R.balls[L.slot].finishes)].filter(f=>E.FINISHES[f].chips).map(f=>C.finishes[f].name).join(' and ')+' ball: your bets\' Chips</div><b class="c">x'+L.keep+'</b></div>':'')+(L.pocketMult?'<div class="it"><div>Mult pocket</div><b class="k-mult">+'+L.pocketMult+' Mult</b></div>':'')+(L.cash?'<div class="it"><div>Cash pocket</div><b class="k-cash">+$'+L.cash+'</b></div>':'')+'</div>'+(pks(L.left).length?'<p class="hint" style="text-align:center">The ball leaves '+andJoin(pks(L.left).map(k=>'<span class="k-'+k+'">'+plus(E.kindSay(k,L.left[k]))+'</span>'))+' on '+L.pocket.num+' for the rest of the run.</p>':'');
     h+='<div class="calc"><span class="c">'+L.chips+' Chips</span> x <span class="m">'+L.mult+' Mult</span> = <span class="t">'+num(L.total)+'</span></div>';
-    h+='<button class="b big" data-a="next">'+(done?'Target reached. To the shop':R.spinsLeft?'Next spin':'Out of spins')+'</button>';}
+    h+='<button class="b big" data-a="next">'+(done?'Target reached. To the shop':R.spinsLeft?'Next spin':'Out of spins. See results')+'</button>';}
   else if(R.phase==='shop'){const cl=R.cleared;
-    h+='<p class="msg good">Round '+cl.round+' cleared: '+num(cl.score)+' of '+num(cl.target)+'. '+E.say.clearedPay(cl)+'</p><p class="hint">Next target: <b style="color:#fff">'+num(C.targets[R.round])+'</b></p>';
+    h+='<p class="msg good">Round '+cl.round+' cleared with '+num(cl.score)+' (target '+num(cl.target)+'). '+E.say.clearedPay(cl)+'</p><p class="hint">Next target: <b style="color:#fff">'+num(C.targets[R.round])+'</b></p>';
     h+=buying?pickerShop():shelfHTML();
-    h+='<div class="seat"><small>Your chamber · slot '+(R.slot+1)+' fires first next round · '+(swapSel==null?'tap two balls to swap them, free':'now tap the ball to swap with')+'</small>'+cylHTML(buying?false:'swap')+finLegend()+'</div>';
+    h+='<div class="seat"><small>Your chamber · slot '+(R.slot+1)+' fires first next round · '+(swapSel==null?'tap two balls to swap them (free)':'Now tap the other ball.')+'</small>'+cylHTML(buying?false:'swap')+finLegend()+'</div>';
     h+='<div class="seat"><small>Your wheel</small>'+wheelSVG({hub:'Your wheel'})+'</div>';
-    h+='<div class="seat"><small>Your pouch · '+R.pouch.length+' chips · you draw '+C.hand+' a spin</small>'+pouchList(false)+'</div>';
+    h+='<div class="seat"><small>Your pouch · '+R.pouch.length+' chips · you draw '+C.hand+' each spin</small>'+pouchList(false)+'</div>';
     h+='<button class="b big" data-a="round"'+(buying?' disabled':'')+'>Start round '+(R.round+1)+'</button>';}
-  else if(R.phase==='over'){h+=bar()+'<p class="msg '+(R.over==='won'?'good':'bad')+'">'+(R.over==='won'?'You beat all '+C.targets.length+' rounds.':'Out of spins on round '+R.round+': '+num(R.score)+' of '+num(E.target(R))+'.')+'</p>'+wheelSVG({hub:'Your wheel'})+'<button class="b big" data-a="new">Play again</button><div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Placed</th><th>Ball</th><th>Chips</th><th>Slot</th><th>Left</th><th>Mult</th><th>Score</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>'+l.slot+'</td><td>'+(l.left||'')+'</td><td>x'+l.mult+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>';}
+  else if(R.phase==='over'){h+=bar()+'<p class="msg '+(R.over==='won'?'good':'bad')+'">'+(R.over==='won'?'You beat all '+C.targets.length+' rounds.':'Out of spins on round '+R.round+'. You scored '+num(R.score)+' (target '+num(E.target(R))+').')+'</p>'+wheelSVG({hub:'Your wheel'})+'<button class="b big" data-a="new">Play again</button><div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Placed</th><th>Landed</th><th>Chips</th><th>Slot</th><th>Leaves</th><th>Mult</th><th>Score</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>'+l.slot+'</td><td>'+(l.left||'')+'</td><td>x'+l.mult+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>';}
   app.innerHTML=h;}
 /* the ball runs round the wheel and settles on the pocket the engine chose */
 function animate(res,placed,was){const n=R.wheel.length;let steps=n+((res.index-0+n)%n)+n,i=0,k=0;roll={i:0,placed,score:was.score,spins:was.spins,slot:was.slot,cash:was.cash,wheel:was.wheel};render();
