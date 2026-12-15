@@ -45,4 +45,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 The gate is `node test.js`, `node build.js`, `node pagecheck.js`. The golden run (`golden.txt`) and the page text (`page_ref.txt`) only change on purpose, with the reason logged (`GOLDEN.md`, or the commit message).
 - 2026-12-15 Build names are automatic: a short hash stamped by `build.js`, shown on the start screen and logged as `wheel-<hash>`. The hand-typed `wheel-a` to `wheel-d` tags are retired.
 - 2026-12-15 Save version 5 (chamber slots are objects). Every save version has a mid-run fixture in `wheel/src/saves/`; `node saves/make.js` writes the current one.
-- 2026-12-15 Build `wheel-fef6a10` published to the artifact and GitHub Pages: the finish build plus the structural steps. This is the build Triston plays next.
+- 2026-12-15 Build `wheel-b0f2536` published to the artifact and GitHub Pages: the finish build plus the structural steps. This is the build Triston plays next.

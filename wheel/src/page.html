@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Roulette builder: finish test</title>
+<meta name="claude:search" content="A roulette roguelike builder played one spin at a time. Each spin you place chips as bets on a 36-pocket wheel, then spend winnings in a shop on new pockets, chamber upgrades and ball finishes to beat rising targets. Dark saloon colors with a red and black wheel and gold accents. A score-attack deckbuilder in the style of Balatro, with a roulette wheel.">
 <style>
 :root{--bg:#120c07;--card:#1d140b;--line:#5a4426;--gold:#e6b450;--dim:#a8977c;--good:#7fc97f;--bad:#e06c5a;--red:#a8262b;--blk:#1b1b1f;--chip:#6fb7e9;--mult:#9be15d}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:#f1e8d6;font:16px/1.35 Georgia,serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)} /* the page draws edge to edge (viewport-fit=cover); keep it clear of a phone's notch and an app's top bar */
 #app{max-width:560px;margin:0 auto;padding:10px 12px 28px}
 h1{font-size:20px;color:var(--gold);margin:6px 0}.hint{color:var(--dim);font-size:14px;margin:6px 0}
 .top{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);gap:8px}.top b{color:#fff}
