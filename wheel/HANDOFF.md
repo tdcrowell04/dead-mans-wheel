@@ -94,7 +94,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 ## The game as built (finish build)
 
 - **Chips:** a pouch of chips; draw 5 a spin, place up to 3. Each chip is a bet type: Color (covers 18, pays 20), Dozen (12, 30), Line (6, 60), Street (3, 120), Straight (1, 360). Every extra chip placed splits the stake evenly (Chips only, never Mult). A chip that misses takes its share of the stake (10 split between the chips down) out of the pile, only when something hit, never below 0, so a lone chip never loses anything. Each chip that hits after the first adds +1 Mult (only overlapping bets can hit together). Each bet button shows its live hit chance on the current wheel.
-- **Wheel:** 38 pockets, a real double-zero table (American order): 1 to 36 plus the house's 0 and 00. Never grows: a bought pocket replaces a number, never a zero. Pockets carry any mix of bonuses that add up: Mult, Chips (only when a chip hits), cash (hit or miss). Nothing sticks to a zero.
+- **Wheel:** 38 pockets, a real double-zero table (American order): 1 to 36 plus the house's 0 and 00. Never grows: a bought pocket replaces a number, never a zero. Pockets carry any mix of bonuses that add up: Mult, Chips (only when a chip hits), cash (only when a chip hits). Nothing sticks to a zero.
 - **Zeros:** bets pay as if the zeros were not there. Land on a zero with no chip on it and every chip on the table is locked for the next spin: it takes a place and scores nothing. A Straight chip can go on 0 or 00 and pays 1.5 times there.
 - **Chamber:** six slots, each with its own Mult (start x1), fired in order one per spin. It keeps turning across rounds (7 spins a round against 6 slots, Triston's call), so each round starts on a different slot.
 - **Balls:** one per slot. Ball finishes stack up to 3 per ball and leave something on the pocket the ball lands in, for the rest of the run: Gold (+$1 there), Carved (+1 Mult there, but this ball scores half Chips), Silver (+10 Chips there), Bounce (on a miss, roll once more). Balls swap between slots for free in the shop.
@@ -122,6 +122,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 - All game text went past a plain-English reviewer (now a standing step, `WORDING.md`).
 - Playtest probes (`src/probe.js`) showed one chip was always best. He picked the fix: each chip that hits after the first adds +1 Mult. The chamber upgrades that tie a slot to its ball are pitched and on hold.
 - He found the placing screen a slog to read. The rule sentence became a box of what the chips can bring (chance, Chips, Mult; no score, his call).
+- Cash pockets now pay only when one of your chips hits. Paying for overshooting the target was rejected; unused spins keep paying.
 
 ## Next, in order
 
@@ -146,6 +147,6 @@ The full contract, with the test that enforces each line, is "What must remain t
 
 - A pocket carrying three bonuses stacks three labels outward on the wheel; can crowd near the edge.
 - Mult pockets come up rarely (one pocket in 38), so pocket offers can feel weak next to chamber slots.
-- A pocket the ball bounces off (Bounce) pays nothing, even a Cash pocket (Triston confirmed). Open: should Cash pockets pay only on a hit, to match his reason? See `DECISIONS.md`.
+- A pocket the ball bounces off (Bounce) pays nothing, even a Cash pocket (Triston confirmed). Cash pockets pay only when one of your chips hits (Triston, 2026-12-15).
 - The old-save line on the start screen is placeholder wording.
 - `bots.js` bots are simple; use them for "is anything broken or absurd", not for tuning.

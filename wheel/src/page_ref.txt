@@ -4,7 +4,7 @@ Each spin you draw 5 chips and place up to 3. Each chip is one kind of bet. The 
 Your chips share the pay and the stake. One chip pays in full. Two pay half each. Three pay a third each. Each spin has a stake of 10 Chips, split between your chips. If at least one hits, each chip that missed takes its share out of your pile. If nothing hits, you lose nothing, so one chip on its own can never lose. Your pile never drops below 0.
 The chamber has 6 slots, each with a ball. Each spin fires the next slot, and that slot's Mult is your Mult. It doesn't reset between rounds. The next round picks up where the last one stopped.
 Scoring: chips that hit add their Chips to one pile. The pile times Mult is your score for the spin. Each chip that hits after the first adds +1 Mult. Bets that overlap can score big if the ball lands on a number they share.
-The wheel never grows. The shop offers a few random things each visit: pockets that replace one on your wheel, chips, chamber upgrades. Rarer offers give you more control. Ball finish packs put finishes on your balls. A finished ball leaves a bonus on every pocket it lands in. Mult pocket: +2 Mult when the ball lands there. Chips pocket: +30 Chips when the ball lands there, if any of your chips hit. Cash pocket: $2 when the ball lands there, hit or miss.
+The wheel never grows. The shop offers a few random things each visit: pockets that replace one on your wheel, chips, chamber upgrades. Rarer offers give you more control. Ball finish packs put finishes on your balls. A finished ball leaves a bonus on every pocket it lands in. Mult pocket: +2 Mult when the ball lands there. Chips pocket: +30 Chips when the ball lands there, if any of your chips hit. Cash pocket: $2 when the ball lands there, if any of your chips hit.
 The zeros: The wheel has a 0 and a 00. Only a Straight chip on that number wins there, and it pays 540 Chips instead of 360. If the ball lands on a zero you don't have a chip on, every chip on the table is locked: it stays put for the next spin, takes up one of your 3 spots, and scores nothing. Then it comes off. Finishes never leave anything on a zero.
 8 rounds of 7 spins. Miss a round's target and the run ends. Targets climb fast.
 Sit down
@@ -26255,7 +26255,7 @@ Pick a chip in your pouch. It pays more for the rest of the run (a Color chip go
 $3
 COMMON
 Black 22 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a black 22 on your wheel. You pick which pocket it replaces.
 $3
 COMMON
@@ -26363,7 +26363,7 @@ Pick a chip in your pouch. It pays more for the rest of the run (a Color chip go
 $3
 COMMON
 Black 22 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a black 22 on your wheel. You pick which pocket it replaces.
 $3
 COMMON
@@ -31276,7 +31276,7 @@ Covers 12 numbers and pays 30 Chips when it hits. Goes in your pouch.
 $3
 COMMON
 Red 27 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 27 on your wheel. You pick which pocket it replaces.
 $3
 COMMON
@@ -31387,7 +31387,7 @@ Covers 12 numbers and pays 30 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 27 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 27 on your wheel. You pick which pocket it replaces.
 $3
 COMMON
@@ -31493,7 +31493,7 @@ Cash $52
 Round 4 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
 Buying: Red 27 pocket for $3
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Which pocket should your 27 ($2) replace? Shown in wheel order.
 0
 can't replace
@@ -31623,7 +31623,7 @@ Covers 12 numbers and pays 30 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 27 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 27 on your wheel. You pick which pocket it replaces.
 Bought
 COMMON
@@ -31859,7 +31859,7 @@ Covers 12 numbers and pays 30 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 27 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 27 on your wheel. You pick which pocket it replaces.
 Bought
 COMMON
@@ -32064,7 +32064,7 @@ Covers 12 numbers and pays 30 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 27 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 27 on your wheel. You pick which pocket it replaces.
 Bought
 COMMON
@@ -32269,7 +32269,7 @@ Covers 12 numbers and pays 30 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 27 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 27 on your wheel. You pick which pocket it replaces.
 Bought
 COMMON
@@ -32565,7 +32565,7 @@ Covers 12 numbers and pays 30 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 27 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 27 on your wheel. You pick which pocket it replaces.
 Bought
 COMMON
@@ -32861,7 +32861,7 @@ Covers 12 numbers and pays 30 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 27 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 27 on your wheel. You pick which pocket it replaces.
 Bought
 COMMON
@@ -36554,7 +36554,7 @@ Covers 6 numbers and pays 60 Chips when it hits. Goes in your pouch.
 $4
 COMMON
 Red 12 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 12 on your wheel. You pick which pocket it replaces.
 $3
 COMMON
@@ -36669,7 +36669,7 @@ Covers 6 numbers and pays 60 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 12 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 12 on your wheel. You pick which pocket it replaces.
 $3
 COMMON
@@ -36779,7 +36779,7 @@ Cash $32
 Round 6 cleared with 48 (target 1). You earn $16: $10 plus $6 for unused spins.
 Next target: 1
 Buying: Red 12 pocket for $3
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Which pocket should your 12 ($2) replace? Shown in wheel order.
 0
 can't replace
@@ -36915,7 +36915,7 @@ Covers 6 numbers and pays 60 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 12 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 12 on your wheel. You pick which pocket it replaces.
 Bought
 COMMON
@@ -37163,7 +37163,7 @@ Covers 6 numbers and pays 60 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 12 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 12 on your wheel. You pick which pocket it replaces.
 Bought
 COMMON
@@ -37377,7 +37377,7 @@ Covers 6 numbers and pays 60 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 12 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 12 on your wheel. You pick which pocket it replaces.
 Bought
 COMMON
@@ -37591,7 +37591,7 @@ Covers 6 numbers and pays 60 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 12 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 12 on your wheel. You pick which pocket it replaces.
 Bought
 COMMON
@@ -37901,7 +37901,7 @@ Covers 6 numbers and pays 60 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 12 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 12 on your wheel. You pick which pocket it replaces.
 Bought
 COMMON
@@ -38211,7 +38211,7 @@ Covers 6 numbers and pays 60 Chips when it hits. Goes in your pouch.
 Bought
 COMMON
 Red 12 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 12 on your wheel. You pick which pocket it replaces.
 Bought
 COMMON
@@ -38323,7 +38323,7 @@ Next target: 1
 Main shelf
 COMMON
 Red 18 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 18 on your wheel. You pick which pocket it replaces.
 $3
 COMMON
@@ -38439,7 +38439,7 @@ Next target: 1
 Main shelf
 COMMON
 Red 18 pocket
-Cash pocket: $2 when the ball lands there, hit or miss
+Cash pocket: $2 when the ball lands there, if any of your chips hit
 Puts a red 18 on your wheel. You pick which pocket it replaces.
 $3
 COMMON
@@ -39226,7 +39226,7 @@ Spin
 ### long result
 Round 7 of 8
 Spins left 6
-Cash $13
+Cash $12
 0 of 1
 0
 23
@@ -39271,13 +39271,10 @@ $2
 14
 2
 23
-+$1
 The ball bounces off 26 (no pay) and lands on red 23.
 None of your chips cover it.
 Slot 3 fired
 x1
-Cash pocket
-+$1
 The ball leaves +1 Mult and +$1 on 23 for the rest of the run.
 0 Chips x 1 Mult = 0
 Next spin
@@ -39285,7 +39282,7 @@ Next spin
 ### long place
 Round 7 of 8
 Spins left 6
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -39368,7 +39365,7 @@ Spin
 ### long picker
 Round 7 of 8
 Spins left 6
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -39533,7 +39530,7 @@ Spin
 ### long place
 Round 7 of 8
 Spins left 6
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -39627,7 +39624,7 @@ Spin
 ### long picker
 Round 7 of 8
 Spins left 6
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -39737,7 +39734,7 @@ Spin
 ### long place
 Round 7 of 8
 Spins left 6
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -39835,7 +39832,7 @@ Spin
 ### long picker
 Round 7 of 8
 Spins left 6
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -39939,7 +39936,7 @@ Spin
 ### long place
 Round 7 of 8
 Spins left 6
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -40041,7 +40038,7 @@ Spin
 ### long result
 Round 7 of 8
 Spins left 5
-Cash $13
+Cash $12
 0 of 1
 0
 23
@@ -40099,7 +40096,7 @@ Next spin
 ### long place
 Round 7 of 8
 Spins left 5
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -40184,7 +40181,7 @@ Spin
 ### long picker
 Round 7 of 8
 Spins left 5
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -40276,7 +40273,7 @@ Spin
 ### long place
 Round 7 of 8
 Spins left 5
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -40372,7 +40369,7 @@ Spin
 ### long picker
 Round 7 of 8
 Spins left 5
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -40478,7 +40475,7 @@ Spin
 ### long place
 Round 7 of 8
 Spins left 5
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -40578,7 +40575,7 @@ Spin
 ### long picker
 Round 7 of 8
 Spins left 5
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -40695,7 +40692,7 @@ Spin
 ### long place
 Round 7 of 8
 Spins left 5
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -40799,7 +40796,7 @@ Spin
 ### long result
 Round 7 of 8
 Spins left 4
-Cash $13
+Cash $12
 0 of 1
 0
 23
@@ -40856,7 +40853,7 @@ Next spin
 ### long place
 Round 7 of 8
 Spins left 4
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -40941,7 +40938,7 @@ Spin
 ### long picker
 Round 7 of 8
 Spins left 4
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -41036,7 +41033,7 @@ Spin
 ### long place
 Round 7 of 8
 Spins left 4
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -41132,7 +41129,7 @@ Spin
 ### long picker
 Round 7 of 8
 Spins left 4
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -41235,7 +41232,7 @@ Spin
 ### long place
 Round 7 of 8
 Spins left 4
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -41335,7 +41332,7 @@ Spin
 ### long picker
 Round 7 of 8
 Spins left 4
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -41452,7 +41449,7 @@ Spin
 ### long place
 Round 7 of 8
 Spins left 4
-Cash $13
+Cash $12
 0 of 1
 x25
 slot 1
@@ -41556,7 +41553,7 @@ Spin
 ### long result
 Round 7 of 8
 Spins left 3
-Cash $13
+Cash $12
 1 of 1
 0
 23
@@ -41618,7 +41615,7 @@ Target reached. To the shop
 ### long shop
 Round 7 of 8
 The shop
-Cash $26
+Cash $25
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Main shelf
@@ -41738,7 +41735,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $26
+Cash $25
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Buying: Black 29 pocket for $3
@@ -41872,7 +41869,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $23
+Cash $22
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Main shelf
@@ -41993,7 +41990,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $23
+Cash $22
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Buying: Red 16 pocket for $2
@@ -42128,7 +42125,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $21
+Cash $20
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Main shelf
@@ -42248,7 +42245,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $21
+Cash $20
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Buying: Black 8 pocket for $3
@@ -42382,7 +42379,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $18
+Cash $17
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Main shelf
@@ -42503,7 +42500,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $18
+Cash $17
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Buying: Chamber slot +2 Mult for $3
@@ -42605,7 +42602,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $15
+Cash $14
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Main shelf
@@ -42726,7 +42723,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $15
+Cash $14
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Buying: Chamber slot +2 Mult for $3
@@ -42828,7 +42825,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $12
+Cash $11
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Main shelf
@@ -42949,7 +42946,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $12
+Cash $11
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Buying: Ball finish pack: Silver, Bounce, Gold for $4
@@ -43048,7 +43045,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $12
+Cash $11
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Buying: Ball finish pack: Silver, Bounce, Gold for $4
@@ -43151,7 +43148,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $8
+Cash $7
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Main shelf
@@ -43272,7 +43269,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $8
+Cash $7
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Buying: Ball finish pack: Gold, Carved, Bounce for $4
@@ -43371,7 +43368,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $8
+Cash $7
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Buying: Ball finish pack: Gold, Carved, Bounce for $4
@@ -43474,7 +43471,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $4
+Cash $3
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Main shelf
@@ -43595,7 +43592,7 @@ Start round 8
 ### long shop
 Round 7 of 8
 The shop
-Cash $3
+Cash $2
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Main shelf
@@ -43715,7 +43712,7 @@ Start round 8
 ### long swapped
 Round 7 of 8
 The shop
-Cash $3
+Cash $2
 Round 7 cleared with 1 (target 1). You earn $13: $10 plus $3 for unused spins.
 Next target: 1
 Main shelf
@@ -43835,7 +43832,7 @@ Start round 8
 ### long place
 Round 8 of 8
 Spins left 7
-Cash $3
+Cash $2
 0 of 1
 x29
 next
@@ -43921,7 +43918,7 @@ Spin
 ### long picker
 Round 8 of 8
 Spins left 7
-Cash $3
+Cash $2
 0 of 1
 x29
 next
@@ -44090,7 +44087,7 @@ Spin
 ### long place
 Round 8 of 8
 Spins left 7
-Cash $3
+Cash $2
 0 of 1
 x29
 next
@@ -44187,7 +44184,7 @@ Spin
 ### long picker
 Round 8 of 8
 Spins left 7
-Cash $3
+Cash $2
 0 of 1
 x29
 next
@@ -44301,7 +44298,7 @@ Spin
 ### long place
 Round 8 of 8
 Spins left 7
-Cash $3
+Cash $2
 0 of 1
 x29
 next
@@ -44402,7 +44399,7 @@ Spin
 ### long picker
 Round 8 of 8
 Spins left 7
-Cash $3
+Cash $2
 0 of 1
 x29
 next
@@ -44513,7 +44510,7 @@ Spin
 ### long place
 Round 8 of 8
 Spins left 7
-Cash $3
+Cash $2
 0 of 1
 x29
 next
@@ -44618,7 +44615,7 @@ Spin
 ### long result
 Round 8 of 8
 Spins left 6
-Cash $3
+Cash $2
 0 of 1
 0
 8
@@ -44678,7 +44675,7 @@ Next spin
 ### long place
 Round 8 of 8
 Spins left 6
-Cash $3
+Cash $2
 0 of 1
 x29
 slot 1
@@ -44765,7 +44762,7 @@ Spin
 ### long picker
 Round 8 of 8
 Spins left 6
-Cash $3
+Cash $2
 0 of 1
 x29
 slot 1
@@ -44862,7 +44859,7 @@ Spin
 ### long place
 Round 8 of 8
 Spins left 6
-Cash $3
+Cash $2
 0 of 1
 x29
 slot 1
@@ -44960,7 +44957,7 @@ Spin
 ### long picker
 Round 8 of 8
 Spins left 6
-Cash $3
+Cash $2
 0 of 1
 x29
 slot 1
@@ -45068,7 +45065,7 @@ Spin
 ### long place
 Round 8 of 8
 Spins left 6
-Cash $3
+Cash $2
 0 of 1
 x29
 slot 1
@@ -45166,7 +45163,7 @@ Spin
 ### long picker
 Round 8 of 8
 Spins left 6
-Cash $3
+Cash $2
 0 of 1
 x29
 slot 1
@@ -45271,7 +45268,7 @@ Spin
 ### long place
 Round 8 of 8
 Spins left 6
-Cash $3
+Cash $2
 0 of 1
 x29
 slot 1
@@ -45373,7 +45370,7 @@ Spin
 ### long result
 Round 8 of 8
 Spins left 5
-Cash $4
+Cash $3
 28 of 1
 0
 8
@@ -45443,7 +45440,7 @@ Target reached. To the shop
 ### long over
 Round 8 of 8
 Spins left 5
-Cash $19
+Cash $18
 28 of 1
 You beat all 8 rounds.
 0
@@ -45514,7 +45511,7 @@ Rd	Placed	Landed	Chips	Slot	Leaves	Mult	Score
 ### reloaded
 Round 8 of 8
 Spins left 5
-Cash $19
+Cash $18
 28 of 600
 You beat all 8 rounds.
 0

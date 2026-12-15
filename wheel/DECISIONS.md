@@ -34,7 +34,7 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Calls made while building zeros, flagged to Triston: Bounce rolls off a zero like any miss, so it dodges a lock; a chip that wins on the zero means nothing is locked; switched to the American wheel order; the result and place screens say the chips are locked (placeholder words until Silas has lines).
 - ~~open: zeros alone do not break the Red plus Black hedge.~~ Triston played it: round 1 was guaranteed with Red plus Black and finished early for extra cash. Decided below.
 - 2026-12-15 The stake (Triston picked idea 1, "the table keeps your stake", but a chip on its own must never lose anything, for example Black on a wheel painted black): a chip that misses takes its share of the stake (10 Chips split between the chips down) out of the pile, only when something hit, never below 0. Red plus Black now nets 5 a spin instead of 10. A lone chip is untouched. I chose the split share over a flat 10 per miss: the game already says chips split the stake, and a flat 10 made every two-chip combo pointless (bot runs: hedge clears round 1 56% with the share, 7% with a flat 10, one chip 80% either way). Flagged.
-- open: the other idea from the same pitch, paying cash for overshooting the target instead of for spare spins. Not built (Triston: "just 1 for now").
+- 2026-12-15 Rejected: paying cash for overshooting the target. Unused spins keep paying (Triston: "no keeping it with unused spins. It'd be really hard to balance the overshoot especially with runaway builds").
 - open: idea 6, claiming a zero through a rare shop offer, for later.
 - ~~open: placing more than one chip is never worth it on average~~ (playtest probes, `node src/probe.js`). Decided below.
 - 2026-12-15 Chips hitting together (Triston: "that way there's play variety"): each chip that hits after the first adds +1 Mult to the spin. Only overlapping bets can hit together, so Red plus Black never can. The placing line shows the bonus only when the chips down can actually hit together.
@@ -44,7 +44,7 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Closing the page while the ball rolls no longer undoes the spin: the spin is saved when it resolves (approved with the review's order of work).
 - 2026-12-15 A run saved by an older version is kept aside and the start screen says it cannot be continued. Wording is a placeholder.
 - 2026-12-15 Bounce: a pocket the ball bounces off pays nothing, even a Cash pocket. Triston: "you don't win the pocket modifier unless you bet on it." Already how it worked; the test now records his reason.
-- open: Cash pockets pay "hit or miss" today, so landing on a Cash pocket you did not bet on still pays. Triston's reason above (you only win a pocket you bet on) points the other way. Asked whether Cash should pay only on a hit.
+- 2026-12-15 Cash pockets pay only when one of your chips hits (Triston: "Cash only pays when your chip hits yes"). Gold's cash follows the same rule, since it adds to the pocket's cash. Same wording as Chips: "when the ball lands there, if any of your chips hit".
 
 ## Process
 
