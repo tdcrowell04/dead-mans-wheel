@@ -72,6 +72,7 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size (390x84
 - Don't design fun by balancing numbers. He rejected a punishing rule for exactly that. Pushback from the house must be clever and sharp in the moment, never run-long punishment for playing.
 - Change one thing, then he plays it. Cut before fixing. Nothing gets more than a day of thinking before it is playable.
 - Intuitive above all. He reads definitions closely: every text must say plainly what you get.
+- Show, don't tell: if the player can read it from the screen (wheel, chips, chamber), that beats a sentence. Words back up what is shown.
 - Every wording choice a player will see is run past an everyday-spoken-English reviewer before it ships (`WORDING.md`).
 - The story, Silas's lines and lore are his to write. Use placeholders.
 - No AI art ships. His bar scene and Silas art stay.

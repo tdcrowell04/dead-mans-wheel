@@ -2,6 +2,10 @@
 
 Standing rule (Triston, 2026-12-15): every wording choice a player will see goes past a reviewer that specializes in everyday spoken English before it ships, to keep awkward phrasing out.
 
+## First, can it be shown instead?
+
+Standing rule (Triston, 2026-12-15): if the player can read what is going on from the screen itself, that beats words. Before writing a line, ask whether the wheel, the chips or the chamber can show it. Words back up what is shown.
+
 ## When
 
 Any new or changed text on screen: rule sentences (`say.*`, `offerText`, `finishText`, `kindLine`), labels, buttons, hints, result lines. Silas's lines are Triston's to write and are not reviewed for voice, only for clarity if he asks.
