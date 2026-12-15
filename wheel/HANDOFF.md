@@ -45,10 +45,10 @@ Every change goes to GitHub. Check the page on a phone-sized screen (390x844) be
 5. `node test.js` must print all checks passed. Add a check for the new rule first if none exists.
 6. `node build.js`, then open `wheel/index.html` at 390x844 and tap through the changed screen.
 7. Update `TUTORIAL.md` (step, layer, lesson), `IDEAS.md` if an idea moved, and `DECISIONS.md`.
-8. Commit as Triston, push. Republish the artifact from the built `index.html` (slug above, keep its `db` declaration). Pages serves from GitHub; see the branch note.
+8. Commit as Triston, push. Republish the artifact from the built `index.html` (slug above, keep its `db` declaration). Push to `main` so Pages updates.
 9. Tell Triston in a few lines what changed and what to look for when he plays.
 
-**Branch.** Claude Code sessions commit to a session branch (`claude/...`), never straight to `main`. GitHub Pages serves from `main` as far as we know (open question in `DECISIONS.md`). To get a change live on Pages, Triston merges the branch or says to push to `main`.
+**Branch.** Everything goes to `main` (Triston's call, 2026-12-15). GitHub Pages serves from `main`. A Claude Code session may start on a session branch (`claude/...`); push the same commits to `main` as well so Pages and the repo front page never lag.
 
 **Reading a run.** The artifact's database has one collection, `runs`, one document per run, keyed by run id. Fields: `build` (which build it was played on), `over` (`won`, `lost` or null while live), `round`, `cash`, `pouch`, `chamber` (slot Mults), `balls` (finishes per slot), `wheel` (pockets with bonuses), `counts` (numbers that appear more than once), `buys` (every purchase by round), `spins` (one entry a spin: round, spin, slot, placed bets, landed pocket, chips, mult, score, running total, target). From Claude Code use the artifact database list tool on collection `runs`; from a claude.ai chat ask it to read the artifact's data. Check the `build` field first: a run on an older build says nothing about the current one.
 

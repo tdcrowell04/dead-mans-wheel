@@ -36,4 +36,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Run logs from the artifact can be read from Claude Code as well as from a claude.ai chat (collection "runs"). The handoff line saying otherwise was wrong and was fixed.
 - 2026-12-15 Code review standard: one route for every calculation, no hard-coded numbers outside CFG, a new item is one data entry. What must remain true is listed in ARCHITECTURE.md and the tests enforce it.
 - 2026-12-15 The faro and blackjack prototypes were deleted from the repo (Triston's ask). The root game, next/ and tricks/ stay for now.
-- open: which branch GitHub Pages serves from. Claude Code sessions commit to a session branch; getting a change live on Pages needs it on that branch, by Triston merging or by his say-so to push there.
+- 2026-12-15 Claude Code pushes straight to `main` (Triston's call). GitHub Pages serves from `main`, so every change goes live there.
