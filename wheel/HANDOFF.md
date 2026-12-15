@@ -1,6 +1,7 @@
 # Turnover: the roulette builder
 
-Written 2026-12-15 for the next working session (Claude Code or a fresh chat). Read this first, then `IDEAS.md` and `TUTORIAL.md`.
+Written 2026-12-15 for the next working session (Claude Code or a fresh chat). Read this first, then `DECISIONS.md`, `IDEAS.md`, `TUTORIAL.md` and `ARCHITECTURE.md`.
+Updated 2026-12-15 (second session): procedures section, decisions log, architecture review, corrections.
 
 ## What this is
 
@@ -13,10 +14,12 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 
 - Source: `wheel/src/` (`engine.js` rules, `page.html` UI, `test.js`, `bots.js`, `build.js`). See `wheel/src/README.md`.
 - Playable page: `wheel/index.html`, built from the source. Live at https://tdcrowell04.github.io/dead-mans-wheel/wheel/
+- Decisions log: `wheel/DECISIONS.md`. Standing rule: every decision made in a session is logged there in the same change. Read it before proposing anything.
 - Design ideas and build order: `wheel/IDEAS.md`. Add Triston's ideas there as he gives them.
+- Architecture review and what must remain true: `wheel/ARCHITECTURE.md`. Read it before any structural change.
 - Tutorial plan: `wheel/TUTORIAL.md`. Standing rule: every new system updates it in the same change.
-- Engineering rules: `docs/ENGINEER_CHECKLIST.md` and `docs/ENGINEERING_REVIEW.md`. Written for the old root game, but their rules are the "coding bible" for this one too (see below).
-- Also published as a claude.ai artifact ("Roulette builder: finish test", slug `6622b3e2-d676-46a4-b177-aeeafa8457aa`) that logs each run to its database. Only a claude.ai chat can read those logs. The GitHub Pages build logs nothing yet.
+- Engineering rules: `docs/ENGINEER_CHECKLIST.md` and `docs/ENGINEERING_REVIEW.md`. Written for the old root game (relics, Heat, nights: none of that exists here). Do not act on their item lists. Their five rules are carried over below, and `wheel/ARCHITECTURE.md` applies the same standard to this code.
+- Also published as a claude.ai artifact ("Roulette builder: finish test", slug `6622b3e2-d676-46a4-b177-aeeafa8457aa`) that logs each run to its database. Both a claude.ai chat and a Claude Code session can read those logs (see Procedures). The GitHub Pages build logs nothing yet.
 
 ## How to work
 
@@ -28,8 +31,30 @@ node bots.js 1000   # rough balance read only; never tune to bots alone
 ```
 
 Commit as Triston: `git -c user.name="Triston" -c user.email="tdcrowell04@users.noreply.github.com" commit ...` and push.
-Every change goes to GitHub. If working from claude.ai, also republish the artifact.
-Check the page on a phone-sized screen (390x844) before shipping; Triston plays on his iPhone.
+Every change goes to GitHub. Check the page on a phone-sized screen (390x844) before shipping; Triston plays on his iPhone.
+
+## Procedures
+
+**The design loop.** Pitch in a few lines. Triston OKs it. Build that one thing. Ship it. He plays it on the artifact. Read his run from the log before suggesting the next change. Log the decision in `DECISIONS.md`. Anything he directly asks for can be built without a pitch, but flag every call made along the way.
+
+**Shipping one change, in order.**
+1. Edit the source in `wheel/src`. Rules go in `engine.js`, screen in `page.html`.
+2. If it adds a new kind of thing (offer, finish, chip type, pocket kind), add its data entry and make sure the made-up-entry test still covers that table.
+3. If it changes how the game plays, bump the build tag in `page.html` (`build:'wheel-d'` today: next is `wheel-e`). One tag means one build, so a logged run can always be traced.
+4. If the run's shape changed, bump `SAVE_V` and add the field to `newRun`.
+5. `node test.js` must print all checks passed. Add a check for the new rule first if none exists.
+6. `node build.js`, then open `wheel/index.html` at 390x844 and tap through the changed screen.
+7. Update `TUTORIAL.md` (step, layer, lesson), `IDEAS.md` if an idea moved, and `DECISIONS.md`.
+8. Commit as Triston, push. Republish the artifact from the built `index.html` (slug above, keep its `db` declaration). Pages serves from GitHub; see the branch note.
+9. Tell Triston in a few lines what changed and what to look for when he plays.
+
+**Branch.** Claude Code sessions commit to a session branch (`claude/...`), never straight to `main`. GitHub Pages serves from `main` as far as we know (open question in `DECISIONS.md`). To get a change live on Pages, Triston merges the branch or says to push to `main`.
+
+**Reading a run.** The artifact's database has one collection, `runs`, one document per run, keyed by run id. Fields: `build` (which build it was played on), `over` (`won`, `lost` or null while live), `round`, `cash`, `pouch`, `chamber` (slot Mults), `balls` (finishes per slot), `wheel` (pockets with bonuses), `counts` (numbers that appear more than once), `buys` (every purchase by round), `spins` (one entry a spin: round, spin, slot, placed bets, landed pocket, chips, mult, score, running total, target). From Claude Code use the artifact database list tool on collection `runs`; from a claude.ai chat ask it to read the artifact's data. Check the `build` field first: a run on an older build says nothing about the current one.
+
+**Structural work (overhauls).** Follow `ARCHITECTURE.md`: pin behaviour with tests first, change structure with no play change, prove tests and bot output are identical, then ship. Triston approves the order of work before it starts. Structure changes and play changes never ship in the same commit.
+
+**End of session.** Update this file: what was built, what he said, the next steps, open questions. Update `DECISIONS.md`. Nothing is left only in chat.
 
 ## Triston's standing rules
 
@@ -72,11 +97,13 @@ Check the page on a phone-sized screen (390x844) before shipping; Triston plays 
 - Chamber build: "undoubtedly getting more fun".
 - Limited shop: "way more fun". Won his first run, 600 of 600 on the last spin. Flagged definitions as unclear (fixed) and uncommons as too common (fixed).
 - Felt scoring may not keep up late (his best spin was 225): every bonus was flat. That led to ball finishes, which grow the wheel through play.
-- **The finish build has not been played yet.** Bots do worse with it (Carved pays off later), so watch whether the targets feel too hard.
+- **The finish build has not been played yet** (checked 2026-12-15: no `wheel-d` run in the log). Bots do worse with it (Carved pays off later), so watch whether the targets feel too hard.
+- In his winning run he twice placed the same chip type twice on one bet (two Dozens, then two Colors). Two identical chips score what one does, so those taps were wasted. Open decision: refuse duplicates or make the split clearer.
 
 ## Next, in order
 
-1. He plays the finish build. Read his run (from the artifact if in claude.ai) before suggesting changes.
+0. Triston reads `ARCHITECTURE.md` and picks which structural steps to take and when. None of them changes play, so they can run between the design steps below.
+1. He plays the finish build (on the artifact, so the run is logged). Read his run (from the artifact if in claude.ai) before suggesting changes.
 2. Pitch two new chamber upgrades that tie the slot to its ball (promised, not yet designed). Get his OK first.
 3. Special chips: drawn from the pouch like normal chips, with abilities. First one is his: when its bet hits, the pocket that scored gains +1 Mult. He decided no always-on Joker layer for now: passives live on table things (wheel, chamber, balls).
 4. Ball types beyond finishes.
@@ -88,7 +115,8 @@ Check the page on a phone-sized screen (390x844) before shipping; Triston plays 
 - The two hostile Silas systems that replace Bingle's quests and darts.
 - Zeros as the house's pockets (candidate, not settled).
 - Bosses with one rule shown up front.
-- A way to get run data back from the GitHub Pages build (the old root game sent runs to a Google Sheet).
+- A way to get run data back from the GitHub Pages build (the old root game sent runs to a Google Sheet). Until then he should play the artifact, not Pages.
+- Which branch GitHub Pages serves from (see Procedures).
 - Unlocks between runs, later.
 
 ## Known rough edges

@@ -1,0 +1,38 @@
+# Roulette builder: decisions log
+
+One line per decision, dated, newest at the bottom. Design, rules and process decisions all go here the day they are made.
+Standing rule (Triston, 2026-12-15): every decision made in a session is logged here in the same change, and the next session reads this before proposing anything.
+Write "open" for a question that is not settled yet and strike it when it is.
+
+## Design and rules
+
+- 2026-12-14 Core loop is Triston's take on Bingle Bingle: the fun is in the shop, the spin is the payoff.
+- 2026-12-14 Copying a number over other pockets was removed. The answer to the one-number exploit is more to buy, not punishment.
+- 2026-12-14 The chamber has six slots against seven spins a round, so it keeps turning across rounds and each round starts on a different slot (Triston's call).
+- 2026-12-15 The shop is limited: three shelves, few offers, rarity tiers. Rarity means more control, not bigger numbers: common is set, uncommon picks from a range of six, rare wild picks number and kind.
+- 2026-12-15 Uncommon offers were too common and were cut to 7%; rare is 1% plus 0.5% a round.
+- 2026-12-15 Every extra chip placed splits the stake evenly. The split applies to Chips only, never Mult.
+- 2026-12-15 Scoring is one sum then one multiply: all Chips pooled, times slot Mult plus pocket Mult.
+- 2026-12-15 Ball finishes grow the wheel through play (Gold, Carved, Silver, Bounce), up to three per ball. Balls swap between slots for free.
+- 2026-12-15 No always-on Joker layer for now. Passives live on table things: wheel, chamber, balls.
+- 2026-12-15 Special chips are drawn from the pouch like normal chips. The first one is Triston's: when its bet hits, the pocket that scored gains +1 Mult.
+- 2026-12-15 Two chamber upgrades that tie a slot to its ball are promised, not yet designed. Triston OKs the pitch before they are built.
+- 2026-12-15 Round targets (35, 50, 75, 110, 170, 260, 400, 600) are placeholders until the finish build has been played.
+- 2026-12-15 House pushback must be clever and sharp in the moment, never run-long punishment for playing. Fun is not designed by balancing numbers.
+- 2026-12-15 The story, Silas's lines and lore are Triston's to write. The game ships placeholders until then.
+- 2026-12-15 No AI art ships. The bar scene and Silas art stay. No real gambling or money elements.
+- 2026-12-15 Tutorial: Silas teaches it in his voice. The tutorial run is a scripted walkthrough that shows every case the game can produce, not easier numbers. See TUTORIAL.md.
+- open: zeros as the house's pockets.
+- open: the two hostile Silas systems that replace Bingle's quests and darts.
+- open: bosses with one rule shown up front.
+- open: unlocks between runs, later.
+- open: placing the same chip type twice on the same bet is a wasted tap today (seen twice in the 2026-12-15 winning run). Refuse it, or make the split clearer. Triston to decide.
+
+## Process
+
+- 2026-12-15 Every new system updates TUTORIAL.md in the same change (its step, layer and lesson).
+- 2026-12-15 Every decision is logged here in the same change.
+- 2026-12-15 One AI agent at a time, if any. A senior-engineer architecture review of wheel/src was requested and run read-only; its findings go in ARCHITECTURE.md and nothing structural is changed until Triston approves the order of work.
+- 2026-12-15 Run logs from the artifact can be read from Claude Code as well as from a claude.ai chat (collection "runs"). The handoff line saying otherwise was wrong and was fixed.
+- 2026-12-15 Code review standard: one route for every calculation, no hard-coded numbers outside CFG, a new item is one data entry. What must remain true is listed in ARCHITECTURE.md and the tests enforce it.
+- open: which branch GitHub Pages serves from. Claude Code sessions commit to a session branch; getting a change live on Pages needs it on that branch, by Triston merging or by his say-so to push there.

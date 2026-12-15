@@ -1,7 +1,7 @@
 # Roulette builder: design ideas
 
 Triston's ideas to keep in mind as we build. Nothing here is built yet unless it says so.
-Add to it as ideas come up while playing.
+Add to it as ideas come up while playing. When an idea is settled it is logged in `DECISIONS.md` and marked here.
 
 ## Build order (agreed)
 
@@ -12,11 +12,13 @@ Add to it as ideas come up while playing.
 
 ## Ball ideas
 
-- A ball that scores 50% fewer Chips but adds +1 Mult to the pocket it lands in, for the rest of the run.
+- A ball that scores 50% fewer Chips but adds +1 Mult to the pocket it lands in, for the rest of the run. (built as the Carved finish)
 
 ## Chip ideas
 
-- A chip that, when its bet hits, adds +1 Mult to the pocket that scored.
+- Special chips are drawn from the pouch like normal chips and carry an ability. No always-on Joker layer for now; passives live on table things. (decided 2026-12-15)
+- The first special chip: when its bet hits, adds +1 Mult to the pocket that scored. (Triston's, next after the chamber upgrades)
+- Placing the same chip type twice on one bet scores the same as once. Refuse it, or make the split clearer. (open)
 
 ## Pocket ideas
 
