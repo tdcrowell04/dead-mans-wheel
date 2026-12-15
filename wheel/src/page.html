@@ -68,10 +68,8 @@ function wheelSVG(o){o=o||{};const W=o.wheel||R.wheel,n=W.length,cx=200,cy=200,r
     for(let k=0;k<cov;k++){const [dx,dy]=pt(110-k*9,d0+a/2);s+='<circle cx="'+dx+'" cy="'+dy+'" r="3.4" fill="#6fb7e9"/>';}});
   return s+'<circle cx="200" cy="200" r="76" fill="#1d140b" stroke="#5a4426"/><text x="200" y="'+(o.hub2?192:200)+'" fill="#e6b450" font-size="'+(o.hubBig?40:15)+'" font-weight="bold" text-anchor="middle" dominant-baseline="central">'+(o.hub||'')+'</text>'+(o.hub2?'<text x="200" y="222" fill="#9be15d" font-size="16" font-weight="bold" text-anchor="middle">'+o.hub2+'</text>':'')+'</svg>';}
 function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class="bar'+(sc>=t?' done':'')+'"><i style="width:'+Math.min(100,100*sc/t)+'%"></i><span>'+num(sc)+' of '+num(t)+'</span></div>';}
-/* live odds: counted from the wheel as it stands now, so copies and overwritten numbers change them.
-   Under the odds: the pocket kinds this spot covers, best of each, colored */
-function odds(type,w){const hit=E.covered(R,type,w),top={};hit.forEach(p=>pks(p).forEach(k=>{top[k]=Math.max(top[k]||0,p[k]);}));return {n:hit.length,pct:Math.round(100*hit.length/R.wheel.length),top};}
-function spotBtn(c,w){const o=odds(c.type,w),tight=C.types[c.type].covers===1,ks=['mult','chips','cash'].filter(k=>o.top[k]);
+/* a spot button: live odds from the engine (E.odds), and under them the best bonus of each kind this spot covers, colored */
+function spotBtn(c,w){const o=E.odds(R,c.type,w),tight=C.types[c.type].covers===1,ks=['mult','chips','cash'].filter(k=>o.top[k]);
   return '<button class="b'+(w==='red'?' rd':w==='black'?' bk':'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'">'+E.spotName(c.type,w)+'<small class="od">'+o.pct+'%'+(tight?'':' to hit')+'</small>'+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+'</button>';}
 function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),n=sp.length,g=n<=3?'g'+n:n<=6?'g3':n<=12?'g4':'g6'; /* grid columns from how many spots the bet has */
   return '<div class="seat"><small>Where does the '+C.types[c.type].name+' chip go? It covers '+C.types[c.type].covers+' number'+(C.types[c.type].covers>1?'s':'')+'. The % is the chance to hit on your wheel as it is now.</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}

@@ -145,10 +145,17 @@ const RB = (() => {
     R.placed.splice(i, 1);
     return true;
   }
-  /* Every chip you put down splits the stake: each pays worth / (chips placed). Mult is never split. */
-  const paysNow = (R, c) => Math.round(worth(c) / Math.max(1, R.placed.length));
-  /* the wheel pockets a bet covers: the live odds on the page and the bots both count these */
+  /* Every chip you put down splits the stake: each pays worth / (chips placed). Mult is never split. n: chips placed, default the run's */
+  const paysNow = (R, c, n = R.placed.length) => Math.round(worth(c) / Math.max(1, n));
+  /* the wheel pockets a bet covers */
   const covered = (R, type, where) => R.wheel.filter((p) => covers(type, where, p.num));
+  /* the live odds of a bet on the wheel as it is now: pockets covered, chance in %, and the best bonus of each kind among them.
+     The only place an odds figure is worked out: the page shows it, the bots read it */
+  function odds(R, type, where) {
+    const hit = covered(R, type, where), top = {};
+    for (const p of hit) for (const k of KINDS()) if (p[k]) top[k] = Math.max(top[k] || 0, p[k]);
+    return { n: hit.length, pct: Math.round((100 * hit.length) / R.wheel.length), top };
+  }
   /* what a pocket adds of one kind */
   const bonus = (p, kind) => p[kind] || 0;
   const KINDS = () => Object.keys(CFG.kinds);
@@ -163,20 +170,23 @@ const RB = (() => {
   };
   /* how many of each finish a ball carries, e.g. { gold: 2 } */
   const finishCount = (ball) => ball.finishes.reduce((a, f) => ((a[f] = (a[f] || 0) + 1), a), {});
-  /* What the spin would score if the ball stopped on wheel pocket i, fired from the slot that is up. Changes nothing. */
-  function scoreAt(R, i) {
+  /* What the spin would score if the ball stopped on wheel pocket i, fired from the slot that is up. Changes nothing.
+     placed: the chips on the table, default the run's; pass another list to try a placement without making it */
+  function scoreAt(R, i, placed = R.placed) {
     const p = R.wheel[i], hits = [], fc = finishCount(R.balls[R.slot]);
     let keep = 1;
     for (const f in fc) if (FINISHES[f].chips) keep *= FINISHES[f].chips(R, fc[f]);
-    for (const pl of R.placed) {
+    for (const pl of placed) {
       const c = R.hand.find((x) => x.id === pl.id) || R.pouch.find((x) => x.id === pl.id);
-      if (covers(c.type, pl.where, p.num)) hits.push({ id: c.id, type: c.type, where: pl.where, chips: Math.round(paysNow(R, c) * keep) });
+      if (covers(c.type, pl.where, p.num)) hits.push({ id: c.id, type: c.type, where: pl.where, chips: Math.round(paysNow(R, c, placed.length) * keep) });
     }
     const betChips = hits.reduce((a, h) => a + h.chips, 0), pocketChips = hits.length ? bonus(p, 'chips') : 0;
     const slotMult = R.chamber[R.slot], pocketMult = bonus(p, 'mult');
     const chips = betChips + pocketChips, mult = slotMult + pocketMult;
     return { pocket: { ...p }, index: i, slot: R.slot, hits, betChips, pocketChips, chips, slotMult, pocketMult, mult, total: chips * mult, cash: bonus(p, 'cash'), keep };
   }
+  /* the average score of a placement over every pocket, one roll, through scoreAt. For the bots; changes nothing */
+  const expect = (R, placed = R.placed) => R.wheel.reduce((a, p, i) => a + scoreAt(R, i, placed).total, 0) / R.wheel.length;
   /* What landing on pocket i would leave behind: the finishes of the ball that is up. Changes nothing. */
   function leaves(R, i) {
     const p = { ...R.wheel[i] }, fc = finishCount(R.balls[R.slot]);
@@ -359,11 +369,11 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, setRandom, seeded, newRun, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
+  return { CFG, ORDER, REDS, setRandom, seeded, newRun, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='cb68cf1'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='1dfb0ec'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer) */
 let buying=null;
@@ -401,10 +411,8 @@ function wheelSVG(o){o=o||{};const W=o.wheel||R.wheel,n=W.length,cx=200,cy=200,r
     for(let k=0;k<cov;k++){const [dx,dy]=pt(110-k*9,d0+a/2);s+='<circle cx="'+dx+'" cy="'+dy+'" r="3.4" fill="#6fb7e9"/>';}});
   return s+'<circle cx="200" cy="200" r="76" fill="#1d140b" stroke="#5a4426"/><text x="200" y="'+(o.hub2?192:200)+'" fill="#e6b450" font-size="'+(o.hubBig?40:15)+'" font-weight="bold" text-anchor="middle" dominant-baseline="central">'+(o.hub||'')+'</text>'+(o.hub2?'<text x="200" y="222" fill="#9be15d" font-size="16" font-weight="bold" text-anchor="middle">'+o.hub2+'</text>':'')+'</svg>';}
 function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class="bar'+(sc>=t?' done':'')+'"><i style="width:'+Math.min(100,100*sc/t)+'%"></i><span>'+num(sc)+' of '+num(t)+'</span></div>';}
-/* live odds: counted from the wheel as it stands now, so copies and overwritten numbers change them.
-   Under the odds: the pocket kinds this spot covers, best of each, colored */
-function odds(type,w){const hit=E.covered(R,type,w),top={};hit.forEach(p=>pks(p).forEach(k=>{top[k]=Math.max(top[k]||0,p[k]);}));return {n:hit.length,pct:Math.round(100*hit.length/R.wheel.length),top};}
-function spotBtn(c,w){const o=odds(c.type,w),tight=C.types[c.type].covers===1,ks=['mult','chips','cash'].filter(k=>o.top[k]);
+/* a spot button: live odds from the engine (E.odds), and under them the best bonus of each kind this spot covers, colored */
+function spotBtn(c,w){const o=E.odds(R,c.type,w),tight=C.types[c.type].covers===1,ks=['mult','chips','cash'].filter(k=>o.top[k]);
   return '<button class="b'+(w==='red'?' rd':w==='black'?' bk':'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'">'+E.spotName(c.type,w)+'<small class="od">'+o.pct+'%'+(tight?'':' to hit')+'</small>'+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+'</button>';}
 function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),n=sp.length,g=n<=3?'g'+n:n<=6?'g3':n<=12?'g4':'g6'; /* grid columns from how many spots the bet has */
   return '<div class="seat"><small>Where does the '+C.types[c.type].name+' chip go? It covers '+C.types[c.type].covers+' number'+(C.types[c.type].covers>1?'s':'')+'. The % is the chance to hit on your wheel as it is now.</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}

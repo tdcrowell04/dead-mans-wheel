@@ -115,10 +115,17 @@ const RB = (() => {
     R.placed.splice(i, 1);
     return true;
   }
-  /* Every chip you put down splits the stake: each pays worth / (chips placed). Mult is never split. */
-  const paysNow = (R, c) => Math.round(worth(c) / Math.max(1, R.placed.length));
-  /* the wheel pockets a bet covers: the live odds on the page and the bots both count these */
+  /* Every chip you put down splits the stake: each pays worth / (chips placed). Mult is never split. n: chips placed, default the run's */
+  const paysNow = (R, c, n = R.placed.length) => Math.round(worth(c) / Math.max(1, n));
+  /* the wheel pockets a bet covers */
   const covered = (R, type, where) => R.wheel.filter((p) => covers(type, where, p.num));
+  /* the live odds of a bet on the wheel as it is now: pockets covered, chance in %, and the best bonus of each kind among them.
+     The only place an odds figure is worked out: the page shows it, the bots read it */
+  function odds(R, type, where) {
+    const hit = covered(R, type, where), top = {};
+    for (const p of hit) for (const k of KINDS()) if (p[k]) top[k] = Math.max(top[k] || 0, p[k]);
+    return { n: hit.length, pct: Math.round((100 * hit.length) / R.wheel.length), top };
+  }
   /* what a pocket adds of one kind */
   const bonus = (p, kind) => p[kind] || 0;
   const KINDS = () => Object.keys(CFG.kinds);
@@ -133,20 +140,23 @@ const RB = (() => {
   };
   /* how many of each finish a ball carries, e.g. { gold: 2 } */
   const finishCount = (ball) => ball.finishes.reduce((a, f) => ((a[f] = (a[f] || 0) + 1), a), {});
-  /* What the spin would score if the ball stopped on wheel pocket i, fired from the slot that is up. Changes nothing. */
-  function scoreAt(R, i) {
+  /* What the spin would score if the ball stopped on wheel pocket i, fired from the slot that is up. Changes nothing.
+     placed: the chips on the table, default the run's; pass another list to try a placement without making it */
+  function scoreAt(R, i, placed = R.placed) {
     const p = R.wheel[i], hits = [], fc = finishCount(R.balls[R.slot]);
     let keep = 1;
     for (const f in fc) if (FINISHES[f].chips) keep *= FINISHES[f].chips(R, fc[f]);
-    for (const pl of R.placed) {
+    for (const pl of placed) {
       const c = R.hand.find((x) => x.id === pl.id) || R.pouch.find((x) => x.id === pl.id);
-      if (covers(c.type, pl.where, p.num)) hits.push({ id: c.id, type: c.type, where: pl.where, chips: Math.round(paysNow(R, c) * keep) });
+      if (covers(c.type, pl.where, p.num)) hits.push({ id: c.id, type: c.type, where: pl.where, chips: Math.round(paysNow(R, c, placed.length) * keep) });
     }
     const betChips = hits.reduce((a, h) => a + h.chips, 0), pocketChips = hits.length ? bonus(p, 'chips') : 0;
     const slotMult = R.chamber[R.slot], pocketMult = bonus(p, 'mult');
     const chips = betChips + pocketChips, mult = slotMult + pocketMult;
     return { pocket: { ...p }, index: i, slot: R.slot, hits, betChips, pocketChips, chips, slotMult, pocketMult, mult, total: chips * mult, cash: bonus(p, 'cash'), keep };
   }
+  /* the average score of a placement over every pocket, one roll, through scoreAt. For the bots; changes nothing */
+  const expect = (R, placed = R.placed) => R.wheel.reduce((a, p, i) => a + scoreAt(R, i, placed).total, 0) / R.wheel.length;
   /* What landing on pocket i would leave behind: the finishes of the ball that is up. Changes nothing. */
   function leaves(R, i) {
     const p = { ...R.wheel[i] }, fc = finishCount(R.balls[R.slot]);
@@ -329,6 +339,6 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, setRandom, seeded, newRun, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
+  return { CFG, ORDER, REDS, setRandom, seeded, newRun, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 if (typeof module !== 'undefined') module.exports = RB;
