@@ -1,6 +1,8 @@
 # Roulette builder: tutorial plan
 
-Not built yet. This is the structure, kept up to date as systems are added.
+Not built yet. This is the structure.
+
+**Standing rule (Triston, 2026-12-15):** every system or feature added to the game updates this plan in the same change: its walkthrough step, its layer, and its lesson.
 
 ## The idea
 
