@@ -46,8 +46,17 @@ const W = 390, H = 844, STEPS = 600;
   await click('[data-a=new]');
   await play('long ');
   // reload mid-run: the saved run comes back
-  await page.waitForTimeout(800); // the browser writes storage in batches; give it time before reloading
-  await page.reload(); await snap('reloaded');
+  // The test browser writes storage to disk in batches, so a reload can come back before the save landed.
+  // Retry only while storage is really empty after the reload; a save that is in storage but not loaded is a real failure.
+  const saved = await page.evaluate(() => localStorage.getItem('rb-run'));
+  for (let k = 0; k < 5; k++) {
+    await page.waitForTimeout(800); await page.reload();
+    const back = await page.evaluate(() => localStorage.getItem('rb-run'));
+    if (back === saved) break;
+    if (back) { errors.push('reload: storage holds a different run than was saved'); break; }
+  }
+  if (!(await page.evaluate(() => /Round \d+ of/.test(document.getElementById('app').innerText)))) errors.push('reload: the saved run did not come back');
+  await snap('reloaded');
   await browser.close();
   const out = shots.join('\n\n') + '\n';
   if (errors.length) { console.error('PAGE ERRORS:\n' + errors.join('\n')); process.exit(1); }

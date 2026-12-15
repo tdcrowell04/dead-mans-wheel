@@ -1,11 +1,11 @@
 ### start
 Roulette builder: finish test
 Each spin you draw 5 chips and place up to 3. Each chip is a kind of bet. Narrow bets pay more Chips than wide ones.
-Every chip you put down splits the stake. One chip pays in full. Two pay half each. Three pay a third each. A chip that misses takes its share of the stake out of your pile: 10 Chips, split between the chips you put down. If nothing hits, nothing is taken, so a chip on its own never loses anything.
+Every chip you put down splits the stake. One chip pays in full. Two pay half each. Three pay a third each. Each spin has a stake of 10 Chips, split between your chips. If at least one hits, each chip that missed takes its share out of your pile. If nothing hits, you lose nothing, so one chip on its own can never lose. Your pile never drops below 0.
 The chamber holds six slots. Each spin fires the next slot, and its number is your Mult. It keeps turning between rounds, so each round starts on a different slot.
 Scoring: chips that hit add their Chips into one pile. Pile x Mult is your score for the spin.
 The wheel never grows. The shop offers a few random things each visit: pockets that replace one on your wheel, chips, chamber upgrades. Rarer offers give you more control. Ball finish packs put finishes on the balls in your chamber; a finished ball leaves something on every pocket it lands in. Pocket bonuses: Mult pocket: +2 Mult when the ball lands there. Chips pocket: +30 Chips when the ball lands there and one of your chips hits. Cash pocket: $2 paid to you when the ball lands there, hit or miss.
-The house's pockets: The wheel has a 0 and a 00. Most bets lose on them. A Straight chip can go on one, and pays 540 Chips there instead of 360. If the ball lands on a zero you have no chip on, the house locks every chip on the table: it stays down for the next spin, takes a place, and scores nothing. Nothing sticks to a zero.
+The zeros: The wheel has a 0 and a 00. Only a Straight chip on that number wins there, and it pays 540 Chips instead of 360. If the ball lands on a zero you don't have a chip on, every chip on the table is locked: it stays put for the next spin, takes up one of your 3 spots, and scores nothing. Then it comes off. Finishes never leave anything on a zero.
 8 rounds of 7 spins. Reach the target or the run ends. The targets climb fast.
 Sit down
 Build (stamp)
@@ -230,7 +230,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Line
 60
 1 to 6
@@ -306,7 +306,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Line
 60
 1 to 6
@@ -387,7 +387,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Line
 30
 1 to 6
@@ -463,7 +463,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Line
 30
 1 to 6
@@ -544,7 +544,7 @@ slot 6
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Line
 20
 1 to 6
@@ -610,9 +610,9 @@ Cash $4
 The ball lands on 33 black
 Color Black hits
 +7 Chips
-Line 1 to 6 misses, loses its stake
+Line 1 to 6 misses, loses its share
 -3 Chips
-Color Red misses, loses its stake
+Color Red misses, loses its share
 -3 Chips
 Slot 1 fired
 x1
@@ -831,7 +831,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -907,7 +907,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -988,7 +988,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -1064,7 +1064,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -1153,7 +1153,7 @@ slot 6
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Color
 7
 Red
@@ -1219,9 +1219,9 @@ Cash $4
 The ball lands on 13 black
 Color Black hits
 +7 Chips
-Color Red misses, loses its stake
+Color Red misses, loses its share
 -3 Chips
-Line 1 to 6 misses, loses its stake
+Line 1 to 6 misses, loses its share
 -3 Chips
 Slot 2 fired
 x1
@@ -1442,7 +1442,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -1518,7 +1518,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -1599,7 +1599,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -1675,7 +1675,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -1764,7 +1764,7 @@ slot 6
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Dozen
 10
 1 to 12
@@ -1832,7 +1832,7 @@ Dozen 1 to 12 hits
 +10 Chips
 Color Red hits
 +7 Chips
-Line 1 to 6 misses, loses its stake
+Line 1 to 6 misses, loses its share
 -3 Chips
 Slot 3 fired
 x1
@@ -2051,7 +2051,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -2127,7 +2127,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -2208,7 +2208,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -2284,7 +2284,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -2365,7 +2365,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -2431,7 +2431,7 @@ Cash $4
 The ball lands on 6 black
 Color Black hits
 +10 Chips
-Color Red misses, loses its stake
+Color Red misses, loses its share
 -5 Chips
 Slot 4 fired
 x1
@@ -2650,7 +2650,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -2726,7 +2726,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -2807,7 +2807,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -2883,7 +2883,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -2966,7 +2966,7 @@ slot 6
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Color
 7
 Red
@@ -3034,7 +3034,7 @@ Color Red hits
 +7 Chips
 Dozen 1 to 12 hits
 +10 Chips
-Color Black misses, loses its stake
+Color Black misses, loses its share
 -3 Chips
 Slot 5 fired
 x1
@@ -3490,7 +3490,7 @@ Next target: 50
 Buying: Wild pocket for $6
 Pick the pocket to replace with 1. Shown in wheel order
 0
-the house's
+can't replace
 28
 9
 26
@@ -3510,7 +3510,7 @@ the house's
 13
 1
 00
-the house's
+can't replace
 27
 10
 25
@@ -4437,7 +4437,7 @@ next
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Line
 60
 1 to 6
@@ -4513,7 +4513,7 @@ next
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Line
 60
 1 to 6
@@ -4594,7 +4594,7 @@ next
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Line
 30
 1 to 6
@@ -4670,7 +4670,7 @@ next
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Line
 30
 1 to 6
@@ -4753,7 +4753,7 @@ next
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Line
 20
 1 to 6
@@ -4819,9 +4819,9 @@ Cash $1
 The ball lands on 25 red
 Color Red hits
 +7 Chips
-Line 1 to 6 misses, loses its stake
+Line 1 to 6 misses, loses its share
 -3 Chips
-Dozen 1 to 12 misses, loses its stake
+Dozen 1 to 12 misses, loses its share
 -3 Chips
 Slot 6 fired
 x1
@@ -5040,7 +5040,7 @@ slot 6
 2
 x3 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -5116,7 +5116,7 @@ slot 6
 2
 x3 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -5199,7 +5199,7 @@ slot 6
 2
 x3 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -5275,7 +5275,7 @@ slot 6
 2
 x3 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -5358,7 +5358,7 @@ slot 6
 2
 x3 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Color
 7
 Red
@@ -5424,9 +5424,9 @@ Cash $1
 The ball lands on 11 black
 Dozen 1 to 12 hits
 +10 Chips
-Color Red misses, loses its stake
+Color Red misses, loses its share
 -3 Chips
-Dozen 13 to 24 misses, loses its stake
+Dozen 13 to 24 misses, loses its share
 -3 Chips
 Slot 1 fired
 x3
@@ -5647,7 +5647,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -5723,7 +5723,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -5804,7 +5804,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -5880,7 +5880,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -5961,7 +5961,7 @@ slot 6
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Dozen
 10
 1 to 12
@@ -6029,7 +6029,7 @@ Dozen 1 to 12 hits
 +10 Chips
 Color Red hits
 +7 Chips
-Color Black misses, loses its stake
+Color Black misses, loses its share
 -3 Chips
 Slot 2 fired
 x1
@@ -6250,7 +6250,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -6326,7 +6326,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -6415,7 +6415,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -6491,7 +6491,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -6572,7 +6572,7 @@ slot 6
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Dozen
 10
 1 to 12
@@ -6640,7 +6640,7 @@ Dozen 1 to 12 hits
 +10 Chips
 Line 1 to 6 hits
 +20 Chips
-Color Red misses, loses its stake
+Color Red misses, loses its share
 -3 Chips
 Slot 3 fired
 x1
@@ -7199,7 +7199,7 @@ Next target: 75
 Buying: Wild pocket for $6
 Pick the pocket to replace with 1. Shown in wheel order
 0
-the house's
+can't replace
 1
 9
 26
@@ -7219,7 +7219,7 @@ the house's
 13
 1
 00
-the house's
+can't replace
 27
 10
 25
@@ -8030,7 +8030,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -8106,7 +8106,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -8187,7 +8187,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -8263,7 +8263,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -8344,7 +8344,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -8410,7 +8410,7 @@ Cash $0
 The ball lands on 7 red
 Color Red hits
 +10 Chips
-Color Black misses, loses its stake
+Color Black misses, loses its share
 -5 Chips
 Slot 4 fired
 x1
@@ -8631,7 +8631,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -8707,7 +8707,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -8796,7 +8796,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -8872,7 +8872,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -8955,7 +8955,7 @@ slot 6
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Dozen
 10
 1 to 12
@@ -9023,7 +9023,7 @@ Dozen 1 to 12 hits
 +10 Chips
 Line 1 to 6 hits
 +20 Chips
-Dozen 13 to 24 misses, loses its stake
+Dozen 13 to 24 misses, loses its share
 -3 Chips
 Slot 5 fired
 x1
@@ -9244,7 +9244,7 @@ next
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -9320,7 +9320,7 @@ next
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -9403,7 +9403,7 @@ next
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -9479,7 +9479,7 @@ next
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -9560,7 +9560,7 @@ next
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Dozen
 10
 1 to 12
@@ -9624,7 +9624,7 @@ Cash $0
 2
 0
 The ball lands on 0 green
-The house's pocket. Your three chips are locked on the table for the next spin.
+You had no chip on it, so your three chips are locked on the table for the next spin.
 None of your chips cover it.
 Slot 6 fired
 x1
@@ -9688,7 +9688,7 @@ slot 6
 2
 x5 next
 Tap a chip, then choose where it goes.
-Three chips are locked on the table from the zero. They take a place and score nothing this spin. Dozen 1 to 12, Dozen 13 to 24, Color Red.
+Three chips are still locked from the zero. Each takes up a spot and scores nothing this spin. Dozen 1 to 12, Dozen 13 to 24, Color Red.
 Line
 60
 worth
@@ -9970,7 +9970,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -10046,7 +10046,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -10127,7 +10127,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -10203,7 +10203,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -10292,7 +10292,7 @@ slot 6
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Color
 7
 Red
@@ -10360,7 +10360,7 @@ Color Black hits
 +7 Chips
 Line 1 to 6 hits
 +20 Chips
-Color Red misses, loses its stake
+Color Red misses, loses its share
 -3 Chips
 Slot 2 fired
 x1
@@ -10579,7 +10579,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -10655,7 +10655,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -10738,7 +10738,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -10814,7 +10814,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -10897,7 +10897,7 @@ slot 6
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Color
 7
 Red
@@ -10965,7 +10965,7 @@ Color Red hits
 +7 Chips
 Dozen 1 to 12 hits
 +10 Chips
-Dozen 13 to 24 misses, loses its stake
+Dozen 13 to 24 misses, loses its share
 -3 Chips
 Slot 3 fired
 x1
@@ -11184,7 +11184,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -11260,7 +11260,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -11343,7 +11343,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -11419,7 +11419,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -11502,7 +11502,7 @@ slot 6
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Color
 7
 Red
@@ -11849,7 +11849,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -11925,7 +11925,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -12006,7 +12006,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -12082,7 +12082,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -12163,7 +12163,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -12229,7 +12229,7 @@ Cash $60
 The ball lands on 35 black
 Color Black hits
 +10 Chips
-Color Red misses, loses its stake
+Color Red misses, loses its share
 -5 Chips
 Slot 1 fired
 x1
@@ -12350,7 +12350,7 @@ Next target: 1
 Buying: Black 22 pocket for $2
 Pick the pocket to replace with 22. Shown in wheel order
 0
-the house's
+can't replace
 28
 9
 26
@@ -12370,7 +12370,7 @@ the house's
 13
 1
 00
-the house's
+can't replace
 27
 10
 25
@@ -12571,7 +12571,7 @@ Buying: Red 36 pocket for $3
 Chips pocket: +30 Chips when the ball lands there and one of your chips hits
 Pick the pocket to replace with 36, +30 Chips. Shown in wheel order
 0
-the house's
+can't replace
 22
 9
 26
@@ -12591,7 +12591,7 @@ the house's
 13
 1
 00
-the house's
+can't replace
 27
 10
 25
@@ -14293,7 +14293,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -14372,7 +14372,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -14459,7 +14459,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -14538,7 +14538,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -14623,7 +14623,7 @@ slot 6
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Color
 7
 Red
@@ -14691,9 +14691,9 @@ Cash $54
 The ball lands on 31 black
 Color Black hits
 +7 Chips
-Color Red misses, loses its stake
+Color Red misses, loses its share
 -3 Chips
-Dozen 1 to 12 misses, loses its stake
+Dozen 1 to 12 misses, loses its share
 -3 Chips
 Slot 2 fired
 x1
@@ -14822,7 +14822,7 @@ Buying: Red 1 pocket for $3
 Mult pocket: +2 Mult when the ball lands there
 Pick the pocket to replace with 1, +2 Mult. Shown in wheel order
 0
-the house's
+can't replace
 36
 +30 Chips
 9
@@ -14843,7 +14843,7 @@ the house's
 13
 1
 00
-the house's
+can't replace
 27
 10
 25
@@ -15149,7 +15149,7 @@ Buying: A pocket from 19 to 24 for $4
 Cash pocket: $2 paid to you when the ball lands there, hit or miss
 Pick the pocket to replace with 19, $2. Shown in wheel order
 0
-the house's
+can't replace
 1
 +2 Mult
 9
@@ -15170,7 +15170,7 @@ the house's
 13
 1
 00
-the house's
+can't replace
 27
 10
 25
@@ -17020,7 +17020,7 @@ $2
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -17101,7 +17101,7 @@ $2
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -17189,7 +17189,7 @@ $2
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -17270,7 +17270,7 @@ $2
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -17358,7 +17358,7 @@ $2
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Dozen
 10
 1 to 12
@@ -17426,9 +17426,9 @@ $2
 The ball lands on 16 red
 Color Red hits
 +7 Chips
-Dozen 1 to 12 misses, loses its stake
+Dozen 1 to 12 misses, loses its share
 -3 Chips
-Color Black misses, loses its stake
+Color Black misses, loses its share
 -3 Chips
 Slot 3 fired
 x1
@@ -17666,7 +17666,7 @@ Buying: Red 19 pocket for $3
 Mult pocket: +2 Mult when the ball lands there
 Pick the pocket to replace with 19, +2 Mult. Shown in wheel order
 0
-the house's
+can't replace
 19
 $2
 9
@@ -17687,7 +17687,7 @@ $2
 13
 1
 00
-the house's
+can't replace
 27
 10
 25
@@ -19473,7 +19473,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -19555,7 +19555,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Dozen
 30
 1 to 12
@@ -19644,7 +19644,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -19726,7 +19726,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Dozen
 15
 1 to 12
@@ -19817,7 +19817,7 @@ slot 6
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Dozen
 10
 1 to 12
@@ -19885,9 +19885,9 @@ Cash $35
 The ball lands on 36 red
 Color Red hits
 +7 Chips
-Dozen 1 to 12 misses, loses its stake
+Dozen 1 to 12 misses, loses its share
 -3 Chips
-Dozen 13 to 24 misses, loses its stake
+Dozen 13 to 24 misses, loses its share
 -3 Chips
 Slot 4 fired
 x1
@@ -20017,7 +20017,7 @@ Buying: Red 36 pocket for $3
 Chips pocket: +30 Chips when the ball lands there and one of your chips hits
 Pick the pocket to replace with 36, +30 Chips. Shown in wheel order
 0
-the house's
+can't replace
 19
 +2 Mult
 9
@@ -20038,7 +20038,7 @@ the house's
 13
 1
 00
-the house's
+can't replace
 27
 10
 25
@@ -20369,7 +20369,7 @@ Next target: 1
 Buying: Red 3 pocket for $2
 Pick the pocket to replace with 3. Shown in wheel order
 0
-the house's
+can't replace
 36
 +30 Chips
 9
@@ -20390,7 +20390,7 @@ the house's
 13
 1
 00
-the house's
+can't replace
 27
 10
 25
@@ -22071,7 +22071,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -22152,7 +22152,7 @@ slot 6
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -22239,7 +22239,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -22320,7 +22320,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -22407,7 +22407,7 @@ slot 6
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -22474,7 +22474,7 @@ Cash $27
 The ball lands on 18 red
 Color Red hits
 +10 Chips
-Color Black misses, loses its stake
+Color Black misses, loses its share
 -5 Chips
 Slot 5 fired
 x1
@@ -22602,7 +22602,7 @@ Next target: 1
 Buying: Black 28 pocket for $2
 Pick the pocket to replace with 28. Shown in wheel order
 0
-the house's
+can't replace
 3
 9
 26
@@ -22622,7 +22622,7 @@ the house's
 13
 1
 00
-the house's
+can't replace
 27
 10
 25
@@ -24633,7 +24633,7 @@ next
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -24714,7 +24714,7 @@ next
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -24803,7 +24803,7 @@ next
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -24884,7 +24884,7 @@ next
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -24979,7 +24979,7 @@ next
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Color
 7
 Red
@@ -25046,9 +25046,9 @@ Cash $22
 The ball lands on 18 red
 Color Red hits
 +7 Chips
-Dozen 1 to 12 misses, loses its stake
+Dozen 1 to 12 misses, loses its share
 -3 Chips
-Line 1 to 6 misses, loses its stake
+Line 1 to 6 misses, loses its share
 -3 Chips
 Slot 6 fired
 x1
@@ -25179,7 +25179,7 @@ Buying: Black 4 pocket for $3
 Chips pocket: +30 Chips when the ball lands there and one of your chips hits
 Pick the pocket to replace with 4, +30 Chips. Shown in wheel order
 0
-the house's
+can't replace
 28
 9
 26
@@ -25199,7 +25199,7 @@ the house's
 13
 1
 00
-the house's
+can't replace
 27
 10
 25
@@ -25419,7 +25419,7 @@ Buying: Black 22 pocket for $3
 Cash pocket: $2 paid to you when the ball lands there, hit or miss
 Pick the pocket to replace with 22, $2. Shown in wheel order
 0
-the house's
+can't replace
 4
 +30 Chips
 9
@@ -25440,7 +25440,7 @@ the house's
 13
 1
 00
-the house's
+can't replace
 27
 10
 25
@@ -27365,7 +27365,7 @@ $2
 2
 x25 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Line
 60
 1 to 6
@@ -27447,7 +27447,7 @@ $2
 2
 x25 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Line
 60
 1 to 6
@@ -27538,7 +27538,7 @@ $2
 2
 x25 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Line
 30
 1 to 6
@@ -27620,7 +27620,7 @@ $2
 2
 x25 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Line
 30
 1 to 6
@@ -27711,7 +27711,7 @@ $2
 2
 x25 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Line
 20
 1 to 6
@@ -27781,9 +27781,9 @@ $3
 Bounced off 31. The ball lands on 22 black
 Dozen 13 to 24 hits
 +10 Chips
-Line 1 to 6 misses, loses its stake
+Line 1 to 6 misses, loses its share
 -3 Chips
-Dozen 1 to 12 misses, loses its stake
+Dozen 1 to 12 misses, loses its share
 -3 Chips
 Slot 1 fired
 x25
@@ -29771,7 +29771,7 @@ $3
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -29854,7 +29854,7 @@ $3
 2
 x1 next
 1 chip down
-One chip down. It pays in full.
+One chip down. It pays in full and can't cost you anything.
 Color
 20
 Red
@@ -30018,7 +30018,7 @@ $3
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -30101,7 +30101,7 @@ $3
 2
 x1 next
 2 chips down
-Two chips down. Each pays half, and a miss costs 5.
+Two chips down. Each pays half. A miss costs 5 Chips if the other hits.
 Color
 10
 Red
@@ -30193,7 +30193,7 @@ $3
 2
 x1 next
 3 chips down
-Three chips down. Each pays a third, and a miss costs 3.
+Three chips down. Each pays a third. A miss costs 3 Chips if another hits.
 Color
 7
 Red
@@ -30266,7 +30266,7 @@ Color Red hits
 +7 Chips
 Dozen 1 to 12 hits
 +10 Chips
-Straight 1 misses, loses its stake
+Straight 1 misses, loses its share
 -3 Chips
 Slot 2 fired
 x1

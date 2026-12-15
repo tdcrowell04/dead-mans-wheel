@@ -14,6 +14,7 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 
 - Source: `wheel/src/` (`engine.js` rules, `page.html` UI, `test.js`, `bots.js`, `build.js`). See `wheel/src/README.md`.
 - Playable page: `wheel/index.html`, built from the source. Live at https://tdcrowell04.github.io/dead-mans-wheel/wheel/
+- Wording review: `wheel/WORDING.md` (the brief for the plain-English reviewer, and the words the game uses).
 - Decisions log: `wheel/DECISIONS.md`. Standing rule: every decision made in a session is logged there in the same change. Read it before proposing anything.
 - Design ideas and build order: `wheel/IDEAS.md`. Add Triston's ideas there as he gives them.
 - Architecture review and what must remain true: `wheel/ARCHITECTURE.md`. Read it before any structural change.
@@ -46,10 +47,11 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size (390x84
 3. The build name is automatic: `build.js` stamps a short hash, shown on the start screen and logged with every run as `wheel-<hash>`. Note the hash of each build Triston plays in `DECISIONS.md`.
 4. If the run's shape changed, bump `SAVE_V`, add the field to `newRun`, and run `node saves/make.js`.
 5. `node test.js` must print all checks passed. Add a check for the new rule first if none exists. A meant change to the golden run: `node bots.js --save-golden` and a line in `GOLDEN.md`.
-6. `node build.js`, then `node pagecheck.js`. A meant change to the words: `node pagecheck.js --save` and say why in the commit.
-7. Update `TUTORIAL.md` (step, layer, lesson), `IDEAS.md` if an idea moved, and `DECISIONS.md`.
-8. Commit as Triston, push. Republish the artifact from the built `index.html` (slug above, keep its `db` declaration). Push to `main` so Pages updates.
-9. Tell Triston in a few lines what changed and what to look for when he plays.
+6. Any word a player sees that is new or changed goes past the wording reviewer first (`WORDING.md`: one agent, brief there). Tell Triston the before and after.
+7. `node build.js`, then `node pagecheck.js`. A meant change to the words: `node pagecheck.js --save` and say why in the commit.
+8. Update `TUTORIAL.md` (step, layer, lesson), `IDEAS.md` if an idea moved, and `DECISIONS.md`.
+9. Commit as Triston, push. Republish the artifact from the built `index.html` (slug above, keep its `db` declaration). Push to `main` so Pages updates.
+10. Tell Triston in a few lines what changed and what to look for when he plays.
 
 **Branch.** Everything goes to `main` (Triston's call, 2026-12-15). GitHub Pages serves from `main`. A Claude Code session may start on a session branch (`claude/...`); push the same commits to `main` as well so Pages and the repo front page never lag.
 
@@ -69,6 +71,7 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size (390x84
 - Don't design fun by balancing numbers. He rejected a punishing rule for exactly that. Pushback from the house must be clever and sharp in the moment, never run-long punishment for playing.
 - Change one thing, then he plays it. Cut before fixing. Nothing gets more than a day of thinking before it is playable.
 - Intuitive above all. He reads definitions closely: every text must say plainly what you get.
+- Every wording choice a player will see is run past an everyday-spoken-English reviewer before it ships (`WORDING.md`).
 - The story, Silas's lines and lore are his to write. Use placeholders.
 - No AI art ships. His bar scene and Silas art stay.
 - No real gambling or money elements.

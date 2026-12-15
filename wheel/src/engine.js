@@ -358,17 +358,17 @@ const RB = (() => {
     // the stake split, for every count up to CFG.place: "One chip pays in full. Two pay half each. Three pay a third each."
     splitRule: () => 'One chip pays in full.' + Array.from({ length: CFG.place - 1 }, (_, i) => ' ' + word(i + 2) + ' pay ' + share(i + 2) + ' each.').join(''),
     // under the wheel while placing: how the chips down so far split
-    chipsDown: (k) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full.' : word(k) + ' chips down. Each pays ' + share(k) + ', and a miss costs ' + stakeShare(k) + '.'),
+    chipsDown: (k) => (k === 0 ? 'Tap a chip, then choose where it goes.' : k === 1 ? 'One chip down. It pays in full and can\'t cost you anything.' : word(k) + ' chips down. Each pays ' + share(k) + '. A miss costs ' + stakeShare(k) + ' Chips if ' + (k === 2 ? 'the other' : 'another') + ' hits.'),
     // the stake, for the start screen
-    stakeRule: () => 'A chip that misses takes its share of the stake out of your pile: ' + CFG.stake + ' Chips, split between the chips you put down. If nothing hits, nothing is taken, so a chip on its own never loses anything.',
+    stakeRule: () => 'Each spin has a stake of ' + CFG.stake + ' Chips, split between your chips. If at least one hits, each chip that missed takes its share out of your pile. If nothing hits, you lose nothing, so one chip on its own can never lose. Your pile never drops below 0.',
     chamberSize: () => 'holds ' + word(CFG.chamber.slots).toLowerCase() + ' slots',
     // what clearing a round paid, from R.cleared
     // the house's pockets, for the start screen
-    zeroRule: () => { const T = Object.keys(CFG.types).filter((t) => CFG.types[t].zeros).map((t) => CFG.types[t]); return 'The wheel has a ' + ZEROS.join(' and a ') + '. Most bets lose on them. ' + (T.length ? 'A ' + T.map((t) => t.name).join(' or ') + ' chip can go on one, and pays ' + T.map((t) => Math.round(t.pays * CFG.zeros.pays)).join(' or ') + ' Chips there instead of ' + T.map((t) => t.pays).join(' or ') + '. ' : '') + 'If the ball lands on a zero you have no chip on, the house locks every chip on the table: it stays down for the next spin, takes a place, and scores nothing. Nothing sticks to a zero.'; },
+    zeroRule: () => { const T = Object.keys(CFG.types).filter((t) => CFG.types[t].zeros).map((t) => CFG.types[t]); return 'The wheel has a ' + ZEROS.join(' and a ') + '. ' + (T.length ? 'Only a ' + T.map((t) => t.name).join(' or ') + ' chip on that number wins there, and it pays ' + T.map((t) => Math.round(t.pays * CFG.zeros.pays)).join(' or ') + ' Chips instead of ' + T.map((t) => t.pays).join(' or ') + '. ' : 'No bet wins there. ') + 'If the ball lands on a zero you don\'t have a chip on, every chip on the table is locked: it stays put for the next spin, takes up one of your ' + CFG.place + ' spots, and scores nothing. Then it comes off. Finishes never leave anything on a zero.'; },
     // the place screen, while chips are locked from the last spin
-    lockedNow: (n) => (n === 1 ? 'One chip is locked on the table from the zero. It takes a place and scores nothing this spin.' : word(n) + ' chips are locked on the table from the zero. They take a place and score nothing this spin.'),
+    lockedNow: (n) => (n === 1 ? 'One chip is still locked from the zero. It takes up a spot and scores nothing this spin.' : word(n) + ' chips are still locked from the zero. Each takes up a spot and scores nothing this spin.'),
     // the result screen, when a zero locks your chips
-    lockedBy: (n) => 'The house\'s pocket. ' + (n === 1 ? 'Your chip is' : 'Your ' + word(n).toLowerCase() + ' chips are') + ' locked on the table for the next spin.',
+    lockedBy: (n) => 'You had no chip on it, so ' + (n === 1 ? 'your chip is' : 'your ' + word(n).toLowerCase() + ' chips are') + ' locked on the table for the next spin.',
     clearedPay: (cl) => 'Paid $' + cl.pay + (cl.spare ? ' ($' + CFG.cash.perRound + ' plus $' + CFG.cash.perSpare * cl.spare + ' for unused spins)' : '') + '.',
   };
   function nextRound(R) {
