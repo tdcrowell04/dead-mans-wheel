@@ -11,3 +11,5 @@
 The gate before shipping: `node test.js`, `node build.js`, `node pagecheck.js`. All three must pass.
 
 Design notes: `../IDEAS.md`. Tutorial plan: `../TUTORIAL.md` (update it with every new system).
+
+`probe.js` is the playtest probe: for each shop offer and each finish, how far a bot gets when it buys only that. Run `node probe.js` (about a minute). A read for finding dead or dominant things, not a balance target.

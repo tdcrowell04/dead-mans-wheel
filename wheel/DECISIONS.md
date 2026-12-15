@@ -36,6 +36,8 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 The stake (Triston picked idea 1, "the table keeps your stake", but a chip on its own must never lose anything, for example Black on a wheel painted black): a chip that misses takes its share of the stake (10 Chips split between the chips down) out of the pile, only when something hit, never below 0. Red plus Black now nets 5 a spin instead of 10. A lone chip is untouched. I chose the split share over a flat 10 per miss: the game already says chips split the stake, and a flat 10 made every two-chip combo pointless (bot runs: hedge clears round 1 56% with the share, 7% with a flat 10, one chip 80% either way). Flagged.
 - open: the other idea from the same pitch, paying cash for overshooting the target instead of for spare spins. Not built (Triston: "just 1 for now").
 - open: idea 6, claiming a zero through a rare shop offer, for later.
+- open (playtest probes, 2026-12-15, `node src/probe.js`): placing more than one chip is never worth it on average (split keeps the average, the stake lowers it); bots play one chip on 100% of spins, so drawing 5 and placing up to 3 is a dead choice. Pitched: each chip that hits after the first adds +1 Mult.
+- open (same probes): chamber upgrades are the only offer that scales (buying only them beats buying everything). Pockets help a little. Gold and Silver barely move a run, Carved hurts, Bounce helps a little. Chips and cuts do nothing while one chip is always best. Pitched: the two promised chamber upgrades tie a slot to its ball's finishes.
 - 2026-12-15 A chip cannot go on a bet that already holds a chip of its type (Triston: refuse it). The spot shows "Already placed" and cannot be tapped. Two chips of different types can share numbers, and an upgraded chip counts as the same type.
 
 - 2026-12-15 Closing the page while the ball rolls no longer undoes the spin: the spin is saved when it resolves (approved with the review's order of work).
@@ -62,4 +64,5 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Build `wheel-44bf3a4` published to the artifact and GitHub Pages: adds the refusal of a second same-type chip on one bet. This is the build Triston plays next.
 - 2026-12-15 Build `wheel-2deb1b2` published to the artifact (version 1797358926-af0b): the double-zero wheel.
 - 2026-12-15 Build `wheel-4a7cec3` published to the artifact (version 1797359757-6094): the stake.
-- 2026-12-15 Build `wheel-5850e2c` published to the artifact (version 1797360564-c126): the plain-English wording pass. This is the build Triston plays next.
+- 2026-12-15 Build `wheel-5850e2c` published to the artifact (version 1797360564-c126): the plain-English wording pass.
+- 2026-12-15 Build `wheel-277c6c0` published to the artifact (version 1797361047-5a49): the full wording pass. This is the build Triston plays next.
