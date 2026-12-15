@@ -67,4 +67,5 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Build `wheel-2deb1b2` published to the artifact (version 1797358926-af0b): the double-zero wheel.
 - 2026-12-15 Build `wheel-4a7cec3` published to the artifact (version 1797359757-6094): the stake.
 - 2026-12-15 Build `wheel-5850e2c` published to the artifact (version 1797360564-c126): the plain-English wording pass.
-- 2026-12-15 Build `wheel-277c6c0` published to the artifact (version 1797361047-5a49): the full wording pass. This is the build Triston plays next.
+- 2026-12-15 Build `wheel-277c6c0` published to the artifact (version 1797361047-5a49): the full wording pass.
+- 2026-12-15 Build `wheel-52d40b0` published to the artifact (version 1797361687-b7b3): chips hitting together. This is the build Triston plays next.
