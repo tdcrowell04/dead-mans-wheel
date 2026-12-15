@@ -76,3 +76,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Build `wheel-0415e07` published to the artifact (version 1797362415-5fd6): the outcome box on the placing screen.
 - 2026-12-15 Ranges in the outcome box read 5-10 and x1-x3, a plain hyphen instead of "to" (Triston). Bet names like "1 to 12" are unchanged. Build `wheel-433e8cc` published (version 1797362536-59af). This is the build Triston plays next.
 - 2026-12-15 Cash pockets pay only on a hit (see above). Build `wheel-f3e0c0b` published (version 1797363000-d2a7).
+- 2026-12-15 Finishes pay on the spin, wording from the plain-English review ("+$2 when this ball is fired, if any of your chips hit"; result rows "Gold finish", Carved cost "Bet Chips x0.5"; end table column Finish). Build `wheel-04e53c0` published (version 1797363875-09c6).
