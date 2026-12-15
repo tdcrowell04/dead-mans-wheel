@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Roulette builder: chamber test</title>
+<title>Roulette builder: shop test</title>
 <style>
 :root{--bg:#120c07;--card:#1d140b;--line:#5a4426;--gold:#e6b450;--dim:#a8977c;--good:#7fc97f;--bad:#e06c5a;--red:#a8262b;--blk:#1b1b1f;--chip:#6fb7e9;--mult:#9be15d}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:#f1e8d6;font:16px/1.35 Georgia,serif}
@@ -51,12 +51,13 @@ const RB = (() => {
     // The shop shows a few random offers each visit. Nothing is always on the shelf. Reroll for a fresh set.
     shop: { offers: 5, reroll: 1, minPouch: 5 },
     // Rarity is how much control you get. Rare odds grow each round.
-    tiers: { uncommonChance: 0.25, rareBase: 0.04, rarePerRound: 0.03 },
+    // Chances are per offer, and every offer type that has tiers rolls them the same way.
+    tiers: { uncommonChance: 0.07, rareBase: 0.01, rarePerRound: 0.005 },
     // Numbers for each shop offer. What each offer does lives in OFFERS below, its numbers live here.
     // pocket common: a set number, maybe with a kind. uncommon: pick the number from a range. rare: pick the number and the kind.
     offers: {
       pocket: { weight: 5, cost: { plain: 2, kind: 3, uncommon: 4, rare: 6 }, kindChance: 0.5, rangeSize: 6 },
-      chip: { weight: 2, uncommonCovers: 3 }, // costs the chip type's cost; narrow chips (covers this many or fewer) count as uncommon
+      chip: { weight: 2, uncommonCovers: 3 }, // costs the chip type's cost; narrow chips (covers this many or fewer) only come as uncommon
       upgrade: { weight: 1, cost: 3, most: 1 }, // +1 level on a chip you pick
       slot: { weight: 2, cost: 3, rareCost: 5, add: 2, rareAdd: 4 }, // Mult on a chamber slot you pick
       cut: { weight: 1, cost: 2, most: 1 }, // take a chip out of your pouch. most: how many can sit on one shelf
@@ -67,9 +68,9 @@ const RB = (() => {
     // Pocket kinds. A pocket holds one kind.
     // mult: adds Mult when the ball lands there. chips: adds Chips, only if one of your chips hit. cash: pays when it lands, hit or miss.
     kinds: {
-      mult: { name: 'Mult', add: 2, say: (n) => '+' + n + ' Mult', does: 'adds to the Mult when the ball lands there' },
-      chips: { name: 'Chips', add: 30, say: (n) => '+' + n + ' Chips', does: 'adds to the pile when the ball lands there and one of your chips hit' },
-      cash: { name: 'Cash', add: 2, say: (n) => '$' + n, does: 'pays you when the ball lands there, hit or miss' },
+      mult: { name: 'Mult', add: 2, say: (n) => '+' + n + ' Mult', when: 'when the ball lands there' },
+      chips: { name: 'Chips', add: 30, say: (n) => '+' + n + ' Chips', when: 'when the ball lands there and one of your chips hits' },
+      cash: { name: 'Cash', add: 2, say: (n) => '$' + n, when: 'paid to you when the ball lands there, hit or miss' },
     },
   };
   // European wheel order without the zero. The wheel never grows: copying a pocket replaces another.
@@ -186,6 +187,8 @@ const RB = (() => {
   const colorName = (n) => (REDS.has(n) ? 'Red' : 'Black');
   /* what a pocket kind says, e.g. "+2 Mult". level defaults to 1 */
   const kindSay = (kind, level) => (kind ? CFG.kinds[kind].say(CFG.kinds[kind].add * (level || 1)) : '');
+  /* the full sentence for a pocket kind, e.g. "Mult pocket: +2 Mult when the ball lands there" */
+  const kindLine = (kind, level) => (kind ? CFG.kinds[kind].name + ' pocket: ' + kindSay(kind, level) + ' ' + CFG.kinds[kind].when : '');
   function tierRoll(R) {
     const x = rnd(), rare = CFG.tiers.rareBase + CFG.tiers.rarePerRound * (R.round - 1);
     return x < rare ? 'rare' : x < rare + CFG.tiers.uncommonChance ? 'uncommon' : 'common';
@@ -205,37 +208,38 @@ const RB = (() => {
       asks: (o) => (o.wild ? ['num', 'kind', 'at'] : o.nums.length > 1 ? ['num', 'at'] : ['at']),
       ok: (R, o, a) => o.nums.includes(o.nums.length > 1 ? a.num : o.nums[0]) && !!R.wheel[a.at] && (!o.wild || !a.kind || !!CFG.kinds[a.kind]),
       apply(R, o, a) { const num = o.nums.length > 1 ? a.num : o.nums[0], kind = o.wild ? a.kind || null : o.kind; R.wheel[a.at] = { num, red: REDS.has(num), kind, level: kind ? 1 : 0 }; },
-      text: (o) => o.wild ? { name: 'Wild pocket', line: 'Pick any number and any kind, then the pocket it replaces.' }
-        : o.nums.length > 1 ? { name: 'Pocket ' + o.nums[0] + ' to ' + o.nums[o.nums.length - 1] + (o.kind ? ', ' + kindSay(o.kind) : ''), line: 'Pick the number, then the pocket it replaces.' }
-        : { name: colorName(o.nums[0]) + ' ' + o.nums[0] + (o.kind ? ', ' + kindSay(o.kind) : ''), line: 'Pick the pocket it replaces.' },
+      // name: what you get. kind: the pocket kind's sentence, if it has one. line: how it goes on the wheel
+      text: (o) => o.wild ? { name: 'Wild pocket', kind: '', line: 'You choose its number and its kind, then which pocket on your wheel it replaces.' }
+        : o.nums.length > 1 ? { name: 'A pocket from ' + o.nums[0] + ' to ' + o.nums[o.nums.length - 1], kind: kindLine(o.kind), line: 'You choose its number, then which pocket on your wheel it replaces.' }
+        : { name: colorName(o.nums[0]) + ' ' + o.nums[0] + ' pocket', kind: kindLine(o.kind), line: 'Adds a ' + o.nums[0] + ' to your wheel. You choose which pocket it replaces.' },
     },
     chip: {
-      roll(R, o) { o.type = pick(Object.keys(CFG.types)); o.cost = CFG.types[o.type].cost; o.tier = CFG.types[o.type].covers <= CFG.offers.chip.uncommonCovers ? 'uncommon' : 'common'; },
+      roll(R, o) { o.tier = tierRoll(R) === 'common' ? 'common' : 'uncommon'; const narrow = (t) => CFG.types[t].covers <= CFG.offers.chip.uncommonCovers; o.type = pick(Object.keys(CFG.types).filter((t) => narrow(t) === (o.tier === 'uncommon'))); o.cost = CFG.types[o.type].cost; },
       asks: () => [],
       ok: () => true,
       apply(R, o) { R.pouch.push(chip(o.type, R.nextId++)); },
-      text: (o) => ({ name: CFG.types[o.type].name + ' chip', line: 'Covers ' + CFG.types[o.type].covers + ', worth ' + CFG.types[o.type].pays + '. Goes in your pouch.' }),
+      text: (o) => ({ name: CFG.types[o.type].name + ' chip', kind: '', line: 'Covers ' + CFG.types[o.type].covers + (CFG.types[o.type].covers > 1 ? ' numbers' : ' number') + ' and pays ' + CFG.types[o.type].pays + ' Chips when it hits. Goes in your pouch.' }),
     },
     upgrade: {
       roll(R, o) { o.cost = CFG.offers.upgrade.cost; },
       asks: () => ['chip'],
       ok: (R, o, a) => R.pouch.some((x) => x.id === a.id),
       apply(R, o, a) { R.pouch.find((x) => x.id === a.id).level++; },
-      text: () => ({ name: 'Upgrade a chip', line: 'Pick a chip in your pouch. It pays ' + Math.round(CFG.upgrade * 100) + '% of its base more.' }),
+      text: () => { const t = CFG.types.color, up = Math.round(t.pays * (1 + CFG.upgrade)); return { name: 'Upgrade a chip', kind: '', line: 'Choose a chip in your pouch. It pays more for the rest of the run: a ' + t.name + ' chip goes from ' + t.pays + ' to ' + up + '.' }; },
     },
     slot: {
       roll(R, o) { const S = CFG.offers.slot; o.tier = tierRoll(R) === 'rare' ? 'rare' : 'common'; o.add = o.tier === 'rare' ? S.rareAdd : S.add; o.cost = o.tier === 'rare' ? S.rareCost : S.cost; },
       asks: () => ['slot'],
       ok: (R, o, a) => a.s >= 0 && a.s < R.chamber.length,
       apply(R, o, a) { R.chamber[a.s] += o.add; },
-      text: (o) => ({ name: 'Chamber +' + o.add + ' Mult', line: 'Pick a slot. It fires with ' + o.add + ' more Mult for the rest of the run.' }),
+      text: (o) => ({ name: 'Chamber slot +' + o.add + ' Mult', kind: '', line: 'Choose one of your ' + CFG.chamber.slots + ' slots. Every spin it fires adds ' + o.add + ' Mult, for the rest of the run.' }),
     },
     cut: {
       roll(R, o) { o.cost = CFG.offers.cut.cost; },
       asks: () => ['chip'],
       ok: (R, o, a) => R.pouch.some((x) => x.id === a.id) && R.pouch.length > CFG.shop.minPouch,
       apply(R, o, a) { R.pouch.splice(R.pouch.findIndex((x) => x.id === a.id), 1); },
-      text: () => ({ name: 'Cut a chip', line: 'Take one chip out of your pouch for good. You keep at least ' + CFG.shop.minPouch + '.' }),
+      text: () => ({ name: 'Cut a chip', kind: '', line: 'Take one chip out of your pouch for good, so your best chips come up more. You keep at least ' + CFG.shop.minPouch + '.' }),
     },
   };
   /* one random offer, from the weights in CFG.offers */
@@ -278,7 +282,7 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, setRandom, newRun, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, OFFERS, nextRound };
+  return { CFG, ORDER, REDS, setRandom, newRun, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, nextRound };
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
@@ -326,7 +330,7 @@ const pouchSorted=()=>R.pouch.slice().sort((a,b)=>C.types[b.type].covers-C.types
 function pouchList(pickable){return pouchSorted().map(c=>'<div class="it"><div><b>'+C.types[c.type].name+(c.level?' +'+c.level:'')+'</b> <small>worth '+E.worth(c)+'</small></div>'+(pickable?'<button class="b" data-a="pick" data-k="id" data-v="'+c.id+'">Pick</button>':'')+'</div>').join('');}
 /* the shelf: each offer with its rarity, its own text from the engine, and its price */
 function shelfHTML(){return '<div class="seat"><small>The shop · $'+R.cash+' to spend</small>'+R.offers.map((o,i)=>{const t=E.offerText(o);
-  return '<div class="it"><div><small style="color:'+TIERC[o.tier]+';text-transform:uppercase;letter-spacing:1px;font-size:10px">'+o.tier+'</small><br><b>'+t.name+'</b><br><small>'+t.line+'</small></div><button class="b" data-a="offer" data-i="'+i+'"'+(o.sold||R.cash<o.cost?' disabled':'')+'>'+(o.sold?'Bought':'$'+o.cost)+'</button></div>';}).join('')
+  return '<div class="it"><div><small style="color:'+TIERC[o.tier]+';text-transform:uppercase;letter-spacing:1px;font-size:10px">'+o.tier+'</small><br><b>'+t.name+'</b>'+(t.kind?'<br><small class="k-'+o.kind+'">'+t.kind+'</small>':'')+'<br><small>'+t.line+'</small></div><button class="b" data-a="offer" data-i="'+i+'"'+(o.sold||R.cash<o.cost?' disabled':'')+'>'+(o.sold?'Bought':'$'+o.cost)+'</button></div>';}).join('')
   +'<div class="row"><button class="b" data-a="reroll"'+(R.cash<C.shop.reroll?' disabled':'')+'>New offers $'+C.shop.reroll+'</button></div></div>';}
 /* the next pick an offer still needs, or null when it has them all */
 const ASKKEY={num:'num',kind:'kind',at:'at',chip:'id',slot:'s'};
@@ -334,16 +338,16 @@ const nextAsk=()=>E.asks(R.offers[buying.i]).find(q=>!(ASKKEY[q] in buying.a));
 /* one step of buying: show only what this step needs */
 function pickerShop(){const o=R.offers[buying.i],t=E.offerText(o),q=nextAsk(),a=buying.a;let body='',say='';
   if(q==='num'){say='Pick the number';body='<div class="grid g6">'+o.nums.map(n=>{const c=R.wheel.filter(p=>p.num===n).length;return '<button class="nb '+(E.REDS.has(n)?'rd':'bk')+'" data-a="pick" data-k="num" data-v="'+n+'">'+n+'<small>'+(c?'on wheel x'+c:'not on wheel')+'</small></button>';}).join('')+'</div>';}
-  else if(q==='kind'){say='Pick the kind for '+a.num;body='<div class="grid g2"><button class="b" data-a="pick" data-k="kind" data-v="">Plain</button>'+Object.keys(C.kinds).map(k=>'<button class="b" data-a="pick" data-k="kind" data-v="'+k+'"><span class="k-'+k+'">'+E.kindSay(k)+'</span><small style="color:var(--dim)">'+C.kinds[k].does+'</small></button>').join('')+'</div>';}
+  else if(q==='kind'){say='Pick the kind for '+a.num;body='<div class="grid g2"><button class="b" data-a="pick" data-k="kind" data-v="">Plain</button>'+Object.keys(C.kinds).map(k=>'<button class="b" data-a="pick" data-k="kind" data-v="'+k+'"><span class="k-'+k+'">'+C.kinds[k].name+' pocket</span><small style="color:var(--dim)">'+E.kindSay(k)+' '+C.kinds[k].when+'</small></button>').join('')+'</div>';}
   else if(q==='at'){const n=a.num||o.nums[0],k=o.wild?a.kind:o.kind;say='Pick the pocket to replace with '+n+(k?', '+E.kindSay(k):'')+'. Shown in wheel order';
     body='<div class="grid g6">'+R.wheel.map((p,i)=>'<button class="nb '+(p.red?'rd':'bk')+'" data-a="pick" data-k="at" data-v="'+i+'"'+(p.kind?' style="box-shadow:inset 0 0 0 3px '+KC[p.kind]+'"':'')+'>'+p.num+'<small>'+(p.kind?'<span class="k-'+p.kind+'">'+klab(p)+'</span>':'')+'</small></button>').join('')+'</div>';}
   else if(q==='chip'){say='Pick a chip';body=pouchList(true);}
   else if(q==='slot'){say='Pick a slot';body=cylHTML(true);}
-  return '<div class="seat"><small>Buying: <b style="color:#fff">'+t.name+'</b> for $'+o.cost+'</small><p class="msg">'+say+'</p>'+body+'<div class="row"><button class="b" data-a="cancel">Cancel</button></div></div>';}
+  return '<div class="seat"><small>Buying: <b style="color:#fff">'+t.name+'</b> for $'+o.cost+'</small>'+(t.kind?'<p class="hint k-'+o.kind+'" style="margin:4px 0">'+t.kind+'</p>':'')+'<p class="msg">'+say+'</p>'+body+'<div class="row"><button class="b" data-a="cancel">Cancel</button></div></div>';}
 /* buy once every pick is in */
 function tryBuy(){if(nextAsk())return;const o=R.offers[buying.i],t=E.offerText(o);if(E.buy(R,buying.i,buying.a)){buys.push('R'+R.round+' '+t.name+(buying.a.num&&o.nums.length>1?' as '+buying.a.num:'')+(buying.a.kind?' '+buying.a.kind:''));save();}buying=null;}
 function render(){keep();
-  if(!R){app.innerHTML='<h1>Roulette builder: chamber test</h1><p class="hint"><b>Each spin</b> you draw '+C.hand+' chips and place up to '+C.place+'. Each chip is a kind of bet. Narrow bets pay more Chips than wide ones.</p><p class="hint"><b>Every chip you put down splits the stake.</b> One chip pays in full. Two pay half each. Three pay a third each.</p><p class="hint"><b>The chamber</b> holds six slots. Each spin fires the next slot, and its number is your Mult. It keeps turning between rounds, so each round starts on a different slot.</p><p class="hint"><b>Scoring:</b> chips that hit add their Chips into one pile. Pile x Mult is your score for the spin.</p><p class="hint"><b>The wheel</b> never grows. The shop offers a few random things each visit: pockets that replace one on your wheel, chips, chamber upgrades. Rarer offers give you more control. Pocket kinds: '+Object.keys(C.kinds).map(k=>'<span class="k-'+k+'">'+C.kinds[k].name+'</span> '+C.kinds[k].does).join('. ')+'.</p><p class="hint">'+C.targets.length+' rounds of '+C.spins+' spins. Reach the target or the run ends. The targets climb fast.</p><button class="b big" data-a="new">Sit down</button>';return;}
+  if(!R){app.innerHTML='<h1>Roulette builder: shop test</h1><p class="hint"><b>Each spin</b> you draw '+C.hand+' chips and place up to '+C.place+'. Each chip is a kind of bet. Narrow bets pay more Chips than wide ones.</p><p class="hint"><b>Every chip you put down splits the stake.</b> One chip pays in full. Two pay half each. Three pay a third each.</p><p class="hint"><b>The chamber</b> holds six slots. Each spin fires the next slot, and its number is your Mult. It keeps turning between rounds, so each round starts on a different slot.</p><p class="hint"><b>Scoring:</b> chips that hit add their Chips into one pile. Pile x Mult is your score for the spin.</p><p class="hint"><b>The wheel</b> never grows. The shop offers a few random things each visit: pockets that replace one on your wheel, chips, chamber upgrades. Rarer offers give you more control. Pocket kinds: '+Object.keys(C.kinds).map(k=>'<span class="k-'+k+'">'+E.kindLine(k)+'</span>').join('. ')+'.</p><p class="hint">'+C.targets.length+' rounds of '+C.spins+' spins. Reach the target or the run ends. The targets climb fast.</p><button class="b big" data-a="new">Sit down</button>';return;}
   const top='<div class="top"><span>Round <b>'+R.round+'</b> of '+C.targets.length+'</span>'+(R.phase==='shop'?'<span>The shop</span>':'<span>Spins left <b>'+(roll?roll.spins:R.spinsLeft)+'</b></span>')+'<span>Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></div>';
   let h=top;
   if(roll){h+=bar()+cylHTML(false,roll.slot)+wheelSVG({land:roll.i,placed:roll.placed,hub:'x'+R.chamber[roll.slot]})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';app.innerHTML=h;return;}
