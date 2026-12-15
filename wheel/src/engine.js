@@ -78,6 +78,8 @@ const RB = (() => {
     deal(R);
     return R;
   }
+  /* can this saved run be continued? Only a run saved with this SAVE_V; older ones are refused, never patched up */
+  const canLoad = (R) => !!R && typeof R === 'object' && R.v === SAVE_V;
   const target = (R) => CFG.targets[R.round - 1];
   /* what a chip pays at full strength */
   const worth = (c) => Math.round(CFG.types[c.type].pays * (1 + CFG.upgrade * c.level));
@@ -339,6 +341,6 @@ const RB = (() => {
     deal(R);
     return true;
   }
-  return { CFG, ORDER, REDS, setRandom, seeded, newRun, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
+  return { CFG, ORDER, REDS, setRandom, seeded, newRun, canLoad, target, worth, covers, spots, spotName, place, unplace, paysNow, scoreAt, expect, odds, spin, next, reroll, bonus, covered, SAVE_V, buy, asks, offerText, kindSay, kindLine, OFFERS, FINISHES, finishText, finishCount, leaves, swapBalls, nextRound, say };
 })();
 if (typeof module !== 'undefined') module.exports = RB;
