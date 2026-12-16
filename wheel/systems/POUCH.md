@@ -16,8 +16,18 @@ One line: you draw chips from your pouch, bet them like real roulette, and bets 
 3. Bullseye: a Straight inside a Street inside a Line. +6 Mult
 4. Stack: 3 chips on one bet. +2 Mult
 
+## Chip abilities (Triston: "Sounds good for starters")
+
+One per chip. A shop offer puts an ability on a chip in your pouch.
+
+1. Lucky: when this chip hits, +1 Mult.
+2. Heavy: bets double (a 10 chip bets 20). Replaces today's chip upgrade.
+3. Golden: when this chip hits, +$1.
+4. Sticky: if it misses, it stays on the table for the next spin.
+5. Homing: when it hits, it comes back to your hand next spin.
+
+Cutting a chip stays as it is: it thins your pouch.
+
 ## Open
 
 - The combo numbers (playtest).
-- Chip abilities (Triston: "we want chip abilities as well"): one per chip, what they are, how you get them.
-- Today's chip upgrades and cuts: keep, fold into abilities, or drop.
