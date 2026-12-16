@@ -1,4 +1,4 @@
-# The shop (draft, 2026-12-16; needs Triston's sign-off)
+# The shop (signed off by Triston, 2026-12-16)
 
 One line: between rounds you spend cash on chips, chip abilities, pockets and chamber modifiers, and sell chips you don't want.
 

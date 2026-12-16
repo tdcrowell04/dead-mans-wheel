@@ -116,3 +116,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-16 Shop (Triston): add Odd and Even chips. Packs for every item type (chips, chip abilities, pockets, chamber modifiers): pick 1 of 3, and pricier rare packs pick 2 of 5. Contents stay hidden until opened. Draft prices $4 and $8 (mine).
 - 2026-12-16 Single items stay on the shelves; packs are called pouches and sold in a Pouches section (Triston).
 - 2026-12-16 Packs are called bundles, and the pick 2 of 5 one is a rare bundle (Triston). Replaces "pouches", which clashed with your chip pouch.
+- 2026-12-16 Shop signed off (Triston).
