@@ -102,3 +102,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-16 House signed off (Triston: "Sounds good to me"). Balance is tuned so the game is "harder at first and becomes easier over time" as unlocks build up.
 - 2026-12-16 A chamber slot holds up to 3 modifiers (Triston). Chamber draft in `systems/CHAMBER.md`.
 - 2026-12-16 The six starter chamber modifiers are kept (Triston: "Keep all six"): Mult, Chips, Cash, Bounce, Echo, Lucky. List in `systems/CHAMBER.md`.
+- 2026-12-16 Chamber: any modifier stacks, including Echo, renamed Split Shot: one extra ball per copy (Triston). Modifiers are bought on the chamber shelf; common ones land on a random slot, rare ones let you pick; moving one costs $2 (my picks, Triston: "Sounds good").
