@@ -8,7 +8,7 @@ One line: six slots fire in order, one per spin, and each slot carries up to 3 m
 - Flat boosts live on slots only. There are no separate balls (Triston).
 - A slot holds up to 3 modifiers (Triston).
 
-## Starter modifiers (draft)
+## Starter modifiers (Triston: keep all six)
 
 1. Mult: this slot's spins get +2 Mult.
 2. Chips: this slot's spins get +10 Chips if any chip hits.
@@ -21,6 +21,5 @@ One line: six slots fire in order, one per spin, and each slot carries up to 3 m
 
 ## Open
 
-- Keep, cut or change the starter modifiers.
 - Can a slot hold the same modifier twice?
 - How you get modifiers (shop) and whether you can move them between slots.
