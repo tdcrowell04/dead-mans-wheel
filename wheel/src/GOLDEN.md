@@ -18,3 +18,4 @@
 - 2026-12-15 Rule change (Triston): finishes pay on the spin they land, only when a chip hits (Gold +$2, Silver +10 Chips, Carved +4 Mult and half Chips). Nothing is left on the pocket, so `left` is empty. Bots rank finishes by what they add now.
 - 2026-12-15 Rule change (Triston): Carved drops its half-Chips cost and adds +2 Mult on a hit.
 - 2026-12-15 Text change (Triston): the finish pack's name no longer lists what is inside ("Ball finish pack"). Bots still buy a pack in one step; no play changed.
+- 2026-12-16 Rule change (Triston): $6 per cleared round, was $10. Bots buy less.

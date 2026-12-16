@@ -8,7 +8,7 @@ const RB = (() => {
     place: 3, // most you may place
     spins: 7, // spins in a round
     targets: [35, 50, 75, 110, 170, 260, 400, 600], // score needed each round. Placeholder: set after playtests of the limited shop
-    cash: { start: 4, perRound: 10, perSpare: 1 }, // paid for clearing a round, plus $1 for each spin you did not need
+    cash: { start: 4, perRound: 6, perSpare: 1 }, // paid for clearing a round, plus $1 for each spin you did not need
     // The stake behind every spin. A bet pays 36 times the stake across the numbers it covers (360), split like the stake.
     // A chip that misses takes its share of the stake out of the pile, but only when something hit: a chip on its own never loses anything.
     stake: 10,
