@@ -111,3 +111,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-16 The four starter combos are kept (Triston: "Sounds reasonable"). Chip abilities are still wanted alongside combos.
 - 2026-12-16 Starter chip abilities, one per chip, put on by a shop offer (Triston: "Sounds good for starters"): Lucky, Heavy (replaces the chip upgrade), Golden, Sticky, Homing. Cutting a chip stays. List in `systems/POUCH.md`.
 - 2026-12-16 You sell chips from your pouch instead of paying to cut them (Triston). Sell price: half what the chip cost, rounded down; starting chips $1; the pouch minimum still applies (my numbers, Triston: "let's go with that"). You start with 4 Color and 1 Dozen (Triston). Replaces "cutting a chip stays".
+- 2026-12-16 Start with 4 Color and 2 Dozen chips, and the pouch minimum stays 5 (Triston). Replaces 4 Color and 1 Dozen.

@@ -28,7 +28,7 @@ One per chip. A shop offer puts an ability on a chip in your pouch.
 
 ## Pouch
 
-- You start with 4 Color chips and 1 Dozen chip (Triston).
+- You start with 4 Color chips and 2 Dozen chips; the pouch minimum stays 5 (Triston).
 - You sell chips instead of paying to cut them (Triston). A chip sells for half what it cost, rounded down; starting chips sell for $1. The pouch never goes below its minimum.
 
 ## Open
