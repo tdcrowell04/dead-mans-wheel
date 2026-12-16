@@ -1,4 +1,4 @@
-# The pouch (draft, 2026-12-16; needs Triston's sign-off)
+# The pouch (signed off by Triston, 2026-12-16)
 
 One line: you draw chips from your pouch, bet them like real roulette, and bets placed in the right shapes form combos.
 
