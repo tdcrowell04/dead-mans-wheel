@@ -9,7 +9,7 @@ One line: you draw chips from your pouch, bet them like real roulette, and bets 
 - A combo counts only if every bet in it hits on the same spin (Triston).
 - The together bonus is folded into combos.
 
-## Starter combos (draft; each adds Mult when it counts)
+## Starter combos (Triston: "Sounds reasonable"; each adds Mult when it counts)
 
 1. Pair: a Color and a Dozen that hit together. +1 Mult
 2. Nest: a Straight inside a Street. +3 Mult
@@ -18,6 +18,6 @@ One line: you draw chips from your pouch, bet them like real roulette, and bets 
 
 ## Open
 
-- The combo list and the numbers.
-- Chip abilities: one per chip, what they are, how you get them.
+- The combo numbers (playtest).
+- Chip abilities (Triston: "we want chip abilities as well"): one per chip, what they are, how you get them.
 - Today's chip upgrades and cuts: keep, fold into abilities, or drop.
