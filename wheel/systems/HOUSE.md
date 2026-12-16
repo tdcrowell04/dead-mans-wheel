@@ -10,7 +10,8 @@ One line: the house sets the floors, the bosses and the zeros, and shows you all
 ## Bosses
 
 - A boss raises the target and changes one rule (Triston).
-- Its rule targets a play style (Triston), for example "Dozen bets pay half" or "Black bets have their multiplier capped at 2".
+- Its rule targets a play style (Triston), for example "Dozen bets pay half" or "If you have a chip on Black, your Mult is capped at 2".
+- A rule that touches Mult applies to the whole spin, never to one bet (Triston picked this over splitting the net).
 - Because the menu shows it ahead, you can prepare in the shop.
 
 ## Zeros
@@ -28,4 +29,3 @@ One line: the house sets the floors, the bosses and the zeros, and shows you all
 - How many floors, and the targets.
 - The list of boss rules.
 - Do normal rounds have modifiers too, or only bosses?
-- How a rule on one bet type works when Mult applies to the whole spin's net.
