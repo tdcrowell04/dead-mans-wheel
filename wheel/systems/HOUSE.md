@@ -5,6 +5,7 @@ One line: the house sets the floors, the bosses and the zeros, and shows you all
 ## Floors
 
 - A floor is 3 rounds, then a boss. (Round count is a draft number.)
+- Only bosses have modifiers for now (Triston). Normal rounds are plain.
 - Before each floor, a menu shows how many rounds until the boss and every round's modifier (Triston).
 
 ## Bosses
@@ -28,4 +29,3 @@ One line: the house sets the floors, the bosses and the zeros, and shows you all
 
 - How many floors, and the targets.
 - The list of boss rules.
-- Do normal rounds have modifiers too, or only bosses?
