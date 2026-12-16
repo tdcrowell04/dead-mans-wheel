@@ -107,3 +107,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-16 Split Shot (Triston): "Each scores on its own, if one lands on a hit and one doesn't only the hit counts. So it's only ever the best outcome, and it doesn't give 0 penalty unless they all land on the 0 pockets".
 - 2026-12-16 Bounce with several balls re-rolls each ball that missed (Triston: "Bounce rerolls only the ball that didn't hit if one did").
 - 2026-12-16 Chamber signed off (Triston). Two Split Shot balls that both hit add up.
+- 2026-12-16 Pouch: chip combinations are bet shapes, and a combo counts only if every bet in it hits on the same spin (Triston: "A but they only activate if the bets from each of them all hit at the same time"). Draft in `systems/POUCH.md`.
