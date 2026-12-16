@@ -3,6 +3,8 @@
 Word for word, as Triston shared them: one long review pasted as text, and six reviews from screenshots of the Steam community page (transcribed exactly as shown, typos included).
 They are other people's writing, kept here as design research for this game only.
 
+**For Claude Code (Triston, 2026-12-16):** after you and Triston have had a conversation about these reviews, take the reviews out of this repo and replace them with your findings from that conversation. Keep the findings in this file, update the pointers in `CORE_SYSTEMS.md` and `DECISIONS.md`, and log it in `DECISIONS.md`. The repo is public, and these reviews are other people's writing.
+
 ## Long review by Quouar (pasted text, including the comments under it)
 
 ```

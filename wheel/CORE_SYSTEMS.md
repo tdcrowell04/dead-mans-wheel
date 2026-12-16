@@ -6,7 +6,7 @@ Triston's words are quoted exactly. Everything else on this page is a summary.
 ## How it came about (summary of the chat, 2026-12-16)
 
 - Triston asked how many separate systems Bingle Bingle had that we saw. Counted from what he had shown: about nine (tokens pairing a bet with a ball, scoring, the shop, special pieces like the Omega Token and Pocket Ball, classes like the Archer, hearts as spare turns, bosses with one rule, quests, darts), plus climbing targets.
-- He then shared Steam reviews of Bingle Bingle, all kept word for word in `research/BINGLE_REVIEWS.md`.
+- He then shared Steam reviews of Bingle Bingle, all kept word for word in `research/BINGLE_REVIEWS.md`. These are temporary: once Claude Code and Triston have talked them through, Claude Code replaces them with its findings (instruction at the top of that file).
 - The reviews kept saying the same things: too many systems and unexplained terms; building doesn't beat the luck ("failed to turn a game about RNG into a game about strategy"); luck feels like punishment, not an exciting gamble; random run-ending bosses; nothing crazy and every run the same; nerfs instead of more content; bets, balls and chips tied together was an odd choice; the odds felt unrealistic.
 - The warning drawn from it: our own system count had grown to about where Bingle's started to sink. Every layer has to pass a "simple surface" test: explained in one line, seen on the table, and adding a crazy moment, or it goes.
 - Then Triston's aha, below, followed by three questions and his answers.
