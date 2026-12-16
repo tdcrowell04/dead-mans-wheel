@@ -19,3 +19,4 @@
 - 2026-12-15 Rule change (Triston): Carved drops its half-Chips cost and adds +2 Mult on a hit.
 - 2026-12-15 Text change (Triston): the finish pack's name no longer lists what is inside ("Ball finish pack"). Bots still buy a pack in one step; no play changed.
 - 2026-12-16 Rule change (Triston): $6 per cleared round, was $10. Bots buy less.
+- 2026-12-16 The five systems build (Triston: all five built together). Betting is real roulette, slots carry modifiers, chips carry abilities, combos, floors and bosses, characters and unlocks. New bots: first-run and everything-unlocked players as each character, one that places chips one at a time, and one that plays at random. Spin lines have new fields (`mods`, `boss`, `combos`, `net`). Every line changed.

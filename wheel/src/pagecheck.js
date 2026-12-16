@@ -4,7 +4,7 @@
 // A change meant to change words or screens: run with --save, read the diff, and say why in the commit.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const REF = path.join(__dirname, 'page_ref.txt'), PAGE = 'file://' + path.resolve(__dirname, '../index.html');
-const W = 390, H = 844, STEPS = 600;
+const W = 390, H = 844, STEPS = 1500;
 (async () => {
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: W, height: H } });
   const errors = [];
@@ -17,34 +17,47 @@ const W = 390, H = 844, STEPS = 600;
   const shots = [], wide = [];
   const snap = async (label) => { const t = (await page.evaluate(() => document.getElementById('app').innerText.replace(/\s+\n/g, '\n').trim())).replace(/Build [0-9a-f]{7}/, 'Build (stamp)'); const sw = await page.evaluate(() => document.documentElement.scrollWidth); if (sw > W) wide.push(label + ' is ' + sw + 'px wide'); if (shots[shots.length - 1] !== t) shots.push('### ' + label + '\n' + t); };
   const click = async (sel) => { const b = page.locator(sel + ':not([disabled])').first(); if (!(await b.count())) return false; await b.click(); await page.waitForFunction(() => !document.querySelector('.wheel') || !/The ball is rolling/.test(document.body.innerText)); return true; };
-  // one run, tapping through every screen. In the shop it buys what it can (every pick flow), rerolls once, swaps two balls
+  // one run, tapping through every screen. In the shop it buys what it can (every pick flow), asks for new offers once, sells a chip and moves a modifier
+  const has = async (sel) => (await page.locator(sel + ':not([disabled])').count()) > 0;
   const play = async (tag) => {
-    for (let k = 0, buys = 0, stuck = false; k < STEPS; k++) {
-      const txt = await page.evaluate(() => document.getElementById('app').innerText);
-      if (await page.locator('[data-a=next]').count()) { await snap(tag + 'result'); await click('[data-a=next]'); buys = 0; continue; }
+    let buys = 0, stuck = false, sold = false, moved = false;
+    for (let k = 0; k < STEPS; k++) {
+      if (await has('[data-a=again]')) { await snap(tag + 'over'); return; }
+      if (await has('[data-a=enter]')) { await snap(tag + 'floor'); await click('[data-a=enter]'); continue; }
+      if (await has('[data-a=next]')) { await snap(tag + 'result'); await click('[data-a=next]'); buys = 0; sold = moved = false; continue; }
       if (await page.locator('[data-a=spin]').count()) {
         await snap(tag + 'place');
-        // place up to 3 chips; a chip with no open spot (its bets are all taken) is put back and the spin goes ahead
+        if (await has('[data-a=act]')) { await click('[data-a=act]'); await snap(tag + 'acted'); continue; } // the character's once-a-round action
+        // place up to 3 chips on the first spot each offers, then spin
         if (!stuck && (await page.locator('.chipc.on').count()) < 3 && (await page.locator('.chipc:not(.on):not(.dim)').count())) { await click('.chipc:not(.on):not(.dim)'); await snap(tag + 'picker'); if (!(await click('[data-a=spot]:not(.dead)'))) { await click('.chipc.sel'); stuck = true; } continue; }
         stuck = false; await click('[data-a=spin]'); continue;
       }
       if (await page.locator('[data-a=round]').count()) {
         await snap(tag + 'shop');
-        if (await page.locator('[data-a=cancel], [data-a=pick]').count()) { if (!(await click('[data-a=pick]'))) await click('[data-a=cancel]'); continue; } // a picking step (an opened pack has no Cancel)
-        if (buys < 8 && (await click('[data-a=offer]'))) { buys++; continue; }
-        if (buys < 9 && (await click('[data-a=reroll]'))) { buys = 8; buys++; continue; }
-        await click('[data-a=swap][data-v="0"]'); await click('[data-a=swap][data-v="1"]'); await snap(tag + 'swapped');
-        buys = 0; await click('[data-a=round]'); continue;
+        if (await page.locator('[data-a=cancel], [data-a=pick], [data-a=back]').count()) { if (!(await click('[data-a=pick]'))) if (!(await click('[data-a=cancel]'))) await click('[data-a=back]'); continue; } // a picking step (an opened bundle has no Cancel)
+        if (await page.locator('[data-a=movecancel]').count()) { if (!(await click('[data-a=movefrom]'))) if (!(await click('[data-a=moveto]'))) await click('[data-a=movecancel]'); continue; } // moving a modifier: which one, then where
+        if (buys === 0 && (await click('[data-a=offer]:has-text("Open")'))) { buys++; continue; } // a bundle first, while there is cash for it
+        if (buys < 5 && (await click('[data-a=offer]'))) { buys++; continue; }
+        if (buys < 6 && (await click('[data-a=reroll]'))) { buys = 6; continue; }
+        if (!sold) { sold = true; if (await click('[data-a=sell]')) { await snap(tag + 'selling'); await click('[data-a=sell].on'); continue; } }
+        if (!moved) { moved = true; if (await click('[data-a=move]')) continue; }
+        await click('[data-a=round]'); continue;
       }
-      if (/Play again/.test(txt)) { await snap(tag + 'over'); return; }
     }
+    errors.push(tag + 'run did not finish in ' + STEPS + ' steps');
   };
-  await snap('start'); await click('[data-a=new]');
+  await snap('start'); await click('[data-a=char][data-v=desperado]'); await snap('start, Desperado picked'); await click('[data-a=new]');
   await play('');
-  // a long run on easy targets with spare cash, so every shop flow and the win screen show up
-  await page.evaluate(() => { RB.CFG.targets = RB.CFG.targets.map(() => 1); RB.CFG.cash.start = 60; });
-  await click('[data-a=new]');
+  // a run on easy targets with spare cash, so every shop flow, all three floors and the win screen show up
+  await page.evaluate(() => { RB.CFG.targets = RB.CFG.targets.map((f) => f.map(() => 1)); RB.CFG.cash.start = 25; });
+  await click('[data-a=again]'); await snap('long start'); await click('[data-a=char][data-v=sheriff]'); await click('[data-a=new]');
   await play('long ');
+  // the same with everything unlocked, as the Sharpshooter on a harder challenge
+  await page.evaluate(() => { P = RB.fullProfile(); RB.CFG.offers.bundle.rareChance = 0.6; }); // more rare bundles, so pick 2 of 5 shows up
+  await click('[data-a=again]'); await snap('full start'); await click('[data-a=char][data-v=sharpshooter]'); await click('[data-a=chal][data-v="1"]'); await snap('full start, picked'); await click('[data-a=new]');
+  await play('full ');
+  // and the Quick Hand, left sitting at the table for the reload below
+  await click('[data-a=again]'); await click('[data-a=char][data-v=quickhand]'); await click('[data-a=new]'); await click('[data-a=enter]'); await snap('quick hand place');
   // reload mid-run: the saved run comes back
   // The test browser writes storage to disk in batches, so a reload can come back before the save landed.
   // Retry only while storage is really empty after the reload; a save that is in storage but not loaded is a real failure.

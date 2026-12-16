@@ -26,7 +26,17 @@ Then add: what the game is (a short paragraph), the rule facts the lines must ke
 
 ## Words the game uses
 
-- **Chips** (capital C) and **Mult**: the score words. Keep them.
+- **Chips** (capital C) and **Mult**: the score words. A spin's Chips are its wins less its losses; Chips times Mult is the score.
+- **Bet**: where a chip sits (Red, Dozen 1 to 12). A chip **bets** 10, **wins** or **loses**, and a bet type **pays** 2 to 1.
 - **Spot**: one of the places a chip can go this spin (3 a spin). Not "place", which is the verb for putting a chip down.
-- **Locked**: a chip held on the table by a zero. Use it for nothing else.
-- **Stake**: the 10 Chips behind every spin, split between the chips down.
+- **Hit** and **miss**: what a chip does when the ball stops. "If any of your chips hit" is the pattern for bonuses.
+- **Slot** and **modifier**: the chamber has slots; a slot holds modifiers. A slot **fires**.
+- **Combo**: bets that hit together in a set shape (Pair, Nest, Bullseye, Stack).
+- **Ability**: what one chip carries (Lucky, Heavy, Golden, Sticky, Homing). Lucky is also a modifier's name; always say "Lucky chip ability" or "Lucky modifier" where both could be meant.
+- **Bundle** and **rare bundle**: the pay-to-open offers. "Pouch" is only ever your chips.
+- **Floor**, **round**, **boss**, **boss rule**, **target**.
+- **Locked**: a chip held on the table by a boss's zero, or an item not unlocked yet. Use it for nothing else.
+- **Unlock**: what playing opens between runs.
+- Gone: stake, split, share, finish, ball (as a thing you own), upgrade, cut.
+
+`RARE` and `COMMON` labels sit above an offer's name. Rare means a stronger version.

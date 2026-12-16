@@ -1,6 +1,6 @@
 # Roulette builder: tutorial plan
 
-Not built yet. This is the structure.
+Not built yet. This is the structure. Updated 2026-12-16 for the five core systems.
 
 **Standing rule (Triston, 2026-12-15):** every system or feature added to the game updates this plan in the same change: its walkthrough step, its layer, and its lesson.
 
@@ -20,27 +20,30 @@ one layer at a time, in the order it was built, each one taught the moment it fi
 
 ## Layers, in teaching order
 
-Each layer: what it teaches, and the moment it appears.
+Rewritten 2026-12-16 for the five core systems. Each layer: what it teaches, and the moment it appears.
 
 | # | Layer | Taught when |
 |---|---|---|
-| 1 | Chips and bets: tap a chip, pick where it goes, narrow bets pay more | First spin |
-| 2 | The split: every extra chip you place splits the Chips, a chip that misses loses its share of the stake, and two chips of one type cannot share a bet | First time a second chip is placed |
-| 3 | Live odds on each bet | First time the bet picker opens |
-| 3b | Chips hitting together: each chip that hits after the first adds +1 Mult, so overlapping bets can score big | First time two placed chips overlap |
-| 4 | Scoring: Chips x Mult, one line | First result screen |
-| 5 | The chamber: the lit slot is this spin's Mult, and it keeps turning | Second spin |
-| 6 | Rounds, targets and cash, unused spins pay | First round cleared |
-| 7 | The shelf: pockets replace a pocket on your wheel, chips, upgrades, cut | First shop |
-| 8 | Rarity: uncommon and rare give you more control | First uncommon offer seen |
-| 9 | Chamber upgrades | First shop (second section) |
-| 10 | Ball finishes: a finished ball pays extra on the spin it fires, if a chip hits | First pack opened |
-| 11 | Swapping balls between slots | First time a ball has a finish |
-| 12 | The house's pockets: 0 and 00, most bets lose on them, and a zero you have no chip on locks your chips for a spin | First time the ball lands on a zero |
-| 13 | A Straight chip can go on a zero and pays more there | First time a Straight chip's picker opens |
-| 14 | Chip types | When built |
-| 15 | Ball types | When built |
-| 16 | Bosses and the house | When built |
+| 1 | Chips are bets: tap a chip, pick where it goes. The chip shows what it wins and what it loses | First spin |
+| 2 | Odds: narrow bets hit less and pay more. The live % on each spot | First time the bet picker opens |
+| 3 | Scoring: wins less losses, times Mult. A spin never lowers your score | First result screen |
+| 4 | More chips: every chip that misses comes off that spin's winnings, so opposite bets cancel | First time a second chip is placed |
+| 5 | Stacking and the Stack combo: three chips on one bet | First time three chips of one type are in hand |
+| 6 | Combos: Pair first, then Nest and Bullseye when their chips are owned. The placing box names the combo the chips down can make | First time two placed bets can hit together |
+| 7 | The chamber: the lit slot fires this spin, and it keeps turning | Second spin |
+| 8 | Rounds, targets and cash; unused spins pay | First round cleared |
+| 9 | The main shelf: chips, pockets (a pocket replaces one on your wheel) | First shop |
+| 10 | Chamber modifiers: buy one, pick its slot, up to 3 a slot | First shop (chamber shelf) |
+| 11 | Chip abilities: one per chip | First ability offer seen |
+| 12 | Rarity: a rare offer is a stronger version | First rare offer seen |
+| 13 | Bundles: pay to open, then you must pick | First bundle opened |
+| 14 | Selling chips, and the pouch minimum | First shop with more than the minimum |
+| 15 | Moving a modifier | First time a slot has a modifier |
+| 16 | The zeros: every bet loses there, except a Straight on that zero | First time the ball lands on a zero |
+| 17 | Floors and the boss: the floor menu, the boss rule, and the shop line counting down to it | The first floor menu, again at the first boss round |
+| 18 | Your character's ability | The floor menu of a first run, and the first moment it applies |
+| 19 | Unlocks: what the run opened, and the goals still ahead | End of the first run |
+| 20 | Harder challenges | First win |
 
 ## Silas teaches it
 
@@ -54,24 +57,26 @@ so each step shows one case on purpose. It ends by handing the player a normal r
 
 Cases it walks through, in order (each one is a step; add a step when a system is added):
 
-1. A spin that hits: one chip, the ball lands on it, Chips x Mult.
-2. A spin that misses: nothing scores, the spin is spent.
-3. Two chips: the split, one hits and one misses, and the miss takes its share of the stake out of the pile. A second chip of the same type cannot go on the same bet: the spot shows "Already placed".
-3b. Chips hitting together: Red, Dozen 1 to 12 and Line 1 to 6, the ball lands on 3, all three hit, +2 Mult.
-4. The house's pocket: two chips down, the ball lands on 0. Nothing scores and both chips are locked. The next spin has one place left and the locked chips score nothing. After that spin they come off the table.
-5. The chamber: the next slot fires, then a slot with higher Mult fires and the score jumps.
-6. Clearing a round early: unused spins pay cash.
-7. The shelf: buy a pocket, choose the pocket it replaces (the zeros cannot be picked), see the odds on a bet change.
-8. Rarity: an uncommon pocket where you choose the number.
-9. A Straight chip on 00: the ball lands there and it pays more than on a number.
-10. A chamber upgrade on a slot.
-11. A finish pack: open it (that's when you pay and see the three finishes), put Gold on a ball. Its slot fires, a chip hits, and the result shows +$2 from the Gold ball.
-12. Carved: a chip hits and the result shows +2 Mult from the Carved ball.
-13. Bounce: a miss, then the bounce hits.
-14. Bounce off a zero: the ball lands on 00 with no chip on it, bounces, and hits, so nothing is locked.
-15. Pockets stacking: one pocket carrying Mult and cash at once.
-16. Swapping balls between slots.
-17. Running out of spins: Silas explains what ends a run (told, not forced).
+1. A spin that hits: one Color chip on Red, the ball lands on red. Win +10, times x1.
+2. A spin that misses: nothing scores, the spin is spent, the score does not drop.
+3. Red and Black together: one wins 10, one loses 10, the spin scores 0. The lesson: opposite bets cancel.
+4. Three chips on Red: all three hit, +30, and the Stack combo adds +2 Mult.
+5. A Color and a Dozen that both hit: the Pair combo. Then the same two chips where only one hits: no combo, and the miss comes off.
+6. A zero: the ball lands on 0 and every chip loses.
+7. The chamber: the next slot fires.
+8. Clearing a round early: unused spins pay cash.
+9. The main shelf: buy a pocket, choose the pocket it replaces (the zeros cannot be picked), see the odds on a bet change.
+10. The chamber shelf: buy a Mult modifier, pick its slot. That slot fires and the score jumps.
+11. A chip ability: put Lucky on a chip; it hits and adds +1 Mult.
+12. A bundle: open it (that's when you pay and see what's inside), pick one.
+13. Sell a chip.
+14. Move a modifier to another slot.
+15. The floor menu: three rounds, then the boss and its rule.
+16. The boss round: the rule shows on the table and changes what a chip wins (shown on the chip itself).
+17. The character: the Sheriff's first spin, with its +3 Mult and the boss rule off.
+18. Running out of spins: Silas explains what ends a run (told, not forced), and the end screen shows what the run unlocked.
+
+Unlocked content gets a lesson the first time it is seen in a later run: Bounce, Split Shot (each ball scores on its own), the Lucky modifier, Sticky, Homing, Street and Straight chips with Nest and Bullseye, the Sharpshooter's pick, the Quick Hand's sixth chip, and each boss rule.
 
 Then: "Your table." A normal run starts.
 
@@ -82,16 +87,16 @@ Then: "Your table." A normal run starts.
 - **Seen lessons are saved** with the player's progress (not the run), with a version like run saves.
 - **Scripted outcomes use what already exists:** the spin already takes a forced landing spot (used by the tests), and shop offers are plain data the script can set. The walkthrough is a list of steps, each with its forced landing, its offers, its moment and its lesson.
 - **A test** plays the whole walkthrough with the scripted taps and checks every step shows its case (for example, step 2 really scores nothing).
-- **A test** checks that every system (every offer type, finish, and later chip and ball type) has a lesson, so nothing new ships untaught.
+- **A test** checks that every system (every offer type, modifier, ability, combo, boss and character) has a lesson, so nothing new ships untaught.
 
 ## Decided
 
 - Silas teaches it, in his voice (2026-12-15).
-- The outcome box (2026-12-15): the placing screen shows what the chips down can bring (chance, Chips, Mult per row) instead of a rule sentence. Lessons 2 and 3b point at it: the split, the stake and the together bonus all show up there as numbers. The tips it replaced (blue number, blue dots, the lit slot) become lessons 1, 3 and 5.
-- Chips hitting together (2026-12-15): its own layer (3b), right after the split, taught when the player first places two chips that overlap. Text from `say.comboRule`, `say.together` and `say.chipsDown`.
-- The stake (2026-12-15): taught inside layer 2, on the same screen as the split, since it is the same idea (the stake is split, and a miss loses its share). Text from `say.stakeRule` and `say.chipsDown`.
-- Zeros (2026-12-15): taught as layer 12 the first time the ball lands on one, and the Straight on a zero as layer 13. Their rule text comes from `say.zeroRule`, `say.lockedBy` and `say.lockedNow`.
 - The tutorial run is gentler than a normal run (2026-12-15): gentler means a scripted walkthrough that shows every case the game can produce (a hit, a miss, the chamber, and so on), not easier numbers.
+- The five systems build (2026-12-16) replaced the split, the stake, the together bonus, the zero lock in normal rounds and ball finishes, so their lessons are gone. The layers and the walkthrough above were rewritten for bets, combos, chamber modifiers, chip abilities, bundles, floors and bosses, characters and unlocks.
+- Show, don't tell carries the first lessons (2026-12-16): each chip and each spot shows "win +10 / lose 10", and the placing box shows what the chips down can score and names the combo they can make. Lessons 1, 4 and 6 point at those instead of stating rules.
+- Rule text for lessons comes from the same functions the game uses: `say.betRule`, `say.scoreRule`, `say.comboRule`, `say.chamberRule`, `say.zeroRule`, `say.runRule`, `modText`, `abilityText`, `bossText`, `charText`, `say.unlock`.
+- Unlocked content is taught when it first shows up, not in the first walkthrough, so the first run stays short.
 
 ## Open questions for Triston
 

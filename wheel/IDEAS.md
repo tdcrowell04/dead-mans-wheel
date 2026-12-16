@@ -1,6 +1,7 @@
 # Roulette builder: design ideas
 
 Triston's ideas to keep in mind as we build. Nothing here is built yet unless it says so.
+2026-12-16: the game was rebuilt around five core systems (`CORE_SYSTEMS.md`). Ideas below about balls and finishes are from before that; balls are no longer separate things, and flat boosts live on chamber slots.
 Add to it as ideas come up while playing. When an idea is settled it is logged in `DECISIONS.md` and marked here.
 
 ## Build order (agreed)
@@ -18,7 +19,7 @@ Add to it as ideas come up while playing. When an idea is settled it is logged i
 
 ## Chip ideas
 
-- Special chips are drawn from the pouch like normal chips and carry an ability. No always-on Joker layer for now; passives live on table things. (decided 2026-12-15)
+- Special chips are drawn from the pouch like normal chips and carry an ability. No always-on Joker layer for now; passives live on table things. (decided 2026-12-15; built 2026-12-16 as chip abilities)
 - The first special chip: when its bet hits, adds +1 Mult to the pocket that scored. (Triston's, next after the chamber upgrades)
 - Placing the same chip type twice on one bet scores the same as once. (decided 2026-12-15: refused, built)
 
@@ -31,11 +32,11 @@ Add to it as ideas come up while playing. When an idea is settled it is logged i
 
 - The house pushes back in clever, sharp moments during a run, never as run-long punishments for simply playing.
 - Two well designed hostile systems in place of Bingle Bingle's quests and darts. (still to choose)
-- Bosses with one rule, shown up front.
+- Bosses with one rule, shown up front. (built 2026-12-16: six bosses, one per floor)
 
 ## Between runs
 
-- Unlocking higher tier items between runs, the pull to make runs go further than they can now. (later, once there is enough content to unlock)
+- Unlocking higher tier items between runs, the pull to make runs go further than they can now. (built 2026-12-16: unlocks and harder challenges)
 
 ## Parked
 

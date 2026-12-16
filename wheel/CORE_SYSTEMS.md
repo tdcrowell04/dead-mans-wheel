@@ -38,6 +38,8 @@ Triston's words are quoted exactly. Everything else on this page is a summary.
 
 Each has its own page in `systems/`: `HOUSE.md`, `CHAMBER.md`, `POUCH.md`, `SHOP.md`, `CHARACTER.md`. Those pages are the design; build from them.
 
+Built 2026-12-16, all five together. What was built and every call made along the way: `HANDOFF.md` ("The game as built") and `DECISIONS.md` ("Calls made in the five systems build"). The "Still to work out" list below is from before the pages were signed off.
+
 ## Still to work out
 
 - Bosses (Triston, 2026-12-16): a boss raises the target and changes a rule. Which rules: not designed yet.

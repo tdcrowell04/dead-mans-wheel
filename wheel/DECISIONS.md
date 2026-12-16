@@ -53,6 +53,64 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-16 $6 per cleared round, was $10 (Triston: "too much base money... not any tension"). His run: rounds cleared in 1-3 of 7 spins, $14-16 a shop, bought both chamber upgrades and both packs every visit. Probe: $6 leaves about $11 at a shop against $14 for the chamber and pack shelves. Number is my call.
 - open, for the ball rethink (Triston, tentative): flat stat boosts belong to chamber slots only; ball finishes become more interesting effects, "like in Bingle Bingle" (a roulette roguelike, 2024). Take the idea, not its mechanics. Triston suspects its reviews call it hard to follow because it has so many systems; a reason to keep ours few.
 
+### Calls made in the five systems build (2026-12-16)
+
+All five systems were built together in one pass (Triston: built as one system, every number in data). Everything below is Claude Code's call, made where the design pages left a number or a detail open. Each one is flagged for Triston to approve or change; every number is in `CFG`.
+
+Betting and scoring
+- 2026-12-16 (my call) A chip bets 10. Bonus Chips (a Chips pocket, a Chips modifier) are added to the spin's net before Mult. A slot fires at x1 before its modifiers.
+- 2026-12-16 (my call) Odd/Even is one chip type that can go on Odd or on Even, the same way a Color chip goes on Red or Black. Costs $2 like Color.
+- 2026-12-16 (my call) A Straight on 0 or 00 pays 35 to 1, the same as on a number. The old 1.5 times is gone.
+- 2026-12-16 (my call) The placing box lists each result the chips down can bring (chance, Chips, Mult), best first, with everything that scores nothing as one last row. Past four scoring rows the smallest merge into a range. Each chip and each spot shows "win +N / lose N".
+
+Combos
+- 2026-12-16 (my call) A chip counts toward one combo, the biggest it fits. So a Bullseye is not also a Nest (+6, not +9).
+- 2026-12-16 (my call) Pair is a Color and a Dozen exactly, as the pouch page says. Odd/Even does not make a Pair. Open: should it?
+- 2026-12-16 (my call) Stack needs 3 chips of one bet type on the same bet. Combos are checked per ball.
+
+Chip abilities
+- 2026-12-16 (my call) Numbers: Lucky +1 Mult, Heavy bets 20, Golden +$1. Prices: Lucky $3, Heavy $3, Golden $2, Sticky $3, Homing $3.
+- 2026-12-16 (my call) An ability offer can only go on a chip with no ability. It does not replace one.
+- 2026-12-16 (my call) Sticky: the chip stays on its bet, bets again next spin, does not take one of the 3 spots, and cannot be picked up. It stays until it hits or the round ends.
+- 2026-12-16 (my call) Homing: the chip is in your next hand for sure and counts as one of the chips drawn.
+- 2026-12-16 (my call) Lucky and Golden pay once per ball that their chip hits on.
+
+Chamber
+- 2026-12-16 (my call) Numbers are the chamber page's (Mult +2, Chips +10, Cash +$2). Prices: Mult $3, Chips $2, Cash $2, Bounce $3, Split Shot $5, Lucky $5.
+- 2026-12-16 (my call) Lucky modifiers multiply: one is x2, two are x4, three are x8. It doubles the whole spin's Mult, after everything is added.
+- 2026-12-16 (my call) Each Bounce on a slot is one more roll for a ball that missed. With Split Shot every ball has its own Mult (pocket bonuses differ), and Cash and Chips modifiers pay for each ball that hits.
+- 2026-12-16 (my call) A slot that is full cannot take a modifier; if no slot has room the offer is greyed out.
+
+Shop
+- 2026-12-16 (my call) Two rarities, common and rare (the old uncommon tier and the pick-a-number pockets are gone, since rarity is strength now). A rare offer counts double: a rare modifier counts as two copies in one place, a rare pocket carries double the bonus, a rare chip comes with a random ability. Chip abilities have no rare version.
+- 2026-12-16 (my call) Rare chance: 6% per offer plus 1% a round. A bundle is rare 20% of the time.
+- 2026-12-16 (my call) Prices: chips Color $2, Odd/Even $2, Dozen $3, Line $4, Street $5, Straight $6 (as before), a rare chip $2 more. Pockets $2 plain, $3 with a bonus, $5 rare. A rare modifier costs double. Bundles $4 and $8 (the shop page's draft).
+- 2026-12-16 (my call) Shelf odds: the main shelf rolls pockets, chips and abilities at 4 to 4 to 3. Six in ten pockets carry a bonus.
+- 2026-12-16 (my call) A bundle cannot be opened unless there is room for every pick it gives (free slot places, chips with no ability). Items inside can be rare. A chip from a bundle sells for half its shelf price.
+- 2026-12-16 (my call) Selling takes two taps on the same button ("Sell", then "Sure?"), so a slip does not cost a chip.
+- 2026-12-16 (my call) Chip upgrades and cuts are removed (Heavy and selling replace them), and so is the free ball swap (moving a modifier for $2 replaces it).
+
+House
+- 2026-12-16 (my call) Targets: floor 1 is 60, 90, 130 and boss 200. Floor 2 is 260, 340, 440 and boss 650. Floor 3 is 800, 1000, 1250 and boss 1800. Placeholders from bot reads; a round is still 7 spins and pay is still $6 plus $1 per unused spin.
+- 2026-12-16 (my call) Each floor gets a different boss, drawn at random when the run starts, so the floor menu and every shop can show the next one.
+- 2026-12-16 (my call) Boss details. "Pay half" halves the win, not the loss. A missed Straight or Street loses 20 instead of 10. "3 or more bets" counts different bets, so three chips stacked on one bet are one bet. "Slots fire at x1" switches off Mult and Lucky modifiers; Chips, Cash, Bounce and Split Shot still work. The zero lock holds every chip on the table for one spin (they take a spot and score nothing) and is lifted when the round is cleared.
+- 2026-12-16 (my call) Bosses have no names yet (the screen says "Boss"); names are Triston's.
+- 2026-12-16 (my call) The shop always says how far off the boss is and what its rule is.
+
+Characters
+- 2026-12-16 (my call) The Sharpshooter cannot pick the slot that is already up, and the chamber carries on from the slot picked. The pick is made by tapping a slot on the placing screen.
+- 2026-12-16 (my call) The Quick Hand draws 6 and still places up to 3.
+- 2026-12-16 (my call) The first win unlocks the Sharpshooter, the second the Quick Hand.
+
+Unlocks and challenges
+- 2026-12-16 (my call) There from the first run: Color, Odd/Even, Dozen and Line chips; Mult, Chips and Cash modifiers; Lucky and Golden abilities; all pockets; the Sheriff and the Desperado.
+- 2026-12-16 (my call) The unlock list: Heavy (score 150 in one spin), Bounce (finish 2 runs), Street chip (clear 5 rounds in total), Straight chip (beat a boss), Sticky (make 10 combos in total), Lucky modifier (win 50 spins in total), Split Shot (score 400 in one spin), Homing (beat 3 bosses in total), Sharpshooter (win a run), Quick Hand (win 2 runs).
+- 2026-12-16 (my call) Harder challenges: Hard (targets x1.5), Harder (x2.25), Hardest (x3.5). Winning the hardest one you have opens the next. Picked on the start screen.
+- 2026-12-16 (my call) Progress is counted when a run ends, won or lost. An abandoned run counts for nothing. It is stored in the browser under `rb-profile`.
+- 2026-12-16 (my call) "Play again" goes back to the start screen, so the character can be changed.
+
+Removed outright, as agreed: the stake, the together bonus, the zero lock in normal rounds, ball finishes and separate balls, the rule refusing a second chip of one type on a bet.
+
 ## Process
 
 - 2026-12-15 Every new system updates TUTORIAL.md in the same change (its step, layer and lesson).
@@ -120,3 +178,5 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-16 Characters (Triston: "Go with both"): the Sheriff replaces the house one: first spin of every round +3 Mult, and the boss rule never touches it. The Desperado (from his earlier game) replaces the shop one: can sell down to 3 chips, +1 Mult per chip under 6 in the pouch. Drafts in `systems/CHARACTER.md`.
 - 2026-12-16 You start with the Sheriff and the Desperado; the Sharpshooter (chamber: pick which slot fires next, once a round) and the Quick Hand (pouch: one extra chip drawn each spin) unlock (Triston named them).
 - 2026-12-16 Character signed off (Triston). All five core systems are signed off; their pages in `systems/` are the design to build from.
+- 2026-12-16 Save version 7 (the five systems build: characters, bosses, slot modifiers, chip abilities, chips kept on the table). Progress between runs is a separate profile, version 1.
+- 2026-12-16 The five systems build was not published to the artifact by the build session; the main session publishes after review. The wording review of its player text is still to run.

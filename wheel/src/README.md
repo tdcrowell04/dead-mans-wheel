@@ -1,15 +1,16 @@
 # Roulette builder source
 
-- `engine.js` the rules. Every number lives in `CFG`. Shop offers (`OFFERS`) and ball finishes (`FINISHES`) are each one data entry. Shared by the page, the tests and the bots.
+- `engine.js` the rules, and the progress kept between runs. Every number lives in `CFG`. Each kind of thing is one entry in a table: shop offers (`OFFERS`), chamber modifiers (`MODS`), chip abilities (`ABILITIES`), bosses (`BOSSES`), characters (`CHARS`), and in `CFG` the bet types, combos, pocket bonuses and unlocks. Shared by the page, the tests and the bots.
 - `page.html` the UI template. `{{engine}}` is replaced with the engine at build time.
 - `build.js` run `node build.js` to write `../index.html`, the playable page.
 - `test.js` run `node test.js`. Rule checks; all must pass before shipping.
-- `bots.js` run `node bots.js 1000` (add `--seed N` to repeat a read exactly). Simulated runs, for rough balance reads only.
+- `bots.js` run `node bots.js 300` (add `--seed N` to repeat a read exactly). Simulated runs, for rough balance reads only.
 - `golden.txt` the bots on fixed seeds, one line per spin and shop. `node test.js` fails if it changes. Meant to change: `node bots.js --save-golden` and log why in `GOLDEN.md`.
-- `pagecheck.js` run `node pagecheck.js` after `node build.js`. Plays the built page at phone size (390x844) on a fixed seed, every screen and shop flow, and compares each screen's text with `page_ref.txt`. Fails on page errors or a screen wider than the phone. Needs Playwright. Meant to change the words: `node pagecheck.js --save` and say why in the commit.
+- `pagecheck.js` run `node pagecheck.js` after `node build.js`. Plays the built page at phone size (390x844) on a fixed seed: a first run, a full run to the win screen, a run with everything unlocked on a harder challenge, every shop flow. Compares each screen's text with `page_ref.txt`. Fails on page errors or a screen wider than the phone. Needs Playwright. Meant to change the words: `node pagecheck.js --save` and say why in the commit.
+- `saves/` one mid-run save per save version. `node saves/make.js` writes the current one; older ones must be refused.
 
 The gate before shipping: `node test.js`, `node build.js`, `node pagecheck.js`. All three must pass.
 
-Design notes: `../IDEAS.md`. Tutorial plan: `../TUTORIAL.md` (update it with every new system).
+Design: `../CORE_SYSTEMS.md` and `../systems/`. Decisions: `../DECISIONS.md`. Tutorial plan: `../TUTORIAL.md` (update it with every new system).
 
-`probe.js` is the playtest probe: for each shop offer and each finish, how far a bot gets when it buys only that. Run `node probe.js` (about a minute). A read for finding dead or dominant things, not a balance target.
+`probe.js` is the playtest probe: how far a bot gets when it buys only one kind of offer, one modifier or one ability, and as each character. Run `node probe.js` (a few minutes). A read for finding dead or dominant things, not a balance target.
