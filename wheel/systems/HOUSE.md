@@ -1,0 +1,31 @@
+# The house (draft, 2026-12-16; needs Triston's sign-off)
+
+One line: the house sets the floors, the bosses and the zeros, and shows you all of it before you play.
+
+## Floors
+
+- A floor is 3 rounds, then a boss. (Round count is a draft number.)
+- Before each floor, a menu shows how many rounds until the boss and every round's modifier (Triston).
+
+## Bosses
+
+- A boss raises the target and changes one rule (Triston).
+- Its rule targets a play style (Triston), for example "Dozen bets pay half" or "Black bets have their multiplier capped at 2".
+- Because the menu shows it ahead, you can prepare in the shop.
+
+## Zeros
+
+- The house edge: outside bets lose when the ball lands on 0 or 00.
+- A Straight on a zero pays big.
+- No lock in normal rounds. The lock can come back as a boss rule.
+
+## Winning a run
+
+- Beating the final boss gets its own payoff moment. Not designed yet.
+
+## Open
+
+- How many floors, and the targets.
+- The list of boss rules.
+- Do normal rounds have modifiers too, or only bosses?
+- How a rule on one bet type works when Mult applies to the whole spin's net.
