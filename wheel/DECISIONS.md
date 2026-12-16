@@ -100,3 +100,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-16 The six boss rules are kept (Triston: "Keep all six bosses"). List in `systems/HOUSE.md`.
 - 2026-12-16 A run is 3 floors of 3 rounds plus a boss (Triston). Winning shows a victory screen with the build, the biggest spin and the unlocked items, shown prominently. Unlocks come from cumulative and acute actions and add better items, so each run gives a reason to play again "To beat harder and harder challenges" (Triston). Details in `systems/HOUSE.md`.
 - 2026-12-16 House signed off (Triston: "Sounds good to me"). Balance is tuned so the game is "harder at first and becomes easier over time" as unlocks build up.
+- 2026-12-16 A chamber slot holds up to 3 modifiers (Triston). Chamber draft in `systems/CHAMBER.md`.
