@@ -104,3 +104,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-16 The six starter chamber modifiers are kept (Triston: "Keep all six"): Mult, Chips, Cash, Bounce, Echo, Lucky. List in `systems/CHAMBER.md`.
 - 2026-12-16 Chamber: any modifier stacks, including Echo, renamed Split Shot: one extra ball per copy (Triston). Modifiers are bought on the chamber shelf; common ones land on a random slot, rare ones let you pick; moving one costs $2 (my picks, Triston: "Sounds good").
 - 2026-12-16 Chamber: you pick the slot for every modifier, common ones too (Triston). Replaces "common ones land on a random slot".
+- 2026-12-16 Split Shot (Triston): "Each scores on its own, if one lands on a hit and one doesn't only the hit counts. So it's only ever the best outcome, and it doesn't give 0 penalty unless they all land on the 0 pockets".
