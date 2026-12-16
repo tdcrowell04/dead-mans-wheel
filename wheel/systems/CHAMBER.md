@@ -1,4 +1,4 @@
-# The chamber (draft, 2026-12-16; needs Triston's sign-off)
+# The chamber (signed off by Triston, 2026-12-16)
 
 One line: six slots fire in order, one per spin, and each slot carries up to 3 modifiers.
 
@@ -16,11 +16,10 @@ One line: six slots fire in order, one per spin, and each slot carries up to 3 m
 2. Chips: this slot's spins get +10 Chips if any chip hits.
 3. Cash: this slot's spins pay +$2 if any chip hits.
 4. Bounce: if nothing hits, the ball rolls once more. With several balls, it re-rolls each ball that missed (Triston).
-5. Split Shot: one extra ball per copy (Triston renamed Echo). Each ball scores on its own; a ball that misses counts for nothing, so extra balls only ever help (Triston). A zero's effect happens only if every ball lands on a zero.
+5. Split Shot: one extra ball per copy (Triston renamed Echo). Each ball scores on its own; a ball that misses counts for nothing, so extra balls only ever help (Triston). Two balls that both hit both score, added up. A zero's effect happens only if every ball lands on a zero.
 6. Lucky: on a hit, Mult doubles.
 
 1 to 3 are the flat boosts; 4 to 6 make the crazy moments.
 
 ## Open
 
-- Split Shot, to confirm: two balls that both hit both score (added up).
