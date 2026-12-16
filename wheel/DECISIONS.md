@@ -85,3 +85,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Carved +2 Mult with no Chips cost. Build `wheel-9a03e24` published (version 1797370599-1d9d).
 - 2026-12-15 Finish packs hide what's inside until opened. Build `wheel-5c17e99` published (version 1797372048-93e7).
 - 2026-12-16 $6 per round. Build `wheel-b0926bc` published (version 1797429176-0d1d).
+- 2026-12-16 Direction set: the game is a few tight core systems (the house with zeros and boss modifiers; the chamber with modifiers on its slots; the pouch of chips with abilities and combinations; the shop, with the wheel staying a shop item; a character with ONE ability). Balls stop being separate things. Triston's exact words and answers: `CORE_SYSTEMS.md`. The Bingle Bingle reviews behind it, word for word: `research/BINGLE_REVIEWS.md`.
