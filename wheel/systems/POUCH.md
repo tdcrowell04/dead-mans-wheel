@@ -26,7 +26,10 @@ One per chip. A shop offer puts an ability on a chip in your pouch.
 4. Sticky: if it misses, it stays on the table for the next spin.
 5. Homing: when it hits, it comes back to your hand next spin.
 
-Cutting a chip stays as it is: it thins your pouch.
+## Pouch
+
+- You start with 4 Color chips and 1 Dozen chip (Triston).
+- You sell chips instead of paying to cut them (Triston). A chip sells for half what it cost, rounded down; starting chips sell for $1. The pouch never goes below its minimum.
 
 ## Open
 
