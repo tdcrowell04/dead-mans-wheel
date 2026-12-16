@@ -4,7 +4,7 @@ One line: the house sets the floors, the bosses and the zeros, and shows you all
 
 ## Floors
 
-- A floor is 3 rounds, then a boss. (Round count is a draft number.)
+- 3 floors, each 3 rounds then a boss: 12 rounds in a run (Triston).
 - Only bosses have modifiers for now (Triston). Normal rounds are plain.
 - Before each floor, a menu shows how many rounds until the boss and every round's modifier (Triston).
 
@@ -29,10 +29,16 @@ One line: the house sets the floors, the bosses and the zeros, and shows you all
 - A Straight on a zero pays big.
 - No lock in normal rounds. The lock can come back as a boss rule.
 
-## Winning a run
+## Winning a run, and coming back
 
-- Beating the final boss gets its own payoff moment. Not designed yet.
+- Beating the final boss shows a victory screen: your build, your biggest spin, and the better items you unlocked, shown prominently (Triston).
+- Every run should give a reason to play again (Triston): "every time they play their cumulative and acute actions both will unlock new items to tinker with and help them get further and further along with better and better stuff. To beat harder and harder challenges"
+  - Cumulative: progress across runs (for example, win 50 spins on Red).
+  - Acute: one big moment (for example, score 1,000 in one spin).
+  - Unlocks add items to the shop's pool. Harder challenges open as you win.
+- This lives between runs, so it adds nothing to read on the table.
 
 ## Open
 
-- How many floors, and the targets.
+- The targets.
+- The unlock list, and what the harder challenges are.
