@@ -6,7 +6,9 @@ One line: between rounds you spend cash on chips, chip abilities, pockets and ch
 
 - Main shelf (3 offers): chips, chip abilities, pockets. New offers on it cost $1.
 - Chamber shelf (2 offers): slot modifiers. You pick the slot (signed off in `CHAMBER.md`).
-- Ball finish packs are gone (finishes became chamber modifiers).
+- Packs, one kind per item type: chips, chip abilities, pockets, chamber modifiers (Triston). A pack pick 1 of 3; a pricier rare pack pick 2 of 5 (Triston). What's inside stays hidden until you pay to open it (decided earlier).
+- Packs shelf (2 offers). Draft prices: $4 for pick 1 of 3, $8 for pick 2 of 5.
+- Odd and Even chips are added: real roulette even-money bets (Triston).
 - Sell chips from your pouch here: half what they cost, starting chips $1, never below 5 chips (`POUCH.md`).
 - Rarity means strength now, not control: a rare offer is a stronger version.
 - Unlocks add new items to the pool (`HOUSE.md`).
@@ -14,5 +16,5 @@ One line: between rounds you spend cash on chips, chip abilities, pockets and ch
 
 ## Open
 
-- Odd and Even (boss 1 names them): add them as chips, or reword the boss to Red and Black.
+- Pack prices, and whether single items stay on the other shelves next to packs (draft: yes).
 - Prices and odds of each rarity.
