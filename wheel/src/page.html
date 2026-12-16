@@ -110,7 +110,7 @@ const betsNow=()=>E.table(R).map(b=>({type:b.chip.type,where:b.where}));
 function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class="bar'+(sc>=t?' done':'')+'"><i style="width:'+Math.min(100,100*sc/t)+'%"></i><span>'+num(sc)+' of '+num(t)+'</span></div>';}
 /* a spot button: live odds from the engine (E.odds), what the chip wins there (E.stakes), and the best bonus of each kind the spot covers */
 function spotBtn(c,w){const o=E.odds(R,c.type,w),s=E.stakes(R,c),tight=C.types[c.type].covers===1,ks=Object.keys(C.kinds).filter(k=>o.top[k]),on=R.placed.filter(p=>p.where===w&&R.hand.find(x=>x.id===p.id).type===c.type).length+R.held.filter(h=>!h.locked&&h.where===w&&h.chip.type===c.type).length;
-  return '<button class="b'+(w==='red'?' rd':w==='black'?' bk':'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'"'+(E.isZero(w)?' style="background:'+C.zeros.color+'"':'')+'>'+E.spotName(c.type,w)+'<small class="od">'+o.pct+'%'+(tight?'':' to hit')+'</small><small class="win">'+(tight?'+'+s.win:'win +'+s.win)+'</small>'+(on?'<small class="od">'+on+' here</small>':'')+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+'</button>';}
+  return '<button class="b'+(w==='red'?' rd':w==='black'?' bk':'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'"'+(E.isZero(w)?' style="background:'+C.zeros.color+'"':'')+'>'+E.spotName(c.type,w)+'<small class="od">'+o.pct+'%'+(tight?'':' to hit')+'</small><small class="win">'+(tight?'+'+s.win:'win '+s.win)+'</small>'+(on?'<small class="od">'+on+(on>1?' chips':' chip')+' here</small>':'')+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+'</button>';}
 /* what the chips down can bring this spin (E.outcomes): one row per result, with its chance, Chips and Mult. No score: the player sees that when the ball lands */
 const rng=(a,pre)=>a[0]===a[1]?pre+num(a[0]):pre+num(a[0])+'-'+pre+num(a[1]); /* a range in the box: 5-10, x1-x3 (a plain hyphen) */
 function outBox(){const balls=E.ballsOf(R,R.slot),combos=E.bestCombo(R);
@@ -121,7 +121,7 @@ function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.
 /* a chip in your hand: what it is, and once it is down, where it sits and what it wins or loses */
 function handHTML(){const n=R.hand.length,cols=n>5?Math.ceil(n/2):Math.max(n,C.hand);
   return '<div class="hand" style="grid-template-columns:repeat('+cols+',1fr)">'+R.hand.map(c=>{const pl=R.placed.find(p=>p.id===c.id),full=E.room(R)<=0&&!pl,s=E.stakes(R,c);
-  return '<button class="chipc'+(pl?' on':'')+(sel===c.id?' sel':'')+(full?' dim':'')+'" data-a="chip" data-id="'+c.id+'"><b>'+C.types[c.type].name+'</b>'+(c.ability?'<em>'+C.abilities[c.ability].name+'</em>':'')+(pl?'<span class="w">'+E.spotName(c.type,pl.where)+'</span><small class="win">win +'+s.win+'</small><small class="lose">lose '+s.lose+'</small>':'<small>pays</small><span class="w">'+C.types[c.type].odds+' to 1</span><small>bets '+s.bet+'</small>')+'</button>';}).join('')+'</div>';}
+  return '<button class="chipc'+(pl?' on':'')+(sel===c.id?' sel':'')+(full?' dim':'')+'" data-a="chip" data-id="'+c.id+'"><b>'+C.types[c.type].name+'</b>'+(c.ability?'<em>'+C.abilities[c.ability].name+'</em>':'')+(pl?'<span class="w">'+E.spotName(c.type,pl.where)+'</span><small class="win">win '+s.win+'</small><small class="lose">lose '+s.lose+'</small>':'<small>pays</small><span class="w">'+C.types[c.type].odds+' to 1</span><small>bets '+s.bet+'</small>')+'</button>';}).join('')+'</div>';}
 /* chips kept on the table from the last spin: locked by the boss's zero, or stayed by an ability */
 function heldHTML(){const lock=R.held.filter(h=>h.locked),kept=R.held.filter(h=>!h.locked),names=a=>a.map(h=>E.betName(h.chip.type,h.where)).join(', ');
   return (lock.length?'<p class="hint bad">'+E.say.lockedNow(lock.length)+' '+names(lock)+'.</p>':'')+(kept.length?'<p class="hint gold">'+E.say.keptNow(kept.length)+' '+kept.map(h=>E.betName(h.chip.type,h.where)+' ('+E.say.winLose(E.stakes(R,h.chip))+')').join(', ')+'.</p>':'');}
@@ -146,7 +146,7 @@ const ASKKEY={at:'at',chip:'id',slot:'s',item:'item'};
 const nextAsk=()=>E.asks(R.offers[buying.i],buying.a).find(q=>!(ASKKEY[q] in buying.a));
 /* one step of buying: show only what this step needs. A bundle first asks which item, then whatever that item asks */
 function pickerShop(){const o=R.offers[buying.i],t=E.offerText(o),q=nextAsk(),a=buying.a,it=o.items&&a.item!=null?o.items[a.item]:o,itT=E.offerText(it);let body='',say='';
-  if(q==='item'){const left=o.picks-o.taken.length;say=o.picks>1?'Pick '+left+(left<o.picks?' more':''):'Pick one';
+  if(q==='item'){const left=o.picks-o.taken.length;say=o.picks>1?'Pick '+left+(left<o.picks?' more':''):'Pick 1';
     body=o.items.map((x,k)=>{const xt=E.offerText(x),took=o.taken.includes(k);return '<div class="it"><div><small style="color:'+TIERC[x.tier]+';text-transform:uppercase;letter-spacing:1px;font-size:10px">'+x.tier+'</small><br><b>'+xt.name+'</b>'+(xt.kind?'<br><small class="k-'+x.kind+'">'+xt.kind+'</small>':'')+'<br><small>'+xt.line+'</small></div><button class="b" data-a="pick" data-k="item" data-v="'+k+'"'+(took?' disabled':'')+'>'+(took?'Taken':'Pick')+'</button></div>';}).join('');}
   else if(q==='at'){say='Which pocket should your '+it.num+(it.kind?' ('+E.kindSay(it.kind,it.amount)+')':'')+' replace? Shown in wheel order.';
     body='<div class="grid g6">'+R.wheel.map((p,i)=>E.isZero(p.num)?'<button class="'+nbc(p.num)+'" disabled>'+p.num+'<small>can\'t replace</small></button>':'<button class="nb '+(p.red?'rd':'bk')+'" data-a="pick" data-k="at" data-v="'+i+'"'+(pks(p).length?' style="box-shadow:inset 0 0 0 3px '+KC(pks(p)[0])+'"':'')+'>'+p.num+'<small>'+klab(p)+'</small></button>').join('')+'</div>';}
@@ -158,7 +158,7 @@ function pickerShop(){const o=R.offers[buying.i],t=E.offerText(o),q=nextAsk(),a=
 function tryBuy(){if(nextAsk())return;const o=R.offers[buying.i],t=E.offerText(o),it=o.items?o.items[buying.a.item]:null;if(E.buy(R,buying.i,buying.a)){buys.push('R'+R.round+' '+t.name+(it?' took '+E.offerText(it).name:'')+(buying.a.s!=null?' on slot '+(buying.a.s+1):''));save();}buying=null;}
 /* your chamber in the shop: the slots, and moving a modifier from one to another */
 function chamberSeat(){let body;
-  if(moving&&moving.from!=null){const m=R.chamber[moving.from].mods[moving.k];body='<p class="msg">Move '+C.mods[m.id].name+' to which slot?</p>'+cylHTML('to')+'<div class="row"><button class="b" data-a="movecancel">Cancel</button></div>';}
+  if(moving&&moving.from!=null){const m=R.chamber[moving.from].mods[moving.k];body='<p class="msg">Which slot gets the '+C.mods[m.id].name+' modifier?</p>'+cylHTML('to')+'<div class="row"><button class="b" data-a="movecancel">Cancel</button></div>';}
   else if(moving){body='<p class="msg">Pick a modifier to move</p>'+R.chamber.map((s,i)=>s.mods.map((m,k)=>'<div class="it"><div>'+dot(m)+' <b>'+C.mods[m.id].name+'</b> <small>slot '+(i+1)+'</small><br><small>'+E.modText(m.id,m.n)+'</small></div><button class="b" data-a="movefrom" data-s="'+i+'" data-k="'+k+'">Pick</button></div>').join('')).join('')+'<div class="row"><button class="b" data-a="movecancel">Cancel</button></div>';}
   else{const any=R.chamber.some(s=>s.mods.length);body=cylHTML()+modLegend()+(any?'<div class="row"><button class="b" data-a="move"'+(R.cash<C.shop.move?' disabled':'')+'>Move a modifier · $'+C.shop.move+'</button></div>':'');}
   return '<div class="seat"><small>Your chamber · slot '+(R.slot+1)+' fires first next round</small>'+body+'</div>';}
@@ -178,11 +178,11 @@ function startScreen(){
   if(!chals.includes(pickChal))pickChal=0;
   const locked=Object.keys(C.unlocks).filter(u=>!P.unlocked.includes(u));
   let h='<h1>Roulette builder</h1>'+(oldSave?'<p class="hint bad">Your last run is from an older version of the game, so it can\'t be continued.</p>':'');
-  h+='<div class="seat"><small>Who do you play as?</small>'+chars.map(c=>'<button class="b who'+(pickChar===c?' on':'')+'" data-a="char" data-v="'+c+'"'+(open(c)?'':' disabled')+'><b>'+C.chars[c].name+'</b><small>'+E.charText(c)+(open(c)?'':' Locked: '+E.say.unlock(E.lockOf('char',c)).how+'.')+'</small></button>').join('')+'</div>';
+  h+='<div class="seat"><small>Who do you play as?</small>'+chars.map(c=>'<button class="b who'+(pickChar===c?' on':'')+'" data-a="char" data-v="'+c+'"'+(open(c)?'':' disabled')+'><b>'+C.chars[c].name+'</b><small>'+E.charText(c)+(open(c)?'':' Unlock: '+E.say.unlock(E.lockOf('char',c)).how+'.')+'</small></button>').join('')+'</div>';
   if(chals.length>1)h+='<div class="seat"><small>Challenge</small><div class="grid g'+Math.min(4,chals.length)+'">'+chals.map(k=>'<button class="b'+(pickChal===k?' on':'')+'" data-a="chal" data-v="'+k+'">'+C.challenges[k].name+(k?'<small>targets x'+C.challenges[k].targets+'</small>':'')+'</button>').join('')+'</div></div>';
   h+='<button class="b big" data-a="new">Sit down</button>';
   h+='<p class="hint"><b>Betting:</b> '+E.say.betRule()+'</p><p class="hint"><b>Scoring:</b> '+E.say.scoreRule()+'</p><p class="hint"><b>Combos:</b> '+Object.keys(C.combos).map(k=>'<span class="m">'+C.combos[k].name+'.</span> '+E.say.comboRule(k)).join(' ')+'</p><p class="hint"><b>The chamber:</b> '+E.say.chamberRule()+'</p><p class="hint"><b>The zeros:</b> '+E.say.zeroRule()+'</p><p class="hint"><b>The run:</b> '+E.say.runRule()+'</p>';
-  h+='<div class="seat"><small>Unlocks · '+P.unlocked.length+' of '+Object.keys(C.unlocks).length+' · playing unlocks more to find in the shop</small>'+(locked.length?locked.map(u=>unlockRow(u,true)).join(''):'<p class="hint">Everything is unlocked.</p>')+'</div>';
+  h+='<div class="seat"><small>Unlocks · '+P.unlocked.length+' of '+Object.keys(C.unlocks).length+' · reach goals to unlock more</small>'+(locked.length?locked.map(u=>unlockRow(u,true)).join(''):'<p class="hint">Everything is unlocked.</p>')+'</div>';
   return h+'<p class="hint" style="font-size:11px;text-align:center">Build '+BUILD+'</p>';}
 function floorScreen(){const f=E.floorOf(R.round),plan=E.floorPlan(R);
   return '<h1>'+E.say.floorTitle(f)+'</h1><div class="seat">'+plan.map(p=>'<div class="it"><div>'+(p.boss?'<b class="bad">Boss</b><br><small style="color:#f1e8d6">'+E.bossText(p.boss)+'</small>':'Round '+p.round)+'</div><b>'+num(p.target)+'</b></div>').join('')+'</div>'
@@ -190,9 +190,9 @@ function floorScreen(){const f=E.floorOf(R.round),plan=E.floorPlan(R);
 /* one ball of a spin: where it stopped, each chip's win or loss, each bonus, and the sum */
 function ballHTML(L,k,n){const col=L.pocket.red?'red':E.isZero(L.pocket.num)?'green':'black',hit=L.hits.length>0;
   const row=(l,r)=>'<div class="it"><div>'+l+'</div><b>'+r+'</b></div>',mrow=(l,x)=>row(l,'<span class="m">+'+x+' Mult</span>');
-  let h='<div class="seat"><small>'+(n>1?'Ball '+(k+1)+': ':'')+(L.missed.length?(n>1?'bounces':'The ball bounces')+' off '+E.andJoin(L.missed)+' (no pay) and lands on ':(n>1?'lands on ':'The ball lands on '))+col+' '+L.pocket.num+'.</small>';
+  let h='<div class="seat"><small>'+(n>1?'Ball '+(k+1)+': ':'')+(L.missed.length?(n>1?'bounces':'The ball bounces')+' off '+E.andJoin(L.missed)+' (doesn\'t count) and lands on ':(n>1?'lands on ':'The ball lands on '))+col+' '+L.pocket.num+'.</small>';
   if(!hit)return h+'<div class="bad">None of your chips cover it.</div></div>';
-  h+=L.hits.map(x=>row(E.betName(x.type,x.where)+' wins','<span class="c">+'+x.chips+'</span>')).join('')+L.misses.map(x=>row(E.betName(x.type,x.where)+' loses','<span class="bad">'+x.chips+'</span>')).join('');
+  h+=L.hits.map(x=>row(E.betName(x.type,x.where)+' wins','<span class="c">+'+x.chips+'</span>')).join('')+L.misses.map(x=>row(E.betName(x.type,x.where)+' loses','<span class="bad">'+(-x.chips)+'</span>')).join('');
   if(L.pocketChips)h+=row('Chips pocket','<span class="c">+'+L.pocketChips+'</span>');
   h+=L.slotBy.filter(e=>e.chips).map(e=>row(C.mods[e.mod].name+' modifier','<span class="c">+'+e.chips+'</span>')).join('');
   if(L.net<=0)return h+'<div class="bad">'+E.say.noNet()+'</div></div>';
@@ -213,10 +213,10 @@ function resultScreen(){const L=R.last,done=R.score>=E.target(R),n=L.balls.lengt
   if(L.kept)h+='<p class="hint gold">'+E.say.kept(L.kept)+'</p>';
   if(L.back)h+='<p class="hint gold">'+E.say.back(L.back)+'</p>';
   h+=n===1?'<div class="calc"><span class="c">'+one.chips+' Chips</span> x <span class="m">'+one.mult+' Mult</span> = <span class="t">'+num(L.total)+'</span></div>':'<div class="calc">This spin: <span class="t">'+num(L.total)+'</span></div>';
-  return h+'<button class="b big" data-a="next">'+(done?(R.round>=E.roundsInRun()?'Target reached. See your win':'Target reached. To the shop'):R.spinsLeft?'Next spin':'Out of spins. See results')+'</button>';}
+  return h+'<button class="b big" data-a="next">'+(done?(R.round>=E.roundsInRun()?'Target reached. See your win':'Target reached. Go to the shop'):R.spinsLeft?'Next spin':'Out of spins. See results')+'</button>';}
 function placeScreen(){const k=R.placed.length,act=E.canAct(R),balls=E.ballsOf(R,R.slot);
   let h=bar()+bossLine()+(act==='slot'?'<p class="hint gold">'+E.say.actSlot()+'</p>':'')+cylHTML(act==='slot'?'act':null)+modLegend();
-  h+=wheelSVG({bets:betsNow(),hub:'Next: x'+E.slotMult(R,R.slot,!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat))+' Mult',hub2:(balls>1?balls+' balls':k?k+' chip'+(k>1?'s':'')+' down':'')});
+  h+=wheelSVG({bets:betsNow(),hub:'Next slot: x'+E.slotMult(R,R.slot,!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat))+' Mult',hub2:(balls>1?balls+' balls':k?k+' chip'+(k>1?'s':'')+' down':'')});
   h+=(k||R.held.some(x=>!x.locked)?outBox():'<p class="msg">'+E.say.tapChip()+'</p>')+heldHTML()+handHTML()+picker();
   return h+'<p class="hint">Tap a chip you placed to take it back.</p><button class="b big" data-a="spin"'+(k||R.held.length?'':' disabled')+'>Spin</button>';}
 function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bossIn=nf*(C.house.rounds+1)-nextR,newFloor=nf!==E.floorOf(R.round);
@@ -227,7 +227,7 @@ function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bos
   if(!buying)h+=chamberSeat()+'<div class="seat"><small>Your wheel</small>'+wheelSVG({hub:'Your wheel'})+'</div>'+pouchSeat();
   return h+'<button class="b big" data-a="round"'+(buying||moving?' disabled':'')+'>'+(newFloor?'On to floor '+nf:'Start round '+nextR)+'</button>';}
 function overScreen(){const won=R.over==='won',best=R.stats.max.bestSpin;
-  let h=won?'<h1 style="font-size:28px;text-align:center">You beat the house</h1><p class="msg good" style="text-align:center">All '+C.house.floors+' floors, as '+C.chars[R.char].name+(R.challenge?', on '+C.challenges[R.challenge].name:'')+'.</p>':bar()+'<p class="msg bad">Out of spins on '+(E.isBossRound(R.round)?'the boss of floor '+E.floorOf(R.round):'round '+R.round)+'. You scored '+num(R.score)+' (target '+num(E.target(R))+').</p>';
+  let h=won?'<h1 style="font-size:28px;text-align:center">You beat the house</h1><p class="msg good" style="text-align:center">You cleared all '+C.house.floors+' floors as '+C.chars[R.char].name+(R.challenge?', on '+C.challenges[R.challenge].name:'')+'.</p>':bar()+'<p class="msg bad">Out of spins on '+(E.isBossRound(R.round)?'the boss of floor '+E.floorOf(R.round):'round '+R.round)+'. You scored '+num(R.score)+' (target '+num(E.target(R))+').</p>';
   h+='<div class="seat'+(won?' gold':'')+'" style="text-align:center"><small>Biggest spin</small><div class="calc"><span class="t">'+num(best)+'</span></div></div>'+freshHTML();
   h+='<button class="b big" data-a="again">Play again</button>'+(won?'<p class="msg" style="margin-top:14px">Your build</p>':'')+buildHTML();
   return h+'<div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Bets</th><th>Landed</th><th>Chips</th><th>Mult</th><th>Score</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>x'+String(l.mult).replace(/ /g,', x')+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>';}

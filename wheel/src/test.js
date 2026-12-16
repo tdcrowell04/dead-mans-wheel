@@ -199,7 +199,7 @@ t('every boss has a rule in the table and text built from its numbers', () => {
   assert.equal(E.bossText('outside'), 'Red, Black, Odd and Even bets pay half.');
   assert.equal(E.bossText('dozens'), 'Dozen bets pay half.');
   const was = [C.bosses.crowd.cap, C.bosses.crowd.bets, C.bosses.hungry.loses];
-  try { C.bosses.crowd.cap = 4; C.bosses.crowd.bets = 2; C.bosses.hungry.loses = 3; assert.match(E.bossText('crowd'), /2 or more bets.*capped at 4/); assert.match(E.bossText('hungry'), /triple/); } finally { [C.bosses.crowd.cap, C.bosses.crowd.bets, C.bosses.hungry.loses] = was; }
+  try { C.bosses.crowd.cap = 4; C.bosses.crowd.bets = 2; C.bosses.hungry.loses = 3; assert.match(E.bossText('crowd'), /2 or more different bets.*over 4/); assert.match(E.bossText('hungry'), /triple/); } finally { [C.bosses.crowd.cap, C.bosses.crowd.bets, C.bosses.hungry.loses] = was; }
 });
 t('clearing the last boss wins the run', () => {
   const R = withHand(['color']); R.round = E.roundsInRun(); E.place(R, 900, 'red'); R.score = 1e6; E.spin(R, idx(R, 16)); E.next(R);
@@ -302,9 +302,9 @@ t('combos: Pair, Nest, Bullseye and Stack add Mult only when every bet in them h
   assert.deepEqual(E.bestCombo(R), []);
 });
 t('combo words come from the shapes and the numbers', () => {
-  assert.equal(E.say.comboRule('pair'), 'A Color and a Dozen that both hit: +1 Mult.');
-  assert.equal(E.say.comboRule('bullseye'), 'A Straight, a Street and a Line that all hit: +6 Mult.');
-  assert.equal(E.say.comboRule('stack'), '3 chips on one bet that hits: +2 Mult.');
+  assert.equal(E.say.comboRule('pair'), '+1 Mult when a Color and a Dozen both hit.');
+  assert.equal(E.say.comboRule('bullseye'), '+6 Mult when a Straight, a Street and a Line all hit.');
+  assert.equal(E.say.comboRule('stack'), '+2 Mult when a bet with 3 chips on it hits.');
   const was = C.combos.nest.mult; try { C.combos.nest.mult = 9; assert.match(E.say.comboRule('nest'), /\+9 Mult/); } finally { C.combos.nest.mult = was; }
 });
 t('chip abilities: Lucky adds Mult, Heavy doubles the bet, Golden pays cash, each only for its own chip', () => {
@@ -571,7 +571,7 @@ t('one place: a made-up modifier, ability, boss, character and combo each work a
     R = underBoss(withHand(['color']), 'test'); E.place(R, 900, 'red'); assert.equal(E.scoreAt(R, idx(R, 16)).won, 30);
     let got = false; E.setRandom(E.seeded(3)); for (let g = 0; g < 100 && !got; g++) got = E.newRun().bosses.includes('test'); assert(got, 'it is drawn for a floor');
     R = withHand(['color'], { char: 'test' }); assert.equal(R.char, 'test'); E.place(R, 900, 'red'); assert.equal(E.scoreAt(R, idx(R, 16)).heroMult, 100);
-    R = withHand(['dozen', 'dozen']); E.place(R, 900, 2); E.place(R, 901, 2); assert.deepEqual(E.scoreAt(R, idx(R, 16)).combos, [{ id: 'test', mult: 50 }]); assert.equal(E.say.comboRule('test'), 'A Dozen and a Dozen that both hit: +50 Mult.');
+    R = withHand(['dozen', 'dozen']); E.place(R, 900, 2); E.place(R, 901, 2); assert.deepEqual(E.scoreAt(R, idx(R, 16)).combos, [{ id: 'test', mult: 50 }]); assert.equal(E.say.comboRule('test'), '+50 Mult when a Dozen and a Dozen both hit.');
   } finally { delete E.MODS.test; delete C.mods.test; delete E.ABILITIES.test; delete C.abilities.test; delete E.BOSSES.test; delete C.bosses.test; delete E.CHARS.test; delete C.chars.test; delete C.combos.test; }
 });
 t('one place: a made-up unlock locks its item out of a first run and opens it when its goal is met', () => {
@@ -611,12 +611,12 @@ t('the outcome box: every pocket counted once, rows match scoreAt, nothing-score
 });
 t('text comes from the numbers: change a number and the words change with it', () => {
   const follows = (obj, key, val, text, re) => { const was = obj[key]; try { obj[key] = val; assert.match(text(), re); } finally { obj[key] = was; } };
-  follows(C, 'bet', 25, () => E.say.betRule(), /bet of 25.*loses its 25/);
+  follows(C, 'bet', 25, () => E.say.betRule(), /bets 25.*lose the 25/);
   follows(C, 'bet', 25, () => E.say.typeLine('dozen'), /bet 25, win 50/);
   follows(C, 'place', 4, () => E.say.betRule(), /place up to 4/);
   follows(C.chamber, 'slots', 8, () => E.say.chamberRule(), /has 8 slots/);
   follows(C.chamber, 'maxMods', 4, () => E.say.chamberRule(), /up to 4 modifiers/);
-  follows(C.house, 'rounds', 5, () => E.say.runRule(), /5 rounds and then a boss/);
+  follows(C.house, 'rounds', 5, () => E.say.runRule(), /5 rounds, then a boss/);
   follows(C.shop, 'move', 3, () => E.say.moveRule(), /\$3/);
   follows(C.sell, 'starting', 2, () => E.say.sellRule(E.newRun()), /sells for \$2/);
   follows(C.mods.mult, 'add', 5, () => E.modText('mult'), /\+5 Mult/);
@@ -630,11 +630,11 @@ t('text comes from the numbers: change a number and the words change with it', (
   follows(C.chars.desperado, 'minPouch', 2, () => E.charText('desperado'), /down to 2 chips/);
   follows(C.chars.quickhand, 'extra', 2, () => E.charText('quickhand'), /2 extra chips/);
   follows(C.kinds.mult, 'add', 5, () => E.kindLine('mult'), /\+5 Mult/);
-  follows(C.offers.bundle.common, 'choices', 4, () => E.offerText({ cat: 'bundle', of: 'chip', tier: 'common' }).line, /^4 chips inside/);
-  follows(C.cash, 'perSpare', 2, () => E.say.clearedPay({ pay: 18, spare: 6 }), /\$6 plus \$12 for unused spins/);
-  assert.equal(E.say.clearedPay({ pay: 6, spare: 0 }), 'You earn $6.');
-  assert.equal(E.say.winLose({ win: 20, lose: 10 }), 'win +20 / lose 10');
-  assert.match(E.say.zeroRule(), /0 and a 00.*except a Straight chip on that number/);
+  follows(C.offers.bundle.common, 'choices', 4, () => E.offerText({ cat: 'bundle', of: 'chip', tier: 'common' }).line, /^Holds 4 hidden chips/);
+  follows(C.cash, 'perSpare', 2, () => E.say.clearedPay({ pay: 18, spare: 6 }), /\$6, plus \$12 for the 6 spins left/);
+  assert.equal(E.say.clearedPay({ pay: 6, spare: 0 }), 'You get $6.');
+  assert.equal(E.say.winLose({ win: 20, lose: 10 }), 'win 20 / lose 10');
+  assert.match(E.say.zeroRule(), /0 and a 00.*unless you have a Straight chip on that exact number/);
   assert.equal(E.say.sellRule(E.newRun({ char: 'desperado' })).includes('below 3 chips'), true);
 });
 t('the text check can fail: a typed number does not follow a change in CFG', () => {

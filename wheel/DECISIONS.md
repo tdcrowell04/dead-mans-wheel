@@ -109,6 +109,14 @@ Unlocks and challenges
 - 2026-12-16 (my call) Progress is counted when a run ends, won or lost. An abandoned run counts for nothing. It is stored in the browser under `rb-profile`.
 - 2026-12-16 (my call) "Play again" goes back to the start screen, so the character can be changed.
 
+Wording pass on the five systems build (2026-12-16), through the everyday-English reviewer
+- "Takes up a spot" is now "counts as 1 of your 3 chips" (spot already means a place a chip can go). A locked character says "Unlock:", not "Locked:" (Locked is for chips a zero holds).
+- The start screen rules now say what a hit wins, include bonus Chips in the score, and no longer say "a round is 7 spins" (a round ends at the target). The unlock list says "reach goals to unlock more", not "to find in the shop".
+- Combos read "+1 Mult when a Color and a Dozen both hit." Boss rules, the Desperado, the Sticky and Homing result lines, the pay line ("You get $7: $6, plus $1 for the 1 spin left.") and the win line were made plainer. Chips and spots show "win 10 / lose 10"; a miss on the result screen reads "loses 10".
+- A rare chip reads "Dozen chip (Lucky ability)". "Finish 2 runs" is "Play 2 runs". "Win 50 spins" is "Have a chip hit on 50 spins in total".
+- Kept: "Sit down" (kept in an earlier pass). Ability and modifier texts keep "this chip" and "this slot", because the same text shows on the chip and the slot once bought.
+- Open for Triston: "Lucky" is both a modifier (Mult x2) and a chip ability (+1 Mult). Rename one?
+
 Removed outright, as agreed: the stake, the together bonus, the zero lock in normal rounds, ball finishes and separate balls, the rule refusing a second chip of one type on a bet.
 
 ## Process
