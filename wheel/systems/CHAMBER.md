@@ -15,7 +15,7 @@ One line: six slots fire in order, one per spin, and each slot carries up to 3 m
 1. Mult: this slot's spins get +2 Mult.
 2. Chips: this slot's spins get +10 Chips if any chip hits.
 3. Cash: this slot's spins pay +$2 if any chip hits.
-4. Bounce: if nothing hits, the ball rolls once more.
+4. Bounce: if nothing hits, the ball rolls once more. With several balls, it re-rolls each ball that missed (Triston).
 5. Split Shot: one extra ball per copy (Triston renamed Echo). Each ball scores on its own; a ball that misses counts for nothing, so extra balls only ever help (Triston). A zero's effect happens only if every ball lands on a zero.
 6. Lucky: on a hit, Mult doubles.
 
@@ -23,4 +23,4 @@ One line: six slots fire in order, one per spin, and each slot carries up to 3 m
 
 ## Open
 
-- Split Shot, to confirm: two balls that both hit both score (added up). Bounce re-rolls only when no ball hits.
+- Split Shot, to confirm: two balls that both hit both score (added up).
