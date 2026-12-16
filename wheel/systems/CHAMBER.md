@@ -8,7 +8,7 @@ One line: six slots fire in order, one per spin, and each slot carries up to 3 m
 - Flat boosts live on slots only. There are no separate balls (Triston).
 - A slot holds up to 3 modifiers (Triston).
 - Any modifier can stack on one slot, Split Shot included (Triston).
-- You buy modifiers on the chamber shelf. A common one goes on a random slot; a rare one lets you pick the slot. Moving a modifier to another slot costs $2. (Triston: "Sounds good")
+- You buy modifiers on the chamber shelf and pick the slot, common or rare (Triston: "you should be able to slot however you want for commons too"). Moving a modifier to another slot costs $2.
 
 ## Starter modifiers (Triston: keep all six)
 
