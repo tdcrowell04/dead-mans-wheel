@@ -21,6 +21,25 @@ Triston collected Steam reviews of Bingle Bingle (a 2024 roulette roguelike) as 
 - Leave room for runaway builds. Fix with more content, not nerfs.
 - Keep the real 38-pocket wheel and keep balls apart from bets.
 
+## What the positive and mixed reviews said (3 reviews, 16 to 47 hours played)
+
+1. **It clicks after a few runs:** building toward an "optimal" wheel and watching numbers get BIG is the payoff.
+2. **Hard bosses are fine when a build can beat them.** A maddening final boss made a working build feel better.
+3. **Rising difficulty levels** (like Slay the Spire's Ascensions) kept players from repeating one strategy.
+4. **Underneath it's simple:** "play roulette and buy upgrades to manipulate the outcome." The busy UI hid that and scared people off.
+5. **Bad effects marked in red** were easy to watch for.
+6. **Sound sold it:** the roulette audio was singled out.
+7. **Winning a run felt like losing one:** there was no real reward for beating the final boss.
+8. Even fans hit the same learning curve: confusing wording, no tutorial. One review was negative only because updates and communication stopped.
+
+## What we take from the positive side
+
+- Protect the core sentence: roulette plus upgrades that bend the outcome.
+- Big numbers are the payoff; tune up, not down.
+- Bosses can be hard, as long as a build can answer them.
+- A run win needs its own payoff moment. Not designed yet.
+- Later, after the core: difficulty levels, sound, red for bad effects.
+
 ## Limit
 
-These are players who quit. They say what fails, not what's fun. Our own playtests decide what's fun.
+The negative reviews are from players who quit; the positive ones are from players who stayed. Our own playtests decide what's fun.
