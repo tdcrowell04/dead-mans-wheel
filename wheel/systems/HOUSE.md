@@ -1,4 +1,4 @@
-# The house (draft, 2026-12-16; needs Triston's sign-off)
+# The house (signed off by Triston, 2026-12-16)
 
 One line: the house sets the floors, the bosses and the zeros, and shows you all of it before you play.
 
@@ -37,6 +37,7 @@ One line: the house sets the floors, the bosses and the zeros, and shows you all
   - Acute: one big moment (for example, score 1,000 in one spin).
   - Unlocks add items to the shop's pool. Harder challenges open as you win.
 - This lives between runs, so it adds nothing to read on the table.
+- Balance curve (Triston): "harder at first and becomes easier over time". A new player's first runs are tough; unlocks make later runs easier; harder challenges raise the bar again.
 
 ## Open
 
