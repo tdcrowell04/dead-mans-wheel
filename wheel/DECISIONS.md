@@ -114,3 +114,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-16 Start with 4 Color and 2 Dozen chips, and the pouch minimum stays 5 (Triston). Replaces 4 Color and 1 Dozen.
 - 2026-12-16 Pouch signed off (Triston).
 - 2026-12-16 Shop (Triston): add Odd and Even chips. Packs for every item type (chips, chip abilities, pockets, chamber modifiers): pick 1 of 3, and pricier rare packs pick 2 of 5. Contents stay hidden until opened. Draft prices $4 and $8 (mine).
+- 2026-12-16 Single items stay on the shelves; packs are called pouches and sold in a Pouches section (Triston).
