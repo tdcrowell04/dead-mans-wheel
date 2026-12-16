@@ -96,3 +96,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-16 Boss rules target play styles (Triston: "Dozen bets pay half" "Black bets have their multiplier capped at 2"). House draft agreed otherwise; written up in `systems/HOUSE.md` for sign-off.
 - 2026-12-16 A boss rule that touches Mult applies to the whole spin (Triston picked "If you have a chip on Black, your Mult is capped at 2" over splitting the net by bet).
 - 2026-12-16 Only bosses have modifiers for now; normal rounds are plain (Triston: "Bosses only for now").
+- 2026-12-16 A spin never lowers your score (Triston: "I don't want the player to ever lose score... it's hard to do when you have multipliers and such involved"). A losing net scores 0. Missed chips still eat into that spin's winnings. Replaces "a losing net is flat" and the round floor. Worked: 20 Black + 10 Red, Red hits: 0.
