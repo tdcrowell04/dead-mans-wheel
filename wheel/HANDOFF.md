@@ -136,7 +136,11 @@ The full contract, with the test that enforces each line, is "What must remain t
 - Triston signed off the five design pages and asked for all five built together as one system. Engine, page, bots, probe and tests were rewritten around one model (see `ARCHITECTURE.md`, "The model"). The stake, the together bonus, the zero lock in normal rounds, ball finishes, separate balls, chip upgrades and cuts are gone.
 - Save version 7, with a fixture; versions 4 to 6 are refused cleanly. Progress between runs is new (`rb-profile`, version 1).
 - Every number or detail the design pages left open was chosen and logged in `DECISIONS.md` under "Calls made in the five systems build", for Triston to approve. None of the new player text has been through the wording review yet.
-- Bot reads (rough): a first run is hard (a planning bot wins well under 5%), and with everything unlocked the same bots win about 10%. Three chips stacked on one Color is the strongest opening by a wide margin.
+- Bot reads (rough, `node bots.js 200 --seed 1` and `node probe.js`): a first run is hard (a planning bot wins 0 to 3%), and with everything unlocked the same bots win about 10%. What stands out, for Triston to judge by playing:
+  - Three chips stacked on one Color (the Stack combo) is the strongest opening by a wide margin. A bot that never stacks clears round 1 about 87% of the time and rarely gets past floor 2; one that stacks clears it 99%.
+  - The Desperado is far stronger than the others once everything is unlocked (35% wins against 8 to 10%): sell down to three Color chips and every spin is a Stack with +3 Mult.
+  - Buying chips makes the bots worse (a bigger pouch draws the Stack less often). Chamber modifiers carry runs. Golden and Homing add nothing to a bot's score (they pay cash and consistency, which the bots do not use well).
+- Build `wheel-25a4929` is the five systems build.
 
 ## Next, in order
 

@@ -180,3 +180,5 @@ Removed outright, as agreed: the stake, the together bonus, the zero lock in nor
 - 2026-12-16 Character signed off (Triston). All five core systems are signed off; their pages in `systems/` are the design to build from.
 - 2026-12-16 Save version 7 (the five systems build: characters, bosses, slot modifiers, chip abilities, chips kept on the table). Progress between runs is a separate profile, version 1.
 - 2026-12-16 The five systems build was not published to the artifact by the build session; the main session publishes after review. The wording review of its player text is still to run.
+- 2026-12-16 Build `wheel-25a4929`: the five systems build, pushed to `main` (GitHub Pages). Not yet on the artifact.
+- open (from the probes, for Triston): the Stack combo on a Color is the strongest opening by far, and the Desperado wins about four times as often as the other characters once everything is unlocked. Numbers are in `HANDOFF.md`. Nothing was changed for it.
