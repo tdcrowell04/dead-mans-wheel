@@ -24,7 +24,20 @@ Triston's words are quoted exactly. Everything else on this page is a summary.
 3. What does a chip combination look like?
    > I'll figure that out with code bot.
 
+## Follow-up questions in Claude Code (2026-12-16, answers in his exact words)
+
+4. What is the change to ball plating?
+   > Ball plating being the finishes direction you mentioned
+   (That is: flat boosts belong to chamber slots only, and finishes become more interesting effects. Today's finishes are not carried over as they are.)
+5. Should boss modifiers be shown before the round?
+   > Yes, there should be a menu before starting the next floor where you see the amount of rounds to beat before boss, and that should show any modifiers on any rounds where there is one.
+6. Is the character picked at the start of a run, and is its ability always on?
+   > Yes, and yes. In bingle bingle there's one where every 4th spin you pick where the ball will land. I'm not wanting to copy that one for one but we can get creative on if we want it to be an active or passive ability.
+
 ## Still to work out
+
+- Floors: a floor is a set of rounds ending in a boss. Before each floor a menu shows how many rounds until the boss and every round's modifier. Round counts and modifiers not designed yet.
+- The character's one ability: active or passive is open. Not Bingle Bingle's pick-the-landing ability.
 
 - Chip abilities and combinations: Triston will work this out in Claude Code.
 - How the chamber modifiers replace what the balls do today: not written here on purpose (see answer 2).
