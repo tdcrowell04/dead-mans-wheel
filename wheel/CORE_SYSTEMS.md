@@ -6,7 +6,7 @@ Triston's words are quoted exactly. Everything else on this page is a summary.
 ## How it came about (summary of the chat, 2026-12-16)
 
 - Triston asked how many separate systems Bingle Bingle had that we saw. Counted from what he had shown: about nine (tokens pairing a bet with a ball, scoring, the shop, special pieces like the Omega Token and Pocket Ball, classes like the Archer, hearts as spare turns, bosses with one rule, quests, darts), plus climbing targets.
-- He then shared Steam reviews of Bingle Bingle, all kept word for word in `research/BINGLE_REVIEWS.md`. These are temporary: once Claude Code and Triston have talked them through, Claude Code replaces them with its findings (instruction at the top of that file).
+- He then shared Steam reviews of Bingle Bingle. After we talked them through, they were replaced by findings in `research/BINGLE_REVIEWS.md` (the originals are in git history).
 - The reviews kept saying the same things: too many systems and unexplained terms; building doesn't beat the luck ("failed to turn a game about RNG into a game about strategy"); luck feels like punishment, not an exciting gamble; random run-ending bosses; nothing crazy and every run the same; nerfs instead of more content; bets, balls and chips tied together was an odd choice; the odds felt unrealistic.
 - The warning drawn from it: our own system count had grown to about where Bingle's started to sink. Every layer has to pass a "simple surface" test: explained in one line, seen on the table, and adding a crazy moment, or it goes.
 - Then Triston's aha, below, followed by three questions and his answers.
@@ -35,6 +35,8 @@ Triston's words are quoted exactly. Everything else on this page is a summary.
    > Yes, and yes. In bingle bingle there's one where every 4th spin you pick where the ball will land. I'm not wanting to copy that one for one but we can get creative on if we want it to be an active or passive ability.
 
 ## Still to work out
+
+- Bosses (Triston, 2026-12-16): a boss raises the target and changes a rule. Which rules: not designed yet.
 
 - Floors: a floor is a set of rounds ending in a boss. Before each floor a menu shows how many rounds until the boss and every round's modifier. Round counts and modifiers not designed yet.
 - The character's one ability: active or passive is open. Not Bingle Bingle's pick-the-landing ability.
