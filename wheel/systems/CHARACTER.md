@@ -1,4 +1,4 @@
-# The character (draft, 2026-12-16; needs Triston's sign-off)
+# The character (signed off by Triston, 2026-12-16)
 
 One line: you pick a character at the start of a run, and it has ONE ability that is always there (Triston).
 

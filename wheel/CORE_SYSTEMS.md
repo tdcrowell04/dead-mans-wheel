@@ -34,6 +34,10 @@ Triston's words are quoted exactly. Everything else on this page is a summary.
 6. Is the character picked at the start of a run, and is its ability always on?
    > Yes, and yes. In bingle bingle there's one where every 4th spin you pick where the ball will land. I'm not wanting to copy that one for one but we can get creative on if we want it to be an active or passive ability.
 
+## The five systems, signed off (2026-12-16)
+
+Each has its own page in `systems/`: `HOUSE.md`, `CHAMBER.md`, `POUCH.md`, `SHOP.md`, `CHARACTER.md`. Those pages are the design; build from them.
+
 ## Still to work out
 
 - Bosses (Triston, 2026-12-16): a boss raises the target and changes a rule. Which rules: not designed yet.

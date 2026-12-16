@@ -119,3 +119,4 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-16 Shop signed off (Triston).
 - 2026-12-16 Characters (Triston: "Go with both"): the Sheriff replaces the house one: first spin of every round +3 Mult, and the boss rule never touches it. The Desperado (from his earlier game) replaces the shop one: can sell down to 3 chips, +1 Mult per chip under 6 in the pouch. Drafts in `systems/CHARACTER.md`.
 - 2026-12-16 You start with the Sheriff and the Desperado; the Sharpshooter (chamber: pick which slot fires next, once a round) and the Quick Hand (pouch: one extra chip drawn each spin) unlock (Triston named them).
+- 2026-12-16 Character signed off (Triston). All five core systems are signed off; their pages in `systems/` are the design to build from.

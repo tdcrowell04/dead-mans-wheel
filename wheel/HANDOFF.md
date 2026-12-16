@@ -1,6 +1,6 @@
 # Turnover: the roulette builder
 
-**2026-12-16: read `CORE_SYSTEMS.md` first.** Triston set the game's direction to a few tight core systems; it overrides anything below that conflicts with it.
+**2026-12-16: read `CORE_SYSTEMS.md` first, then the five signed-off pages in `systems/`.** Triston set the game's direction to a few tight core systems; it overrides anything below that conflicts with it.
 
 Written 2026-12-15 for the next working session (Claude Code or a fresh chat). Read this first, then `DECISIONS.md`, `IDEAS.md`, `TUTORIAL.md` and `ARCHITECTURE.md`.
 Updated 2026-12-15 (second session): procedures section, decisions log, architecture review, corrections, then structural steps 1 to 11 of the review shipped, then the same-bet rule and the double-zero wheel (see "This session" below).
