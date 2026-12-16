@@ -49,6 +49,7 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 Carved drops its half-Chips cost and adds +2 Mult on a hit (Triston: "Drop the cost and make it +2 Mult"). The cost was there to pay for Mult that stayed on the pocket. Probe: clears round 4 in 28% of runs, against 13% buying nothing. The engine's `chips` hook stays; no finish uses it.
 - 2026-12-15 Finish packs hide what's inside until opened (Triston: "you shouldn't say what's in the pack before it's open"). You pay when you open it, then pick a finish and a ball. My calls, flagged: once open there is no cancel and no skip (you must take one; "Change finish" on the ball step returns to the finish choice); a pack can't be opened while every ball is full; the round can't start with an opened pack unused. The run log records what each opened pack held.
 - open, on hold for Triston: how balls work. He remembered balls being slotted at random, not picked; not in any doc. He sees a mismatch between his idea of balls and what's built, to be resolved as a whole when he has the chance ("we're going to have to resolve systemically"). Declined a simulation. Hold every ball change until then: random slotting, paid swaps, the chamber upgrades that tie a slot to its ball, the leave-on-the-pocket upgrade.
+- 2026-12-16 Feature freeze (Triston: "stop building features and test to see if these are any fun as they stand"). Only bug fixes until he says otherwise. Read his runs from the artifact and report what they show; propose nothing new unless asked.
 
 ## Process
 

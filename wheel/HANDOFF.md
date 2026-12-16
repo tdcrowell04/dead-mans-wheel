@@ -129,6 +129,8 @@ The full contract, with the test that enforces each line, is "What must remain t
 
 ## Next, in order
 
+**Feature freeze (2026-12-16):** no new features. Triston playtests the current build for fun. Fix bugs only; read his runs and report briefly.
+
 0. Done: the structural steps 1 to 11 in `ARCHITECTURE.md`. Step 12 (module split) waits until after he has played the finish build.
 1. He plays the finish build, now with zeros (on the artifact, so the run is logged). Watch how the zero lock feels and whether he hedges. He decides the next hedge lever, if any. Read his run (from the artifact if in claude.ai) before suggesting changes.
 2. Pitch two new chamber upgrades that tie the slot to its ball (promised, not yet designed). Get his OK first.
