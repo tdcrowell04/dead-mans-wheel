@@ -1,4 +1,4 @@
-# The posse, and the shop and pouch rework (draft for Triston's sign-off, 2026-12-17)
+# The posse, and the shop and pouch rework (Triston reviewed every line, 2026-12-17)
 
 One line: you hire up to 5 Possemen who stay all run and change how scoring works, including scoring on misses.
 
@@ -29,6 +29,10 @@ Why: in Triston's second run, round 5 was all-in on 3 chips on Black, about 150 
 
 ## Possemen (starting list of 50)
 
+Triston's review: all 50 kept, none vetoed. His changes are below. Every "Other calls" line in the review doc was approved. Still open: Night Watchman's new text and Gold Rush's math.
+
+Showing them (Triston): a Posseman that saves something up shows the saved amount on its card. When the score is tallied, each Posseman that adds to it plays a small animation on its card, so you can see what it did.
+
 Review doc, where Triston approves, vetoes or changes each: https://claude.ai/artifact/RBXS7uefWv9GNLfkA89Wst
 
 Triston: call them Possemen (one is a Posseman). Start with about 50: a blend of general ones that fit many builds and specific ones that make a build. The rest of the game stays slim; the wackiness lives here. Names are placeholders; naming them is Triston's. A Posseman sells for half what it cost. Scaling ones show their current value on the card.
@@ -39,22 +43,22 @@ Tags: G = general (fits most builds), S = specific (makes or needs one build).
 
 | Name | Tag | What it does |
 |---|---|---|
-| Undertaker | G | +$1 for each chip that misses. |
-| Barkeep | G | If nothing hits, the next spin gets +4 Mult. |
-| Grave Digger | S | If the ball lands on 0 or 00, +50 Chips. |
-| Ranch Hand | S | +10 Chips on every spin with a Dozen chip down. |
-| Farmhand | S | +10 Chips on every spin with a Column chip down. |
+| Undertaker | G | +10 to the spin's final score for each chip that misses, added after Mult (Triston: "Net Score"). |
+| Barkeep | G | If nothing hits, the next spin gets +2 Mult. |
+| Grave Digger | S | If the ball lands on 0 or 00, +50 Score. |
+| Ranch Hand | S | +10 Score on every spin with a Dozen chip down. |
+| Farmhand | S | +10 Score on every spin with a Column chip down. |
 | Card Sharp | S | +2 Mult on every spin with an Even Money chip down. |
 | Lineman | S | +3 Mult on every spin with a Line chip down. |
-| Red Bandana | S | Red bets win 10 more. |
-| Black Hat | S | Black bets win 10 more. |
-| Deputy | G | +3 Mult on the first spin of each round. |
-| Night Watchman | G | +3 Mult on the 7th spin of each round. |
+| Red Bandana | S | Red bets win +10 Score. |
+| Black Hat | S | Black bets win +10 Score. |
+| Deputy | G | +1 Mult on the first spin of each round. |
+| Night Watchman | G | +4 Mult on the last spin of each round. (My replacement after Triston asked for a new one; waiting for his OK.) |
 | Hermit | S | +4 Mult on spins with only 1 chip down. |
-| Rustler | S | +5 Chips for each chip that shares a spot with another chip. |
-| Surveyor | S | +4 Chips for each different spot you have a chip on. |
+| Rustler | S | +5 Score for each chip that shares a spot with another chip. |
+| Surveyor | S | +4 Score for each different spot you have a chip on. |
 | Blacksmith | S | +1 Mult for each modifier on the chamber slot that fires. |
-| Mapmaker | S | +5 Chips for each bonus pocket on your wheel. |
+| Mapmaker | S | +5 Score for each bonus pocket on your wheel. |
 | Mule Skinner | S | +1 Mult for every 3 chips in your pouch. |
 | Trader | G | Removing a chip from your pouch is free. |
 | Cook | G | +$3 when you clear a round. |
@@ -64,18 +68,18 @@ Tags: G = general (fits most builds), S = specific (makes or needs one build).
 
 | Name | Tag | What it does |
 |---|---|---|
-| Gambler | G | Losses count half. |
+| Gambler | G | Losses lose half. |
 | Drifter | G | Each spin with no hit saves +1 Mult. Your next hit gets it all, then it resets. |
-| Banker | G | Each chip that misses saves 5 Chips. Your next hit scores them all. |
+| Banker | G | Each chip that misses saves 5 Score. Your next hit scores them all. |
 | Horseshoe | G | If any chip hits, Mult x1.5. (was the Lucky modifier) |
-| Doc | G | Once a round, a spin where nothing hits rolls again. |
+| Doc | G | Each hit in a row saves +10 Score. The next miss scores it all, then it resets. |
 | Collector | G | Gains +1 Mult each time you make a combo. |
 | Bounty Hunter | G | Gains +1 Mult each round you clear. |
 | Moneylender | G | +1 Mult for every $5 you have. |
 | Tax Man | G | When you clear a round, +$1 for every 50 you scored over the target. |
 | Squatter | G | Each spin, the first chip you placed that misses stays put for the next spin, as a free 4th chip. (was Sticky) |
 | Scout | G | Chips that hit come back to your hand next spin. (was Homing) |
-| Gunsmith | S | Straight, Duo, Street and Quad chips bet 20 instead of 10. (was Heavy) |
+| Gunsmith | S | Straight, Duo, Street and Quad chips bet double. (was Heavy) |
 | Marksman | S | Straight chips win double. |
 | Wrangler | S | Dozen and Column bets pay 3 to 1. |
 | Matchmaker | S | Pairs give +3 extra Mult. |
@@ -86,41 +90,41 @@ Tags: G = general (fits most builds), S = specific (makes or needs one build).
 
 | Name | Tag | What it does |
 |---|---|---|
-| Outlaw | G | Every spin scores at least 20 Chips. |
+| Outlaw | G | Every spin scores at least 20 Score. |
 | Preacher | G | If every chip hits, Mult x2. |
 | Twin Guns | G | Each spin rolls 2 balls instead of 1. (was Split Shot) |
-| Copycat | G | Does what the Posseman to its left does. |
-| Bandleader | G | +2 Mult for each other Posseman you have. |
-| Powder Monkey | G | Mult x3. Leaves after 3 rounds. |
-| Snake Oil Seller | G | Gains x0.2 Mult each time you buy something. |
+| Copycat | G | Does what the Posseman to its left does. You can reorder your Possemen. |
+| Bandleader | G | +2 Mult for each other uncommon or rarer Posseman you have. |
+| Powder Monkey | G | Mult x10, down by 1 every spin. Leaves when it reaches x1 (my call). |
+| Snake Oil Salesman | G | Gains x0.2 Mult each time you buy something. |
 | Pit Boss | S | If the ball lands on 0 or 00, all your chips win. |
-| Rainmaker | S | Bonus pockets pay double. |
+| Rainmaker | S | Bonus pockets pay double Score (my reading: the Score bonus doubles; Mult and cash don't). |
 
 ### Legendary, $12 (4)
 
 | Name | Tag | What it does |
 |---|---|---|
-| Stranger | G | Chips that miss win their bet instead of losing it. |
+| Stranger | G | Reads the wheel: before you bet, tells you which third of the wheel the ball will land in. |
 | Judge | G | Boss rules don't apply to you. |
-| Gold Rush | G | Mult x2 with $10, x3 with $20, and so on. |
-| Wildcard | S | Your chips count as any bet type in a combo. (was the Wild chip) |
+| Gold Rush | G | Mult x2 with $10, and +1 Mult for every $10 after (Triston's text; x2 then add, or x2, x3, x4, still to settle). |
+| Accountant | S | Score over a round's target comes off the floor's boss target. (Triston, replaces Wildcard) |
 
 ## Keep the rest slim (proposed after Triston: "keep the rest of the systems pretty slim and simple")
 
 Counted 2026-12-17: 23 kinds of item (8 chips, 5 chip abilities, 6 chamber modifiers, 4 kinds of pocket). Proposed:
 
 - Chips: keep all 8 (Even Money, Dozen, Column, Line, Quad, Street, Duo, Straight). They are real roulette bets, nothing extra to learn.
-- Chip abilities: cut to 2, Charm (+1 Mult on a hit) and Golden (+$1 on a hit). Heavy, Sticky and Homing become Possemen (Gunsmith, Squatter, Scout).
-- Chamber modifiers: cut to 4, Mult, Chips, Cash and Bounce. Split Shot and Lucky become Possemen (Twin Guns, Horseshoe).
+- Chip abilities: cut to 3, Charm (+1 Mult on a hit), Golden (+$1 on a hit) and Wild (counts as any bet type in a combo). Heavy, Sticky and Homing become Possemen (Gunsmith, Squatter, Scout).
+- Chamber modifiers: cut to 4, Mult, Score, Cash and Bounce. Split Shot and Lucky become Possemen (Twin Guns, Horseshoe).
 - Pockets: unchanged.
-- The Wild chip becomes a Posseman (Wildcard).
+- The Wild chip stays as an ability chip (Triston).
 
-That is 18 plain items in the base and 50 Possemen.
+That is 19 plain items in the base and 50 Possemen.
 
 ## Rarity of everything else
 
 - Chips: Even Money, Dozen and Column are common. Line and Quad are uncommon. Street, Duo and Straight are rare.
-- Ability chips: Charm and Golden are uncommon.
+- Ability chips: Charm and Golden are uncommon, Wild is rare (my call).
 - Pockets: a plain number is common, a pocket with a bonus uncommon, a pocket with a double bonus rare.
 - Chamber modifiers: Mult, Chips and Cash common; Bounce uncommon.
 - Legendary is for Possemen only.
