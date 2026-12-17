@@ -29,7 +29,7 @@ Why: in Triston's second run, round 5 was all-in on 3 chips on Black, about 150 
 
 ## Possemen (starting list of 50)
 
-Triston's review: all 50 kept, none vetoed. His changes are below. Every "Other calls" line in the review doc was approved. Still open: Night Watchman's new text and Gold Rush's math.
+Triston's review: all 50 kept, none vetoed. His changes are below. Every "Other calls" line in the review doc was approved. Still open: Night Watchman's new text.
 
 Showing them (Triston): a Posseman that saves something up shows the saved amount on its card. When the score is tallied, each Posseman that adds to it plays a small animation on its card, so you can see what it did.
 
@@ -106,7 +106,7 @@ Tags: G = general (fits most builds), S = specific (makes or needs one build).
 |---|---|---|
 | Stranger | G | Reads the wheel: before you bet, tells you which third of the wheel the ball will land in. |
 | Judge | G | Boss rules don't apply to you. |
-| Gold Rush | G | Mult x2 with $10, and +1 Mult for every $10 after (Triston's text; x2 then add, or x2, x3, x4, still to settle). |
+| Gold Rush | G | Mult x2 with $10, x3 with $20, x4 with $30, and so on (Triston). |
 | Accountant | S | Score over a round's target comes off the floor's boss target. (Triston, replaces Wildcard) |
 
 ## Keep the rest slim (proposed after Triston: "keep the rest of the systems pretty slim and simple")
