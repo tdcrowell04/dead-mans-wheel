@@ -96,11 +96,11 @@ The full contract, with the test that enforces each line, is "What must remain t
 
 ## The game as built (five systems build, 2026-12-16)
 
-- **The pouch.** You start with 4 Color chips and 2 Dozen chips. Each spin you draw 5 and place up to 3. Every chip is a bet of 10, like real roulette: a hit wins the bet at its odds (Color and Odd/Even 1 to 1, Dozen 2, Line 5, Street 11, Straight 35), a miss loses the bet. Chips stack on one bet.
+- **The pouch.** You start with 4 Even Money chips and 2 Dozen chips. Each spin you draw 5 and place up to 3. Every chip is a bet of 10, like real roulette: a hit wins the bet at its odds (Even Money, on Red, Black, Odd or Even, 1 to 1, Dozen 2, Line 5, Street 11, Straight 35), a miss loses the bet. Chips stack on one bet.
 - **Scoring.** One ball: wins less losses, plus bonus Chips (a Chips pocket, a Chips modifier), never below 0, times Mult. A spin never lowers your score.
-- **Combos** (only when every bet in them hits on the same ball): Pair (a Color and a Dozen, +1 Mult), Nest (a Straight and a Street, +3), Bullseye (a Straight, a Street and a Line, +6), Stack (3 chips on one bet, +2). A chip counts toward one combo, the biggest.
-- **Chip abilities**, one per chip: Lucky (+1 Mult on a hit), Heavy (bets 20), Golden (+$1 on a hit), Sticky (a miss stays on the table for the next spin and takes no spot), Homing (a hit comes back to your hand).
-- **The chamber.** Six slots fire in order, one per spin, and keep turning across rounds. A slot fires at x1 and holds up to 3 modifiers, any of which stack: Mult (+2), Chips (+10 on a hit), Cash (+$2 on a hit), Bounce (a miss rolls once more), Split Shot (one extra ball; each ball scores on its own and they add up), Lucky (Mult x2 on a hit). Moving a modifier costs $2.
+- **Combos** (only when every bet in them hits on the same ball): Pair (an Even Money and a Dozen, +1 Mult), Nest (a Straight and a Street, +3), Bullseye (a Straight, a Street and a Line, +6), Stack (3 chips on one bet, +2). A chip counts toward one combo, the biggest.
+- **Chip abilities**, one per chip: Charm (+1 Mult on a hit), Heavy (bets 20), Golden (+$1 on a hit), Sticky (a miss stays on the table for the next spin and takes no spot), Homing (a hit comes back to your hand).
+- **The chamber.** Six slots fire in order, one per spin, and keep turning across rounds. A slot fires at x1 and holds up to 3 modifiers, any of which stack: Mult (+2), Chips (+10 on a hit), Cash (+$2 on a hit), Bounce (a miss rolls once more), Split Shot (one extra ball; each ball scores on its own and they add up), Lucky (Mult x2 on a hit; copies add, x2, x3, x4). Moving a modifier costs $2.
 - **The wheel.** 38 pockets, a real double-zero table. It never grows: a bought pocket replaces a number, never a zero. Pockets carry Mult, Chips or cash bonuses. Every bet loses on a zero except a Straight on that zero (35 to 1).
 - **The house.** 3 floors, each 3 rounds and then a boss: 12 rounds of 7 spins. A menu before each floor shows the targets and the boss rule; the shop shows how far off the boss is. One of six bosses per floor, drawn at the start of the run: outside bets pay half; Dozens pay half; a missed Straight or Street loses double; chips on 3 or more bets cap Mult at 2; chamber slots fire at x1; a zero you have no chip on locks your chips for a spin.
 - **The shop.** Main shelf (3: chips, chip abilities, pockets; new offers $1), chamber shelf (2: modifiers, you pick the slot), Bundles (2: pay to open, then pick 1 of 3; a rare bundle is pick 2 of 5; one kind of item each). Rarity is strength: a rare modifier counts double, a rare pocket carries double, a rare chip comes with an ability. Sell chips for half their cost ($1 for a starting chip), never below 5 chips. Clearing a round pays $6 plus $1 per unused spin.
@@ -138,7 +138,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 - Every number or detail the design pages left open was chosen and logged in `DECISIONS.md` under "Calls made in the five systems build", for Triston to approve. None of the new player text has been through the wording review yet.
 - Bot reads (rough, `node bots.js 200 --seed 1` and `node probe.js`): a first run is hard (a planning bot wins 0 to 3%), and with everything unlocked the same bots win about 10%. What stands out, for Triston to judge by playing:
   - Three chips stacked on one Color (the Stack combo) is the strongest opening by a wide margin. A bot that never stacks clears round 1 about 87% of the time and rarely gets past floor 2; one that stacks clears it 99%.
-  - The Desperado is far stronger than the others once everything is unlocked (35% wins against 8 to 10%): sell down to three Color chips and every spin is a Stack with +3 Mult.
+  - The Desperado is far stronger than the others once everything is unlocked (35% wins against 8 to 10%): sell down to three Even Money chips and every spin is a Stack with +3 Mult.
   - Buying chips makes the bots worse (a bigger pouch draws the Stack less often). Chamber modifiers carry runs. Golden and Homing add nothing to a bot's score (they pay cash and consistency, which the bots do not use well).
 - Build `wheel-25a4929` is the five systems build.
 
@@ -152,7 +152,7 @@ The full contract, with the test that enforces each line, is "What must remain t
 
 ## Open questions
 
-- Should Odd/Even count for the Pair combo? The design page says a Color and a Dozen, so today it does not.
+- Settled 2026-12-17: Color and Odd/Even are one Even Money chip, and it makes a Pair.
 - Targets, prices, rarity odds and the unlock goals are first guesses.
 - Names and story for the bosses and the characters are Triston's to write. Bosses have no names yet; the screen says "Boss".
 - The two hostile Silas systems that replace Bingle's quests and darts.

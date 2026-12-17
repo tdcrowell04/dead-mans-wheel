@@ -21,3 +21,4 @@
 - 2026-12-16 Rule change (Triston): $6 per cleared round, was $10. Bots buy less.
 - 2026-12-16 The five systems build (Triston: all five built together). Betting is real roulette, slots carry modifiers, chips carry abilities, combos, floors and bosses, characters and unlocks. New bots: first-run and everything-unlocked players as each character, one that places chips one at a time, and one that plays at random. Spin lines have new fields (`mods`, `boss`, `combos`, `net`). Every line changed.
 - 2026-12-16 Text change (wording pass): a rare chip's name reads "Dozen chip (Lucky ability)", was "Dozen chip with Lucky". No play changed.
+- 2026-12-17 Rule change (Triston): Color and Odd/Even are one Even Money chip (Red, Black, Odd or Even), and it makes a Pair. Lucky modifiers add (x2, x3, x4) instead of multiplying. The Lucky chip ability is now Charm. Bot choices change.

@@ -57,17 +57,17 @@ so each step shows one case on purpose. It ends by handing the player a normal r
 
 Cases it walks through, in order (each one is a step; add a step when a system is added):
 
-1. A spin that hits: one Color chip on Red, the ball lands on red. Win +10, times x1.
+1. A spin that hits: one Even Money chip on Red, the ball lands on red. Win +10, times x1.
 2. A spin that misses: nothing scores, the spin is spent, the score does not drop.
 3. Red and Black together: one wins 10, one loses 10, the spin scores 0. The lesson: opposite bets cancel.
 4. Three chips on Red: all three hit, +30, and the Stack combo adds +2 Mult.
-5. A Color and a Dozen that both hit: the Pair combo. Then the same two chips where only one hits: no combo, and the miss comes off.
+5. An Even Money chip and a Dozen chip that both hit: the Pair combo. Then the same two chips where only one hits: no combo, and the miss comes off.
 6. A zero: the ball lands on 0 and every chip loses.
 7. The chamber: the next slot fires.
 8. Clearing a round early: unused spins pay cash.
 9. The main shelf: buy a pocket, choose the pocket it replaces (the zeros cannot be picked), see the odds on a bet change.
 10. The chamber shelf: buy a Mult modifier, pick its slot. That slot fires and the score jumps.
-11. A chip ability: put Lucky on a chip; it hits and adds +1 Mult.
+11. A chip ability: put Charm on a chip; it hits and adds +1 Mult.
 12. A bundle: open it (that's when you pay and see what's inside), pick one.
 13. Sell a chip.
 14. Move a modifier to another slot.

@@ -11,7 +11,7 @@ One line: you draw chips from your pouch, bet them like real roulette, and bets 
 
 ## Starter combos (Triston: "Sounds reasonable"; each adds Mult when it counts)
 
-1. Pair: a Color and a Dozen that hit together. +1 Mult
+1. Pair: an Even Money chip and a Dozen chip that hit together. +1 Mult
 2. Nest: a Straight inside a Street. +3 Mult
 3. Bullseye: a Straight inside a Street inside a Line. +6 Mult
 4. Stack: 3 chips on one bet. +2 Mult
@@ -20,7 +20,7 @@ One line: you draw chips from your pouch, bet them like real roulette, and bets 
 
 One per chip. A shop offer puts an ability on a chip in your pouch.
 
-1. Lucky: when this chip hits, +1 Mult.
+1. Charm (was Lucky, renamed so it differs from the Lucky modifier): when this chip hits, +1 Mult.
 2. Heavy: bets double (a 10 chip bets 20). Replaces today's chip upgrade.
 3. Golden: when this chip hits, +$1.
 4. Sticky: if it misses, it stays on the table for the next spin.
@@ -28,7 +28,7 @@ One per chip. A shop offer puts an ability on a chip in your pouch.
 
 ## Pouch
 
-- You start with 4 Color chips and 2 Dozen chips; the pouch minimum stays 5 (Triston).
+- You start with 4 Even Money chips and 2 Dozen chips; the pouch minimum stays 5 (Triston).
 - You sell chips instead of paying to cut them (Triston). A chip sells for half what it cost, rounded down; starting chips sell for $1. The pouch never goes below its minimum.
 
 ## Open

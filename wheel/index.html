@@ -63,8 +63,7 @@ const RB = (() => {
     // Bet types. covers = how many numbers. odds = what a win pays per 1 bet (real roulette odds). cost = shop price.
     // A bet covers a block of `covers` numbers in a row (1 to 12, 13 to 24...), or with `by` one side of a split of the numbers (see BY).
     types: {
-      color: { name: 'Color', covers: 18, odds: 1, cost: 2, by: 'color' },
-      parity: { name: 'Odd/Even', covers: 18, odds: 1, cost: 2, by: 'parity' },
+      evens: { name: 'Even Money', covers: 18, odds: 1, cost: 2, by: 'evens' }, // goes on Red, Black, Odd or Even
       dozen: { name: 'Dozen', covers: 12, odds: 2, cost: 3 },
       line: { name: 'Line', covers: 6, odds: 5, cost: 4 },
       street: { name: 'Street', covers: 3, odds: 11, cost: 5 },
@@ -72,7 +71,7 @@ const RB = (() => {
     },
     // The house's pockets, 0 and 00: every bet that is not on that zero loses there. Nothing can replace one.
     zeros: { color: '#1e6b3c' },
-    pouch: ['color', 'color', 'color', 'color', 'dozen', 'dozen'], // what you start with
+    pouch: ['evens', 'evens', 'evens', 'evens', 'dozen', 'dozen'], // what you start with
     // Selling a chip: this share of what it cost, rounded down. A chip you started with sells for `starting`.
     sell: { share: 0.5, starting: 1 },
     // The shop has shelves. Each visit fills each shelf with random offers of the types that belong to it. New offers refreshes the main shelf only.
@@ -97,11 +96,11 @@ const RB = (() => {
       cash: { name: 'Cash', color: '#e6b450', add: 2, cost: 2 },
       bounce: { name: 'Bounce', color: '#b58be0', rolls: 1, cost: 3 },
       split: { name: 'Split Shot', color: '#f08a5d', balls: 1, cost: 5 },
-      lucky: { name: 'Lucky', color: '#ff7eb6', times: 2, cost: 5 },
+      lucky: { name: 'Lucky', color: '#ff7eb6', times: 2, cost: 5 }, // one copy: Mult x times. Copies add, not multiply: each adds (times - 1), so x2, x3, x4
     },
     // Chip abilities, one per chip. What each does lives in ABILITIES below.
     abilities: {
-      lucky: { name: 'Lucky', mult: 1, cost: 3 },
+      charm: { name: 'Charm', mult: 1, cost: 3 },
       heavy: { name: 'Heavy', times: 2, cost: 3 },
       golden: { name: 'Golden', cash: 1, cost: 2 },
       sticky: { name: 'Sticky', cost: 3 },
@@ -110,14 +109,14 @@ const RB = (() => {
     // Combos: bet shapes that add Mult when every bet in them hits on the same ball. needs: one chip of each listed type. same: that many chips on one bet.
     // A chip counts toward one combo, the biggest it fits.
     combos: {
-      pair: { name: 'Pair', mult: 1, needs: ['color', 'dozen'] },
+      pair: { name: 'Pair', mult: 1, needs: ['evens', 'dozen'] },
       nest: { name: 'Nest', mult: 3, needs: ['straight', 'street'] },
       bullseye: { name: 'Bullseye', mult: 6, needs: ['straight', 'street', 'line'] },
       stack: { name: 'Stack', mult: 2, same: 3 },
     },
     // Bosses: one rule each. What each rule does lives in BOSSES below.
     bosses: {
-      outside: { types: ['color', 'parity'], pays: 0.5 }, // these bets pay this share
+      outside: { types: ['evens'], pays: 0.5 }, // these bets pay this share
       dozens: { types: ['dozen'], pays: 0.5 },
       hungry: { types: ['straight', 'street'], loses: 2 }, // a miss on these loses this many times the bet
       crowd: { bets: 3, cap: 2 }, // chips on this many bets or more: Mult capped
@@ -173,7 +172,7 @@ const RB = (() => {
   const isZero = (num) => ZEROS.includes(num);
   const NUMS = ORDER.filter((n) => !isZero(n)).sort((a, b) => a - b); // the numbers, 1 to 36: what bets are laid out on
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-  const SAVE_V = 7; // bump when the run's shape changes, and add saves/v<N>.json (test.js says how)
+  const SAVE_V = 8; // bump when the run's shape changes, and add saves/v<N>.json (test.js says how)
   const PROFILE_V = 1; // the progress kept between runs
   let rnd = Math.random;
   const setRandom = (f) => (rnd = f);
@@ -266,8 +265,10 @@ const RB = (() => {
   /* ---------- bets ---------- */
   /* Bets that split the numbers in two. A bet type with by: '<id>' takes its spots, its cover and its names from here */
   const BY = {
-    color: { spots: ['red', 'black'], names: { red: 'Red', black: 'Black' }, covers: (where, num) => REDS.has(num) === (where === 'red') },
-    parity: { spots: ['odd', 'even'], names: { odd: 'Odd', even: 'Even' }, covers: (where, num) => (num % 2 === 1) === (where === 'odd') },
+    evens: {
+      spots: ['red', 'black', 'odd', 'even'], names: { red: 'Red', black: 'Black', odd: 'Odd', even: 'Even' },
+      covers: (where, num) => (where === 'red' || where === 'black' ? REDS.has(num) === (where === 'red') : (num % 2 === 1) === (where === 'odd')),
+    },
   };
   const byOf = (type) => BY[CFG.types[type].by];
   /* Where a chip can go, and what it covers, all from CFG.types: a bet type is one entry there.
@@ -301,7 +302,7 @@ const RB = (() => {
      bet(): the chip's bet is multiplied by this. hit(): what the chip adds when it hits ({ mult, cash }).
      stays: a miss keeps it on the table for the next spin. returns: a hit sends it back to your hand next spin. */
   const ABILITIES = {
-    lucky: { hit: () => ({ mult: CFG.abilities.lucky.mult }), text: () => 'When this chip hits, +' + CFG.abilities.lucky.mult + ' Mult.' },
+    charm: { hit: () => ({ mult: CFG.abilities.charm.mult }), text: () => 'When this chip hits, +' + CFG.abilities.charm.mult + ' Mult.' },
     heavy: { bet: () => CFG.abilities.heavy.times, text: () => 'This chip bets ' + CFG.bet * CFG.abilities.heavy.times + ' instead of ' + CFG.bet + '.' },
     golden: { hit: () => ({ cash: CFG.abilities.golden.cash }), text: () => 'When this chip hits, +$' + CFG.abilities.golden.cash + '.' },
     sticky: { stays: true, text: () => 'If this chip misses, it stays on the table for the next spin. It doesn\'t count toward your ' + CFG.place + ' chips.' },
@@ -376,14 +377,14 @@ const RB = (() => {
 
   /* ---------- the chamber ---------- */
   /* Every chamber modifier, in one place. Core code never names one. n is how much of it the slot carries (a rare one counts CFG.tiers.strength times).
-     mult(n): Mult added. times(n): Mult is multiplied by this on a hit. chips(n), cash(n): added on a hit. rolls(n): extra rolls for a ball that missed. balls(n): extra balls. */
+     mult(n): Mult added. times(n): Mult is multiplied by this on a hit (several add up: x2 and x2 make x3). chips(n), cash(n): added on a hit. rolls(n): extra rolls for a ball that missed. balls(n): extra balls. */
   const MODS = {
     mult: { mult: (n) => CFG.mods.mult.add * n, text: (n) => '+' + CFG.mods.mult.add * n + ' Mult on this slot\'s spins.' },
-    chips: { chips: (n) => CFG.mods.chips.add * n, text: (n) => '+' + CFG.mods.chips.add * n + ' Chips on this slot\'s spins, if any of your chips hit.' },
-    cash: { cash: (n) => CFG.mods.cash.add * n, text: (n) => '+$' + CFG.mods.cash.add * n + ' on this slot\'s spins, if any of your chips hit.' },
+    chips: { chips: (n) => CFG.mods.chips.add * n, text: (n) => '+' + CFG.mods.chips.add * n + ' Chips on this slot\'s spins if any of your chips hit.' },
+    cash: { cash: (n) => CFG.mods.cash.add * n, text: (n) => '+$' + CFG.mods.cash.add * n + ' on this slot\'s spins if any of your chips hit.' },
     bounce: { rolls: (n) => CFG.mods.bounce.rolls * n, text: (n) => { const k = CFG.mods.bounce.rolls * n; return 'If none of your chips hit, the ball rolls ' + (k === 1 ? 'again.' : 'again, up to ' + k + ' more times.'); } },
     split: { balls: (n) => CFG.mods.split.balls * n, text: (n) => { const k = CFG.mods.split.balls * n; return 'This slot fires ' + k + ' extra ball' + (k > 1 ? 's' : '') + '. Each ball scores on its own and the scores add up.'; } },
-    lucky: { times: (n) => Math.pow(CFG.mods.lucky.times, n), text: (n) => 'Mult x' + Math.pow(CFG.mods.lucky.times, n) + ' on this slot\'s spins, if any of your chips hit.' },
+    lucky: { times: (n) => 1 + (CFG.mods.lucky.times - 1) * n, text: (n) => 'Mult x' + (1 + (CFG.mods.lucky.times - 1) * n) + ' on this slot\'s spins if any of your chips hit.' },
   };
   const modText = (id, n = 1) => MODS[id].text(n);
   /* how much of each modifier slot s carries, e.g. { mult: 3 }: copies add up, and a rare one counts more */
@@ -492,7 +493,7 @@ const RB = (() => {
       if (M.chips && hit) e.chips = M.chips(mc[m]);
       if (M.cash && hit) e.cash = M.cash(mc[m]);
       if (e.mult || e.chips || e.cash || e.times !== 1) slotBy.push(e);
-      slot.mult += e.mult; slot.chips += e.chips; slot.cash += e.cash; times *= e.times;
+      slot.mult += e.mult; slot.chips += e.chips; slot.cash += e.cash; times += e.times - 1; // times modifiers add: x2 and x2 make x3
     }
     const pocketChips = hit ? bonus(p, 'chips') : 0, pocketMult = bonus(p, 'mult'), pocketCash = hit ? bonus(p, 'cash') : 0;
     const combos = combosOf(hits), comboMult = sum(combos, (c) => c.mult);
@@ -676,7 +677,7 @@ const RB = (() => {
       asks: () => [],
       ok: () => true,
       apply(R, o) { R.pouch.push(chip(o.type, R.nextId++, o.ability, o.cost)); },
-      text: (o) => ({ name: CFG.types[o.type].name + ' chip' + (o.ability ? ' (' + CFG.abilities[o.ability].name + ' ability)' : ''), kind: '', line: say.typeLine(o.type) + (o.ability ? ' ' + CFG.abilities[o.ability].name + ': ' + abilityText(o.ability) : '') + ' Goes in your pouch.' }),
+      text: (o) => ({ name: CFG.types[o.type].name + ' chip' + (o.ability ? ' with ' + CFG.abilities[o.ability].name : ''), kind: '', line: say.typeLine(o.type) + (o.ability ? ' ' + CFG.abilities[o.ability].name + ': ' + abilityText(o.ability) : '') + ' Goes in your pouch.' }),
     },
     ability: {
       roll(R, o) { o.ability = pick(pool(R, 'ability', ABILITIES).filter((a) => CFG.abilities[a])); o.cost = CFG.abilities[o.ability].cost; },
@@ -784,7 +785,7 @@ const RB = (() => {
   const an = (name) => (/^[AEIOU]/.test(name) ? 'an ' : 'a ') + name;
   const say = {
     // a bet type in one line, for chip offers: "Covers 12 numbers and pays 2 to 1: bet 10, win 20."
-    typeLine: (t) => { const T = CFG.types[t]; return 'Covers ' + T.covers + (T.covers > 1 ? ' numbers' : ' number') + ' and pays ' + T.odds + ' to 1: bet ' + CFG.bet + ', win ' + CFG.bet * T.odds + '.'; },
+    typeLine: (t) => { const T = CFG.types[t]; return 'Covers ' + T.covers + (T.covers > 1 ? ' numbers.' : ' number.') + ' Pays ' + T.odds + ' to 1: bet ' + CFG.bet + ', win ' + CFG.bet * T.odds + '.'; },
     // on a chip and on a spot: what the bet does
     winLose: (s) => 'win ' + s.win + ' / lose ' + s.lose,
     // the start screen
@@ -794,7 +795,7 @@ const RB = (() => {
     zeroRule: () => { const T = Object.keys(CFG.types).filter((t) => CFG.types[t].zeros).map((t) => CFG.types[t].name); return 'The wheel has a ' + ZEROS.join(' and a ') + '. Every bet loses on a zero' + (T.length ? ', unless you have ' + an(T.join(' or ')) + ' chip on that exact number.' : '.'); },
     runRule: () => CFG.house.floors + ' floors. Each floor is ' + CFG.house.rounds + ' rounds, then a boss round with its own rule. You get ' + CFG.spins + ' spins to hit each round\'s target. Miss it and the run ends.',
     // a combo's rule, built from its shape
-    comboRule: (id) => { const K = CFG.combos[id]; return '+' + K.mult + ' Mult when ' + (K.same ? 'a bet with ' + K.same + ' chips on it hits' : andJoin(K.needs.map((t) => an(CFG.types[t].name))) + (K.needs.length > 2 ? ' all hit' : ' both hit')) + '.'; },
+    comboRule: (id) => { const K = CFG.combos[id]; return '+' + K.mult + ' Mult when ' + (K.same ? 'a bet with ' + K.same + ' chips on it hits' : andJoin(K.needs.map((t) => an(CFG.types[t].name) + ' chip')) + (K.needs.length > 2 ? ' all hit' : ' both hit')) + '.'; },
     // under the wheel before any chip is down
     tapChip: () => 'Tap a chip, then pick where it goes.',
     // the place screen, while chips are locked by the boss's zero
@@ -845,7 +846,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='8819ff1'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='f357e52'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 let P=E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
 let fresh=[]; /* what the run that just ended unlocked */

@@ -117,6 +117,14 @@ Wording pass on the five systems build (2026-12-16), through the everyday-Englis
 - Kept: "Sit down" (kept in an earlier pass). Ability and modifier texts keep "this chip" and "this slot", because the same text shows on the chip and the slot once bought.
 - Open for Triston: "Lucky" is both a modifier (Mult x2) and a chip ability (+1 Mult). Rename one?
 
+Changes after the build (2026-12-17, Triston)
+- Color and Odd/Even are one Even Money chip. It goes on Red, Black, Odd or Even, pays 1 to 1, costs $2, and makes a Pair with a Dozen. The start pouch is 4 Even Money and 2 Dozen.
+- Lucky modifiers add instead of multiplying: one is x2, two are x3, three are x4. A rare one counts as two copies. Three rare ones on a slot were x64; now x7.
+- The Lucky chip ability is renamed Charm (Triston: rename either one). Same effect, +1 Mult on a hit.
+- Stack on a Color stays (Triston: round 1 should be easy with no items). Bots with Stack at +2, +1 and off: the first-run bot clears floor 1's boss 76%, 69%, 38%; it almost never wins either way. Stack's +2 and floor 1's targets are the dials if it proves too much in play.
+- The Desperado stays as is until playtesting (Triston: you want players to win).
+- Save version 8 (chip types and an ability id changed). A run saved on version 7 is refused.
+
 Removed outright, as agreed: the stake, the together bonus, the zero lock in normal rounds, ball finishes and separate balls, the rule refusing a second chip of one type on a bet.
 
 ## Process
