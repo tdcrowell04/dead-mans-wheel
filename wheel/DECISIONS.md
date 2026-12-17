@@ -151,7 +151,8 @@ Removed outright, as agreed: the stake, the together bonus, the zero lock in nor
 - 2026-12-15 Build `wheel-4a7cec3` published to the artifact (version 1797359757-6094): the stake.
 - 2026-12-16 Build `wheel-8819ff1` published to the artifact (version 1797456714-68b9): the five systems build, with the wording pass.
 - 2026-12-17 Build `wheel-f357e52` published to the artifact (version 1797472455-3eae): one Even Money chip, Lucky modifiers add, Charm.
-- 2026-12-17 A picker with four spots (Red, Black, Odd, Even) is a 2 by 2 grid (Triston). Build `wheel-7d0a6c6` published to the artifact (version 1797473085-55ce). This is the build Triston plays next.
+- 2026-12-17 A picker with four spots (Red, Black, Odd, Even) is a 2 by 2 grid (Triston). Build `wheel-7d0a6c6` published to the artifact (version 1797473085-55ce).
+- 2026-12-17 Outcome box (Triston: the chances didn't say what they were the chance of): each row says what has to hit ("Red and Dozen 25 to 36 hit"), and tapping a row lights its pockets on the wheel. A hit that a miss cancels out has its own row ("Red hits, but a miss cancels it out"), apart from "Nothing hits". Wording through the reviewer; kept "pockets" over "numbers" to match the rest of the game. Build `wheel-524c988` published to the artifact (version 1797520282-5d8d). This is the build Triston plays next.
 - 2026-12-15 Build `wheel-5850e2c` published to the artifact (version 1797360564-c126): the plain-English wording pass.
 - 2026-12-15 Build `wheel-277c6c0` published to the artifact (version 1797361047-5a49): the full wording pass.
 - 2026-12-15 Build `wheel-52d40b0` published to the artifact (version 1797361687-b7b3): chips hitting together.
