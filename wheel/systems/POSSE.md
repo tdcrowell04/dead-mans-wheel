@@ -126,7 +126,7 @@ That is 19 plain items in the base and 50 Possemen.
 - Chips: Even Money, Dozen and Column are common. Line and Quad are uncommon. Street, Duo and Straight are rare.
 - Ability chips: Charm and Golden are uncommon, Wild is rare (my call).
 - Pockets: a plain number is common, a pocket with a bonus uncommon, a pocket with a double bonus rare.
-- Chamber modifiers: Mult, Chips and Cash common; Bounce uncommon.
+- Chamber modifiers: Mult, Score and Cash common; Bounce uncommon.
 - Legendary is for Possemen only.
 
 ## Knock-on changes

@@ -172,6 +172,7 @@ Removed outright, as agreed: the stake, the together bonus, the zero lock in nor
 - 2026-12-17 Triston reviewed all 50 Possemen and the slim-base calls in the review doc. He vetoed none and changed Undertaker, Barkeep, Deputy, Gambler, Doc, Gunsmith, Bandleader, Powder Monkey, Snake Oil Salesman, Rainmaker, Stranger, Gold Rush and Night Watchman, and replaced Wildcard with the Accountant. Possemen can be reordered, and a Posseman that saves something up shows it on its card and animates when it scores. The Wild chip stays as a third ability chip. Undertaker's +10 is added after Mult. All of it is in `systems/POSSE.md`.
 - 2026-12-17 Gold Rush multiplies: x2 with $10, x3 with $20, and so on (Triston).
 - 2026-12-17 Night Watchman: +4 Mult on the last spin of each round (Triston approved). The posse design is signed off; build next.
+- 2026-12-17 Correction: there was no Wild chip in the game. My slim-base list named one by mistake. Triston's "keep it as an ability chip" makes Wild a new, rare chip ability (its chip counts as any bet type in a combo).
 
 - 2026-12-15 Build `wheel-5850e2c` published to the artifact (version 1797360564-c126): the plain-English wording pass.
 - 2026-12-15 Build `wheel-277c6c0` published to the artifact (version 1797361047-5a49): the full wording pass.
