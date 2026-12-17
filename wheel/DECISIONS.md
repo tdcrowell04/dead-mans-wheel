@@ -166,6 +166,7 @@ Removed outright, as agreed: the stake, the together bonus, the zero lock in nor
   - Each combo has a color in CFG (Pair teal, Cross yellow, Nest violet, Bullseye blue, Stack orange; my call). Spot tags and hints use the same colors.
   - Duo and Quad kept as names (Triston: fix the names on your own).
   - Build `wheel-2289c54` published to the artifact (version 1797527586-210d). This is the build Triston plays next.
+- 2026-12-17 After Triston's second run (lost round 5: all-in on 3 chips on Black, 6 misses in 7 spins, "I feel super cheated"), Triston agreed: a posse of up to 5 hired hands (like Balatro's jokers) on the main shelf, with items that score on misses; chips and pockets only from bundles; ability chips are their own chips; four fixed rarities (common, uncommon, rare, legendary); a 12-chip starting pouch (6 Even Money, 6 Dozen); cutting a chip costs $1 again, minimum 5. Draft in `systems/POSSE.md`, waiting for his sign-off.
 
 - 2026-12-15 Build `wheel-5850e2c` published to the artifact (version 1797360564-c126): the plain-English wording pass.
 - 2026-12-15 Build `wheel-277c6c0` published to the artifact (version 1797361047-5a49): the full wording pass.
