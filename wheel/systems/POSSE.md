@@ -2,6 +2,8 @@
 
 One line: you hire up to 5 Possemen who stay all run and change how scoring works, including scoring on misses.
 
+Triston's intent (2026-12-17): with items that score on misses, a well-built Mult makes some misses (not all) still score well, so a bad streak doesn't put you in the dirt.
+
 Why: in Triston's second run, round 5 was all-in on 3 chips on Black, about 150 on a hit and 0 on a miss. Black missed 6 of 7 spins (about an 8% chance) and the round was lost. Nothing paid on a miss (Triston: "I feel super cheated"). The shelves were also too full: 22 buys in 4 shops.
 
 ## Agreed with Triston (2026-12-17)
