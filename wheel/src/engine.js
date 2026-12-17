@@ -74,11 +74,12 @@ const RB = (() => {
     // Combos: bet shapes that add Mult when every bet in them hits on the same ball. needs: one chip of each listed type. same: that many chips on one bet.
     // A chip counts toward one combo, the biggest it fits.
     combos: {
-      pair: { name: 'Pair', mult: 1, needs: ['evens', 'dozen'] },
-      cross: { name: 'Cross', mult: 2, needs: ['dozen', 'column'] },
-      nest: { name: 'Nest', mult: 3, needs: ['straight', 'street'] },
-      bullseye: { name: 'Bullseye', mult: 6, needs: ['straight', 'street', 'line'] },
-      stack: { name: 'Stack', mult: 2, same: 3 },
+      // color: its glow on the wheel and its tag in the combo strip
+      pair: { name: 'Pair', mult: 1, needs: ['evens', 'dozen'], color: '#3fd0c9' },
+      cross: { name: 'Cross', mult: 2, needs: ['dozen', 'column'], color: '#ffe14d' },
+      nest: { name: 'Nest', mult: 3, needs: ['straight', 'street'], color: '#e05cff' },
+      bullseye: { name: 'Bullseye', mult: 6, needs: ['straight', 'street', 'line'], color: '#9fb4ff' },
+      stack: { name: 'Stack', mult: 2, same: 3, color: '#ff8f3f' },
     },
     // Bosses: one rule each. What each rule does lives in BOSSES below.
     bosses: {
@@ -438,16 +439,23 @@ const RB = (() => {
   }
 
   /* ---------- combo previews ---------- */
-  /* how many of each combo the chips down can make on their best pocket: { id: count }. Light: only which bets cover each pocket */
+  /* the combos the chips down make if the ball stops on each pocket: one list of combo ids per wheel pocket, biggest first. Light: only which bets cover it */
+  function combosAt(R, placed = R.placed) {
+    const bets = table(R, placed);
+    return R.wheel.map((p) => combosOf(bets.filter((b) => covers(b.chip.type, b.where, p.num)).map((b) => ({ type: b.chip.type, where: b.where }))).map((c) => c.id));
+  }
+  /* how many of each combo the chips down can make on their best pocket: { id: count } */
   function combosCan(R, placed = R.placed) {
-    const bets = table(R, placed), best = {};
-    for (const p of R.wheel) {
+    const best = {};
+    for (const ids of combosAt(R, placed)) {
       const got = {};
-      for (const c of combosOf(bets.filter((b) => covers(b.chip.type, b.where, p.num)).map((b) => ({ type: b.chip.type, where: b.where })))) got[c.id] = (got[c.id] || 0) + 1;
+      for (const id of ids) got[id] = (got[id] || 0) + 1;
       for (const id in got) best[id] = Math.max(best[id] || 0, got[id]);
     }
     return best;
   }
+  /* the combos a run can make with the chip types it owns (pouch and hand), in CFG order. For the combo strip */
+  const combosOwned = (R) => { const ts = new Set(R.pouch.concat(R.hand).map((c) => c.type)); return Object.keys(CFG.combos).filter((k) => !CFG.combos[k].needs || CFG.combos[k].needs.every((t) => ts.has(t))); };
   /* the combos putting this chip on this spot would add: [combo id]. Through combosCan */
   function comboGain(R, id, where, placed = R.placed, before = combosCan(R, placed)) {
     const after = combosCan(R, placed.concat([{ id, where }]));
@@ -827,6 +835,8 @@ const RB = (() => {
         + (o.combos && o.combos.length ? ': ' + andJoin(o.combos.map((k) => CFG.combos[k].name)) : '')).replace(/ (hit)(:|$)/, (m, h, e) => (o.combos && o.combos.length ? (o.hits.length > 2 ? ' all hit' : ' both hit') : ' hit') + e),
     // under the outcome box: a combo one more chip could make. h: from comboHints
     comboHint: (h) => { const K = CFG.combos[h.id]; return (K.same ? '1 more chip on ' + betName(h.type, h.where) : an(CFG.types[h.type].name).replace(/^a/, 'A') + ' chip' + (h.where != null ? ' on ' + spotName(h.type, h.where) : '')) + ' makes ' + an(K.name) + (K.same ? ' if it hits' : ' if both hit') + ': +' + K.mult + ' Mult.'; },
+    // the combo strip: what a combo needs, short. "Even Money & Dozen", "3 chips on one spot"
+    comboShape: (id) => { const K = CFG.combos[id]; return K.same ? K.same + ' chips on one spot' : K.needs.map((t) => CFG.types[t].name).join(' & '); },
     // on a spot button: the combo putting the chip there makes
     comboTag: (id) => CFG.combos[id].name + ' +' + CFG.combos[id].mult + ' Mult',
     // a boss round, on a spin the character keeps the boss rule off
@@ -857,7 +867,7 @@ const RB = (() => {
     charText, handSize, minPouch, canAct, act,
     modText, slotCount, slotMult, slotRoom, ballsOf, rollsOf, moveMod,
     abilityText, covers, spots, spotName, betName, covered, odds, bonus,
-    room, place, unplace, table, stakes, combosOf, combosCan, comboGain, comboHints, scoreAt, outcomes, expect, bestCombo,
+    room, place, unplace, table, stakes, combosOf, combosAt, combosCan, combosOwned, comboGain, comboHints, scoreAt, outcomes, expect, bestCombo,
     spin, next, nextRound, enter,
     open, opened, buy, asks, usable, offerText, reroll, sellPrice, canSell, sell,
     kindSay, kindLine, say, andJoin,

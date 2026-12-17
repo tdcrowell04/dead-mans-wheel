@@ -29,7 +29,7 @@ Rewritten 2026-12-16 for the five core systems. Each layer: what it teaches, and
 | 3 | Scoring: wins less losses, times Mult. A spin never lowers your score | First result screen |
 | 4 | More chips: every chip that misses comes off that spin's winnings, so opposite bets cancel | First time a second chip is placed |
 | 5 | Stacking and the Stack combo: three chips on one bet | First time three chips of one type are in hand |
-| 6 | Combos: Pair first, then Cross, Nest and Bullseye when their chips are owned. While placing, a spot shows the combo a chip there adds ("Pair +1 Mult"), the box says what one more chip could make, and each row names the combo it scores | First time two placed bets can hit together |
+| 6 | Combos: Pair first, then Cross, Nest and Bullseye when their chips are owned. While placing, a spot shows the combo a chip there adds ("Pair +1 Mult"), the box says what one more chip could make, each row names the combo it scores, the strip under the wheel lists the combos your chips can make, and the pockets that make one glow in its color | First time two placed bets can hit together |
 | 7 | The chamber: the lit slot fires this spin, and it keeps turning | Second spin |
 | 8 | Rounds, targets and cash; unused spins pay | First round cleared |
 | 9 | The main shelf: chips, pockets (a pocket replaces one on your wheel) | First shop |

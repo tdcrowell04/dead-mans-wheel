@@ -203,6 +203,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -283,6 +287,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -377,6 +385,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -469,6 +481,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -575,6 +591,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -668,6 +688,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -776,6 +800,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -787,7 +815,6 @@ x3
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Stack: +2 Mult when a bet with 3 chips on it hits.
 Even Money
 Red
 win 10
@@ -916,6 +943,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -996,6 +1027,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -1087,6 +1122,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -1179,6 +1218,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -1288,6 +1331,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -1306,7 +1353,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -1387,6 +1433,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -1405,7 +1455,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -1497,6 +1546,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -1515,7 +1568,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -1644,6 +1696,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -1724,6 +1780,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -1818,6 +1878,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -1910,6 +1974,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -2015,6 +2083,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -2033,7 +2105,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -2114,6 +2185,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -2132,7 +2207,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -2227,6 +2301,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -2245,7 +2323,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -3577,6 +3654,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -3659,6 +3740,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -3757,6 +3842,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -3851,6 +3940,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -3961,6 +4054,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -4056,6 +4153,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -4165,6 +4266,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -4183,7 +4288,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -4322,6 +4426,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -4404,6 +4512,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -4498,6 +4610,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -4592,6 +4708,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -4705,6 +4825,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -4723,7 +4847,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -4806,6 +4929,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -4824,7 +4951,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -4923,6 +5049,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -4941,7 +5071,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -5080,6 +5209,10 @@ next
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -5162,6 +5295,10 @@ next
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -5256,6 +5393,10 @@ next
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -5350,6 +5491,10 @@ next
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -5456,6 +5601,10 @@ next
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -5550,6 +5699,10 @@ next
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -5663,6 +5816,10 @@ next
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -5681,7 +5838,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -5820,6 +5976,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -5902,6 +6062,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -6000,6 +6164,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -6094,6 +6262,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -6204,6 +6376,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -6299,6 +6475,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -6408,6 +6588,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -6426,7 +6610,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -6565,6 +6748,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -6647,6 +6834,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -6745,6 +6936,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -6839,6 +7034,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -6947,6 +7146,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -6965,7 +7168,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -7048,6 +7250,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -7066,7 +7272,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -7165,6 +7370,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -7183,7 +7392,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -7321,6 +7529,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -7403,6 +7615,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -7501,6 +7717,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -7595,6 +7815,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -7703,6 +7927,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -7721,7 +7949,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -7804,6 +8031,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -7822,7 +8053,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -7921,6 +8151,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -7939,7 +8173,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -8078,6 +8311,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -8160,6 +8397,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -8258,6 +8499,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -8352,6 +8597,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -8460,6 +8709,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -8478,7 +8731,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -8561,6 +8813,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -8579,7 +8835,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -8678,6 +8933,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -8696,7 +8955,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -8998,6 +9256,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -9078,6 +9340,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -9169,6 +9435,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -9261,6 +9531,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -9370,6 +9644,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -9388,7 +9666,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -9469,6 +9746,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -9487,7 +9768,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -9582,6 +9862,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -9600,7 +9884,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -9729,6 +10012,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -9809,6 +10096,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -9903,6 +10194,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -9995,6 +10290,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -10100,6 +10399,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -10118,7 +10421,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -10199,6 +10501,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -10217,7 +10523,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -10312,6 +10617,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -10330,7 +10639,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -11995,6 +12303,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -12076,6 +12388,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -12168,6 +12484,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -12261,6 +12581,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -12371,6 +12695,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -12389,7 +12717,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -12471,6 +12798,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -12489,7 +12820,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -12585,6 +12915,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -12603,7 +12937,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -14282,6 +14615,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -14366,6 +14703,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -14461,6 +14802,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -14557,6 +14902,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -14670,6 +15019,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -14688,7 +15041,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -14773,6 +15125,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -14791,7 +15147,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -14890,6 +15245,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -14908,7 +15267,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -15041,6 +15399,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -15125,6 +15487,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -15223,6 +15589,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -15319,6 +15689,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -15428,6 +15802,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -15446,7 +15824,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -15531,6 +15908,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -15549,7 +15930,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -15648,6 +16028,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -15666,7 +16050,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
 win 10
@@ -15799,6 +16182,10 @@ next
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -15883,6 +16270,10 @@ next
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -15978,6 +16369,10 @@ next
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -16074,6 +16469,10 @@ next
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -16187,6 +16586,10 @@ next
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -16205,7 +16608,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -16290,6 +16692,10 @@ next
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -16308,7 +16714,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -16404,6 +16809,10 @@ next
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -16422,7 +16831,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -16555,6 +16963,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -16639,6 +17051,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -16737,6 +17153,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -16833,6 +17253,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -16942,6 +17366,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -16961,7 +17389,6 @@ x1
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -17046,6 +17473,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -17065,7 +17496,6 @@ x1
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -17164,6 +17594,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -17183,7 +17617,6 @@ x1
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -17316,6 +17749,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -17400,6 +17837,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -17495,6 +17936,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -17591,6 +18036,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -17704,6 +18153,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -17722,7 +18175,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -17807,6 +18259,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -17825,7 +18281,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -17924,6 +18379,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -17942,7 +18401,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
 win 20
@@ -19484,6 +19942,10 @@ $2
 14
 2
 Next slot: x3 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -19575,6 +20037,10 @@ $2
 14
 2
 Next slot: x3 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -19682,6 +20148,10 @@ $2
 2
 Next slot: x3 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -19785,6 +20255,10 @@ $2
 2
 Next slot: x3 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -19904,6 +20378,10 @@ $2
 2
 Next slot: x3 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -20008,6 +20486,10 @@ $2
 2
 Next slot: x3 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -20126,6 +20608,10 @@ $2
 2
 Next slot: x3 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -20145,7 +20631,6 @@ x6
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -21880,6 +22365,10 @@ $2
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -21970,6 +22459,10 @@ $2
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -22072,6 +22565,10 @@ $2
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -22174,6 +22671,10 @@ $2
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -22288,6 +22789,10 @@ $2
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -22390,6 +22895,10 @@ $2
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -22511,6 +23020,10 @@ $2
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -22529,7 +23042,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 Golden
 1 to 12
@@ -22669,6 +23181,10 @@ $2
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -22759,6 +23275,10 @@ $2
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -22865,6 +23385,10 @@ $2
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -22967,6 +23491,10 @@ $2
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -23083,6 +23611,10 @@ $2
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -23101,7 +23633,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -23192,6 +23723,10 @@ $2
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -23210,7 +23745,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -23321,6 +23855,10 @@ $2
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -23343,7 +23881,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -23490,6 +24027,10 @@ $2
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -23580,6 +24121,10 @@ $2
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -23682,6 +24227,10 @@ $2
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -23784,6 +24333,10 @@ $2
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -23906,6 +24459,10 @@ $2
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -24012,6 +24569,10 @@ $2
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -24130,6 +24691,10 @@ $2
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -24284,6 +24849,10 @@ $2
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -24374,6 +24943,10 @@ $2
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -24480,6 +25053,10 @@ $2
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -24582,6 +25159,10 @@ $2
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -24698,6 +25279,10 @@ $2
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -24717,7 +25302,6 @@ x1
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -24808,6 +25392,10 @@ $2
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -24827,7 +25415,6 @@ x1
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -24934,6 +25521,10 @@ $2
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -24953,7 +25544,6 @@ x2
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -26340,6 +26930,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -26430,6 +27024,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -26536,6 +27134,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -26638,6 +27240,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -26760,6 +27366,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -26869,6 +27479,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -26992,6 +27606,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -27014,7 +27632,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -27161,6 +27778,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 Charm
@@ -27251,6 +27872,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 Charm
@@ -27362,6 +27987,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -27463,6 +28092,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -27575,6 +28208,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -27681,6 +28318,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -27806,6 +28447,10 @@ slot 6
 2
 Next slot: x3 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -27832,7 +28477,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Line
 Charm
 1 to 6
@@ -27981,6 +28625,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -28071,6 +28719,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -28177,6 +28829,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -28279,6 +28935,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -28395,6 +29055,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -28413,7 +29077,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -28504,6 +29167,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -28522,7 +29189,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -28633,6 +29299,10 @@ slot 6
 2
 Next slot: x3 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -28655,7 +29325,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -28801,6 +29470,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Charm
@@ -28891,6 +29564,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Charm
@@ -28993,6 +29670,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -29095,6 +29776,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -29209,6 +29894,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -29312,6 +30001,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -29435,6 +30128,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -29589,6 +30286,10 @@ next
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -29679,6 +30380,10 @@ next
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -29781,6 +30486,10 @@ next
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -29883,6 +30592,10 @@ next
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -30004,6 +30717,10 @@ next
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -30022,7 +30739,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 Golden
 1 to 12
@@ -30113,6 +30829,10 @@ next
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -30131,7 +30851,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 Golden
 1 to 12
@@ -30234,6 +30953,10 @@ next
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -30252,7 +30975,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 Golden
 1 to 12
@@ -30392,6 +31114,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 Charm
@@ -30482,6 +31208,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 Charm
@@ -30593,6 +31323,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -30694,6 +31428,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -30806,6 +31544,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -30912,6 +31654,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -31030,6 +31776,10 @@ slot 6
 2
 Next slot: x3 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -31184,6 +31934,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -31274,6 +32028,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -31376,6 +32134,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -31478,6 +32240,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -31592,6 +32358,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -31695,6 +32465,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -31811,6 +32585,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -31822,7 +32600,6 @@ x4
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Stack: +2 Mult when a bet with 3 chips on it hits.
 Dozen
 Golden
 1 to 12
@@ -33245,6 +34022,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -33335,6 +34116,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 Golden
@@ -33441,6 +34226,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -33547,6 +34336,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -33667,6 +34460,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -33690,7 +34487,6 @@ x6
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -33781,6 +34577,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -33804,7 +34604,6 @@ x6
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -33915,6 +34714,10 @@ slot 6
 2
 Next slot: x3 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -33941,7 +34744,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Golden
 Red
@@ -34081,6 +34883,10 @@ slot 6
 14
 2
 Next slot: x5 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -34171,6 +34977,10 @@ slot 6
 14
 2
 Next slot: x5 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -34273,6 +35083,10 @@ slot 6
 2
 Next slot: x5 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -34379,6 +35193,10 @@ slot 6
 2
 Next slot: x5 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -34497,6 +35315,10 @@ slot 6
 2
 Next slot: x5 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -34604,6 +35426,10 @@ slot 6
 2
 Next slot: x5 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -34730,6 +35556,10 @@ slot 6
 2
 Next slot: x5 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -34752,7 +35582,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 Golden
 1 to 12
@@ -34892,6 +35721,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 Charm
@@ -34982,6 +35815,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 Charm
@@ -35093,6 +35930,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -35198,6 +36039,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -35314,6 +36159,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -35424,6 +36273,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -35546,6 +36399,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -35704,6 +36561,10 @@ next
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Charm
@@ -35794,6 +36655,10 @@ next
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Charm
@@ -35896,6 +36761,10 @@ next
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -36002,6 +36871,10 @@ next
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -36120,6 +36993,10 @@ next
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -36227,6 +37104,10 @@ next
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -36347,6 +37228,10 @@ next
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -36362,7 +37247,6 @@ x4
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Stack: +2 Mult when a bet with 3 chips on it hits.
 Dozen
 Charm
 1 to 12
@@ -37984,6 +38868,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -38077,6 +38965,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -38182,6 +39074,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -38291,6 +39187,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -38414,6 +39314,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -38437,7 +39341,6 @@ x6
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Cross: +2 Mult when a Dozen chip and a Column chip both hit.
 Dozen
 Golden
 1 to 12
@@ -38531,6 +39434,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -38554,7 +39461,6 @@ x6
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Cross: +2 Mult when a Dozen chip and a Column chip both hit.
 Dozen
 Golden
 1 to 12
@@ -38660,6 +39566,10 @@ slot 6
 2
 Next slot: x3 Mult
 3 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -38682,7 +39592,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Cross: +2 Mult when a Dozen chip and a Column chip both hit.
 Dozen
 Golden
 1 to 12
@@ -39838,6 +40747,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -39929,6 +40842,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 Golden
@@ -40032,6 +40949,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -40139,6 +41060,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -40258,6 +41183,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -40366,6 +41295,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -40494,6 +41427,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -41798,6 +42735,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Column
 Sticky
@@ -41887,6 +42828,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Column
 Sticky
@@ -41987,6 +42932,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -42088,6 +43037,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -42200,6 +43153,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -42301,6 +43258,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -42415,6 +43376,10 @@ slot 6
 2
 Next slot: x3 Mult
 3 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -42434,7 +43399,6 @@ x6
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Cross: +2 Mult when a Dozen chip and a Column chip both hit.
 Column
 Sticky
 Column 1
@@ -42573,6 +43537,10 @@ slot 6
 14
 2
 Next slot: x5 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -42674,6 +43642,10 @@ slot 6
 14
 2
 Next slot: x5 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -42795,6 +43767,10 @@ slot 6
 2
 Next slot: x5 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -42905,6 +43881,10 @@ slot 6
 2
 Next slot: x5 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -43028,6 +44008,10 @@ slot 6
 2
 Next slot: x5 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -43050,7 +44034,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Cross: +2 Mult when a Dozen chip and a Column chip both hit.
 One chip stayed on the table from the last spin. It bets again and doesn't count toward your 3 chips. Column 1 (win 20 / lose 10).
 Line
 1 to 6
@@ -43141,6 +44124,10 @@ slot 6
 2
 Next slot: x5 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -43163,7 +44150,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Cross: +2 Mult when a Dozen chip and a Column chip both hit.
 One chip stayed on the table from the last spin. It bets again and doesn't count toward your 3 chips. Column 1 (win 20 / lose 10).
 Line
 1 to 6
@@ -43265,6 +44251,10 @@ slot 6
 2
 Next slot: x5 Mult
 3 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -43291,7 +44281,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Cross: +2 Mult when a Dozen chip and a Column chip both hit.
 One chip stayed on the table from the last spin. It bets again and doesn't count toward your 3 chips. Column 1 (win 20 / lose 10).
 Line
 1 to 6
@@ -43431,6 +44420,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -43532,6 +44525,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -43645,6 +44642,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -43747,6 +44748,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -43868,6 +44873,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -43978,6 +44987,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -44101,6 +45114,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -44127,7 +45144,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Cross: +2 Mult when a Dozen chip and a Column chip both hit.
 One chip stayed on the table from the last spin. It bets again and doesn't count toward your 3 chips. Column 1 (win 20 / lose 10).
 Column
 Column 1
@@ -45454,6 +46470,10 @@ next
 14
 2
 Next slot: x1 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 Charm
@@ -45544,6 +46564,10 @@ next
 14
 2
 Next slot: x1 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 Charm
@@ -45654,6 +46678,10 @@ next
 2
 Next slot: x1 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -45755,6 +46783,10 @@ next
 2
 Next slot: x1 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -45866,6 +46898,10 @@ next
 2
 Next slot: x1 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -45972,6 +47008,10 @@ next
 2
 Next slot: x1 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -46091,6 +47131,10 @@ next
 2
 Next slot: x1 Mult
 3 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -46113,7 +47157,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Cross: +2 Mult when a Dozen chip and a Column chip both hit.
 Line
 Charm
 1 to 6
@@ -47428,6 +48471,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Column
 Sticky
@@ -47522,6 +48569,10 @@ slot 6
 14
 2
 Next slot: x3 Mult
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Column
 Sticky
@@ -47627,6 +48678,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -47733,6 +48788,10 @@ slot 6
 2
 Next slot: x3 Mult
 1 chip down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -47852,6 +48911,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -47871,7 +48934,6 @@ x6
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Cross: +2 Mult when a Dozen chip and a Column chip both hit.
 Column
 Sticky
 Column 1
@@ -47966,6 +49028,10 @@ slot 6
 2
 Next slot: x3 Mult
 2 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -47985,7 +49051,6 @@ x6
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Cross: +2 Mult when a Dozen chip and a Column chip both hit.
 Column
 Sticky
 Column 1
@@ -48099,6 +49164,10 @@ slot 6
 2
 Next slot: x3 Mult
 3 chips down
+Cross +2 Mult
+Dozen & Column
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -48122,7 +49191,6 @@ x6-x7
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Cross: +2 Mult when a Dozen chip and a Column chip both hit.
 Column
 Sticky
 Column 1
@@ -48484,6 +49552,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -48564,6 +49636,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -48644,6 +49720,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -48724,6 +49804,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Even Money
 pays
@@ -48818,6 +49902,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -48910,6 +49998,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -49016,6 +50108,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -49109,6 +50205,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -49217,6 +50317,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -49228,7 +50332,6 @@ x3
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Stack: +2 Mult when a bet with 3 chips on it hits.
 Even Money
 Red
 win 10
@@ -50882,6 +51985,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -50963,6 +52070,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -51044,6 +52155,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -51125,6 +52240,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -51244,6 +52363,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -51336,6 +52459,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -51441,6 +52568,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -51541,6 +52672,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -51696,6 +52831,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -53450,6 +54589,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Quad
 Sticky
@@ -53534,6 +54677,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Quad
 Sticky
@@ -53618,6 +54765,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Quad
 Sticky
@@ -53702,6 +54853,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Quad
 Sticky
@@ -53816,6 +54971,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -53911,6 +55070,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -54017,6 +55180,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -54121,6 +55288,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -54244,6 +55415,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -54270,7 +55445,6 @@ nothing
 Nothing hits
 nothing
 Tap a row to see its pockets on the wheel.
-Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Quad
 Sticky
 1 to 4
@@ -55384,6 +56558,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Quad
 Sticky
@@ -55469,6 +56647,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Quad
 Sticky
@@ -55554,6 +56736,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Quad
 Sticky
@@ -55639,6 +56825,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Quad
 Sticky
@@ -55754,6 +56944,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -55850,6 +57044,10 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -56002,6 +57200,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -56102,6 +57304,10 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -56213,6 +57419,10 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -57211,6 +58421,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -57294,6 +58506,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -57377,6 +58591,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -57460,6 +58676,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -57564,6 +58782,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -57658,6 +58878,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -57790,6 +59012,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -57888,6 +59112,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -58042,6 +59268,8 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -59064,6 +60292,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -59149,6 +60379,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -59234,6 +60466,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -59319,6 +60553,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -59443,6 +60679,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -59539,6 +60777,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -59664,6 +60904,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -59764,6 +61006,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -59920,6 +61164,8 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -61141,6 +62387,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -61228,6 +62476,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -61315,6 +62565,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -61402,6 +62654,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -61510,6 +62764,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -61608,6 +62864,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -61762,6 +63020,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -61864,6 +63124,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -61987,6 +63249,8 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -63537,6 +64801,8 @@ $2
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -63626,6 +64892,8 @@ $2
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -63715,6 +64983,8 @@ $2
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -63804,6 +65074,8 @@ $2
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -63914,6 +65186,8 @@ $2
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -64014,6 +65288,8 @@ $2
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -64135,6 +65411,8 @@ $2
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -64235,6 +65513,8 @@ $2
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -64391,6 +65671,8 @@ $2
 2
 Next slot: x1 Mult
 3 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -65408,6 +66690,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -65494,6 +66778,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -65580,6 +66866,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -65666,6 +66954,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Line
 pays
@@ -65773,6 +67063,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -65870,6 +67162,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -66023,6 +67317,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -66124,6 +67420,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -66254,6 +67552,8 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -67420,6 +68720,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -67505,6 +68807,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -67590,6 +68894,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -67675,6 +68981,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -67799,6 +69107,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -67899,6 +69209,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -68028,6 +69340,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -68132,6 +69446,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -68292,6 +69608,8 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -69292,6 +70610,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -69378,6 +70698,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -69464,6 +70786,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -69550,6 +70874,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Street
 pays
@@ -69675,6 +71001,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -69772,6 +71100,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -69925,6 +71255,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -70026,6 +71358,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -70184,6 +71518,8 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -71443,6 +72779,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Duo
 pays
@@ -71530,6 +72868,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Duo
 pays
@@ -71617,6 +72957,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Duo
 pays
@@ -71704,6 +73046,8 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Duo
 pays
@@ -71847,6 +73191,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -71945,6 +73291,8 @@ slot 6
 2
 Next slot: x1 Mult
 1 chip down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -72071,6 +73419,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -72173,6 +73523,8 @@ slot 6
 2
 Next slot: x1 Mult
 2 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -72294,6 +73646,8 @@ slot 6
 2
 Next slot: x1 Mult
 3 chips down
+Stack +2 Mult
+3 chips on one spot
 This spin can score
 Chips
 Mult
@@ -72533,6 +73887,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
@@ -72617,6 +73975,10 @@ slot 6
 14
 2
 Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
 Tap a chip, then pick where it goes.
 Dozen
 pays
