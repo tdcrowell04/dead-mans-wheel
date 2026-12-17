@@ -15,6 +15,7 @@ One line: you draw chips from your pouch, bet them like real roulette, and bets 
 2. Nest: a Straight inside a Street. +3 Mult
 3. Bullseye: a Straight inside a Street inside a Line. +6 Mult
 4. Stack: 3 chips on one bet. +2 Mult
+5. Cross: a Dozen chip and a Column chip that hit together. +2 Mult (2026-12-17, with the Column chip)
 
 ## Chip abilities (Triston: "Sounds good for starters")
 

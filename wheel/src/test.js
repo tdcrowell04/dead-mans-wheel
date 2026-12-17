@@ -197,7 +197,7 @@ t('every boss has a rule in the table and text built from its numbers', () => {
   assert.equal(Object.keys(E.BOSSES).length, 6);
   for (const b in E.BOSSES) { assert(C.bosses[b]); assert(E.bossText(b).length > 10); }
   assert.equal(E.bossText('outside'), 'Red, Black, Odd and Even bets pay half.');
-  assert.equal(E.bossText('dozens'), 'Dozen bets pay half.');
+  assert.equal(E.bossText('dozens'), 'Dozen and Column bets pay half.');
   const was = [C.bosses.crowd.cap, C.bosses.crowd.bets, C.bosses.hungry.loses];
   try { C.bosses.crowd.cap = 4; C.bosses.crowd.bets = 2; C.bosses.hungry.loses = 3; assert.match(E.bossText('crowd'), /2 or more different bets.*over 4/); assert.match(E.bossText('hungry'), /triple/); } finally { [C.bosses.crowd.cap, C.bosses.crowd.bets, C.bosses.hungry.loses] = was; }
 });
@@ -507,15 +507,15 @@ t('a first run\'s shop only holds what is unlocked; unlocks add items to the poo
 t('progress is banked once per run: sums add up across runs, an acute goal needs one big moment', () => {
   const P = E.newProfile(), R = E.newRun();
   assert.deepEqual(E.bank(P, R, 'a'), [], 'a run in progress banks nothing'); assert.equal(P.banked, null);
-  R.over = 'lost'; R.stats.sum.roundsCleared = 3; R.stats.sum.spinsWon = 20; R.stats.max.bestSpin = C.unlocks.heavy.at - 1;
-  assert.deepEqual(E.bank(P, R, 'a'), []); assert.deepEqual(E.bank(P, R, 'a'), [], 'the same run twice'); assert.equal(P.sum.roundsCleared, 3); assert.equal(P.sum.runs, 1);
-  assert.deepEqual(E.progress(P, 'street'), { have: 3, need: C.unlocks.street.at });
-  const R2 = E.newRun(); R2.over = 'lost'; R2.stats.sum.roundsCleared = 2; R2.stats.max.bestSpin = C.unlocks.heavy.at - 1;
+  R.over = 'lost'; R.stats.sum.roundsCleared = 3; R.stats.max.bestSpin = C.unlocks.luckyMod.at - 1;
+  assert.deepEqual(E.bank(P, R, 'a'), ['bounce', 'street'], 'a first run opens something'); assert.deepEqual(E.bank(P, R, 'a'), [], 'the same run twice'); assert.equal(P.sum.roundsCleared, 3); assert.equal(P.sum.runs, 1);
+  assert.deepEqual(E.progress(P, 'quad'), { have: 3, need: C.unlocks.quad.at });
+  const R2 = E.newRun(); R2.over = 'lost'; R2.stats.sum.roundsCleared = 2; R2.stats.max.bestSpin = C.unlocks.luckyMod.at - 1;
   const got = E.bank(P, R2, 'b');
-  assert(got.includes('street'), 'cumulative: 3 + 2 rounds'); assert(got.includes('bounce'), 'two runs'); assert(!got.includes('heavy'), 'acute: two near misses do not add up');
-  const R3 = E.newRun({ profile: P }); assert(E.has(R3, 'type', 'street')); assert(!E.has(R3, 'type', 'straight')); assert(E.has(R3, 'type', 'evens'));
-  R3.over = 'lost'; R3.stats.max.bestSpin = C.unlocks.heavy.at;
-  assert.deepEqual(E.bank(P, R3, 'c'), ['heavy']); assert.deepEqual(E.bank(P, E.newRun(), 'd'), []);
+  assert(got.includes('quad'), 'cumulative: 3 + 2 rounds'); assert(!got.includes('luckyMod'), 'acute: two near misses do not add up');
+  const R3 = E.newRun({ profile: P }); assert(E.has(R3, 'type', 'quad')); assert(!E.has(R3, 'type', 'straight')); assert(E.has(R3, 'type', 'evens')); assert(E.has(R3, 'type', 'column'), 'Column is there from the first run');
+  R3.over = 'lost'; R3.stats.max.bestSpin = C.unlocks.luckyMod.at;
+  assert.deepEqual(E.bank(P, R3, 'c'), ['luckyMod']); assert.deepEqual(E.bank(P, E.newRun(), 'd'), []);
   assert(E.canLoadProfile(JSON.parse(JSON.stringify(P)))); assert(!E.canLoadProfile({ v: 0, unlocked: [] })); assert(!E.canLoadProfile(null));
 });
 t('winning unlocks the Sharpshooter, then the Quick Hand, and a harder challenge each time you win the hardest you have', () => {
@@ -523,7 +523,7 @@ t('winning unlocks the Sharpshooter, then the Quick Hand, and a harder challenge
   assert.equal(E.newRun({ profile: P, challenge: 1 }).challenge, 0, 'a locked challenge falls back');
   let got = win(0); assert(got.includes('sharpshooter') && got.includes('hard') && !got.includes('quickhand') && !got.includes('harder'));
   assert.equal(E.newRun({ profile: P, challenge: 1 }).challenge, 1);
-  got = win(0); assert.deepEqual(got, ['bounce', 'quickhand'], 'the second win, which is also the second finished run');
+  got = win(0); assert.deepEqual(got, ['quickhand'], 'the second win');
   got = win(1); assert.deepEqual(got, ['harder']);
   got = win(2); assert.deepEqual(got, ['hardest']);
   const R = E.newRun({ profile: P, challenge: 3 }); assert.equal(E.target(R), Math.round((C.targets[0][0] * C.challenges[3].targets) / C.targetStep) * C.targetStep); assert(E.targetOf(12, 1) > E.targetOf(12, 0));
@@ -551,14 +551,30 @@ t('one place: a made-up offer added as a single entry rolls, shows, and buys thr
   C.offers.test = { shelf: 'main', weight: 1e9 };
   try { const R = E.newRun(); R.phase = 'result'; R.score = 1e6; E.next(R); const i = R.offers.findIndex((o) => o.cat === 'test'); assert(i >= 0); assert.equal(E.offerText(R.offers[i]).name, 'Test'); const cash = R.cash; assert(E.buy(R, i)); assert.equal(R.cash, cash + 99); } finally { delete E.OFFERS.test; delete C.offers.test; }
 });
+t('Column, Duo and Quad: real roulette odds; a Column covers every third number; a Dozen and a Column make a Cross', () => {
+  assert.deepEqual([C.types.column.odds, C.types.duo.odds, C.types.quad.odds], [2, 17, 8]);
+  assert(E.covers('column', 1, 34)); assert(E.covers('column', 3, 36)); assert(!E.covers('column', 1, 35)); assert(!E.covers('column', 1, '0'));
+  assert.equal(E.betName('column', 2), 'Column 2'); assert.equal(E.betName('duo', 1), 'Duo 1 and 2'); assert.equal(E.betName('quad', 2), 'Quad 5 to 8');
+  const R = withHand(['dozen', 'column']); E.place(R, 900, 1); E.place(R, 901, 1);
+  const s = E.scoreAt(R, idx(R, 7)); assert.deepEqual(s.combos, [{ id: 'cross', mult: C.combos.cross.mult }]); assert.equal(s.total, 40 * (1 + C.combos.cross.mult));
+});
+t('combo previews: a spot shows the combo a chip there adds, and the box says what one more chip could make', () => {
+  const R = withHand(['evens', 'evens', 'evens', 'dozen']);
+  assert.deepEqual(E.comboHints(R), [], 'no chip down, nothing to build on');
+  E.place(R, 900, 'red'); assert.deepEqual(E.comboGain(R, 903, 1), ['pair']); assert.deepEqual(E.comboGain(R, 901, 'red'), [], 'two on Red is not yet a Stack');
+  assert.deepEqual(E.comboHints(R).map((h) => E.say.comboHint(h)), ['A Dozen chip makes a Pair if both hit: +1 Mult.']);
+  E.place(R, 901, 'red'); assert.deepEqual(E.comboGain(R, 902, 'red'), ['stack']); assert.equal(E.say.comboTag('stack'), 'Stack +2 Mult');
+  assert.deepEqual(E.comboHints(R).map((h) => E.say.comboHint(h)), ['1 more chip on Red makes a Stack if it hits: +2 Mult.', 'A Dozen chip makes a Pair if both hit: +1 Mult.']);
+  E.place(R, 903, 1); assert.deepEqual(E.comboHints(R), [], 'no room left');
+});
 t('one place: a made-up bet type added as one CFG entry can be placed, named, scored and bought', () => {
-  C.types.corner = { name: 'Corner', covers: 4, odds: 8, cost: 4 };
+  C.types.sixer = { name: 'Sixer', covers: 4, odds: 8, cost: 4 };
   try {
-    assert.equal(E.spots('corner').length, 9); assert.equal(E.spotName('corner', 2), '5 to 8'); assert(E.covers('corner', 2, 7)); assert(!E.covers('corner', 2, 9));
-    const R = withHand(['corner']); assert(E.place(R, 900, 2)); assert.equal(E.scoreAt(R, idx(R, 7)).total, 80); assert.equal(E.odds(R, 'corner', 2).n, 4);
-    assert.match(E.say.typeLine('corner'), /Covers 4 numbers. Pays 8 to 1: bet 10, win 80\./);
-    const o = { cat: 'chip', type: 'corner', ability: null, cost: 4, sold: false, tier: 'common' }; assert.equal(E.offerText(o).name, 'Corner chip');
-  } finally { delete C.types.corner; }
+    assert.equal(E.spots('sixer').length, 9); assert.equal(E.spotName('sixer', 2), '5 to 8'); assert(E.covers('sixer', 2, 7)); assert(!E.covers('sixer', 2, 9));
+    const R = withHand(['sixer']); assert(E.place(R, 900, 2)); assert.equal(E.scoreAt(R, idx(R, 7)).total, 80); assert.equal(E.odds(R, 'sixer', 2).n, 4);
+    assert.match(E.say.typeLine('sixer'), /Covers 4 numbers. Pays 8 to 1: bet 10, win 80\./);
+    const o = { cat: 'chip', type: 'sixer', ability: null, cost: 4, sold: false, tier: 'common' }; assert.equal(E.offerText(o).name, 'Sixer chip');
+  } finally { delete C.types.sixer; }
 });
 t('one place: a made-up modifier, ability, boss, character and combo each work as one entry plus its numbers', () => {
   E.MODS.test = { mult: (k) => 5 * k, text: (k) => 'test ' + k }; C.mods.test = { name: 'Test', color: '#fff', cost: 1 };
@@ -605,13 +621,13 @@ t('the outcome box: every pocket counted once, rows match scoreAt, rows say what
   const R = withHand(['evens', 'dozen', 'line']); E.place(R, 900, 'red'); E.place(R, 901, 1); E.place(R, 902, 1);
   const rows = E.outcomes(R);
   assert.equal(rows.reduce((a, o) => a + o.n, 0), 38); assert.equal(rows.reduce((a, o) => a + o.pockets.length, 0), 38); assert(rows[rows.length - 1].none); assert(rows.filter((o) => !o.none).length <= 4);
-  assert.equal(rows[0].say, 'Red, Dozen 1 to 12 and Line 1 to 6 hit'); assert.equal(rows[rows.length - 1].say, 'Nothing hits');
+  assert.equal(rows[0].say, 'Red, Dozen 1 to 12 and Line 1 to 6 all hit: Pair'); assert.equal(rows[rows.length - 1].say, 'Nothing hits');
   for (const o of rows) for (const i of o.pockets) assert.equal(E.scoreAt(R, i).total === 0, !!o.none, 'a row\'s pockets score as the row says');
   // Red and a Dozen: Red alone wins 10 and loses 10, so it cancels out and is its own row
   const C2 = withHand(['evens', 'dozen']); E.place(C2, 900, 'red'); E.place(C2, 901, 3);
   const r2 = E.outcomes(C2), cx = r2.find((o) => o.cancel);
   assert.equal(cx.say, 'Red hits, but a miss cancels it out'); assert(cx.pockets.every((i) => C2.wheel[i].red && C2.wheel[i].num < 25));
-  assert.deepEqual(r2.map((o) => o.say), ['Red and Dozen 25 to 36 hit', 'Dozen 25 to 36 hits', 'Red hits, but a miss cancels it out', 'Nothing hits']);
+  assert.deepEqual(r2.map((o) => o.say), ['Red and Dozen 25 to 36 both hit: Pair', 'Dozen 25 to 36 hits', 'Red hits, but a miss cancels it out', 'Nothing hits']);
   // red in 1 to 6 (1, 3, 5): 10 + 20 + 50 with a Pair
   assert.deepEqual([rows[0].n, rows[0].chips, rows[0].mult], [3, [80, 80], [1 + C.combos.pair.mult, 1 + C.combos.pair.mult]]);
   for (let k = 1; k < rows.length - 1; k++) assert(rows[k].total[1] <= rows[k - 1].total[1], 'best first');
@@ -652,7 +668,7 @@ t('the text check can fail: a typed number does not follow a change in CFG', () 
 });
 t('no em dashes or en dashes in anything the game says', () => {
   const R = E.newRun({ profile: FULL() }), all = [];
-  for (const k in E.say) { try { const v = E.say[k](k === 'sellRule' ? R : k === 'comboRule' ? 'pair' : k === 'unlock' ? 'street' : k === 'typeLine' ? 'dozen' : k === 'winLose' ? { win: 1, lose: 1 } : k === 'clearedPay' ? { pay: 7, spare: 1 } : k === 'outcome' ? { hits: ['Red'], kinds: ['mult'], sets: [] } : 2); all.push(typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { throw new Error('say.' + k + ': ' + e.message); } }
+  for (const k in E.say) { try { const v = E.say[k](k === 'sellRule' ? R : k === 'comboRule' ? 'pair' : k === 'unlock' ? 'street' : k === 'typeLine' ? 'dozen' : k === 'winLose' ? { win: 1, lose: 1 } : k === 'clearedPay' ? { pay: 7, spare: 1 } : k === 'outcome' ? { hits: ['Red'], kinds: ['mult'], combos: ['pair'], sets: [] } : k === 'comboHint' ? { id: 'pair', type: 'dozen', where: null } : k === 'comboTag' ? 'cross' : 2); all.push(typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { throw new Error('say.' + k + ': ' + e.message); } }
   for (const m in E.MODS) all.push(E.modText(m), E.modText(m, 2)); for (const a in E.ABILITIES) all.push(E.abilityText(a)); for (const b in E.BOSSES) all.push(E.bossText(b)); for (const c in E.CHARS) all.push(E.charText(c)); for (const u in C.unlocks) all.push(JSON.stringify(E.say.unlock(u))); for (const k in C.combos) all.push(E.say.comboRule(k));
   for (const s of all) assert(!/[\u2013\u2014]|undefined|NaN/.test(s), s);
   for (const f of ['engine.js', 'page.html']) assert(!/[\u2013\u2014]/.test(fs.readFileSync(__dirname + '/' + f, 'utf8')), f + ' has a dash');

@@ -29,7 +29,7 @@ Rewritten 2026-12-16 for the five core systems. Each layer: what it teaches, and
 | 3 | Scoring: wins less losses, times Mult. A spin never lowers your score | First result screen |
 | 4 | More chips: every chip that misses comes off that spin's winnings, so opposite bets cancel | First time a second chip is placed |
 | 5 | Stacking and the Stack combo: three chips on one bet | First time three chips of one type are in hand |
-| 6 | Combos: Pair first, then Nest and Bullseye when their chips are owned. The placing box names the combo the chips down can make | First time two placed bets can hit together |
+| 6 | Combos: Pair first, then Cross, Nest and Bullseye when their chips are owned. While placing, a spot shows the combo a chip there adds ("Pair +1 Mult"), the box says what one more chip could make, and each row names the combo it scores | First time two placed bets can hit together |
 | 7 | The chamber: the lit slot fires this spin, and it keeps turning | Second spin |
 | 8 | Rounds, targets and cash; unused spins pay | First round cleared |
 | 9 | The main shelf: chips, pockets (a pocket replaces one on your wheel) | First shop |
@@ -76,7 +76,7 @@ Cases it walks through, in order (each one is a step; add a step when a system i
 17. The character: the Sheriff's first spin, with its +3 Mult and the boss rule off.
 18. Running out of spins: Silas explains what ends a run (told, not forced), and the end screen shows what the run unlocked.
 
-Unlocked content gets a lesson the first time it is seen in a later run: Bounce, Split Shot (each ball scores on its own), the Lucky modifier, Sticky, Homing, Street and Straight chips with Nest and Bullseye, the Sharpshooter's pick, the Quick Hand's sixth chip, and each boss rule.
+Unlocked content gets a lesson the first time it is seen in a later run: Bounce, Split Shot (each ball scores on its own), the Lucky modifier, Sticky, Homing, Street, Quad, Duo and Straight chips with Nest and Bullseye, the Column chip's Cross, the Sharpshooter's pick, the Quick Hand's sixth chip, and each boss rule.
 
 Then: "Your table." A normal run starts.
 

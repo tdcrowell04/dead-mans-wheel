@@ -27,8 +27,11 @@ const RB = (() => {
     types: {
       evens: { name: 'Even Money', covers: 18, odds: 1, cost: 2, by: 'evens' }, // goes on Red, Black, Odd or Even
       dozen: { name: 'Dozen', covers: 12, odds: 2, cost: 3 },
+      column: { name: 'Column', covers: 12, odds: 2, cost: 3, by: 'column' }, // 1, 4, 7... 34; 2, 5, 8... 35; 3, 6, 9... 36
       line: { name: 'Line', covers: 6, odds: 5, cost: 4 },
+      quad: { name: 'Quad', covers: 4, odds: 8, cost: 5 }, // a run of 4 numbers (1 to 4, 5 to 8...): a corner bet's chance and pay. Not called Corner, because a real corner is a square on the table
       street: { name: 'Street', covers: 3, odds: 11, cost: 5 },
+      duo: { name: 'Duo', covers: 2, odds: 17, cost: 6 }, // a pair of numbers (1 and 2, 3 and 4...): a split bet's chance and pay. Not called Split, which is a table shape and clashes with Split Shot
       straight: { name: 'Straight', covers: 1, odds: 35, cost: 6, zeros: true }, // zeros: this bet can also go on 0 or 00, at the same odds
     },
     // The house's pockets, 0 and 00: every bet that is not on that zero loses there. Nothing can replace one.
@@ -72,6 +75,7 @@ const RB = (() => {
     // A chip counts toward one combo, the biggest it fits.
     combos: {
       pair: { name: 'Pair', mult: 1, needs: ['evens', 'dozen'] },
+      cross: { name: 'Cross', mult: 2, needs: ['dozen', 'column'] },
       nest: { name: 'Nest', mult: 3, needs: ['straight', 'street'] },
       bullseye: { name: 'Bullseye', mult: 6, needs: ['straight', 'street', 'line'] },
       stack: { name: 'Stack', mult: 2, same: 3 },
@@ -79,8 +83,8 @@ const RB = (() => {
     // Bosses: one rule each. What each rule does lives in BOSSES below.
     bosses: {
       outside: { types: ['evens'], pays: 0.5 }, // these bets pay this share
-      dozens: { types: ['dozen'], pays: 0.5 },
-      hungry: { types: ['straight', 'street'], loses: 2 }, // a miss on these loses this many times the bet
+      dozens: { types: ['dozen', 'column'], pays: 0.5 },
+      hungry: { types: ['straight', 'duo', 'street', 'quad'], loses: 2 }, // a miss on these loses this many times the bet
       crowd: { bets: 3, cap: 2 }, // chips on this many bets or more: Mult capped
       flat: {}, // chamber slots fire at baseMult
       lock: {}, // a zero you have no chip on locks your chips for a spin
@@ -102,24 +106,27 @@ const RB = (() => {
     stats: {
       runs: (n) => (n === 1 ? 'Play a run' : 'Play ' + n + ' runs'),
       wins: (n) => (n === 1 ? 'Win a run' : 'Win ' + n + ' runs'),
-      spinsWon: (n) => 'Have a chip hit on ' + n + ' spins in total',
+      spinsWon: (n) => 'Hit on ' + n + ' different spins',
       roundsCleared: (n) => 'Clear ' + n + ' rounds in total',
       bossesBeaten: (n) => (n === 1 ? 'Beat a boss' : 'Beat ' + n + ' bosses in total'),
-      combos: (n) => 'Make ' + n + ' combos in total',
+      combos: (n) => (n === 1 ? 'Make a combo' : 'Make ' + n + ' combos in total'),
       bestSpin: (n) => 'Score ' + n + ' or more in one spin',
       bestWin: (n) => 'Win a run on ' + CFG.challenges[n - 1].name,
     },
     // Unlocks: what opens between runs, and the goal that opens it. kind + id name an entry in one of the tables above
     // (type, mod, ability, char, challenge). Anything not listed here is there from the first run.
     unlocks: {
-      heavy: { kind: 'ability', id: 'heavy', stat: 'bestSpin', at: 150, acute: true },
-      bounce: { kind: 'mod', id: 'bounce', stat: 'runs', at: 2 },
-      street: { kind: 'type', id: 'street', stat: 'roundsCleared', at: 5 },
+      // in about the order a new player reaches them, so a first run always opens something
+      bounce: { kind: 'mod', id: 'bounce', stat: 'runs', at: 1 },
+      street: { kind: 'type', id: 'street', stat: 'roundsCleared', at: 2 },
+      heavy: { kind: 'ability', id: 'heavy', stat: 'spinsWon', at: 15 },
+      sticky: { kind: 'ability', id: 'sticky', stat: 'combos', at: 1 },
       straight: { kind: 'type', id: 'straight', stat: 'bossesBeaten', at: 1 },
-      sticky: { kind: 'ability', id: 'sticky', stat: 'combos', at: 10 },
-      luckyMod: { kind: 'mod', id: 'lucky', stat: 'spinsWon', at: 50 },
-      split: { kind: 'mod', id: 'split', stat: 'bestSpin', at: 400, acute: true },
-      homing: { kind: 'ability', id: 'homing', stat: 'bossesBeaten', at: 3 },
+      quad: { kind: 'type', id: 'quad', stat: 'roundsCleared', at: 5 },
+      luckyMod: { kind: 'mod', id: 'lucky', stat: 'bestSpin', at: 150, acute: true },
+      split: { kind: 'mod', id: 'split', stat: 'bossesBeaten', at: 3 },
+      homing: { kind: 'ability', id: 'homing', stat: 'combos', at: 10 },
+      duo: { kind: 'type', id: 'duo', stat: 'bestSpin', at: 400, acute: true },
       sharpshooter: { kind: 'char', id: 'sharpshooter', stat: 'wins', at: 1 },
       quickhand: { kind: 'char', id: 'quickhand', stat: 'wins', at: 2 },
       hard: { kind: 'challenge', id: 1, stat: 'bestWin', at: 1, acute: true },
@@ -225,12 +232,14 @@ const RB = (() => {
   const firstSpin = (R) => R.spinsLeft === CFG.spins;
 
   /* ---------- bets ---------- */
-  /* Bets that split the numbers in two. A bet type with by: '<id>' takes its spots, its cover and its names from here */
+  /* Bets that are not a run of numbers. A bet type with by: '<id>' takes its spots, its cover and its names from here.
+     named: its spot names already say the bet ("Column 1"), so a list of bet types says the type's name, not each spot */
   const BY = {
     evens: {
       spots: ['red', 'black', 'odd', 'even'], names: { red: 'Red', black: 'Black', odd: 'Odd', even: 'Even' },
       covers: (where, num) => (where === 'red' || where === 'black' ? REDS.has(num) === (where === 'red') : (num % 2 === 1) === (where === 'odd')),
     },
+    column: { named: true, spots: [1, 2, 3], names: { 1: 'Column 1', 2: 'Column 2', 3: 'Column 3' }, covers: (where, num) => num % 3 === where % 3 },
   };
   const byOf = (type) => BY[CFG.types[type].by];
   /* Where a chip can go, and what it covers, all from CFG.types: a bet type is one entry there.
@@ -244,7 +253,7 @@ const RB = (() => {
   function spotName(type, where) {
     if (byOf(type)) return byOf(type).names[where];
     const size = CFG.types[type].covers;
-    return size === 1 || isZero(where) ? String(where) : (where - 1) * size + 1 + ' to ' + where * size;
+    return size === 1 || isZero(where) ? String(where) : (where - 1) * size + 1 + (size === 2 ? ' and ' : ' to ') + where * size;
   }
   /* a bet read out: "Red", "Dozen 1 to 12", "Straight 17" */
   const betName = (type, where) => (byOf(type) ? '' : CFG.types[type].name + ' ') + spotName(type, where);
@@ -277,7 +286,7 @@ const RB = (() => {
   /* Every boss rule, in one place. Core code never names one.
      pays(type): a win on this bet type is multiplied by this. loses(type): a miss on it loses this many bets.
      cap(bets): the most Mult the spin can have with chips on this many bets, or null. flat: slots fire at baseMult. lock: a zero nobody bet on locks the table. */
-  const typeNames = (types) => types.map((t) => (byOf(t) ? byOf(t).spots.map((w) => byOf(t).names[w]) : [CFG.types[t].name])).flat();
+  const typeNames = (types) => types.map((t) => (byOf(t) && !byOf(t).named ? byOf(t).spots.map((w) => byOf(t).names[w]) : [CFG.types[t].name])).flat();
   const SHARES = { 0.5: 'half', 0.25: 'a quarter' };
   const TIMES = { 2: 'double', 3: 'triple' };
   const payShare = (id) => ({
@@ -289,7 +298,7 @@ const RB = (() => {
     dozens: payShare('dozens'),
     hungry: {
       loses: (type) => (CFG.bosses.hungry.types.includes(type) ? CFG.bosses.hungry.loses : 1),
-      text: () => typeNames(CFG.bosses.hungry.types).join(' and ') + ' chips that miss lose ' + (TIMES[CFG.bosses.hungry.loses] || CFG.bosses.hungry.loses + ' times their bet') + '.',
+      text: () => andJoin(typeNames(CFG.bosses.hungry.types)) + ' chips lose ' + (TIMES[CFG.bosses.hungry.loses] || CFG.bosses.hungry.loses + ' times their bet') + ' when they miss.',
     },
     crowd: {
       cap: (bets) => (bets >= CFG.bosses.crowd.bets ? CFG.bosses.crowd.cap : null),
@@ -428,6 +437,37 @@ const RB = (() => {
     return out;
   }
 
+  /* ---------- combo previews ---------- */
+  /* how many of each combo the chips down can make on their best pocket: { id: count }. Light: only which bets cover each pocket */
+  function combosCan(R, placed = R.placed) {
+    const bets = table(R, placed), best = {};
+    for (const p of R.wheel) {
+      const got = {};
+      for (const c of combosOf(bets.filter((b) => covers(b.chip.type, b.where, p.num)).map((b) => ({ type: b.chip.type, where: b.where })))) got[c.id] = (got[c.id] || 0) + 1;
+      for (const id in got) best[id] = Math.max(best[id] || 0, got[id]);
+    }
+    return best;
+  }
+  /* the combos putting this chip on this spot would add: [combo id]. Through combosCan */
+  function comboGain(R, id, where, placed = R.placed, before = combosCan(R, placed)) {
+    const after = combosCan(R, placed.concat([{ id, where }]));
+    return Object.keys(after).filter((k) => after[k] > (before[k] || 0)).sort((a, b) => CFG.combos[b].mult - CFG.combos[a].mult);
+  }
+  /* combos one more chip from your hand could make: [{ id, type, where }], biggest first, one per combo. where is set only when one spot does it (a Stack) */
+  function comboHints(R) {
+    if (room(R) <= 0) return [];
+    const before = combosCan(R), seen = {}, out = [];
+    for (const c of R.hand) {
+      if (R.placed.some((p) => p.id === c.id)) continue;
+      for (const w of spots(c.type)) for (const k of comboGain(R, c.id, w, R.placed, before)) (seen[k] = seen[k] || []).push({ type: c.type, where: w });
+    }
+    for (const k of Object.keys(seen).sort((a, b) => CFG.combos[b].mult - CFG.combos[a].mult)) {
+      const ways = seen[k], types = [...new Set(ways.map((x) => x.type))], wheres = [...new Set(ways.map((x) => x.type + ':' + x.where))];
+      out.push({ id: k, type: types[0], where: wheres.length === 1 ? ways[0].where : null });
+    }
+    return out;
+  }
+
   /* ---------- scoring ---------- */
   /* What one ball stopping on wheel pocket i would score, fired from the slot that is up. Changes nothing.
      placed: the chips put down, default the run's; pass another list to try a placement without making it.
@@ -482,11 +522,11 @@ const RB = (() => {
       const s = scoreAt(R, i, placed), hits = [...new Set(s.hits.map((h) => betName(h.type, h.where)))];
       const kinds = s.total ? Object.keys(CFG.kinds).filter((k) => (k === 'mult' ? s.pocketMult : k === 'chips' ? s.pocketChips : 0)) : [];
       const key = s.total ? s.chips + 'x' + s.mult + '|' + hits.join('+') + '|' + kinds.join('+') : hits.length ? 'cancel' : 'none';
-      const o = g[key] || (g[key] = { n: 0, hits, kinds, pockets: [], sets: [], chips: [s.total ? s.chips : 0, s.total ? s.chips : 0], mult: [s.mult, s.mult], total: [s.total, s.total] });
+      const o = g[key] || (g[key] = { n: 0, hits, kinds, combos: s.total ? s.combos.map((c) => c.id) : [], pockets: [], sets: [], chips: [s.total ? s.chips : 0, s.total ? s.chips : 0], mult: [s.mult, s.mult], total: [s.total, s.total] });
       o.n++; o.pockets.push(i);
       if (key === 'cancel' && !o.sets.some((x) => x.join('+') === hits.join('+'))) o.sets.push(hits);
     });
-    const merge = (a, b) => ({ n: a.n + b.n, hits: [], kinds: [], other: true, pockets: a.pockets.concat(b.pockets), chips: [Math.min(a.chips[0], b.chips[0]), Math.max(a.chips[1], b.chips[1])], mult: [Math.min(a.mult[0], b.mult[0]), Math.max(a.mult[1], b.mult[1])], total: [Math.min(a.total[0], b.total[0]), Math.max(a.total[1], b.total[1])] });
+    const merge = (a, b) => ({ n: a.n + b.n, hits: [], kinds: [], combos: [], other: true, pockets: a.pockets.concat(b.pockets), chips: [Math.min(a.chips[0], b.chips[0]), Math.max(a.chips[1], b.chips[1])], mult: [Math.min(a.mult[0], b.mult[0]), Math.max(a.mult[1], b.mult[1])], total: [Math.min(a.total[0], b.total[0]), Math.max(a.total[1], b.total[1])] });
     const cancel = g.cancel, none = g.none; delete g.cancel; delete g.none;
     let rows = Object.values(g).sort((a, b) => b.total[1] - a.total[1] || b.n - a.n);
     if (rows.length > most) rows = rows.slice(0, most - 1).concat(rows.slice(most - 1).reduce(merge));
@@ -783,7 +823,12 @@ const RB = (() => {
     // a row of the outcome box: what has to happen for it
     outcome: (o) => (o.cancel ? (o.sets.length === 1 ? andJoin(o.sets[0]) + (o.sets[0].length > 1 ? ' hit' : ' hits') + ', but a miss cancels it out' : 'Hits canceled out by misses')
       : o.none ? 'Nothing hits' : o.other ? 'Smaller wins'
-      : andJoin(o.hits) + (o.hits.length > 1 ? ' hit' : ' hits') + (o.kinds.length ? ' ' + an(andJoin(o.kinds.map((k) => CFG.kinds[k].name))) + ' pocket' : '')),
+      : andJoin(o.hits) + (o.hits.length > 1 ? ' hit' : ' hits') + (o.kinds.length ? ' ' + an(andJoin(o.kinds.map((k) => CFG.kinds[k].name))) + ' pocket' : '')
+        + (o.combos && o.combos.length ? ': ' + andJoin(o.combos.map((k) => CFG.combos[k].name)) : '')).replace(/ (hit)(:|$)/, (m, h, e) => (o.combos && o.combos.length ? (o.hits.length > 2 ? ' all hit' : ' both hit') : ' hit') + e),
+    // under the outcome box: a combo one more chip could make. h: from comboHints
+    comboHint: (h) => { const K = CFG.combos[h.id]; return (K.same ? '1 more chip on ' + betName(h.type, h.where) : an(CFG.types[h.type].name).replace(/^a/, 'A') + ' chip' + (h.where != null ? ' on ' + spotName(h.type, h.where) : '')) + ' makes ' + an(K.name) + (K.same ? ' if it hits' : ' if both hit') + ': +' + K.mult + ' Mult.'; },
+    // on a spot button: the combo putting the chip there makes
+    comboTag: (id) => CFG.combos[id].name + ' +' + CFG.combos[id].mult + ' Mult',
     // a boss round, on a spin the character keeps the boss rule off
     shielded: () => 'The boss rule doesn\'t apply to this spin.',
     // the character's once-a-round action, when it asks for a slot
@@ -812,7 +857,7 @@ const RB = (() => {
     charText, handSize, minPouch, canAct, act,
     modText, slotCount, slotMult, slotRoom, ballsOf, rollsOf, moveMod,
     abilityText, covers, spots, spotName, betName, covered, odds, bonus,
-    room, place, unplace, table, stakes, combosOf, scoreAt, outcomes, expect, bestCombo,
+    room, place, unplace, table, stakes, combosOf, combosCan, comboGain, comboHints, scoreAt, outcomes, expect, bestCombo,
     spin, next, nextRound, enter,
     open, opened, buy, asks, usable, offerText, reroll, sellPrice, canSell, sell,
     kindSay, kindLine, say, andJoin,
