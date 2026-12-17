@@ -29,7 +29,7 @@ Why: in Triston's second run, round 5 was all-in on 3 chips on Black, about 150 
 | An item in a bundle | 70% | 25% | 5% | none |
 | An item in a rare bundle | 40% | 35% | 20% | 5% |
 
-## Possemen (starting list of 50)
+## Possemen (starting list of 56)
 
 Triston's review: all 50 kept, none vetoed. His changes are below. Every "Other calls" line in the review doc was approved. Signed off by Triston, 2026-12-17.
 
@@ -65,6 +65,25 @@ Tags: G = general (fits most builds), S = specific (makes or needs one build).
 | Trader | G | Removing a chip from your pouch is free. |
 | Cook | G | +$3 when you clear a round. |
 | Prospector | G | When you clear a round, each spin you have left pays $2, not $1. |
+
+### Common, $4: each chip that hits (12, approved by Triston; the 6 rewrites replace the rows above)
+
+| Name | Tag | What it does |
+|---|---|---|
+| Red Bandana | G | +3 Mult for each chip that hits on a red number. |
+| Black Hat | G | +3 Mult for each chip that hits on a black number. |
+| Oddball | G | +3 Mult for each chip that hits on an odd number. |
+| Even Keel | G | +3 Mult for each chip that hits on an even number. |
+| Low Rider | G | +3 Mult for each chip that hits on 1 to 18. |
+| High Roller | G | +3 Mult for each chip that hits on 19 to 36. |
+| Card Sharp | S | +20 Score for each Even Money chip that hits. |
+| Ranch Hand | S | +30 Score for each Dozen chip that hits. |
+| Farmhand | S | +30 Score for each Column chip that hits. |
+| Lineman | S | +4 Mult for each Line chip that hits. |
+| Fiddler | S | +5 Mult for each Quad chip that hits. |
+| Brakeman | S | +6 Mult for each Street chip that hits. |
+
+Scoring stays as is (Triston): losses on a spin still come off bonus Score before Mult.
 
 ### Uncommon, $6 (17)
 
