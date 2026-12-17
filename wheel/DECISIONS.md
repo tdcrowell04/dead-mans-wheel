@@ -150,7 +150,8 @@ Removed outright, as agreed: the stake, the together bonus, the zero lock in nor
 - 2026-12-15 Build `wheel-2deb1b2` published to the artifact (version 1797358926-af0b): the double-zero wheel.
 - 2026-12-15 Build `wheel-4a7cec3` published to the artifact (version 1797359757-6094): the stake.
 - 2026-12-16 Build `wheel-8819ff1` published to the artifact (version 1797456714-68b9): the five systems build, with the wording pass.
-- 2026-12-17 Build `wheel-f357e52` published to the artifact (version 1797472455-3eae): one Even Money chip, Lucky modifiers add, Charm. This is the build Triston plays next.
+- 2026-12-17 Build `wheel-f357e52` published to the artifact (version 1797472455-3eae): one Even Money chip, Lucky modifiers add, Charm.
+- 2026-12-17 A picker with four spots (Red, Black, Odd, Even) is a 2 by 2 grid (Triston).
 - 2026-12-15 Build `wheel-5850e2c` published to the artifact (version 1797360564-c126): the plain-English wording pass.
 - 2026-12-15 Build `wheel-277c6c0` published to the artifact (version 1797361047-5a49): the full wording pass.
 - 2026-12-15 Build `wheel-52d40b0` published to the artifact (version 1797361687-b7b3): chips hitting together.

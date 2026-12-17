@@ -116,7 +116,7 @@ const rng=(a,pre)=>a[0]===a[1]?pre+num(a[0]):pre+num(a[0])+'-'+pre+num(a[1]); /*
 function outBox(){const balls=E.ballsOf(R,R.slot),combos=E.bestCombo(R);
   return '<div class="seat"><small>'+(balls>1?'Each ball can score':'This spin can score')+'</small><div class="ob"><span></span><small>Chips</small><small>Mult</small>'+E.outcomes(R).map(o=>'<div>'+o.pct+'% chance</div>'+(o.none?'<span class="none">nothing</span>':'<b class="c">'+rng(o.chips,'')+'</b><b class="m">'+rng(o.mult,'x')+'</b>')).join('')+'</div>'
     +combos.map(k=>'<small style="display:block;margin-top:4px"><b class="m">'+C.combos[k.id].name+':</b> '+E.say.comboRule(k.id)+'</small>').join('')+(balls>1?'<small style="display:block;margin-top:4px">'+E.say.balls(balls)+'</small>':'')+'</div>';}
-function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),n=sp.length,g=n<=3?'g'+n:n<=6?'g3':n<=12?'g4':'g6'; /* grid columns from how many spots the bet has */
+function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),n=sp.length,g=n<=3?'g'+n:n===4?'g2':n<=6?'g3':n<=12?'g4':'g6'; /* grid columns from how many spots the bet has */
   return '<div class="seat"><small>Where does your '+C.types[c.type].name+' chip go?'+(c.ability?' <span class="gold">'+C.abilities[c.ability].name+':</span> '+E.abilityText(c.ability):'')+'</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}
 /* a chip in your hand: what it is, and once it is down, where it sits and what it wins or loses */
 function handHTML(){const n=R.hand.length,cols=n>5?Math.ceil(n/2):Math.max(n,C.hand);
