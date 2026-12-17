@@ -294,7 +294,7 @@ t('Magnet: each pocket you have a chip on counts double when the ball picks wher
   const P = withHand(['evens']); E.place(P, 900, 'red'); mod(P, 1, 'magnet'); assert.deepEqual([...new Set(E.weights(P))], [1]); assert.equal(E.odds(P, 'evens', 'red').pct, 47);
   // a locked chip scores nothing and pulls nothing
   const K = withHand([]); K.held = [{ chip: one('evens'), where: 'red', locked: true }]; mod(K, 0, 'magnet'); assert.deepEqual([...new Set(E.weights(K))], [1]);
-  assert.match(E.modText('magnet'), /counts double.*With 2 Magnets on one slot, triple/); assert.equal(C.mods.magnet.rarity, 'uncommon');
+  assert.match(E.modText('magnet'), /twice as likely.*With 2 Magnets on one slot, three times as likely/); assert.equal(C.mods.magnet.rarity, 'uncommon');
 });
 t('moving a modifier costs its price, needs room, and only happens in the shop', () => {
   const R = E.newRun(); mod(R, 0, 'mult'); mod(R, 0, 'chips'); for (let k = 0; k < 3; k++) mod(R, 1, 'cash');
@@ -624,7 +624,7 @@ t('commons about cash and the pouch: Cook, Prospector, Tax Man pay when a round 
   let c = clear(['cook'], 0, 0); assert.equal(c.pay, base + C.posse.cook.cash); assert.deepEqual(c.extra, [{ k: 0, id: 'cook', cash: 3 }]);
   c = clear(['prospector'], 0, 3); assert.equal(c.pay, base + 3 * (C.cash.perSpare + C.posse.prospector.spare)); assert.equal(c.perSpare, 2); assert.equal(clear(['prospector'], 0, 0).pay, base);
   c = clear(['taxman'], 149, 0); assert.equal(c.pay, base + 2 * C.posse.taxman.cash); assert.equal(clear(['taxman'], 49, 0).pay, base); assert.deepEqual(clear(['taxman'], 49, 0).extra, []);
-  assert.match(E.say.clearedPay(clear(['cook', 'taxman'], 100, 1)), /^You get \$12: \$6, plus \$1 for the 1 spin left, \$3 from Cook and \$2 from Tax Man\.$/);
+  assert.match(E.say.clearedPay(clear(['cook', 'taxman'], 100, 1)), /^You get \$12: \$6 for clearing, plus \$1 for the 1 spin left, \$3 from Cook and \$2 from Tax Man\.$/);
 });
 t('uncommons that save up: Drifter, Banker, Doc, Collector, Bounty Hunter', () => {
   const N = C.posse, spun = (id, bets, num, v) => { const R = posse([id], bets); if (v != null) R.posse[0].v = v; E.spin(R, idx(R, num)); return R.posse[0].v; };
@@ -633,7 +633,7 @@ t('uncommons that save up: Drifter, Banker, Doc, Collector, Bounty Hunter', () =
   let R = posse(['drifter'], RED); R.posse[0].v = 3; assert.equal(at(R, 16).mult, 1 + 3 * N.drifter.mult); assert.equal(at(R, 17).posseMult, 0, 'nothing on a miss'); assert.equal(E.posseValue(R, 0), '+3 Mult saved');
   // Banker: 5 Score saved for each chip that misses; the next hit scores it all, and that spin's misses start the next pile
   assert.equal(spun('banker', [['evens', 'black'], ['dozen', 1]], 16, 5), 15); assert.equal(spun('banker', [['evens', 'red'], ['dozen', 1]], 16, 20), 5); assert.equal(spun('banker', RED, 16, 20), 0);
-  R = posse(['banker'], [['evens', 'red'], ['dozen', 1]]); R.posse[0].v = 20; assert.equal(at(R, 16).posseScore, 20); assert.equal(at(R, 16).net, 10 - 10 + 20); assert.equal(at(R, 35).posseScore, 0); assert.equal(E.posseValue(R, 0), '20 Score saved');
+  R = posse(['banker'], [['evens', 'red'], ['dozen', 1]]); R.posse[0].v = 20; assert.equal(at(R, 16).posseScore, 20); assert.equal(at(R, 16).net, 10 - 10 + 20); assert.equal(at(R, 35).posseScore, 0); assert.equal(E.posseValue(R, 0), '+20 Score saved');
   // Doc: +10 Score saved each spin a chip hits (any hit keeps the run going); the next spin with no hit scores it all
   assert.equal(spun('doc', [['evens', 'red'], ['dozen', 1]], 16, 20), 30, 'one hit among misses still counts'); assert.equal(spun('doc', BLACK, 16, 30), 0);
   R = posse(['doc'], BLACK); R.posse[0].v = 30; assert.equal(at(R, 16).total, 30 - 10, 'the miss still costs its bet'); assert.equal(at(R, 17).posseScore, 0, 'nothing while you keep hitting');
@@ -752,7 +752,7 @@ t('Stranger: the third of the wheel each ball lands in is decided and shown befo
   T.wheel.forEach((p, i) => assert.equal(w[i], E.arcOf(T, i) !== T.fate[0] ? 0 : E.covers('evens', 'red', p.num) ? 1 + C.mods.magnet.pull : 1));
   // without the Stranger nothing is decided ahead, and selling him clears it
   T.phase = 'shop'; E.sell(T, 0); E.nextRound(T); assert.deepEqual(T.fate, []);
-  assert.match(E.posseText('stranger'), /which third/);
+  assert.match(E.posseText('stranger'), /lights up the third/);
 });
 t('Twin Guns with Possemen: each ball is settled in full before the next, so what a Posseman saves from ball 1 is there for ball 2', () => {
   const R = posse(['twinguns', 'drifter', 'banker'], BLACK); const r = E.spin(R, [idx(R, 16), idx(R, 17)]);
@@ -790,7 +790,7 @@ t('the Desperado: the same 12-chip pouch and minimum of 5 as everyone, and +1 Mu
   assert(!E.cut(R, R.pouch[0].id)); assert.equal(R.pouch.length, 5); assert.equal(R.cash, 13, 'he pays to cut like everyone');
   R.offers = []; E.nextRound(R); for (const c of R.hand.slice(0, 3)) E.place(R, c.id, 'red');
   const s = at(R, 16); assert.equal(s.heroMult, 7); assert.equal(s.mult, 1 + 7 + C.combos.stack.mult);
-  assert.equal(E.charText('desperado'), '+1 Mult for each chip your pouch is under 12. At 5 chips, the fewest you can have, that\'s +7 Mult.');
+  assert.equal(E.charText('desperado'), '+1 Mult for each chip your pouch is short of 12. At 5 chips, the fewest you can have, that\'s +7 Mult.');
 });
 t('the Sharpshooter: once a round, pick which slot fires next', () => {
   const R = withHand(['evens'], { char: 'sharpshooter' }); R.pouch = R.hand.slice(); mod(R, 4, 'mult');
@@ -996,7 +996,7 @@ t('text comes from the numbers: change a number and the words change with it', (
   follows(C.mods.mult, 'add', 5, () => E.modText('mult'), /\+5 Mult/);
   follows(C.mods.chips, 'add', 15, () => E.modText('chips'), /\+15 Score/);
   follows(C.mods.cash, 'add', 4, () => E.modText('cash'), /\+\$4/);
-  follows(C.mods.magnet, 'pull', 2, () => E.modText('magnet'), /counts triple.*With 2 Magnets on one slot, 5 times/);
+  follows(C.mods.magnet, 'pull', 2, () => E.modText('magnet'), /three times as likely.*With 2 Magnets on one slot, 5 times as likely/);
   follows(C.abilities.charm, 'mult', 2, () => E.abilityText('charm'), /\+2 Mult/);
   follows(C.abilities.golden, 'cash', 3, () => E.abilityText('golden'), /\+\$3/);
   follows(C.chars.sheriff, 'mult', 5, () => E.charText('sheriff'), /\+5 Mult/);
@@ -1005,9 +1005,9 @@ t('text comes from the numbers: change a number and the words change with it', (
   follows(C.chars.quickhand, 'extra', 2, () => E.charText('quickhand'), /2 extra chips/);
   follows(C.kinds.mult, 'add', 5, () => E.kindLine('mult'), /\+5 Mult/);
   follows(C.offers.bundle.common, 'choices', 4, () => E.offerText({ cat: 'bundle', of: 'chip', tier: 'common' }).line, /^Holds 4 hidden chips/);
-  follows(C.cash, 'perSpare', 2, () => E.say.clearedPay({ pay: 18, spare: 6 }), /\$6, plus \$12 for the 6 spins left/);
+  follows(C.cash, 'perSpare', 2, () => E.say.clearedPay({ pay: 18, spare: 6 }), /\$6 for clearing, plus \$12 for the 6 spins left/);
   assert.equal(E.say.clearedPay({ pay: 6, spare: 0 }), 'You get $6.');
-  assert.equal(E.say.clearedPay({ pay: 14, spare: 2, perSpare: 2, extra: [{ id: 'cook', cash: 3 }, { id: 'taxman', cash: 1 }] }), 'You get $14: $6, plus $4 for the 2 spins left, $3 from Cook and $1 from Tax Man.');
+  assert.equal(E.say.clearedPay({ pay: 14, spare: 2, perSpare: 2, extra: [{ id: 'cook', cash: 3 }, { id: 'taxman', cash: 1 }] }), 'You get $14: $6 for clearing, plus $4 for the 2 spins left, $3 from Cook and $1 from Tax Man.');
   assert.equal(E.say.winLose({ win: 20, lose: 10 }), 'win 20 / lose 10');
   assert.match(E.say.zeroRule(), /0 and a 00.*unless you have a Straight chip on that exact number/);
   assert.match(E.say.scoreRule(), /bonus Score/); assert.equal(E.kindSay('chips'), '+30 Score'); assert.equal(E.kindLine('chips'), 'Score pocket: +30 Score when the ball lands there, if any of your chips hit');
@@ -1025,11 +1025,11 @@ t('every Posseman\'s words come from its numbers: change any number in its entry
       } finally { N[k] = was; }
     }
   }
-  const was = C.posse.stranger.arcs; try { C.posse.stranger.arcs = 2; assert.match(E.posseText('stranger'), /which half/); } finally { C.posse.stranger.arcs = was; }
+  const was = C.posse.stranger.arcs; try { C.posse.stranger.arcs = 2; assert.match(E.posseText('stranger'), /lights up the half/); } finally { C.posse.stranger.arcs = was; }
   const h = C.posse.hermit.chips; try { C.posse.hermit.chips = 2; assert.match(E.posseText('hermit'), /only 2 chips down/); } finally { C.posse.hermit.chips = h; }
   assert.equal(E.posseText('prospector'), 'When you clear a round, each spin left pays $2, not $1.');
-  assert.equal(E.posseText('gunsmith'), 'Straight, Duo, Street and Quad chips bet double.');
-  assert.equal(E.posseText('goldrush'), 'Mult x2 if you have $10, x3 with $20, x4 with $30, and so on.');
+  assert.equal(E.posseText('gunsmith'), 'Straight, Duo, Street and Quad chips bet 20, not 10.');
+  assert.equal(E.posseText('goldrush'), 'Mult x2 at $10, x3 at $20, x4 at $30, and so on.');
 });
 t('the text check can fail: a typed number does not follow a change in CFG', () => {
   const follows = (text, re) => { const was = C.mods.mult.add; try { C.mods.mult.add = 5; return re.test(text()); } finally { C.mods.mult.add = was; } };
@@ -1047,7 +1047,7 @@ t('no em dashes or en dashes in anything the game says', () => {
   for (const id in E.POSSE) if (E.POSSE[id].value) all.push(E.POSSE[id].value({ id, v: 3, cost: 4 }, R));
   for (const s of all) assert(!/[\u2013\u2014]|undefined|NaN/.test(s), s);
   for (const f of ['engine.js', 'page.html']) assert(!/[\u2013\u2014]/.test(fs.readFileSync(__dirname + '/' + f, 'utf8')), f + ' has a dash');
-  assert.equal(E.say.gave({ score: 5, mult: 2, times: 1.5, after: 10 }), '+5 Score +2 Mult x1.5 Mult +10'); assert.equal(E.say.left(['powder']), 'Powder Monkey has left your posse.');
+  assert.equal(E.say.gave({ score: 5, mult: 2, times: 1.5, after: 10 }), '+5 Score · +2 Mult · x1.5 Mult · +10 after Mult'); assert.equal(E.say.left(['powder']), 'Powder Monkey has left your posse.');
 });
 // a bot-ish player for the structural tests: enters floors, places the first chip, buys what it can
 const autoplay = (R, steps, rich) => {

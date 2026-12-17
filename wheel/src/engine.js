@@ -468,7 +468,7 @@ const RB = (() => {
     desperado: {
       // +Mult for each chip the pouch is under what you start with, and no more once it is at the pouch minimum
       mult: (R) => CFG.chars.desperado.mult * Math.max(0, CFG.pouch.length - Math.max(R.pouch.length, CFG.shop.minPouch)),
-      text: () => '+' + CFG.chars.desperado.mult + ' Mult for each chip your pouch is under ' + CFG.pouch.length + '. At ' + CFG.shop.minPouch + ' chips, the fewest you can have, that\'s +' + CFG.chars.desperado.mult * (CFG.pouch.length - CFG.shop.minPouch) + ' Mult.',
+      text: () => '+' + CFG.chars.desperado.mult + ' Mult for each chip your pouch is short of ' + CFG.pouch.length + '. At ' + CFG.shop.minPouch + ' chips, the fewest you can have, that\'s +' + CFG.chars.desperado.mult * (CFG.pouch.length - CFG.shop.minPouch) + ' Mult.',
     },
     sharpshooter: {
       asks: 'slot',
@@ -507,7 +507,7 @@ const RB = (() => {
   /* a Posseman that pays for each chip that hits on a kind of number */
   const perHitOn = (id) => ({
     mult: (x, a) => (ON[a.N.on].test(x.p) ? a.N.mult * x.hits.length : 0),
-    text: () => '+' + CFG.posse[id].mult + ' Mult for each chip that hits on ' + ON[CFG.posse[id].on].say + '.',
+    text: () => '+' + CFG.posse[id].mult + ' Mult for each chip that hits when the ball lands on ' + ON[CFG.posse[id].on].say + '.',
   });
   /* a Posseman that pays for each chip of one bet type that hits */
   const perType = (id) => ({
@@ -518,7 +518,7 @@ const RB = (() => {
   /* a Posseman that gives a combo extra Mult */
   const perCombo = (id) => ({
     mult: (x, a) => a.N.mult * x.combos.filter((c) => c.id === a.N.combo).length,
-    text: () => 'Each ' + CFG.combos[CFG.posse[id].combo].name + ' gives +' + CFG.posse[id].mult + ' more Mult.',
+    text: () => '+' + CFG.posse[id].mult + ' Mult for each ' + CFG.combos[CFG.posse[id].combo].name + '.',
   });
   /* Every Posseman, in one place. Core code, the page and the bots never name one: a new Posseman is one entry here plus its name, rarity and numbers in CFG.posse.
      A hook gets (x, a). x is the ball being scored: { R, p (the pocket), bets, hits, misses, hit, combos }. a is the Posseman acting: { me (its saved state), N (its CFG numbers) }.
@@ -535,7 +535,7 @@ const RB = (() => {
        me.gone = true: it leaves the posse after this spin.
      value(me, R): the number it stands at right now, as short words for its card. text(): what it does. */
   const POSSE = {
-    undertaker: { after: (x, a) => a.N.after * x.misses.length, text: () => 'Each chip that misses adds +' + CFG.posse.undertaker.after + ' to the spin\'s score, after Mult.' },
+    undertaker: { after: (x, a) => a.N.after * x.misses.length, text: () => '+' + CFG.posse.undertaker.after + ' after Mult for each chip that misses.' },
     barkeep: {
       mult: (x, a) => (a.me.v ? a.N.mult : 0),
       land: (me, s) => { me.v = s.hits.length ? 0 : 1; },
@@ -574,25 +574,25 @@ const RB = (() => {
     lineman: perType('lineman'),
     fiddler: perType('fiddler'),
     brakeman: perType('brakeman'),
-    gambler: { lose: (c, a) => a.N.lose, text: () => 'A chip that misses loses ' + (SHARES[CFG.posse.gambler.lose] || 'x' + CFG.posse.gambler.lose) + ' its bet.' },
+    gambler: { lose: (c, a) => a.N.lose, text: () => 'A chip that misses only loses ' + (SHARES[CFG.posse.gambler.lose] || 'x' + CFG.posse.gambler.lose) + ' its bet.' },
     drifter: {
       mult: (x, a) => (x.hit ? a.me.v * a.N.mult : 0),
       land: (me, s) => { me.v = s.hits.length ? 0 : me.v + 1; },
       value: (me) => '+' + me.v * CFG.posse.drifter.mult + ' Mult saved',
-      text: () => 'Saves +' + CFG.posse.drifter.mult + ' Mult each spin none of your chips hit. Your next hit gets it all, then it starts over.',
+      text: () => 'Saves +' + CFG.posse.drifter.mult + ' Mult each spin with no hit. The next spin with a hit gets it all, then it starts over.',
     },
     banker: {
       score: (x, a) => (x.hit ? a.me.v : 0),
       land: (me, s) => { if (s.hits.length) me.v = 0; me.v += CFG.posse.banker.score * s.misses.length; },
-      value: (me) => me.v + ' Score saved',
-      text: () => 'Saves ' + CFG.posse.banker.score + ' Score for each chip that misses. Your next hit scores it all.',
+      value: (me) => '+' + me.v + ' Score saved',
+      text: () => 'Saves +' + CFG.posse.banker.score + ' Score for each chip that misses. The next spin with a hit gets it all, then it starts over.',
     },
     horseshoe: { times: (x, a) => (x.hit ? a.N.times : 1), text: () => 'Mult x' + CFG.posse.horseshoe.times + ' if any of your chips hit.' },
     doc: {
       score: (x, a) => (x.hit ? 0 : a.me.v),
       land: (me, s) => { me.v = s.hits.length ? me.v + CFG.posse.doc.score : 0; },
-      value: (me) => me.v + ' Score saved',
-      text: () => 'Saves +' + CFG.posse.doc.score + ' Score each spin a chip hits. The next spin with no hit scores it all, then it starts over.',
+      value: (me) => '+' + me.v + ' Score saved',
+      text: () => 'Saves +' + CFG.posse.doc.score + ' Score each spin with a hit. The next spin with no hit gets it all, then it starts over.',
     },
     collector: {
       mult: (x, a) => a.me.v * a.N.mult,
@@ -612,29 +612,29 @@ const RB = (() => {
       text: () => '+' + CFG.posse.moneylender.mult + ' Mult for every $' + CFG.posse.moneylender.per + ' you have.',
     },
     taxman: { pay: (x, a) => a.N.cash * Math.floor(x.over / a.N.per), text: () => 'When you clear a round, +$' + CFG.posse.taxman.cash + ' for every ' + CFG.posse.taxman.per + ' you scored over the target.' },
-    squatter: { stays: (a) => a.N.chips, text: () => { const n = CFG.posse.squatter.chips; return n === 1 ? 'Each spin, the first chip you placed that misses stays on the table for the next spin, as a free extra chip.' : 'Each spin, the first ' + n + ' chips you placed that miss stay on the table for the next spin, as free extra chips.'; } },
+    squatter: { stays: (a) => a.N.chips, text: () => { const n = CFG.posse.squatter.chips; return n === 1 ? 'Each spin, the first chip you placed that misses stays on the table next spin, as an extra chip.' : 'Each spin, the first ' + n + ' chips you placed that miss stay on the table next spin, as extra chips.'; } },
     scout: { returns: true, text: () => 'Chips that hit come back to your hand next spin.' },
-    gunsmith: { bet: (c, a) => (a.N.types.includes(c.type) ? a.N.times : 1), text: () => andJoin(CFG.posse.gunsmith.types.map((t) => CFG.types[t].name)) + ' chips bet ' + (TIMES[CFG.posse.gunsmith.times] || 'x' + CFG.posse.gunsmith.times) + '.' },
+    gunsmith: { bet: (c, a) => (a.N.types.includes(c.type) ? a.N.times : 1), text: () => andJoin(CFG.posse.gunsmith.types.map((t) => CFG.types[t].name)) + ' chips bet ' + CFG.bet * CFG.posse.gunsmith.times + ', not ' + CFG.bet + '.' },
     marksman: { win: (c, a) => (a.N.types.includes(c.type) ? a.N.times : 1), text: () => andJoin(CFG.posse.marksman.types.map((t) => CFG.types[t].name)) + ' chips win ' + (TIMES[CFG.posse.marksman.times] || 'x' + CFG.posse.marksman.times) + '.' },
-    wrangler: { odds: (type, a) => (a.N.types.includes(type) ? a.N.odds : null), text: () => andJoin(CFG.posse.wrangler.types.map((t) => CFG.types[t].name)) + ' bets pay ' + CFG.posse.wrangler.odds + ' to 1.' },
+    wrangler: { odds: (type, a) => (a.N.types.includes(type) ? a.N.odds : null), text: () => andJoin(CFG.posse.wrangler.types.map((t) => CFG.types[t].name)) + ' chips pay ' + CFG.posse.wrangler.odds + ' to 1, not ' + CFG.types[CFG.posse.wrangler.types[0]].odds + ' to 1.' },
     matchmaker: perCombo('matchmaker'),
     cartographer: perCombo('cartographer'),
     hoarder: { combo: (id, a) => (id === a.N.combo ? { same: a.N.same } : null), text: () => an(CFG.combos[CFG.posse.hoarder.combo].name).replace(/^a/, 'A') + ' needs only ' + CFG.posse.hoarder.same + ' chips.' },
-    outlaw: { floor: (x, a) => a.N.score, text: () => 'Every spin scores at least ' + CFG.posse.outlaw.score + ' Score, before Mult.' },
-    preacher: { times: (x, a) => (x.bets.length && !x.misses.length ? a.N.times : 1), text: () => 'Mult x' + CFG.posse.preacher.times + ' if every chip you have down hits.' },
-    twinguns: { balls: (a) => a.N.balls, text: () => 'Each spin fires ' + (1 + CFG.posse.twinguns.balls) + ' balls instead of 1. Each ball scores on its own.' },
+    outlaw: { floor: (x, a) => a.N.score, text: () => 'Every spin\'s Score is at least ' + CFG.posse.outlaw.score + ', before Mult.' },
+    preacher: { times: (x, a) => (x.bets.length && !x.misses.length ? a.N.times : 1), text: () => 'Mult x' + CFG.posse.preacher.times + ' if all your chips hit.' },
+    twinguns: { balls: (a) => a.N.balls, text: () => 'Each spin has ' + (1 + CFG.posse.twinguns.balls) + ' balls, not 1. Each ball scores on its own.' },
     copycat: { copies: true, text: () => 'Does what the Posseman to its left does.' },
     bandleader: {
       mult: (x, a) => a.N.mult * x.R.posse.filter((o) => o !== a.me && rank(CFG.posse[o.id].rarity) >= rank(a.N.from)).length,
       value: (me, R) => '+' + CFG.posse.bandleader.mult * R.posse.filter((o) => o !== me && rank(CFG.posse[o.id].rarity) >= rank(CFG.posse.bandleader.from)).length + ' Mult',
-      text: () => '+' + CFG.posse.bandleader.mult + ' Mult for each other Posseman you have that is ' + CFG.rarity[CFG.posse.bandleader.from].name.toLowerCase() + ' or rarer.',
+      text: () => '+' + CFG.posse.bandleader.mult + ' Mult for each other ' + CFG.rarity[CFG.posse.bandleader.from].name.toLowerCase() + ' or rarer Posseman you have.',
     },
     powder: {
       start: () => CFG.posse.powder.start,
       times: (x, a) => a.me.v,
       spun: (me) => { me.v -= CFG.posse.powder.drop; if (me.v <= CFG.posse.powder.end) me.gone = true; },
       value: (me) => 'x' + me.v + ' Mult',
-      text: () => 'Mult x' + CFG.posse.powder.start + '. Drops by ' + CFG.posse.powder.drop + ' each spin, and leaves at x' + CFG.posse.powder.end + '.',
+      text: () => 'Mult x' + CFG.posse.powder.start + '. Drops by ' + CFG.posse.powder.drop + ' each spin. Leaves when it gets to x' + CFG.posse.powder.end + '.',
     },
     snakeoil: {
       times: (x, a) => fix(1 + a.N.times * a.me.v),
@@ -643,13 +643,13 @@ const RB = (() => {
       text: () => 'Starts at Mult x1. Gains x' + CFG.posse.snakeoil.times + ' each time you buy something.',
     },
     pitboss: { allWin: (p) => isZero(p.num), text: () => 'If the ball lands on ' + ZEROS.join(' or ') + ', all your chips win.' },
-    rainmaker: { kind: (k, a) => (k === a.N.kind ? a.N.times : 1), text: () => CFG.kinds[CFG.posse.rainmaker.kind].name + ' pockets pay ' + (TIMES[CFG.posse.rainmaker.times] || 'x' + CFG.posse.rainmaker.times) + '.' },
-    stranger: { sees: true, text: () => 'Before you bet, shows which ' + (PARTS[CFG.posse.stranger.arcs] || 'part') + ' of the wheel the ball will land in.' },
+    rainmaker: { kind: (k, a) => (k === a.N.kind ? a.N.times : 1), text: () => CFG.kinds[CFG.posse.rainmaker.kind].name + ' pockets give ' + (TIMES[CFG.posse.rainmaker.times] || 'x' + CFG.posse.rainmaker.times) + ' ' + CFG.kinds[CFG.posse.rainmaker.kind].name + '.' },
+    stranger: { sees: true, text: () => 'Before you bet, lights up the ' + (PARTS[CFG.posse.stranger.arcs] || 'part') + ' of the wheel the ball will land in.' },
     judge: { noBoss: true, text: () => 'Boss rules don\'t apply to you.' },
     goldrush: {
       times: (x, a) => 1 + Math.floor(x.R.cash / a.N.per),
       value: (me, R) => 'x' + (1 + Math.floor(R.cash / CFG.posse.goldrush.per)) + ' Mult',
-      text: () => { const p = CFG.posse.goldrush.per; return 'Mult x2 if you have $' + p + ', x3 with $' + 2 * p + ', x4 with $' + 3 * p + ', and so on.'; },
+      text: () => { const p = CFG.posse.goldrush.per; return 'Mult x2 at $' + p + ', x3 at $' + 2 * p + ', x4 at $' + 3 * p + ', and so on.'; },
     },
     accountant: { bossCut: (x) => (x.boss ? 0 : x.over), text: () => 'What you score over a round\'s target comes off this floor\'s boss target.' },
   };
@@ -701,7 +701,7 @@ const RB = (() => {
     chips: { chips: (n) => CFG.mods.chips.add * n, text: (n) => '+' + CFG.mods.chips.add * n + ' Score on this slot\'s spins if any of your chips hit.' },
     cash: { cash: (n) => CFG.mods.cash.add * n, text: (n) => '+$' + CFG.mods.cash.add * n + ' on this slot\'s spins if any of your chips hit.' },
     bounce: { rolls: (n) => CFG.mods.bounce.rolls * n, text: (n) => { const k = CFG.mods.bounce.rolls * n; return 'If none of your chips hit, the ball rolls ' + (k === 1 ? 'again.' : 'again, up to ' + k + ' more times.'); } },
-    magnet: { pull: (n) => CFG.mods.magnet.pull * n, text: (n) => { const w = (k) => TIMES[1 + CFG.mods.magnet.pull * k] || (1 + CFG.mods.magnet.pull * k) + ' times'; return 'On this slot\'s spins, each pocket you have a chip on counts ' + w(n) + ' when the ball picks where to land.' + (n < CFG.chamber.maxMods ? ' With ' + (n + 1) + ' Magnets on one slot, ' + w(n + 1) + '.' : ''); } },
+    magnet: { pull: (n) => CFG.mods.magnet.pull * n, text: (n) => { const w = (k) => ({ 2: 'twice', 3: 'three times' })[1 + CFG.mods.magnet.pull * k] || (1 + CFG.mods.magnet.pull * k) + ' times'; return 'On this slot\'s spins, the ball is ' + w(n) + ' as likely to land on a pocket your chips cover.' + (n < CFG.chamber.maxMods ? ' With ' + (n + 1) + ' Magnets on one slot, ' + w(n + 1) + ' as likely.' : ''); } },
   };
   const modText = (id, n = 1) => MODS[id].text(n);
   /* how many of each modifier slot s carries, e.g. { mult: 3 }: copies add up */
@@ -1247,7 +1247,7 @@ const RB = (() => {
     lockedBy: (n) => 'You had no chip on the zero, so ' + (n === 1 ? 'your chip is' : 'your ' + word(n).toLowerCase() + ' chips are') + ' locked on the table for the next spin.',
     // chips a Posseman kept on the table
     keptNow: (n) => (n === 1 ? 'One chip stayed on the table from the last spin. It bets again and doesn\'t count toward your ' + CFG.place + ' chips.' : word(n) + ' chips stayed on the table from the last spin. They bet again and don\'t count toward your ' + CFG.place + ' chips.'),
-    balls: (n) => 'This spin fires ' + n + ' balls. Each one scores on its own.',
+    balls: (n) => 'This spin has ' + n + ' balls. Each one scores on its own.',
     // the place screen, when the part of the wheel the ball lands in is already decided. n: how many balls
     fate: (n) => (n === 1 ? 'The ball will land in the lit part of the wheel.' : 'Each ball will land in a lit part of the wheel.'),
     // the result screen: a chip kept on the table, chips sent back to your hand, a Posseman that left
@@ -1255,12 +1255,12 @@ const RB = (() => {
     back: (n) => (n === 1 ? 'The chip that hit comes back to your hand next spin.' : 'The ' + n + ' chips that hit come back to your hand next spin.'),
     left: (ids) => andJoin(ids.map((id) => CFG.posse[id].name)) + (ids.length > 1 ? ' have' : ' has') + ' left your posse.',
     // a result row for a Posseman's effect done a second time by one that copies it
-    copied: (id) => CFG.posse[id].name + ', copied',
+    copied: (id) => 'Copying ' + CFG.posse[id].name,
     // a result row: the Score a Posseman lifted the spin to
     atLeast: (n) => 'at least ' + n + ' Score',
     // the result screen, when the losses are as big as the wins
     // hit false: nothing hit, but something added Score (a Posseman) and the losses ate it
-    noNet: (hit) => (hit === false ? 'Your losses are bigger than that, so this scores 0.' : 'Your losses cancel your wins, so this scores 0.'),
+    noNet: (hit) => (hit === false ? 'Your losses ate up the bonus, so this spin scores 0.' : 'Your losses cancel your wins, so this scores 0.'),
     // under the outcome box
     tapRow: () => 'Tap a row to see its pockets on the wheel.',
     // a row of the outcome box: what has to happen for it
@@ -1269,7 +1269,7 @@ const RB = (() => {
       : andJoin(o.hits) + (o.hits.length > 1 ? ' hit' : ' hits') + (o.kinds.length ? ' ' + an(andJoin(o.kinds.map((k) => CFG.kinds[k].name))) + ' pocket' : '')
         + (o.combos && o.combos.length ? ': ' + andJoin(o.combos.map((k) => CFG.combos[k].name)) : '')).replace(/ (hit)(:|$)/, (m, h, e) => (o.combos && o.combos.length ? (o.hits.length > 2 ? ' all hit' : ' both hit') : ' hit') + e),
     // a row of the outcome box: what is added after Mult. a: [least, most]
-    afterMult: (a) => '+' + (a[0] === a[1] ? a[0] : a[0] + ' to ' + a[1]) + ' after Mult',
+    afterMult: (a) => '+' + (a[0] === a[1] ? a[0] : a[0] + ' to +' + a[1]) + ' after Mult',
     // under the outcome box: a combo one more chip could make. h: from comboHints
     comboHint: (h, R) => { const K = comboDef(R, h.id); return (K.same ? '1 more chip on ' + betName(h.type, h.where) : an(CFG.types[h.type].name).replace(/^a/, 'A') + ' chip' + (h.where != null ? ' on ' + spotName(h.type, h.where) : '')) + ' makes ' + an(K.name) + (K.same ? ' if it hits' : ' if both hit') + ': +' + K.mult + ' Mult.'; },
     // the combo strip: what a combo needs, short. "Even Money & Dozen", "3 chips on one spot"
@@ -1285,18 +1285,18 @@ const RB = (() => {
     // the floor menu
     floorRule: () => 'You get ' + CFG.spins + ' spins a round to reach its target. Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you didn\'t need.',
     // the shop: what clearing the round paid, with what each Posseman added
-    clearedPay: (cl) => { const per = cl.perSpare == null ? CFG.cash.perSpare : cl.perSpare, parts = (cl.spare ? ['$' + per * cl.spare + ' for the ' + cl.spare + (cl.spare === 1 ? ' spin' : ' spins') + ' left'] : []).concat((cl.extra || []).map((e) => '$' + e.cash + ' from ' + CFG.posse[e.id].name)); return 'You get $' + cl.pay + (parts.length ? ': $' + CFG.cash.perRound + ', plus ' + andJoin(parts) : '') + '.'; },
+    clearedPay: (cl) => { const per = cl.perSpare == null ? CFG.cash.perSpare : cl.perSpare, parts = (cl.spare ? ['$' + per * cl.spare + ' for the ' + cl.spare + (cl.spare === 1 ? ' spin' : ' spins') + ' left'] : []).concat((cl.extra || []).map((e) => '$' + e.cash + ' from ' + CFG.posse[e.id].name)); return 'You get $' + cl.pay + (parts.length ? ': $' + CFG.cash.perRound + ' for clearing, plus ' + andJoin(parts) : '') + '.'; },
     // the shop: what came off the boss target this round
     bossOff: (n) => n + ' came off this floor\'s boss target.',
     // the posse
     posseTitle: (R) => 'Your posse · ' + R.posse.length + ' of ' + CFG.posseMax,
-    posseEmpty: () => 'No Possemen yet. Hire them on the main shelf.',
+    posseEmpty: () => 'No Possemen yet. Hire some on the main shelf.',
     posseFull: () => 'Your posse is full. Sell a Posseman to hire another.',
     posseOrder: () => 'Tap a Posseman to see what it does.',
     // on a Posseman that copies: who it is copying
-    copying: (id) => (id ? 'Copying ' + CFG.posse[id].name : 'Nobody to its left'),
+    copying: (id) => (id ? 'Copying ' + CFG.posse[id].name : 'Nobody to copy'),
     // what a Posseman added to a spin, short, for its card. e: { score, mult, times, after, cash }
-    gave: (e) => [e.score ? '+' + e.score + ' Score' : '', e.mult ? '+' + e.mult + ' Mult' : '', e.times && e.times !== 1 ? 'x' + fix(e.times) + ' Mult' : '', e.after ? '+' + e.after : '', e.cash ? '+$' + e.cash : ''].filter(Boolean).join(' '),
+    gave: (e) => [e.score ? '+' + e.score + ' Score' : '', e.mult ? '+' + e.mult + ' Mult' : '', e.times && e.times !== 1 ? 'x' + fix(e.times) + ' Mult' : '', e.after ? '+' + e.after + ' after Mult' : '', e.cash ? '+$' + e.cash : ''].filter(Boolean).join(' · '),
     // the shop: removing a chip
     cutRule: (R) => (cutCost(R) ? 'Removing a chip costs $' + cutCost(R) + '.' : 'Removing a chip is free.') + ' Your pouch can\'t go below ' + CFG.shop.minPouch + ' chips.',
     moveRule: () => 'Tap a modifier, then a slot with room, to move it for $' + CFG.shop.move + '.',
