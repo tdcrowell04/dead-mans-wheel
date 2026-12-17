@@ -136,18 +136,18 @@ Counted 2026-12-17: 23 kinds of item (8 chips, 5 chip abilities, 6 chamber modif
 
 - Chips: keep all 8 (Even Money, Dozen, Column, Line, Quad, Street, Duo, Straight). They are real roulette bets, nothing extra to learn.
 - Chip abilities: cut to 3, Charm (+1 Mult on a hit), Golden (+$1 on a hit) and Wild (counts as any bet type in a combo). Heavy, Sticky and Homing become Possemen (Gunsmith, Squatter, Scout).
-- Chamber modifiers: cut to 4, Mult, Score, Cash and Bounce. Split Shot and Lucky become Possemen (Twin Guns, Horseshoe).
+- Chamber modifiers: Mult, Score, Cash, Bounce and Magnet (new, Triston: on its slot's spins every pocket you have a chip on counts double when the ball picks where to land; a second copy triple; the outcome box shows the boosted odds). Split Shot and Lucky become Possemen (Twin Guns, Horseshoe).
 - Pockets: unchanged.
 - The Wild chip stays as an ability chip (Triston).
 
-That is 19 plain items in the base and 50 Possemen.
+That is 20 plain items in the base and 56 Possemen.
 
 ## Rarity of everything else
 
 - Chips: Even Money, Dozen and Column are common. Line and Quad are uncommon. Street, Duo and Straight are rare.
 - Ability chips: Charm and Golden are uncommon, Wild is rare (my call).
 - Pockets: a plain number is common, a pocket with a bonus uncommon, a pocket with a double bonus rare.
-- Chamber modifiers: Mult, Score and Cash common; Bounce uncommon.
+- Chamber modifiers: Mult, Score and Cash common; Bounce and Magnet uncommon.
 - Legendary is for Possemen only.
 
 ## Knock-on changes
