@@ -176,7 +176,12 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 ```
 
 - The game is much easier for a bot than before the posse: a planning bot wins about half its first runs, and the Desperado that pays to thin its pouch wins three in four. Targets were not touched.
-- `node probe.js` now ends with one line per Posseman (a run that starts with him and buys nothing).
+- `node probe.js` now ends with one line per Posseman (a run that starts with him and buys nothing; the same bot with nobody clears B4 68%, R7 11%, B8 1% and never wins). What stood out, rough, for Triston to judge by playing:
+  - Gold Rush and the Moneylender win runs alone (49% and 38%) because a bot that buys nothing piles up cash. A player who hoards may find the same.
+  - The six "chip that hits on red, black, odd, even, low, high" commons, the Mule Skinner and the Collector carry a run to floor 3 alone. Twin Guns, Outlaw and Undertaker make floor 1 nearly certain and fade after.
+  - Matchmaker, Hermit and Scout came out a little below having nobody (more Mult on a riskier bet). Doc is about even.
+  - Possemen that need the shop or a chip the bot never buys (Cook, Trader, Prospector, Tax Man, Snake Oil Salesman, Copycat, Bandleader, the Line, Street, Quad and Straight ones) read as nobody in this probe. That says nothing about them.
+  - By shelf: Possemen alone win 17%, modifiers alone 0%, everything 48%. Buying chips alone still makes the bot worse.
 
 ## Next, in order
 
