@@ -17,17 +17,19 @@ const W = 390, H = 844, STEPS = 1500;
   const shots = [], wide = [];
   const snap = async (label) => { const t = (await page.evaluate(() => document.getElementById('app').innerText.replace(/\s+\n/g, '\n').trim())).replace(/Build [0-9a-f]{7}/, 'Build (stamp)'); const sw = await page.evaluate(() => document.documentElement.scrollWidth); if (sw > W) wide.push(label + ' is ' + sw + 'px wide'); if (shots[shots.length - 1] !== t) shots.push('### ' + label + '\n' + t); };
   const click = async (sel) => { const b = page.locator(sel + ':not([disabled])').first(); if (!(await b.count())) return false; await b.click(); await page.waitForFunction(() => !document.querySelector('.wheel') || !/The ball is rolling/.test(document.body.innerText)); return true; };
-  // one run, tapping through every screen. In the shop it buys what it can (every pick flow), asks for new offers once, sells a chip and moves a modifier
+  // one run, tapping through every screen. In the shop it buys what it can (every pick flow), asks for new offers once, removes a chip and moves a modifier.
+  // Once a run it opens a Posseman's card at the table and moves him; in each shop it opens a card, and once a run it sells one
   const has = async (sel) => (await page.locator(sel + ':not([disabled])').count()) > 0;
   const play = async (tag) => {
-    let buys = 0, stuck = false, sold = false, moved = false;
+    let buys = 0, stuck = false, sold = false, moved = false, card = false, tableCard = false, fired = false;
     for (let k = 0; k < STEPS; k++) {
       if (await has('[data-a=again]')) { await snap(tag + 'over'); return; }
       if (await has('[data-a=enter]')) { await snap(tag + 'floor'); await click('[data-a=enter]'); continue; }
-      if (await has('[data-a=next]')) { await snap(tag + 'result'); await click('[data-a=next]'); buys = 0; sold = moved = false; continue; }
+      if (await has('[data-a=next]')) { await snap(tag + 'result'); await click('[data-a=next]'); buys = 0; sold = moved = card = false; continue; }
       if (await page.locator('[data-a=spin]').count()) {
         await snap(tag + 'place');
         if (await has('[data-a=act]')) { await click('[data-a=act]'); await snap(tag + 'acted'); continue; } // the character's once-a-round action
+        if (!tableCard && (await has('[data-a=pos]'))) { tableCard = true; await click('[data-a=pos]'); await snap(tag + 'place, Posseman card'); if (await click('[data-a=posr]')) await snap(tag + 'place, Posseman moved'); await click('.pm.sel'); continue; }
         // place up to 3 chips on the first spot each offers, then spin
         if (!stuck && (await page.locator('.chipc.on').count()) < 3 && (await page.locator('.chipc:not(.on):not(.dim)').count())) { await click('.chipc:not(.on):not(.dim)'); await snap(tag + 'picker'); if (!(await click('[data-a=spot]:not(.dead)'))) { await click('.chipc.sel'); stuck = true; } continue; }
         stuck = false; await click('[data-a=spin]'); continue;
@@ -39,7 +41,8 @@ const W = 390, H = 844, STEPS = 1500;
         if (buys === 0 && (await click('[data-a=offer]:has-text("Open")'))) { buys++; continue; } // a bundle first, while there is cash for it
         if (buys < 5 && (await click('[data-a=offer]'))) { buys++; continue; }
         if (buys < 6 && (await click('[data-a=reroll]'))) { buys = 6; continue; }
-        if (!sold) { sold = true; if (await click('[data-a=sell]')) { await snap(tag + 'selling'); await click('[data-a=sell].on'); continue; } }
+        if (!sold) { sold = true; if (await click('[data-a=cut]')) { await snap(tag + 'removing a chip'); await click('[data-a=cut].on'); continue; } }
+        if (!card && (await has('[data-a=pos]'))) { card = true; await click('[data-a=pos]'); await snap(tag + 'shop, Posseman card'); if (!fired && (await page.locator('[data-a=pos]').count()) >= 3 && (await click('[data-a=possell]'))) { fired = true; await snap(tag + 'selling a Posseman'); await click('[data-a=possell].on'); } else await click('.pm.sel'); continue; }
         if (!moved) { moved = true; if (await click('[data-a=move]')) continue; }
         await click('[data-a=round]'); continue;
       }

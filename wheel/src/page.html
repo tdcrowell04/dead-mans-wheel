@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Roulette builder</title>
-<meta name="claude:search" content="A roulette roguelike builder played one spin at a time. Each spin you bet chips on a 38-pocket wheel with a 0 and a 00 at real roulette odds, then spend winnings in a shop on chips, chip abilities, pockets and chamber modifiers to beat three floors of rising targets and their bosses. Dark saloon colors with a red and black wheel and gold accents. A score-attack deckbuilder in the style of Balatro, with a roulette wheel.">
+<meta name="claude:search" content="A roulette roguelike builder played one spin at a time. Each spin you bet chips on a 38-pocket wheel with a 0 and a 00 at real roulette odds, then spend winnings in a shop on a posse of up to five hired hands, chamber modifiers and bundles of chips and pockets, to beat three floors of rising targets and their bosses. Dark saloon colors with a red and black wheel and gold accents. A score-attack deckbuilder in the style of Balatro, with a roulette wheel.">
 <style>
 :root{--bg:#120c07;--card:#1d140b;--line:#5a4426;--gold:#e6b450;--dim:#a8977c;--good:#7fc97f;--bad:#e06c5a;--red:#a8262b;--blk:#1b1b1f;--chip:#6fb7e9;--mult:#9be15d}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:#f1e8d6;font:16px/1.35 Georgia,serif}
@@ -33,6 +33,10 @@ button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}butt
 .fin{display:flex;gap:2px;justify-content:center;min-height:9px;margin-top:1px}.fin i,.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.fin i.r,.dot.r{box-shadow:0 0 0 2px #fff}
 .slot.up{border-color:#fff;background:#3b2c10;box-shadow:0 0 10px #e6b45088}.slot.up small{color:#fff}button.slot{font:inherit;font-weight:bold;cursor:pointer;padding:0}button.slot:disabled{opacity:.35}
 .who{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px}.who b{display:block}.who small{color:var(--dim)!important;font-size:13px!important}.who.on small{color:#1a1208!important}
+.posse{display:grid;gap:4px;margin:6px 0}.pm{position:relative;border:2px solid var(--rc);border-radius:8px;background:#1d140b;color:#f1e8d6;font:inherit;font-size:11px;line-height:1.15;min-height:46px;padding:4px 2px;cursor:pointer;min-width:0;overflow:hidden;overflow-wrap:anywhere}.pm b{display:block;font-size:11px;color:var(--rc)}.pm small{display:block;font-size:10px;color:var(--gold);margin-top:2px}.pm .gv{display:block;font-size:11px;font-weight:bold;color:#fff;margin-top:2px}.pm.sel{background:#3a2a16;border-color:#fff}.pm.empty{border:2px dashed #33271a;background:none;cursor:default}
+.pm.pop{animation:pop .5s ease-out both;animation-delay:calc(var(--i)*.2s)}.pm.pop .gv{animation:rise .5s ease-out both;animation-delay:calc(var(--i)*.2s)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.16);box-shadow:0 0 12px var(--rc)}100%{transform:scale(1)}}@keyframes rise{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pm.pop,.pm.pop .gv{animation:none}}
 table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #33271a;padding:3px 4px;text-align:left}th{color:var(--gold)}
 </style></head><body><div id="app"></div>
 <script>
@@ -46,17 +50,19 @@ let pickChar=null,pickChal=0; /* the start screen's choices */
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer, picks) */
 let buying=null;
 let moving=null; /* moving a chamber modifier: null, {} while picking which one, { from, k } while picking where to */
-let selling=null; /* the chip whose Sell button was tapped once */
+let selling=null; /* the chip whose Remove button was tapped once */
+let posOpen=null,posSell=null; /* the Posseman whose card is open (its place in the posse), and the one whose Sell button was tapped once */
+let tally=false; /* the result screen is being shown for the first time: Possemen that added to the score pop, once */
 let orow=null; /* the outcome row tapped: its pockets light up on the wheel. Any other tap clears it */
 let DB=null,saving=false,dirty=false;
 try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
 const chipTag=c=>C.types[c.type].name+(c.ability?' ('+C.abilities[c.ability].name+')':'');
-const modTag=m=>C.mods[m.id].name+(m.n>1?' x'+m.n:'');
+const modTag=m=>C.mods[m.id].name;
 /* the run, as one row in the artifact's database */
 function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
   try{p=DB.doc('runs/'+runId).set({id:runId,started,updated:new Date().toISOString(),build:'wheel-'+BUILD,over:R.over,round:R.round,cash:R.cash,
     char:R.char,challenge:C.challenges[R.challenge].name,bosses:R.bosses.join(' '),unlocked:R.unlocked.join(' '),
-    pouch:R.pouch.map(chipTag).join(', '),
+    pouch:R.pouch.map(chipTag).join(', '),posse:R.posse.map(m=>C.posse[m.id].name+(m.v?' '+m.v:'')).join(', '),
     chamber:R.chamber.map(s=>s.mods.map(modTag).join('+')||'-').join(' | '),
     wheel:R.wheel.filter(p=>pks(p).length).map(p=>p.num+' '+pks(p).map(k=>k+p[k]).join('/')).join(', '),
     counts:(()=>{const c={};R.wheel.forEach(p=>c[p.num]=(c[p.num]||0)+1);return Object.keys(c).filter(k=>c[k]>1).map(k=>k+'x'+c[k]).join(' ')})(),
@@ -81,9 +87,9 @@ const cap=s=>s[0].toUpperCase()+s.slice(1);
 /* a number button's color: red, black, or the house's green for a zero */
 const nbc=n=>E.isZero(n)?'nb" style="background:'+C.zeros.color:'nb '+(E.REDS.has(n)?'rd':'bk');
 const klab=p=>pks(p).map(k=>'<span class="k-'+k+'">'+E.kindSay(k,p[k])+'</span>').join(' ');
-/* a slot's modifiers as dots, one per modifier; a rare one has a white ring */
-const modDots=s=>'<span class="fin">'+s.mods.map(m=>'<i'+(m.n>1?' class="r"':'')+' style="background:'+MC(m.id)+'"></i>').join('')+'</span>';
-const dot=m=>'<i class="dot'+(m.n>1?' r':'')+'" style="background:'+MC(m.id)+'"></i>';
+/* a slot's modifiers as dots, one per modifier */
+const modDots=s=>'<span class="fin">'+s.mods.map(m=>'<i style="background:'+MC(m.id)+'"></i>').join('')+'</span>';
+const dot=m=>'<i class="dot" style="background:'+MC(m.id)+'"></i>';
 /* the chamber: its slots, the one that fires next is lit. mode: 'pick' each slot with room is a button for a shop pick, 'act' each slot is a button for the character's action, 'to' a slot to move a modifier to */
 function cylHTML(mode,upSlot){
   const flat=R.phase==='place'&&E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat;
@@ -93,22 +99,24 @@ function cylHTML(mode,upSlot){
     if(mode==='act')return '<button class="slot'+(up?' up':'')+'" data-a="act" data-v="'+i+'"'+(up?' disabled':'')+'>'+face+'<small>'+(up?'next':'slot '+(i+1))+'</small></button>';
     return '<div class="slot'+(up&&R.phase!=='over'?' up':'')+'">'+face+'<small>'+(up&&R.phase!=='over'?'next':'slot '+(i+1))+'</small></div>';}).join('')+'</div>';}
 /* what each modifier in the chamber does, one line each, for the modifiers in play */
-function modLegend(){const seen={},rows=[];R.chamber.forEach(s=>s.mods.forEach(m=>{const k=m.id+m.n;if(!seen[k]){seen[k]=1;rows.push(dot(m)+' <b>'+C.mods[m.id].name+':</b> '+E.modText(m.id,m.n));}}));return rows.length?'<div class="hint">'+rows.join('<br>')+'</div>':'';}
+function modLegend(){const seen={},rows=[];R.chamber.forEach(s=>s.mods.forEach(m=>{if(!seen[m.id]){seen[m.id]=1;rows.push(dot(m)+' <b>'+C.mods[m.id].name+':</b> '+E.modText(m.id));}}));return rows.length?'<div class="hint">'+rows.join('<br>')+'</div>':'';}
 /* the wheel: every pocket shows its number. A pocket with a bonus has a colored frame and its bonus. Blue dots = your chips covering it */
-/* o.combos: per pocket, the combo ids it would make (E.combosAt); a pocket that makes one glows in that combo's color. With bets down, pockets no bet covers are dimmed */
-function wheelSVG(o){o=o||{};const W=o.wheel||R.wheel,n=W.length,cx=200,cy=200,r1=118,r2=168,a=360/n,land=o.land==null?[]:[].concat(o.land),cmb=o.combos||[];
+/* o.combos: per pocket, the combo ids it would make (E.combosAt); a pocket that makes one glows in that combo's color. With bets down, pockets no bet covers are dimmed.
+   o.fate: the parts of the wheel the ball is known to land in (R.fate); each is lit with a gold arc and the rest of the wheel is dimmed */
+function wheelSVG(o){o=o||{};const W=o.wheel||R.wheel,n=W.length,cx=200,cy=200,r1=118,r2=168,a=360/n,land=o.land==null?[]:[].concat(o.land),cmb=o.combos||[],fate=[...new Set(o.fate||[])];
   const pt=(r,d)=>{const t=(d-90)*Math.PI/180;return [cx+r*Math.cos(t),cy+r*Math.sin(t)];};
   const bets=o.bets||[];
   let s='<svg class="wheel" viewBox="-18 -18 436 436"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="200" cy="200" r="196" fill="#0b0704" stroke="#5a4426" stroke-width="2"/>';
   const dimOff=bets.length>0,band=[];
   W.forEach((p,i)=>{const d0=i*a,d1=(i+1)*a,[x0,y0]=pt(r2,d0),[x1,y1]=pt(r2,d1),[x2,y2]=pt(r1,d1),[x3,y3]=pt(r1,d0),hot=land.includes(i);
-    s+='<path d="M'+x0+' '+y0+'A'+r2+' '+r2+' 0 0 1 '+x1+' '+y1+'L'+x2+' '+y2+'A'+r1+' '+r1+' 0 0 0 '+x3+' '+y3+'Z" fill="'+(p.red?'#a8262b':E.isZero(p.num)?C.zeros.color:'#232329')+'" stroke="'+(hot?'#fff':pks(p).length?KC(pks(p)[0]):'#0b0704')+'" stroke-width="'+(hot?4:pks(p).length?2.5:1)+'"'+(hot?' filter="brightness(1.7)"':'')+(dimOff&&!bets.some(b=>E.covers(b.type,b.where,p.num))&&!hot?' opacity=".35"':'')+'/>';
+    s+='<path d="M'+x0+' '+y0+'A'+r2+' '+r2+' 0 0 1 '+x1+' '+y1+'L'+x2+' '+y2+'A'+r1+' '+r1+' 0 0 0 '+x3+' '+y3+'Z" fill="'+(p.red?'#a8262b':E.isZero(p.num)?C.zeros.color:'#232329')+'" stroke="'+(hot?'#fff':pks(p).length?KC(pks(p)[0]):'#0b0704')+'" stroke-width="'+(hot?4:pks(p).length?2.5:1)+'"'+(hot?' filter="brightness(1.7)"':'')+(((dimOff&&!bets.some(b=>E.covers(b.type,b.where,p.num)))||(fate.length&&!fate.includes(E.arcOf(R,i))))&&!hot?' opacity=".35"':'')+'/>';
     if(cmb[i]&&cmb[i].length){const [b0x,b0y]=pt(r1+9,d0+0.6),[b1x,b1y]=pt(r1+9,d1-0.6);band.push('<path d="M'+b0x+' '+b0y+'A'+(r1+9)+' '+(r1+9)+' 0 0 1 '+b1x+' '+b1y+'" fill="none" stroke="'+C.combos[cmb[i][0]].color+'" stroke-width="7" filter="url(#glow)"/>');}
     const [tx,ty]=pt(143,d0+a/2);s+='<text x="'+tx+'" y="'+ty+'" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="central" transform="rotate('+(d0+a/2)+' '+tx+' '+ty+')">'+p.num+'</text>';
     pks(p).forEach((k,j)=>{const [mx,my]=pt(180+j*12,d0+a/2);s+='<text x="'+mx+'" y="'+my+'" fill="'+KC(k)+'" font-size="10" font-weight="bold" text-anchor="middle" dominant-baseline="central">'+E.kindSay(k,p[k]).split(' ')[0]+'</text>';});
     const cov=Math.min(4,bets.filter(b=>E.covers(b.type,b.where,p.num)).length);
     for(let k=0;k<cov;k++){const [dx,dy]=pt(110-k*9,d0+a/2);s+='<circle cx="'+dx+'" cy="'+dy+'" r="3.4" fill="#6fb7e9"/>';}});
   s+=band.join('');
+  fate.forEach(f=>{const ix=W.map((p,i)=>i).filter(i=>E.arcOf(R,i)===f),[fx0,fy0]=pt(193,ix[0]*a+1),[fx1,fy1]=pt(193,(ix[ix.length-1]+1)*a-1);s+='<path d="M'+fx0+' '+fy0+'A193 193 0 0 1 '+fx1+' '+fy1+'" fill="none" stroke="#e6b450" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>';});
   return s+'<circle cx="200" cy="200" r="76" fill="#1d140b" stroke="#5a4426"/><text x="200" y="'+(o.hub2?192:200)+'" fill="#e6b450" font-size="'+(o.hubBig?40:15)+'" font-weight="bold" text-anchor="middle" dominant-baseline="central">'+(o.hub||'')+'</text>'+(o.hub2?'<text x="200" y="222" fill="#9be15d" font-size="16" font-weight="bold" text-anchor="middle">'+o.hub2+'</text>':'')+'</svg>';}
 /* the bets on the table right now, as { type, where }, for the wheel's dots */
 const betsNow=()=>E.table(R).map(b=>({type:b.chip.type,where:b.where}));
@@ -116,49 +124,64 @@ function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class
 /* a spot button: live odds from the engine (E.odds), what the chip wins there (E.stakes), and the best bonus of each kind the spot covers */
 function spotBtn(c,w,before){const o=E.odds(R,c.type,w),cg=E.comboGain(R,c.id,w,R.placed,before),s=E.stakes(R,c),tight=C.types[c.type].covers===1,ks=Object.keys(C.kinds).filter(k=>o.top[k]),on=R.placed.filter(p=>p.where===w&&R.hand.find(x=>x.id===p.id).type===c.type).length+R.held.filter(h=>!h.locked&&h.where===w&&h.chip.type===c.type).length;
   return '<button class="b'+(w==='red'?' rd':w==='black'?' bk':'')+(o.n?'':' dead')+'" data-a="spot" data-w="'+w+'"'+(E.isZero(w)?' style="background:'+C.zeros.color+'"':'')+'>'+E.spotName(c.type,w)+'<small class="od">'+o.pct+'%'+(tight?'':' to hit')+'</small><small class="win">'+(tight?'+'+s.win:'win '+s.win)+'</small>'+(on?'<small class="od">'+on+(on>1?' chips':' chip')+' here</small>':'')+(ks.length?'<small>'+ks.map(k=>'<span class="k-'+k+'">'+(tight?'':'up to ')+E.kindSay(k,o.top[k])+'</span>').join(' ')+'</small>':'')+cg.map(k=>'<small class="cb" style="color:'+C.combos[k].color+'">'+E.say.comboTag(k)+'</small>').join('')+'</button>';}
-/* what the chips down can bring this spin (E.outcomes): one row per result, with its chance, Chips and Mult. No score: the player sees that when the ball lands */
+/* what the chips down can bring this spin (E.outcomes): one row per result, with its chance, Score and Mult. No total: the player sees that when the ball lands.
+   When the balls of a spin are known to land in different parts of the wheel, each ball gets its own box */
 const rng=(a,pre)=>a[0]===a[1]?pre+num(a[0]):pre+num(a[0])+'-'+pre+num(a[1]); /* a range in the box: 5-10, x1-x3 (a plain hyphen) */
-function outBox(){const balls=E.ballsOf(R,R.slot);
-  return '<div class="seat"><small>'+(balls>1?'Each ball can score':'This spin can score')+'</small><div class="ob"><span></span><small>Chips</small><small>Mult</small>'+E.outcomes(R).map((o,i)=>'<span class="or'+(orow===i?' on':'')+'" data-a="orow" data-i="'+i+'"><div>'+o.pct+'% chance<small>'+o.say+'</small></div>'+(o.none?'<span class="none">nothing</span>':'<b class="c">'+rng(o.chips,'')+'</b><b class="m">'+rng(o.mult,'x')+'</b>')+'</span>').join('')+'</div><small style="display:block;margin-top:4px">'+E.say.tapRow()+'</small>'
-    +E.comboHints(R).map(h=>'<small class="cb" style="display:block;margin-top:4px;color:'+C.combos[h.id].color+'">'+E.say.comboHint(h)+'</small>').join('')+(balls>1?'<small style="display:block;margin-top:4px">'+E.say.balls(balls)+'</small>':'')+'</div>';}
+function outBox(){const balls=E.ballsOf(R,R.slot),fs=R.fate.slice(0,balls),split=new Set(fs).size>1,list=split?fs.map((f,b)=>b):[0];
+  return '<div class="seat">'+list.map(b=>'<small>'+(split?'Ball '+(b+1)+' can score':balls>1?'Each ball can score':'This spin can score')+'</small><div class="ob"><span></span><small>Score</small><small>Mult</small>'+E.outcomes(R,R.placed,4,b).map((o,i)=>'<span class="or'+(orow===b+':'+i?' on':'')+'" data-a="orow" data-i="'+b+':'+i+'"><div>'+o.pct+'% chance<small>'+o.say+(o.after[1]?' · '+E.say.afterMult(o.after):'')+'</small></div>'+(o.none?'<span class="none">nothing</span>':'<b class="c">'+rng(o.chips,'')+'</b><b class="m">'+rng(o.mult,'x')+'</b>')+'</span>').join('')+'</div>').join('')+'<small style="display:block;margin-top:4px">'+E.say.tapRow()+'</small>'
+    +E.comboHints(R).map(h=>'<small class="cb" style="display:block;margin-top:4px;color:'+C.combos[h.id].color+'">'+E.say.comboHint(h,R)+'</small>').join('')+(balls>1?'<small style="display:block;margin-top:4px">'+E.say.balls(balls)+'</small>':'')+'</div>';}
 /* the combo strip under the wheel: every combo your chips can make, in its glow color. Lit when the chips down can make it */
 function comboStrip(){const can=E.combosCan(R),ids=E.combosOwned(R);if(!ids.length)return '';
-  return '<div class="cstrip">'+ids.map(k=>'<span class="cpill'+(can[k]?' on':'')+'" style="--cc:'+C.combos[k].color+'"><b>'+E.say.comboTag(k)+'</b>'+E.say.comboShape(k)+'</span>').join('')+'</div>';}
+  return '<div class="cstrip">'+ids.map(k=>'<span class="cpill'+(can[k]?' on':'')+'" style="--cc:'+C.combos[k].color+'"><b>'+E.say.comboTag(k)+'</b>'+E.say.comboShape(k,R)+'</span>').join('')+'</div>';}
 function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),n=sp.length,g=n<=3?'g'+n:n===4?'g2':n<=6?'g3':n<=12?'g4':'g6'; /* grid columns from how many spots the bet has */
   return '<div class="seat"><small>Where does your '+C.types[c.type].name+' chip go?'+(c.ability?' <span class="gold">'+C.abilities[c.ability].name+':</span> '+E.abilityText(c.ability):'')+'</small><div class="grid '+g+'">'+(b=>sp.map(w=>spotBtn(c,w,b)).join(''))(E.combosCan(R))+'</div></div>';}
 /* a chip in your hand: what it is, and once it is down, where it sits and what it wins or loses */
 function handHTML(){const n=R.hand.length,cols=n>5?Math.ceil(n/2):Math.max(n,C.hand);
   return '<div class="hand" style="grid-template-columns:repeat('+cols+',1fr)">'+R.hand.map(c=>{const pl=R.placed.find(p=>p.id===c.id),full=E.room(R)<=0&&!pl,s=E.stakes(R,c);
   return '<button class="chipc'+(pl?' on':'')+(sel===c.id?' sel':'')+(full?' dim':'')+'" data-a="chip" data-id="'+c.id+'"><b>'+C.types[c.type].name+'</b>'+(c.ability?'<em>'+C.abilities[c.ability].name+'</em>':'')+(pl?'<span class="w">'+E.spotName(c.type,pl.where)+'</span><small class="win">win '+s.win+'</small><small class="lose">lose '+s.lose+'</small>':'<small>pays</small><span class="w">'+C.types[c.type].odds+' to 1</span><small>bets '+s.bet+'</small>')+'</button>';}).join('')+'</div>';}
-/* chips kept on the table from the last spin: locked by the boss's zero, or stayed by an ability */
+/* chips kept on the table from the last spin: locked by the boss's zero, or kept there by a Posseman */
 function heldHTML(){const lock=R.held.filter(h=>h.locked),kept=R.held.filter(h=>!h.locked),names=a=>a.map(h=>E.betName(h.chip.type,h.where)).join(', ');
   return (lock.length?'<p class="hint bad">'+E.say.lockedNow(lock.length)+' '+names(lock)+'.</p>':'')+(kept.length?'<p class="hint gold">'+E.say.keptNow(kept.length)+' '+kept.map(h=>E.betName(h.chip.type,h.where)+' ('+E.say.winLose(E.stakes(R,h.chip))+')').join(', ')+'.</p>':'');}
 /* the boss rule for this round, or the one coming */
 function bossLine(){if(!E.isBossRound(R.round))return '';const b=E.bossOf(R,E.floorOf(R.round)),safe=R.phase==='place'&&!E.bossNow(R);
   return '<div class="seat boss"><small class="bad" style="color:var(--bad)">Boss rule</small><br>'+E.bossText(b)+(safe?'<br><small class="good" style="color:var(--good)">'+E.say.shielded()+'</small>':'')+'</div>';}
 /* ---------- shop ---------- */
-const TIERC={common:'#a8977c',rare:'#e6b450'};
-const pouchSorted=()=>R.pouch.slice().sort((a,b)=>C.types[b.type].covers-C.types[a.type].covers||a.id-b.id);
-const chipRow=(c,btn)=>'<div class="it"><div><b>'+C.types[c.type].name+'</b> <small>pays '+C.types[c.type].odds+' to 1</small>'+(c.ability?'<br><small><span class="gold">'+C.abilities[c.ability].name+':</span> '+E.abilityText(c.ability)+'</small>':'')+'</div>'+(btn||'')+'</div>';
+/* rarity shows by color: the label above an item's name, and the frame of a Posseman's card */
+const RC=t=>(C.rarity[t]||C.rarity.common).color,rlab=t=>'<small style="color:'+RC(t)+';text-transform:uppercase;letter-spacing:1px;font-size:10px">'+C.rarity[t].name+'</small><br>';
+/* ---------- the posse ---------- */
+/* your Possemen in a row, left to right, each framed in its rarity's color with what it stands at. Tap one to open its card.
+   o.slots: also show the empty places. o.ids: show these instead (the posse as it was). o.bare: names only, no taps. o.gave: what each added to the spin, by place; o.pop: and they pop, one after another */
+function posseRow(o){o=o||{};const ids=o.ids||R.posse.map(m=>m.id),n=o.slots?C.posseMax:ids.length;if(!n)return '';let h='<div class="posse" style="grid-template-columns:repeat('+C.posseMax+',1fr)">',seq=0;
+  for(let k=0;k<n;k++){const id=ids[k];if(!id){h+='<div class="pm empty"></div>';continue;}const g=o.gave&&o.gave[k],v=o.bare?'':E.posseValue(R,k);
+    h+='<button class="pm'+(posOpen===k&&!o.bare?' sel':'')+(g&&o.pop?' pop':'')+'" style="--rc:'+RC(C.posse[id].rarity)+';--i:'+(g?seq++:0)+'" data-a="pos" data-k="'+k+'"'+(o.bare?' disabled':'')+'><b>'+C.posse[id].name+'</b>'+(v?'<small>'+v+'</small>':'')+(g?'<span class="gv">'+g+'</span>':'')+'</button>';}
+  return h+'</div>';}
+/* the open Posseman's card: rarity, name, what it does, what it stands at. In the shop and while placing it can be moved; in the shop it can be sold (two taps) */
+function posCard(){const me=posOpen==null?null:R.posse[posOpen];if(!me)return '';const N=C.posse[me.id],v=E.posseValue(R,posOpen),can=R.phase==='shop'||R.phase==='place';
+  return '<div class="seat" style="border-color:'+RC(N.rarity)+'">'+rlab(N.rarity)+'<b>'+N.name+'</b><br><small style="color:#f1e8d6">'+E.posseText(me.id)+'</small>'+(v?'<br><small style="color:var(--gold)">'+v+'</small>':'')
+    +(can?'<div class="row"><button class="b" data-a="posl"'+(posOpen>0?'':' disabled')+'>◀ Move left</button><button class="b" data-a="posr"'+(posOpen<R.posse.length-1?'':' disabled')+'>Move right ▶</button>'+(R.phase==='shop'?'<button class="b'+(posSell===posOpen?' on':'')+'" data-a="possell">'+(posSell===posOpen?'Sure? · $':'Sell · $')+E.sellPrice(me)+'</button>':'')+'</div>':'')+'</div>';}
+/* your posse in the shop: every place, filled or empty */
+function posseSeat(){return '<div class="seat"><small>'+E.say.posseTitle(R)+'</small>'+posseRow({slots:true})+(R.posse.length?posCard()||'<p class="hint">'+E.say.posseOrder()+'</p>':'<p class="hint">'+E.say.posseEmpty()+'</p>')+'</div>';}
+/* the pouch, like chips together: [{ c: one chip of the group, n: how many }], widest bets first */
+const pouchGroups=()=>{const g={};R.pouch.forEach(c=>{const k=c.type+'|'+(c.ability||'');(g[k]=g[k]||{c,n:0}).n++;});return Object.values(g).sort((a,b)=>C.types[b.c.type].covers-C.types[a.c.type].covers||(a.c.ability||'').localeCompare(b.c.ability||''));};
+const chipRow=(c,n,btn)=>'<div class="it"><div><b>'+C.types[c.type].name+'</b>'+(n>1?' <b class="gold">x'+n+'</b>':'')+' <small>pays '+C.types[c.type].odds+' to 1</small>'+(c.ability?'<br><small><span class="gold">'+C.abilities[c.ability].name+':</span> '+E.abilityText(c.ability)+'</small>':'')+'</div>'+(btn||'')+'</div>';
 /* would the offer being bought take this pick? Asked of the engine, so the page never decides what fits */
 const pickOk=more=>{const o=R.offers[buying.i];return E.OFFERS[o.cat].ok(R,o,Object.assign({},buying.a,more));};
-/* the shelf: each offer with its rarity, its own text from the engine, and its price */
+/* the shelf: each offer with its rarity (a bundle shows none: what's inside is hidden), its own text from the engine, and its price */
 const SHELF={main:'Main shelf',chamber:'Chamber shelf',bundles:'Bundles'};
 function offerRow(o,i){const t=E.offerText(o),opens=E.OFFERS[o.cat].opens;
-  return '<div class="it"><div><small style="color:'+TIERC[o.tier]+';text-transform:uppercase;letter-spacing:1px;font-size:10px">'+o.tier+'</small><br><b>'+t.name+'</b>'+(t.kind?'<br><small class="k-'+o.kind+'">'+t.kind+'</small>':'')+'<br><small>'+t.line+'</small></div><button class="b" data-a="offer" data-i="'+i+'"'+(o.sold||R.cash<o.cost||!E.usable(R,o)?' disabled':'')+'>'+(o.sold?'Bought':(opens?'Open · $':'$')+o.cost)+'</button></div>';}
+  return '<div class="it"><div>'+(opens?'':rlab(o.tier))+'<b>'+t.name+'</b>'+(t.kind?'<br><small class="k-'+o.kind+'">'+t.kind+'</small>':'')+'<br><small>'+t.line+'</small></div><button class="b" data-a="offer" data-i="'+i+'"'+(o.sold||R.cash<o.cost||!E.usable(R,o)?' disabled':'')+'>'+(o.sold?'Bought':(opens?'Open · $':'$')+o.cost)+'</button></div>';}
 /* the shop: one section per shelf, each with its own offers. New offers refreshes the main shelf */
 function shelfHTML(){return Object.keys(C.shelves).map(sh=>'<div class="seat"><small>'+SHELF[sh]+'</small>'+R.offers.map((o,i)=>o.shelf===sh?offerRow(o,i):'').join('')
-  +(sh==='main'?'<div class="row"><button class="b" data-a="reroll"'+(R.cash<C.shop.reroll?' disabled':'')+'>New offers on this shelf · $'+C.shop.reroll+'</button></div>':'')+'</div>').join('');}
+  +(sh==='main'?(R.posse.length>=C.posseMax?'<p class="hint">'+E.say.posseFull()+'</p>':'')+'<div class="row"><button class="b" data-a="reroll"'+(R.cash<C.shop.reroll?' disabled':'')+'>New offers on this shelf · $'+C.shop.reroll+'</button></div>':'')+'</div>').join('');}
 /* the next pick an offer still needs, or null when it has them all */
-const ASKKEY={at:'at',chip:'id',slot:'s',item:'item'};
+const ASKKEY={at:'at',slot:'s',item:'item'};
 const nextAsk=()=>E.asks(R.offers[buying.i],buying.a).find(q=>!(ASKKEY[q] in buying.a));
 /* one step of buying: show only what this step needs. A bundle first asks which item, then whatever that item asks */
 function pickerShop(){const o=R.offers[buying.i],t=E.offerText(o),q=nextAsk(),a=buying.a,it=o.items&&a.item!=null?o.items[a.item]:o,itT=E.offerText(it);let body='',say='';
   if(q==='item'){const left=o.picks-o.taken.length;say=o.picks>1?'Pick '+left+(left<o.picks?' more':''):'Pick 1';
-    body=o.items.map((x,k)=>{const xt=E.offerText(x),took=o.taken.includes(k);return '<div class="it"><div><small style="color:'+TIERC[x.tier]+';text-transform:uppercase;letter-spacing:1px;font-size:10px">'+x.tier+'</small><br><b>'+xt.name+'</b>'+(xt.kind?'<br><small class="k-'+x.kind+'">'+xt.kind+'</small>':'')+'<br><small>'+xt.line+'</small></div><button class="b" data-a="pick" data-k="item" data-v="'+k+'"'+(took?' disabled':'')+'>'+(took?'Taken':'Pick')+'</button></div>';}).join('');}
+    body=o.items.map((x,k)=>{const xt=E.offerText(x),took=o.taken.includes(k);return '<div class="it"><div>'+rlab(x.tier)+'<b>'+xt.name+'</b>'+(xt.kind?'<br><small class="k-'+x.kind+'">'+xt.kind+'</small>':'')+'<br><small>'+xt.line+'</small></div><button class="b" data-a="pick" data-k="item" data-v="'+k+'"'+(took?' disabled':'')+'>'+(took?'Taken':'Pick')+'</button></div>';}).join('');}
   else if(q==='at'){say='Which pocket should your '+it.num+(it.kind?' ('+E.kindSay(it.kind,it.amount)+')':'')+' replace? Shown in wheel order.';
     body='<div class="grid g6">'+R.wheel.map((p,i)=>E.isZero(p.num)?'<button class="'+nbc(p.num)+'" disabled>'+p.num+'<small>can\'t replace</small></button>':'<button class="nb '+(p.red?'rd':'bk')+'" data-a="pick" data-k="at" data-v="'+i+'"'+(pks(p).length?' style="box-shadow:inset 0 0 0 3px '+KC(pks(p)[0])+'"':'')+'>'+p.num+'<small>'+klab(p)+'</small></button>').join('')+'</div>';}
-  else if(q==='chip'){say='Pick a chip';body=pouchSorted().map(c=>chipRow(c,'<button class="b" data-a="pick" data-k="id" data-v="'+c.id+'"'+(pickOk({id:c.id})?'':' disabled')+'>Pick</button>')).join('');}
   else if(q==='slot'){say='Pick a slot';body=cylHTML('pick')+modLegend();}
   const head=o.open?'<b style="color:#fff">'+t.name+'</b>'+(it!==o?' · '+itT.name:''):'Buying: <b style="color:#fff">'+t.name+'</b> for $'+o.cost;
   return '<div class="seat"><small>'+head+'</small>'+(itT.kind&&q!=='item'?'<p class="hint k-'+it.kind+'" style="margin:4px 0">'+itT.kind+'</p>':'')+(it!==o&&q!=='item'?'<p class="hint" style="margin:4px 0">'+itT.line+'</p>':'')+'<p class="msg">'+say+'</p>'+body+(!o.open?'<div class="row"><button class="b" data-a="cancel">Cancel</button></div>':a.item!=null?'<div class="row"><button class="b" data-a="back">Change pick</button></div>':'')+'</div>';}
@@ -167,17 +190,20 @@ function tryBuy(){if(nextAsk())return;const o=R.offers[buying.i],t=E.offerText(o
 /* your chamber in the shop: the slots, and moving a modifier from one to another */
 function chamberSeat(){let body;
   if(moving&&moving.from!=null){const m=R.chamber[moving.from].mods[moving.k];body='<p class="msg">Which slot gets the '+C.mods[m.id].name+' modifier?</p>'+cylHTML('to')+'<div class="row"><button class="b" data-a="movecancel">Cancel</button></div>';}
-  else if(moving){body='<p class="msg">Pick a modifier to move</p>'+R.chamber.map((s,i)=>s.mods.map((m,k)=>'<div class="it"><div>'+dot(m)+' <b>'+C.mods[m.id].name+'</b> <small>slot '+(i+1)+'</small><br><small>'+E.modText(m.id,m.n)+'</small></div><button class="b" data-a="movefrom" data-s="'+i+'" data-k="'+k+'">Pick</button></div>').join('')).join('')+'<div class="row"><button class="b" data-a="movecancel">Cancel</button></div>';}
+  else if(moving){body='<p class="msg">Pick a modifier to move</p>'+R.chamber.map((s,i)=>s.mods.map((m,k)=>'<div class="it"><div>'+dot(m)+' <b>'+C.mods[m.id].name+'</b> <small>slot '+(i+1)+'</small><br><small>'+E.modText(m.id)+'</small></div><button class="b" data-a="movefrom" data-s="'+i+'" data-k="'+k+'">Pick</button></div>').join('')).join('')+'<div class="row"><button class="b" data-a="movecancel">Cancel</button></div>';}
   else{const any=R.chamber.some(s=>s.mods.length);body=cylHTML()+modLegend()+(any?'<div class="row"><button class="b" data-a="move"'+(R.cash<C.shop.move?' disabled':'')+'>Move a modifier · $'+C.shop.move+'</button></div>':'');}
   return '<div class="seat"><small>Your chamber · slot '+(R.slot+1)+' fires first next round</small>'+body+'</div>';}
-/* your pouch in the shop: every chip, with a Sell button that asks once more before it sells */
-function pouchSeat(){const can=E.canSell(R);
-  return '<div class="seat"><small>Your pouch · '+R.pouch.length+' chips · you draw '+E.handSize(R)+' each spin</small>'+pouchSorted().map(c=>chipRow(c,'<button class="b'+(selling===c.id?' on':'')+'" data-a="sell" data-id="'+c.id+'"'+(can?'':' disabled')+'>'+(selling===c.id?'Sure? · $':'Sell · $')+E.sellPrice(c)+'</button>')).join('')+'<p class="hint">'+E.say.sellRule(R)+'</p></div>';}
-/* the build, for the end of a run: chamber, pouch and wheel */
-function buildHTML(){return '<div class="seat"><small>Your chamber</small>'+cylHTML()+modLegend()+'</div><div class="seat"><small>Your pouch · '+R.pouch.length+' chips</small>'+pouchSorted().map(c=>chipRow(c)).join('')+'</div><div class="seat"><small>Your wheel</small>'+wheelSVG({hub:'Your wheel'})+'</div>';}
-/* one unlock: its name, what it does and (when still locked) the goal and how far along it is */
-function unlockRow(u,locked){const x=E.say.unlock(u),g=E.progress(P,u);return '<div class="it"><div><b'+(locked?'':' class="gold"')+'>'+x.name+'</b><br><small>'+x.what+'</small>'+(locked?'<br><small class="gold" style="color:var(--gold)">'+x.how+(g.need>1&&!C.unlocks[u].acute?' ('+num(g.have)+' of '+num(g.need)+')':'')+'</small>':'')+'</div></div>';}
-function freshHTML(){return fresh.length?'<div class="seat gold"><b class="gold">New unlocks</b>'+fresh.map(u=>unlockRow(u,false)).join('')+'</div>':'';}
+/* your pouch in the shop: like chips on one row, with a Remove button that asks once more before it takes one out for good */
+function pouchSeat(){const can=E.canCut(R),cost=E.cutCost(R),tag=cost?' · $'+cost:' · free';
+  return '<div class="seat"><small>Your pouch · '+R.pouch.length+' chips · you draw '+E.handSize(R)+' each spin</small>'+pouchGroups().map(g=>chipRow(g.c,g.n,'<button class="b'+(selling===g.c.id?' on':'')+'" data-a="cut" data-id="'+g.c.id+'"'+(can?'':' disabled')+'>'+(selling===g.c.id?'Sure?':'Remove 1')+tag+'</button>')).join('')+'<p class="hint">'+E.say.cutRule(R)+'</p></div>';}
+/* the build, for the end of a run: posse, chamber, pouch and wheel */
+function buildHTML(){return (R.posse.length?'<div class="seat"><small>'+E.say.posseTitle(R)+'</small>'+posseRow()+posCard()+'</div>':'')+'<div class="seat"><small>Your chamber</small>'+cylHTML()+modLegend()+'</div><div class="seat"><small>Your pouch · '+R.pouch.length+' chips</small>'+pouchGroups().map(g=>chipRow(g.c,g.n)).join('')+'</div><div class="seat"><small>Your wheel</small>'+wheelSVG({hub:'Your wheel'})+'</div>';}
+/* one unlock that was just opened: its rarity if it has one, its name and what it does */
+function unlockRow(u){const x=E.say.unlock(u),U=C.unlocks[u],r=U.kind==='posse'?C.posse[U.id].rarity:null;return '<div class="it"><div>'+(r?rlab(r):'')+'<b class="gold">'+x.name+'</b><br><small>'+x.what+'</small></div></div>';}
+/* what is still locked, one row per goal: the goal, how far along it is, and the names it opens */
+function goalRows(locked){const g={};locked.forEach(u=>{const x=E.say.unlock(u);(g[x.how]=g[x.how]||{how:x.how,p:E.progress(P,u),acute:C.unlocks[u].acute,names:[]}).names.push(x.name);});
+  return Object.values(g).map(q=>'<div class="it"><div><b class="gold">'+q.how+(q.p.need>1&&!q.acute?' ('+num(q.p.have)+' of '+num(q.p.need)+')':'')+'</b><br><small>'+q.names.join(', ')+'</small></div></div>').join('');}
+function freshHTML(){return fresh.length?'<div class="seat gold"><b class="gold">New unlocks</b>'+fresh.map(u=>unlockRow(u)).join('')+'</div>':'';}
 /* ---------- screens ---------- */
 function startScreen(){
   const chars=Object.keys(E.CHARS).filter(c=>C.chars[c]),open=c=>E.openWith(P.unlocked,'char',c);
@@ -189,50 +215,65 @@ function startScreen(){
   h+='<div class="seat"><small>Who do you play as?</small>'+chars.map(c=>'<button class="b who'+(pickChar===c?' on':'')+'" data-a="char" data-v="'+c+'"'+(open(c)?'':' disabled')+'><b>'+C.chars[c].name+'</b><small>'+E.charText(c)+(open(c)?'':' Unlock: '+E.say.unlock(E.lockOf('char',c)).how+'.')+'</small></button>').join('')+'</div>';
   if(chals.length>1)h+='<div class="seat"><small>Challenge</small><div class="grid g'+Math.min(4,chals.length)+'">'+chals.map(k=>'<button class="b'+(pickChal===k?' on':'')+'" data-a="chal" data-v="'+k+'">'+C.challenges[k].name+(k?'<small>targets x'+C.challenges[k].targets+'</small>':'')+'</button>').join('')+'</div></div>';
   h+='<button class="b big" data-a="new">Sit down</button>';
-  h+='<p class="hint"><b>Betting:</b> '+E.say.betRule()+'</p><p class="hint"><b>Scoring:</b> '+E.say.scoreRule()+'</p><p class="hint"><b>Combos:</b> '+Object.keys(C.combos).map(k=>'<span class="m">'+C.combos[k].name+'.</span> '+E.say.comboRule(k)).join(' ')+'</p><p class="hint"><b>The chamber:</b> '+E.say.chamberRule()+'</p><p class="hint"><b>The zeros:</b> '+E.say.zeroRule()+'</p><p class="hint"><b>The run:</b> '+E.say.runRule()+'</p>';
-  h+='<div class="seat"><small>Unlocks · '+P.unlocked.length+' of '+Object.keys(C.unlocks).length+' · reach goals to unlock more</small>'+(locked.length?locked.map(u=>unlockRow(u,true)).join(''):'<p class="hint">Everything is unlocked.</p>')+'</div>';
+  h+='<p class="hint"><b>Betting:</b> '+E.say.betRule()+'</p><p class="hint"><b>Scoring:</b> '+E.say.scoreRule()+'</p><p class="hint"><b>Combos:</b> '+Object.keys(C.combos).map(k=>'<span class="m">'+C.combos[k].name+'.</span> '+E.say.comboRule(k)).join(' ')+'</p><p class="hint"><b>The chamber:</b> '+E.say.chamberRule()+'</p><p class="hint"><b>The posse:</b> '+E.say.posseRule()+'</p><p class="hint"><b>The zeros:</b> '+E.say.zeroRule()+'</p><p class="hint"><b>The run:</b> '+E.say.runRule()+'</p>';
+  h+='<div class="seat"><small>Unlocks · '+P.unlocked.length+' of '+Object.keys(C.unlocks).length+' · reach goals to unlock more</small>'+(locked.length?goalRows(locked):'<p class="hint">Everything is unlocked.</p>')+'</div>';
   return h+'<p class="hint" style="font-size:11px;text-align:center">Build '+BUILD+'</p>';}
 function floorScreen(){const f=E.floorOf(R.round),plan=E.floorPlan(R);
   return '<h1>'+E.say.floorTitle(f)+'</h1><div class="seat">'+plan.map(p=>'<div class="it"><div>'+(p.boss?'<b class="bad">Boss</b><br><small style="color:#f1e8d6">'+E.bossText(p.boss)+'</small>':'Round '+p.round)+'</div><b>'+num(p.target)+'</b></div>').join('')+'</div>'
     +'<p class="hint">'+E.say.floorRule()+'</p><p class="hint"><b>'+C.chars[R.char].name+':</b> '+E.charText(R.char)+'</p><button class="b big" data-a="enter">Start floor '+f+'</button>';}
-/* one ball of a spin: where it stopped, each chip's win or loss, each bonus, and the sum */
+/* one ball of a spin: where it stopped, each chip's win or loss, each bonus Score, each thing that changed the Mult, what was added after Mult, and the sum.
+   A Posseman's row carries its name; one done a second time by a copier says so */
 function ballHTML(L,k,n){const col=L.pocket.red?'red':E.isZero(L.pocket.num)?'green':'black',hit=L.hits.length>0;
-  const row=(l,r)=>'<div class="it"><div>'+l+'</div><b>'+r+'</b></div>',mrow=(l,x)=>row(l,'<span class="m">+'+x+' Mult</span>');
+  const row=(l,r)=>'<div class="it"><div>'+l+'</div><b>'+r+'</b></div>',mrow=(l,x)=>row(l,'<span class="m">+'+x+' Mult</span>'),pn=e=>e.copy?E.say.copied(e.id):C.posse[e.id].name;
   let h='<div class="seat"><small>'+(n>1?'Ball '+(k+1)+': ':'')+(L.missed.length?(n>1?'bounces':'The ball bounces')+' off '+E.andJoin(L.missed)+' (doesn\'t count) and lands on ':(n>1?'lands on ':'The ball lands on '))+col+' '+L.pocket.num+'.</small>';
-  if(!hit)return h+'<div class="bad">None of your chips cover it.</div></div>';
-  h+=L.hits.map(x=>row(E.betName(x.type,x.where)+' wins','<span class="c">+'+x.chips+'</span>')).join('')+L.misses.map(x=>row(E.betName(x.type,x.where)+' loses','<span class="bad">'+(-x.chips)+'</span>')).join('');
-  if(L.pocketChips)h+=row('Chips pocket','<span class="c">+'+L.pocketChips+'</span>');
+  h+=hit?L.hits.map(x=>row(E.betName(x.type,x.where)+' wins','<span class="c">+'+x.chips+'</span>')).join(''):'<div class="bad">None of your chips cover it.</div>';
+  const extra=L.posseScore>0;
+  if(hit||L.total||extra)h+=L.misses.map(x=>row(E.betName(x.type,x.where)+' loses','<span class="bad">'+(-x.chips)+'</span>')).join('');
+  if(L.pocketChips)h+=row(C.kinds.chips.name+' pocket','<span class="c">+'+L.pocketChips+'</span>');
   h+=L.slotBy.filter(e=>e.chips).map(e=>row(C.mods[e.mod].name+' modifier','<span class="c">+'+e.chips+'</span>')).join('');
-  if(L.net<=0)return h+'<div class="bad">'+E.say.noNet()+'</div></div>';
-  h+=row('Slot '+(L.slot+1)+' fires','<span class="m">x'+L.slotMult+'</span>');
-  if(L.pocketMult)h+=mrow('Mult pocket',L.pocketMult);
-  h+=L.combos.map(c=>mrow(C.combos[c.id].name,c.mult)).join('');
-  if(L.abilityMult)h+=mrow('Chip abilities',L.abilityMult);
-  if(L.heroMult)h+=mrow(C.chars[R.char].name,L.heroMult);
-  h+=L.slotBy.filter(e=>e.times!==1).map(e=>row(C.mods[e.mod].name+' modifier','<span class="m">Mult x'+e.times+'</span>')).join('');
-  if(L.cap!=null)h+=row('Boss rule','<span class="bad">Mult capped at '+L.cap+'</span>');
-  const cash=[L.pocketCash?['Cash pocket',L.pocketCash]:null].concat(L.slotBy.filter(e=>e.cash).map(e=>[C.mods[e.mod].name+' modifier',e.cash]),[L.abilityCash?['Chip abilities',L.abilityCash]:null]).filter(Boolean);
+  h+=L.posseBy.filter(e=>e.score).map(e=>row(pn(e),'<span class="c">+'+e.score+'</span>')).join('');
+  if(L.floorBy)h+=row(C.posse[L.floorBy].name,'<span class="c">'+E.say.atLeast(L.chips)+'</span>');
+  if(!L.total)return h+(hit||extra?'<div class="bad">'+E.say.noNet(hit)+'</div>':'')+'</div>';
+  if(L.chips>0){h+=row('Slot '+(L.slot+1)+' fires','<span class="m">x'+L.slotMult+'</span>');
+    if(L.pocketMult)h+=mrow(C.kinds.mult.name+' pocket',L.pocketMult);
+    h+=L.combos.map(c=>mrow(C.combos[c.id].name,c.mult)).join('');
+    if(L.abilityMult)h+=mrow('Chip abilities',L.abilityMult);
+    if(L.heroMult)h+=mrow(C.chars[R.char].name,L.heroMult);
+    h+=L.posseBy.filter(e=>e.mult).map(e=>mrow(pn(e),e.mult)).join('');
+    h+=L.slotBy.filter(e=>e.times!==1).map(e=>row(C.mods[e.mod].name+' modifier','<span class="m">Mult x'+e.times+'</span>')).join('');
+    h+=L.posseBy.filter(e=>e.times!==1).map(e=>row(pn(e),'<span class="m">Mult x'+e.times+'</span>')).join('');
+    if(L.cap!=null)h+=row('Boss rule','<span class="bad">Mult capped at '+L.cap+'</span>');}
+  h+=L.posseBy.filter(e=>e.after).map(e=>row(pn(e),'<span class="gold">+'+e.after+' after Mult</span>')).join('');
+  const cash=[L.pocketCash?[C.kinds.cash.name+' pocket',L.pocketCash]:null].concat(L.slotBy.filter(e=>e.cash).map(e=>[C.mods[e.mod].name+' modifier',e.cash]),[L.abilityCash?['Chip abilities',L.abilityCash]:null]).filter(Boolean);
   h+=cash.map(x=>row(x[0],'<span class="k-cash">+$'+x[1]+'</span>')).join('');
-  return h+(n>1?'<div class="it"><div></div><b><span class="c">'+L.chips+'</span> x <span class="m">'+L.mult+'</span> = <span class="gold">'+num(L.total)+'</span></b></div>':'')+'</div>';}
+  return h+(n>1?'<div class="it"><div></div><b>'+calcLine(L)+' = <span class="gold">'+num(L.total)+'</span></b></div>':'')+'</div>';}
+/* a ball's sum: Score x Mult, plus what was added after Mult */
+const calcLine=L=>'<span class="c">'+L.chips+' Score</span> x <span class="m">'+L.mult+' Mult</span>'+(L.after?' + <span class="gold">'+L.after+'</span>':'');
+/* what each Posseman added over the balls of a spin, as short words, by its place in the posse as it is now (one that left the posse has no place) */
+function gaveNow(L){const sumBy={};L.balls.forEach(b=>b.posseBy.forEach(e=>{const s=sumBy[e.k]=sumBy[e.k]||{score:0,mult:0,times:1,after:0};s.score+=e.score;s.mult+=e.mult;s.after+=e.after;s.times=Math.max(s.times,e.times);}));
+  const out={};Object.keys(sumBy).forEach(k=>{if(L.left.some(x=>x.k===+k))return;out[+k-L.left.filter(x=>x.k<+k).length]=E.say.gave(sumBy[k]);});return out;}
 function resultScreen(){const L=R.last,done=R.score>=E.target(R),n=L.balls.length,one=L.balls[0];
-  let h=bar()+wheelSVG({land:L.balls.map(b=>b.index),bets:lastPlaced,hub:L.balls.map(b=>b.pocket.num).join(' '),hubBig:n===1,hub2:L.cash?'+$'+L.cash:''});
+  let h=bar()+posseRow({gave:gaveNow(L),pop:tally})+posCard()+wheelSVG({land:L.balls.map(b=>b.index),bets:lastPlaced,fate:L.fate,hub:L.balls.map(b=>b.pocket.num).join(' '),hubBig:n===1,hub2:L.cash?'+$'+L.cash:''});
   h+=L.balls.map((b,k)=>ballHTML(b,k,n)).join('');
   if(L.locked)h+='<p class="hint bad">'+E.say.lockedBy(L.locked)+'</p>';
   if(L.kept)h+='<p class="hint gold">'+E.say.kept(L.kept)+'</p>';
   if(L.back)h+='<p class="hint gold">'+E.say.back(L.back)+'</p>';
-  h+=n===1?'<div class="calc"><span class="c">'+one.chips+' Chips</span> x <span class="m">'+one.mult+' Mult</span> = <span class="t">'+num(L.total)+'</span></div>':'<div class="calc">This spin: <span class="t">'+num(L.total)+'</span></div>';
+  if(L.left.length)h+='<p class="hint bad">'+E.say.left(L.left.map(x=>x.id))+'</p>';
+  h+=n===1?'<div class="calc">'+calcLine(one)+' = <span class="t">'+num(L.total)+'</span></div>':'<div class="calc">This spin: <span class="t">'+num(L.total)+'</span></div>';
   return h+'<button class="b big" data-a="next">'+(done?(R.round>=E.roundsInRun()?'Target reached. See your win':'Target reached. Go to the shop'):R.spinsLeft?'Next spin':'Out of spins. See results')+'</button>';}
-function placeScreen(){const k=R.placed.length,act=E.canAct(R),balls=E.ballsOf(R,R.slot);
-  let h=bar()+bossLine()+(act==='slot'?'<p class="hint gold">'+E.say.actSlot()+'</p>':'')+cylHTML(act==='slot'?'act':null)+modLegend();
-  const lit=orow==null||!(k||R.held.some(x=>!x.locked))?null:(E.outcomes(R)[orow]||{}).pockets;
-  h+=wheelSVG({bets:betsNow(),combos:E.combosAt(R),land:lit||undefined,hub:'Next slot: x'+E.slotMult(R,R.slot,!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat))+' Mult',hub2:(balls>1?balls+' balls':k?k+' chip'+(k>1?'s':'')+' down':'')});
+function placeScreen(){const k=R.placed.length,act=E.canAct(R),balls=E.ballsOf(R,R.slot),fate=R.fate.slice(0,balls);
+  let h=bar()+bossLine()+(act==='slot'?'<p class="hint gold">'+E.say.actSlot()+'</p>':'')+cylHTML(act==='slot'?'act':null)+modLegend()+posseRow()+posCard();
+  const ow=orow==null||!(k||R.held.some(x=>!x.locked))?null:orow.split(':'),lit=ow?(E.outcomes(R,R.placed,4,+ow[0])[+ow[1]]||{}).pockets:null;
+  h+=wheelSVG({bets:betsNow(),combos:E.combosAt(R),fate,land:lit||undefined,hub:'Next slot: x'+E.slotMult(R,R.slot,!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat))+' Mult',hub2:(balls>1?balls+' balls':k?k+' chip'+(k>1?'s':'')+' down':'')});
+  if(fate.length)h+='<p class="hint gold" style="text-align:center">'+E.say.fate(fate.length)+'</p>';
   h+=comboStrip();
   h+=(k||R.held.some(x=>!x.locked)?outBox():'<p class="msg">'+E.say.tapChip()+'</p>')+heldHTML()+handHTML()+picker();
   return h+'<p class="hint">Tap a chip you placed to take it back.</p><button class="b big" data-a="spin"'+(k||R.held.length?'':' disabled')+'>Spin</button>';}
 function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bossIn=nf*(C.house.rounds+1)-nextR,newFloor=nf!==E.floorOf(R.round);
   if(!buying&&E.opened(R)>=0)buying={i:E.opened(R),a:{}};
-  let h='<p class="msg good">'+(cl.boss?'Boss beaten':'Round '+cl.round+' cleared')+' with '+num(cl.score)+' (target '+num(cl.target)+'). '+E.say.clearedPay(cl)+'</p>';
-  h+='<p class="hint">Next target: <b style="color:#fff">'+num(E.targetOf(nextR,R.challenge))+'</b></p><p class="hint"><b class="bad">'+E.say.bossAhead(bossIn)+'</b> '+E.bossText(E.bossOf(R,nf))+'</p>';
+  let h='<p class="msg good">'+(cl.boss?'Boss beaten':'Round '+cl.round+' cleared')+' with '+num(cl.score)+' (target '+num(cl.target)+'). '+E.say.clearedPay(cl)+(cl.off?' '+E.say.bossOff(cl.off):'')+'</p>';
+  h+='<p class="hint">Next target: <b style="color:#fff">'+num(newFloor?E.targetOf(nextR,R.challenge):E.targetFor(R,nextR))+'</b></p><p class="hint"><b class="bad">'+E.say.bossAhead(bossIn)+'</b> '+E.bossText(E.bossOf(R,nf))+'</p>';
+  if(!buying)h+=posseSeat();
   h+=buying?pickerShop():shelfHTML();
   if(!buying)h+=chamberSeat()+'<div class="seat"><small>Your wheel</small>'+wheelSVG({hub:'Your wheel'})+'</div>'+pouchSeat();
   return h+'<button class="b big" data-a="round"'+(buying||moving?' disabled':'')+'>'+(newFloor?'On to floor '+nf:'Start round '+nextR)+'</button>';}
@@ -240,18 +281,20 @@ function overScreen(){const won=R.over==='won',best=R.stats.max.bestSpin;
   let h=won?'<h1 style="font-size:28px;text-align:center">You beat the house</h1><p class="msg good" style="text-align:center">You cleared all '+C.house.floors+' floors as '+C.chars[R.char].name+(R.challenge?', on '+C.challenges[R.challenge].name:'')+'.</p>':bar()+'<p class="msg bad">Out of spins on '+(E.isBossRound(R.round)?'the boss of floor '+E.floorOf(R.round):'round '+R.round)+'. You scored '+num(R.score)+' (target '+num(E.target(R))+').</p>';
   h+='<div class="seat'+(won?' gold':'')+'" style="text-align:center"><small>Biggest spin</small><div class="calc"><span class="t">'+num(best)+'</span></div></div>'+freshHTML();
   h+='<button class="b big" data-a="again">Play again</button>'+(won?'<p class="msg" style="margin-top:14px">Your build</p>':'')+buildHTML();
-  return h+'<div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Bets</th><th>Landed</th><th>Chips</th><th>Mult</th><th>Score</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>x'+String(l.mult).replace(/ /g,', x')+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>';}
+  return h+'<div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Bets</th><th>Landed</th><th>Score</th><th>Mult</th><th>Total</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>x'+String(l.mult).replace(/ /g,', x')+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>';}
 function render(){keep();
   if(!R){app.innerHTML=startScreen();return;}
   const top='<div class="top"><span>'+(E.isBossRound(R.round)?'<b class="bad">Boss</b> · round':'Round')+' <b>'+R.round+'</b> of '+E.roundsInRun()+'</span>'+(R.phase==='shop'?'<span>The shop</span>':R.phase==='floor'||R.phase==='over'?'':'<span>Spins left <b>'+(roll?roll.spins:R.spinsLeft)+'</b></span>')+'<span>Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></div>';
-  if(roll){app.innerHTML=top+bar()+cylHTML(null,roll.slot)+wheelSVG({wheel:roll.wheel,land:roll.i,bets:roll.placed,hub:'x'+roll.mult})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';return;}
-  app.innerHTML=top+(R.phase==='floor'?floorScreen():R.phase==='place'?placeScreen():R.phase==='result'?resultScreen():R.phase==='shop'?shopScreen():overScreen());}
+  if(roll){app.innerHTML=top+bar()+cylHTML(null,roll.slot)+posseRow({ids:roll.crew,bare:true})+wheelSVG({wheel:roll.wheel,land:roll.i,bets:roll.placed,fate:roll.fate,hub:'x'+roll.mult})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';return;}
+  app.innerHTML=top+(R.phase==='floor'?floorScreen():R.phase==='place'?placeScreen():R.phase==='result'?resultScreen():R.phase==='shop'?shopScreen():overScreen());tally=false;}
 /* the ball runs round the wheel and settles on the pocket the engine chose (the last ball, when a slot fires several) */
-function animate(res,placed,was){const n=R.wheel.length,end=res.balls[res.balls.length-1].index;let steps=n+((end-0+n)%n)+n,i=0,k=0;roll={i:0,placed,score:was.score,spins:was.spins,slot:was.slot,cash:was.cash,wheel:was.wheel,mult:was.mult};render();
-  const tick=()=>{k++;i=(i+1)%n;roll.i=i;const left=steps-k;if(left<=0){roll=null;lastPlaced=placed;save();render();return;}render();timer=setTimeout(tick,left<8?120:left<16?60:22);};
+function animate(res,placed,was){const n=R.wheel.length,end=res.balls[res.balls.length-1].index;let steps=n+((end-0+n)%n)+n,i=0,k=0;roll={i:0,placed,score:was.score,spins:was.spins,slot:was.slot,cash:was.cash,wheel:was.wheel,mult:was.mult,crew:was.crew,fate:res.fate};render();
+  const tick=()=>{k++;i=(i+1)%n;roll.i=i;const left=steps-k;if(left<=0){roll=null;lastPlaced=placed;tally=true;save();render();return;}render();timer=setTimeout(tick,left<8?120:left<16?60:22);};
   timer=setTimeout(tick,22);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||roll)return;const a=b.dataset.a;
-  if(a!=='sell')selling=null;
+  if(a!=='cut')selling=null;
+  if(a!=='possell')posSell=null;
+  if(!/^pos/.test(a))posOpen=null;
   if(a!=='orow')orow=null;
   if(a==='char'){pickChar=b.dataset.v;}
   else if(a==='chal'){pickChal=+b.dataset.v;}
@@ -259,11 +302,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='new'){R=E.newRun({char:pickChar,challenge:pickChal,profile:P});runId='run'+Date.now();started=new Date().toISOString();sel=buying=moving=null;buys=[];fresh=[];lastPlaced=[];save();}
   else if(!R)return;
   else if(a==='enter'){E.enter(R);}
-  else if(a==='orow'){const i=+b.dataset.i;orow=orow===i?null:i;}
+  else if(a==='orow'){orow=orow===b.dataset.i?null:b.dataset.i;}
+  else if(a==='pos'){const k=+b.dataset.k;posOpen=posOpen===k?null:k;}
+  else if(a==='posl'||a==='posr'){const to=posOpen+(a==='posl'?-1:1);if(E.movePosse(R,posOpen,to)){posOpen=to;save();}}
+  else if(a==='possell'){if(posSell!==posOpen)posSell=posOpen;else{const me=R.posse[posOpen];if(me&&E.sell(R,posOpen)){buys.push('R'+R.round+' sold '+C.posse[me.id].name);save();}posSell=posOpen=null;}}
   else if(a==='act'){E.act(R,{s:+b.dataset.v});}
   else if(a==='chip'){const id=+b.dataset.id;if(R.placed.some(p=>p.id===id)){E.unplace(R,id);sel=null;}else if(E.room(R)>0)sel=sel===id?null:id;}
   else if(a==='spot'){const c=R.hand.find(x=>x.id===sel),w=c&&E.spots(c.type).find(x=>String(x)===b.dataset.w);if(c&&E.place(R,sel,w))sel=null;}
-  else if(a==='spin'){const placed=betsNow(),flat=!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat),was={score:R.score,spins:R.spinsLeft,slot:R.slot,cash:R.cash,mult:E.slotMult(R,R.slot,flat),wheel:JSON.parse(JSON.stringify(R.wheel))};const res=E.spin(R);if(res){sel=null;save();animate(res,placed,was);return;}}
+  else if(a==='spin'){const placed=betsNow(),flat=!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat),was={score:R.score,spins:R.spinsLeft,slot:R.slot,cash:R.cash,mult:E.slotMult(R,R.slot,flat),wheel:JSON.parse(JSON.stringify(R.wheel)),crew:R.posse.map(m=>m.id)};const res=E.spin(R);if(res){sel=null;save();animate(res,placed,was);return;}}
   else if(a==='next'){E.next(R);buying=moving=null;if(R.over)bankRun();if(R.phase==='shop'||R.phase==='over')save();}
   else if(a==='offer'){moving=null;const i=+b.dataset.i,o=R.offers[i];if(E.OFFERS[o.cat].opens&&!o.open){if(!E.open(R,i)){render();return;}buys.push('R'+R.round+' opened '+E.offerText(o).name+': '+o.items.map(x=>E.offerText(x).name).join(', '));save();}buying={i,a:{}};tryBuy();}
   else if(a==='back'&&buying){buying.a={};}
@@ -273,13 +319,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='movefrom')moving={from:+b.dataset.s,k:+b.dataset.k};
   else if(a==='moveto'&&moving){const m=R.chamber[moving.from].mods[moving.k];if(E.moveMod(R,moving.from,moving.k,+b.dataset.v)){buys.push('R'+R.round+' moved '+C.mods[m.id].name+' from slot '+(moving.from+1)+' to '+(+b.dataset.v+1));save();}moving=null;}
   else if(a==='movecancel')moving=null;
-  else if(a==='sell'){const id=+b.dataset.id,c=R.pouch.find(x=>x.id===id);if(selling!==id)selling=id;else{if(c&&E.sell(R,id)){buys.push('R'+R.round+' sold '+chipTag(c));save();}selling=null;}}
+  else if(a==='cut'){const id=+b.dataset.id,c=R.pouch.find(x=>x.id===id);if(selling!==id)selling=id;else{if(c&&E.cut(R,id)){buys.push('R'+R.round+' removed '+chipTag(c));save();}selling=null;}}
   else if(a==='reroll'){if(E.reroll(R))buys.push('R'+R.round+' new offers');}
   else if(a==='round'){E.nextRound(R);buying=moving=sel=null;}
   render();});
 /* load the profile, then the saved run. A run from an older build cannot be continued: it is kept aside under rb-run-old and the start screen says so */
 let oldSave=false;
-try{const raw=localStorage.getItem('rb-profile');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(E.canLoadProfile(k))P=k;}}catch(e){}
+try{const raw=localStorage.getItem('rb-profile');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(E.canLoadProfile(k)){P=k;E.settle(P);}}}catch(e){} /* settle: a profile from an older build gets everything its counts already earn */
 try{const raw=localStorage.getItem('rb-run');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(k&&E.canLoad(k.R)){R=k.R;runId=k.runId;started=k.started;buys=k.buys||[];fresh=k.fresh||[];lastPlaced=k.lp||[];bankRun();}else{localStorage.setItem('rb-run-old',raw);oldSave=true;}}}catch(e){}
 render();
 </script></body></html>

@@ -4,7 +4,20 @@ Senior-engineer review of `wheel/src`, run read-only on 2026-12-15 at Triston's 
 Read this before any structural change. The "What must remain true" list is the contract every change keeps; the "Suggested order of work" is the plan, and Triston picks which steps run and when.
 Standing rule: when a step below ships, mark it done here with the date, and move any invariant it makes testable from "aspirational" to the test that now enforces it.
 
-## Status (updated 2026-12-16)
+## Status (updated 2026-12-17)
+
+**The Possemen build (2026-12-17).** Triston signed off `systems/POSSE.md`. Like the five systems build it is a declared play change that also moved structure, on his instruction. What changed in the model:
+- A run has `posse: [{ id, v, cost }]` (v: the number a Posseman has saved), `fate` (the part of the wheel each ball of the next spin will land in, when a Posseman reads the wheel) and `off` (score taken off this floor's boss target). Save version 9.
+- `POSSE` is a registry like `MODS`. An entry is a set of hooks, listed in the comment above it in `engine.js`: what it adds to a ball (`score`, `mult`, `times`, `after`, `floor`, `kind`), what it changes about a chip (`bet`, `win`, `lose`, `odds`), rules it bends (`allWin`, `combo`, `balls`, `stays`, `returns`, `noBoss`, `sees`, `freeCut`, `copies`), round pay (`pay`, `spare`, `bossCut`), and what it saves (`start`, `land`, `spun`, `cleared`, `bought`). Its name, rarity and numbers are in `CFG.posse`.
+- `actors(R)` is the one place that says who acts: it resolves a Posseman that copies to the first non-copier on its left. `scoreAt`, `stakes`, `spin`, `next`, `ballsOf`, `comboDef`, `bossNow` and `cutCost` all read Possemen through it. Hooks that save state run once for the Posseman itself, never for a copy.
+- `weights(R, placed, ball)` is the one place a landing chance comes from (Magnet's pull, the Stranger's part of the wheel). `spin` rolls on it; `odds`, `outcomes` and `expect` read it through `chances`.
+- A ball's score is `round(Score x Mult) + after`. Mult is everything added, times every multiplier, then the boss cap. `after` (the Undertaker) is added last.
+- A chip is `{ id, type, ability }` and a modifier `{ id }`: the paid price and the strength count went with selling chips and the rare tier. Every item has one fixed rarity (`CFG.rarity`); `CFG.odds` holds the three odds tables and `rarityRoll` steps down when a rarity has nothing to give.
+- `settle(P)` brings a profile from an older build up to date (drops unlock ids that no longer exist, opens goals its counts already meet), so `PROFILE_V` stayed 1.
+
+The gate today: `node test.js` (98 checks), `node build.js`, `node pagecheck.js` (467 screens).
+
+### Status as of 2026-12-16
 
 **The five systems build (2026-12-16).** Triston signed off five design pages (`systems/`) and asked for them built together as one system. That was a declared overhaul with a play change, so the rule "structure changes and play changes never ship in the same commit" was set aside for this one build on his instruction. The engine, the page, the bots, the probe and the tests were rewritten around one model, below. The golden run and the page reference were re-saved with the reason logged. The contract in "What must remain true" was rewritten for the new model and every line names its test.
 
@@ -144,17 +157,17 @@ Why it matters: rule 3 says one route per calculation. The bots are the safety n
 
 The contract every change keeps, rewritten on 2026-12-16 for the five systems build. Each line names what enforces it. "By hand" means checked in a browser, with no automated test.
 
-1. **One route for every calculation.** `scoreAt` scores one ball on one pocket. `stakes` is what a chip bets, wins and loses. `combosOf` finds combos. `slotMult`, `ballsOf` and `rollsOf` read a slot. `odds` is every odds figure, `outcomes` is the placing box, and `expect` (the bots' planning) averages `scoreAt`. `targetOf` is every target and `sellPrice` every sale. `spin` is the only thing that applies a result. Nothing else works out a score, a win, a chance or a slot's Mult. Enforced: "one route" test, "outcome box" test, the scoring tests, golden run.
+1. **One route for every calculation.** `scoreAt` scores one ball on one pocket. `stakes` is what a chip bets, wins and loses. `combosOf` finds combos. `slotMult`, `ballsOf` and `rollsOf` read a slot. `odds` is every odds figure, `outcomes` is the placing box, and `expect` (the bots' planning) averages `scoreAt`. `targetOf` and `targetFor` are every target, `weights` every landing chance, `sellPrice` every sale and `cutCost` the price of removing a chip. `spin` is the only thing that applies a result. Nothing else works out a score, a win, a chance or a slot's Mult. Enforced: "one route" test, "outcome box" test, the scoring tests, golden run.
 2. **Every number lives in CFG, and every sentence that states a rule is built from it.** Engine text functions: `offerText`, `modText`, `abilityText`, `bossText`, `charText`, `kindLine`, `kindSay`, `say.*`. Enforced: "text comes from the numbers", "combo words", "every boss has a rule", "the text check can fail", and the page check for the words on screen.
-3. **A new item is one data entry plus its CFG numbers.** Covers offers (`OFFERS`), chamber modifiers (`MODS`), chip abilities (`ABILITIES`), bosses (`BOSSES`), characters (`CHARS`), bet types (`CFG.types`), combos (`CFG.combos`), unlocks (`CFG.unlocks`) and pocket kinds (`CFG.kinds`). Core code, the page and the bots never name one. Enforced: the four "one place" tests. Pocket kinds have no made-up test yet.
-4. **Bots act only through player actions** (`enter`, `place`, `spin`, `next`, `act`, `buy`, `reroll`, `sell`, `moveMod`, `nextRound`) and never write to the run. Enforced: the "bots only act through player actions" test (bots.js and probe.js), golden run.
+3. **A new item is one data entry plus its CFG numbers.** Covers offers (`OFFERS`), chamber modifiers (`MODS`), chip abilities (`ABILITIES`), Possemen (`POSSE`), bosses (`BOSSES`), characters (`CHARS`), bet types (`CFG.types`), combos (`CFG.combos`), unlocks (`CFG.unlocks`) and pocket kinds (`CFG.kinds`). Core code, the page and the bots never name one. Enforced: the "one place" tests (one adds a made-up Posseman). Pocket kinds have no made-up test yet.
+4. **Bots act only through player actions** (`enter`, `place`, `spin`, `next`, `act`, `buy`, `reroll`, `cut`, `sell`, `movePosse`, `moveMod`, `nextRound`) and never write to the run. `newRun({ posse })` lets the probe start a run with a Posseman. Enforced: the "bots only act through player actions" test (bots.js and probe.js), golden run.
 5. **`newRun` declares every field, stats included, and `SAVE_V` bumps when the run's shape changes, with a new fixture.** Enforced: the "declares every field" test (one full run per character), and the save fixtures test, which fails if `saves/v<SAVE_V>.json` is missing. `node saves/make.js` writes it.
 6. **The chamber fires in order and keeps turning across rounds.** A slot's Mult is read only through `slotMult`. A slot holds at most `CFG.chamber.maxMods` modifiers. Enforced: chamber tests.
 7. **Betting is real roulette.** Every chip is a bet; a hit wins the bet at its odds, a miss loses the bet; chips stack. Every bet type is fair on 36 numbers: (odds + 1) times the numbers covered is 36. Enforced: the odds, bet and stack tests.
 8. **Mult applies to the net of the whole spin, and a spin never lowers your score.** A losing net scores 0. A boss rule that touches Mult applies to the whole spin. Enforced: the worked examples test, "a spin never lowers your score", the boss 4 test.
-9. **Each ball scores on its own.** A ball that misses counts for nothing, hits add up, a re-roll is per ball that missed, and a zero's lock needs every ball on a zero. Enforced: Split Shot and Bounce tests.
+9. **Each ball scores on its own.** A ball that misses counts for nothing, hits add up, a re-roll is per ball that missed, and a zero's lock needs every ball on a zero. With several balls each ball is settled in full before the next, what Possemen save included. Enforced: Twin Guns and Bounce tests.
 10. **A combo counts only when every bet in it hits on the same ball, and a chip counts toward one combo.** Enforced: combos test.
-11. **A bad pick in the shop charges nothing. New offers refreshes the main shelf only. Shop actions happen only in the shop. The pouch never goes below its minimum.** Enforced: buying, shelf, selling and refusal tests.
+11. **A bad pick in the shop charges nothing. New offers refreshes the main shelf only. Shop actions happen only in the shop. The pouch never goes below its minimum.** Enforced: buying, shelf, pouch and refusal tests.
 12. **A bundle shows nothing until it is paid for, and once open it must be used before the round starts.** It cannot be opened without room for every pick. Enforced: the three bundle tests.
 13. **A boss rule applies only in its boss round, and the whole floor is known before it starts.** Bosses are drawn when the run starts. Enforced: house and boss tests.
 14. **What is unlocked is fixed when a run starts.** The run carries its own `unlocked` list; a finished run is banked into the profile once. Enforced: unlock tests.
@@ -164,15 +177,17 @@ The contract every change keeps, rewritten on 2026-12-16 for the five systems bu
 18. **Every build is named.** `build.js` stamps a short hash of the page. The start screen shows it, and every logged run records it as `wheel-<hash>`. Automatic.
 19. **`wheel/index.html` is always the build of the committed source.** Enforced: stale-build test, which also compiles the page's script.
 20. **Structure-only changes leave the golden run and the page text identical.** A deliberate change re-saves them with a logged reason (`GOLDEN.md`, or the commit message for `page_ref.txt`). Enforced: golden test and `pagecheck.js`.
-21. **Every chip is in exactly one place:** the draw, the discard, the hand, on its way back to the hand, or kept on the table. Enforced: the chip conservation test, and the lock, Sticky and Homing tests.
+21. **Every chip is in exactly one place:** the draw, the discard, the hand, on its way back to the hand, or kept on the table. Enforced: the chip conservation test, and the lock, Squatter and Scout tests.
 22. **A zero is named by text (`'0'`, `'00'`), every other pocket by its number, and `isZero` is the only test for one.** Bets are laid out on `NUMS` (1 to 36), never on the wheel's size. Nothing replaces a zero. Enforced: zero and buying tests.
 23. **No em dashes or en dashes in the source or in anything the game says.** Enforced: test.
+24. **A Posseman is read only through `actors`, and what is shown before a spin is what happens.** The part of the wheel the Stranger shows is where the ball lands, Bounce, Magnet and extra balls included; the odds on screen are the weights the spin rolls on. Enforced: the Stranger and Magnet tests, the order test.
+25. **A ball scores Score x Mult, then what is added after Mult.** Losses come off bonus Score too, and Score never goes below 0. Enforced: the Undertaker and score tests.
 
 ## How upgrades and overhauls are handled
 
 **(1) A small upgrade: a new offer, modifier, ability, combo, boss, character, bet type, pocket kind or unlock, or a CFG number.**
 1. Read `HANDOFF.md` and `DECISIONS.md`. Get Triston's OK for any design, UI or balance change.
-2. Edit the one table: its entry in `OFFERS`, `MODS`, `ABILITIES`, `BOSSES`, `CHARS`, `CFG.types`, `CFG.combos`, `CFG.kinds` or `CFG.unlocks`, and its numbers in `CFG`. A new modifier or kind also needs a `color` in CFG. Its text comes from a text function, never typed beside a number.
+2. Edit the one table: its entry in `OFFERS`, `MODS`, `ABILITIES`, `POSSE`, `BOSSES`, `CHARS`, `CFG.types`, `CFG.combos`, `CFG.kinds` or `CFG.unlocks`, and its numbers in `CFG`. A new modifier or kind also needs a `color` in CFG. Its text comes from a text function, never typed beside a number.
 3. If it is a new kind of thing (a registry that did not exist), add a made-up-entry test and a text test for it.
 4. `node test.js`. Add the check that pins the new rule first. If the golden run changes and the change is meant, run `node bots.js --save-golden`, read the diff, and log why in `GOLDEN.md`.
 5. `node bots.js 300 --seed 1`: look for broken or absurd, not for balance.

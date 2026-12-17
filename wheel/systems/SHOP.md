@@ -1,21 +1,22 @@
-# The shop (signed off by Triston, 2026-12-16)
+# The shop (signed off by Triston, 2026-12-16; rebuilt for Possemen 2026-12-17)
 
-One line: between rounds you spend cash on chips, chip abilities, pockets and chamber modifiers, and sell chips you don't want.
+One line: between rounds you hire Possemen, buy chamber modifiers, open bundles for chips, pockets and modifiers, and pay to thin your pouch.
 
-## Draft
+## As built (Possemen build, 2026-12-17; design in `POSSE.md`)
 
-- Main shelf (3 offers): chips, chip abilities, pockets. New offers on it cost $1.
-- Chamber shelf (2 offers): slot modifiers. You pick the slot (signed off in `CHAMBER.md`).
-- Packs, one kind per item type: chips, chip abilities, pockets, chamber modifiers (Triston). A pack pick 1 of 3; a pricier rare pack pick 2 of 5 (Triston). What's inside stays hidden until you pay to open it (decided earlier).
-- Packs are called bundles, sold in a Bundles section (2 offers) (Triston). A bundle is pick 1 of 3; a rare bundle is pick 2 of 5. Draft prices: $4 and $8. ("Pouch" stays the name for your chips.)
-- Odd and Even are added: real roulette even-money bets (Triston). Color and Odd/Even are one Even Money chip that goes on Red, Black, Odd or Even (Triston, 2026-12-17).
-- Sell chips from your pouch here: half what they cost, starting chips $1, never below 5 chips (`POUCH.md`).
-- Rarity means strength now, not control: a rare offer is a stronger version.
-- Unlocks add new items to the pool (`HOUSE.md`).
-- Pay: $6 per cleared round plus $1 per unused spin (current build; retuned in playtest).
+- Main shelf (3 offers): Possemen. Each offer has a 1 in 6 chance of being a bundle instead. New offers on it cost $1.
+  - A Posseman costs what its rarity costs: common $4, uncommon $6, rare $8, legendary $12.
+  - Rarity odds on the shelf: 70% common, 23% uncommon, 6% rare, 1% legendary.
+  - The shelf never offers a Posseman you have, or the same one twice. With a full posse (5) the offers show but can't be bought until you sell one.
+- Chamber shelf (2 offers): slot modifiers, as before. You pick the slot. Odds 70% common, 25% uncommon, 5% rare (a rare roll gives an uncommon while no rare modifier exists).
+- Bundles (2 offers): chip, pocket or chamber modifier bundles. Pay to open, then pick 1 of 3 for $4. A rare bundle (1 in 5) is pick 2 of 5 for $8.
+  - An item in a bundle: 70% common, 25% uncommon, 5% rare. In a rare bundle: 40% common, 35% uncommon, 20% rare, 5% legendary (legendary gives a rare: only Possemen are legendary).
+- Chips, ability chips and pockets come only from bundles now. Nothing puts an ability on a chip you own: an ability chip is its own chip.
+- Every item has one fixed rarity (the table in `POSSE.md`). The old "rare means double strength" tier is gone. A pocket: plain is common, a bonus pocket uncommon, a double bonus rare.
+- Removing a chip from your pouch costs $1 (`POUCH.md`). Selling a Posseman pays half its cost.
+- Unlocks add new items to the pool (`HOUSE.md`). A fresh profile starts with 16 commons, 8 uncommons and 3 rares, enough to fill the shelf.
+- Pay: $6 per cleared round plus $1 per unused spin.
 
 ## Open
 
-- Single items stay on the shelves next to the bundles (Triston).
-- Bundle prices and rarity odds (playtest).
-- Prices and odds of each rarity.
+- Prices, odds and the unlock list are first guesses (playtest).

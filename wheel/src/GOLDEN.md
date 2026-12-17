@@ -23,3 +23,4 @@
 - 2026-12-16 Text change (wording pass): a rare chip's name reads "Dozen chip (Lucky ability)", was "Dozen chip with Lucky". No play changed.
 - 2026-12-17 Rule change (Triston): Color and Odd/Even are one Even Money chip (Red, Black, Odd or Even), and it makes a Pair. Lucky modifiers add (x2, x3, x4) instead of multiplying. The Lucky chip ability is now Charm. Bot choices change.
 - 2026-12-17 Rule change (Triston): Column, Duo and Quad chips and the Cross combo (Dozen + Column). Unlock goals retuned so a first run opens something. Bot choices change.
+- 2026-12-17 The Possemen build (Triston signed off `systems/POSSE.md`): Possemen on the main shelf, 12-chip pouch, $1 to remove a chip, fixed rarities, Magnet, Wild. Bots hire Possemen (and swap a common for a rarer one when full), the thin bot pays to remove chips, and each shop line lists the posse.

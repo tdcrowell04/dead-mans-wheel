@@ -26,17 +26,20 @@ Then add: what the game is (a short paragraph), the rule facts the lines must ke
 
 ## Words the game uses
 
-- **Chips** (capital C) and **Mult**: the score words. A spin's Chips are its wins less its losses; Chips times Mult is the score.
+- **Score** and **Mult**: the score words. A spin's Score is its wins less its losses plus any bonus Score; Score times Mult is what the spin scores. "Chips" is only ever the things you bet (renamed 2026-12-17).
+- **Posseman**, **Possemen**, **your posse**: who you hire. You **hire** and **sell** one. A Posseman that builds up a number **saves** it; its card shows it ("+3 Mult saved").
+- **After Mult**: an amount added once Mult has been applied (the Undertaker).
+- **Remove** a chip: what you pay $1 for in the shop. Not "sell" (that is for Possemen) and not "cut".
 - **Bet**: where a chip sits (Red, Dozen 1 to 12). A chip **bets** 10, **wins** or **loses**, and a bet type **pays** 2 to 1.
 - **Spot**: one of the places a chip can go this spin (3 a spin). Not "place", which is the verb for putting a chip down.
 - **Hit** and **miss**: what a chip does when the ball stops. "If any of your chips hit" is the pattern for bonuses.
 - **Slot** and **modifier**: the chamber has slots; a slot holds modifiers. A slot **fires**.
 - **Combo**: bets that hit together in a set shape (Pair, Nest, Bullseye, Stack).
-- **Ability**: what one chip carries (Lucky, Heavy, Golden, Sticky, Homing). Lucky is also a modifier's name; always say "Lucky chip ability" or "Lucky modifier" where both could be meant.
+- **Ability**: what one chip carries (Charm, Golden, Wild). A chip with one is named "Dozen chip (Charm ability)".
 - **Bundle** and **rare bundle**: the pay-to-open offers. "Pouch" is only ever your chips.
 - **Floor**, **round**, **boss**, **boss rule**, **target**.
 - **Locked**: a chip held on the table by a boss's zero, or an item not unlocked yet. Use it for nothing else.
 - **Unlock**: what playing opens between runs.
 - Gone: stake, split, share, finish, ball (as a thing you own), upgrade, cut.
 
-`RARE` and `COMMON` labels sit above an offer's name. Rare means a stronger version.
+`COMMON`, `UNCOMMON`, `RARE` and `LEGENDARY` labels sit above an item's name, each in its color. A rarity says how often the item shows up and what a Posseman costs. It is not a stronger version of the same thing.

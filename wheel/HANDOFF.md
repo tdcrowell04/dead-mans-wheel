@@ -1,5 +1,7 @@
 # Turnover: the roulette builder
 
+**2026-12-17: the Possemen build is in (`systems/POSSE.md`, build `wheel-283d908`).** Read "The game as built" and "This session (2026-12-17): the Possemen build" below. It is pushed but not on the artifact, and its player text has not had the wording review.
+
 **2026-12-16: read `CORE_SYSTEMS.md` first, then the five signed-off pages in `systems/`.** Triston set the game's direction to a few tight core systems. All five were built together on 2026-12-16 (see "The game as built" and "This session (2026-12-16)" below). Sections about earlier sessions are history.
 
 Written 2026-12-15 for the next working session (Claude Code or a fresh chat). Read this first, then `DECISIONS.md`, `IDEAS.md`, `TUTORIAL.md` and `ARCHITECTURE.md`.
@@ -28,11 +30,11 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 
 ```
 cd wheel/src
-node test.js              # all checks must pass before shipping (73 today, including the golden run and a stale-build check)
+node test.js              # all checks must pass before shipping (98 today, including the golden run and a stale-build check)
 node build.js             # writes ../index.html and stamps the build
 node pagecheck.js         # plays the built page at 390x844 on a fixed seed; every screen's text must match page_ref.txt
 node bots.js 300 --seed 1 # rough balance read only (about two minutes); never tune to bots alone
-node probe.js             # what each offer, modifier, ability and character is worth to a bot (a few minutes)
+node probe.js             # what each offer, modifier, character and Posseman is worth to a bot (about 20 minutes)
 ```
 
 What each file is: `wheel/src/README.md`. When the golden run or page text should change, see `GOLDEN.md` and the top of `pagecheck.js`.
@@ -46,7 +48,7 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size (390x84
 
 **Shipping one change, in order.**
 1. Edit the source in `wheel/src`. Rules go in `engine.js`, screen in `page.html`.
-2. If it adds a new kind of thing (offer, chamber modifier, chip ability, combo, boss, character, bet type, pocket kind, unlock), add its data entry and make sure the made-up-entry test still covers that table.
+2. If it adds a new kind of thing (offer, chamber modifier, chip ability, Posseman, combo, boss, character, bet type, pocket kind, unlock), add its data entry and make sure the made-up-entry test still covers that table.
 3. The build name is automatic: `build.js` stamps a short hash, shown on the start screen and logged with every run as `wheel-<hash>`. Note the hash of each build Triston plays in `DECISIONS.md`.
 4. If the run's shape changed, bump `SAVE_V`, add the field to `newRun`, and run `node saves/make.js`. If the profile's shape changed (progress between runs), bump `PROFILE_V`; an older profile is then started over.
 5. `node test.js` must print all checks passed. Add a check for the new rule first if none exists. A meant change to the golden run: `node bots.js --save-golden` and a line in `GOLDEN.md`.
@@ -86,15 +88,28 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size (390x84
 ## Engineering rules in force (from the checklist)
 
 1. Every number lives in `CFG`. Text is built from those numbers, never typed beside them. A test proves changing a number changes the words.
-2. A new item is one data entry. Registries: `OFFERS` (shop), `MODS` (chamber modifiers), `ABILITIES` (chip abilities), `BOSSES`, `CHARS`, plus the data tables `CFG.types`, `CFG.combos`, `CFG.kinds`, `CFG.unlocks`. Core code, the page and the bots never name a specific one. A test adds a made-up entry to each and uses it.
-3. Previews and real results use the same pure functions (`scoreAt`, `stakes`, `outcomes`, `odds`); `spin` is the only thing that applies them.
-4. Bots act only through what a tap can do (`enter`, `place`, `spin`, `next`, `act`, `buy`, `reroll`, `sell`, `moveMod`, `nextRound`). They never write to the run.
-5. `newRun` declares every field a run has (a test checks), and saves carry `SAVE_V` (7 today). Bump it when the run's shape changes and run `node saves/make.js`; a test fails until you do. Progress between runs is a separate profile with `PROFILE_V` (1 today).
-6. One route for every calculation: `scoreAt` (one ball on one pocket), `stakes` (what a chip bets, wins and loses), `combosOf`, `slotMult`, `ballsOf`, `rollsOf`, `odds`, `outcomes`, `expect`, `targetOf`, `sellPrice`. Nothing else works out a score, a win, a chance or a slot's Mult.
+2. A new item is one data entry. Registries: `OFFERS` (shop), `MODS` (chamber modifiers), `ABILITIES` (chip abilities), `POSSE` (Possemen, with their numbers in `CFG.posse`), `BOSSES`, `CHARS`, plus the data tables `CFG.types`, `CFG.combos`, `CFG.kinds`, `CFG.unlocks`. Core code, the page and the bots never name a specific one. A test adds a made-up entry to each and uses it.
+3. Previews and real results use the same pure functions (`scoreAt`, `stakes`, `outcomes`, `odds`, `weights`); `spin` is the only thing that applies them.
+4. Bots act only through what a tap can do (`enter`, `place`, `spin`, `next`, `act`, `buy`, `reroll`, `cut`, `sell`, `movePosse`, `moveMod`, `nextRound`). They never write to the run.
+5. `newRun` declares every field a run has (a test checks), and saves carry `SAVE_V` (9 today). Bump it when the run's shape changes and run `node saves/make.js`; a test fails until you do. Progress between runs is a separate profile with `PROFILE_V` (1 today).
+6. One route for every calculation: `scoreAt` (one ball on one pocket), `stakes` (what a chip bets, wins and loses), `combosOf`, `slotMult`, `ballsOf`, `rollsOf`, `odds`, `weights`, `outcomes`, `expect`, `targetOf`, `targetFor`, `sellPrice`, `cutCost`, and `actors` (who in the posse acts). Nothing else works out a score, a win, a chance or a slot's Mult.
 
 The full contract, with the test that enforces each line, is "What must remain true" in `ARCHITECTURE.md`.
 
-## The game as built (five systems build, 2026-12-16)
+## The game as built (Possemen build, 2026-12-17)
+
+What changed from the five systems build below. Where the two disagree, this section is right.
+
+- **Possemen.** Up to 5, hired on the main shelf, kept all run, sold for half. 56 of them: 26 common ($4), 17 uncommon ($6), 9 rare ($8), 4 legendary ($12). Each is one entry in `POSSE` plus its numbers in `CFG.posse`. They sit in a row under the chamber; tap one for his card (what he does, what he has saved, Move left, Move right, Sell in the shop). Order only matters to the Copycat.
+- **Scoring words.** The bonus added before Mult is Score, not Chips. A ball scores (wins less losses plus bonus Score, never below 0) times Mult, plus anything added after Mult (the Undertaker's +10 per missed chip).
+- **The pouch.** 12 chips to start: 6 Even Money, 6 Dozen. Removing a chip costs $1 in the shop, never below 5 (the Trader makes it free). Chips are no longer sold.
+- **Chip abilities.** Charm, Golden and Wild (rare; fills a bet type a combo needs). An ability chip is its own chip, from a chip bundle. Heavy, Sticky and Homing are the Possemen Gunsmith, Squatter and Scout.
+- **The chamber.** Mult, Score (was Chips), Cash, Bounce, Magnet (each pocket you have a chip on counts double when the ball picks where to land; a second copy triple). Split Shot and Lucky are the Possemen Twin Guns and Horseshoe.
+- **The shop.** Main shelf: 3 Possemen, each offer a bundle 1 time in 6. Chamber shelf: 2 modifiers. Bundles: chips, pockets, modifiers. Chips, ability chips and pockets come only from bundles. Every item has one fixed rarity (common, uncommon, rare, legendary); "rare means double strength" is gone.
+- **The Desperado.** +1 Mult for each chip the pouch is under 12, down to 5 (up to +7). Same pouch and minimum as everyone.
+- **Unlocks.** 40 goals. A fresh profile has 27 Possemen open; first-run goals open more commons, later goals uncommons and rares, the first win the four legendaries.
+
+## The game before Possemen (five systems build, 2026-12-16)
 
 - **The pouch.** You start with 4 Even Money chips and 2 Dozen chips. Each spin you draw 5 and place up to 3. Every chip is a bet of 10, like real roulette: a hit wins the bet at its odds (Even Money, on Red, Black, Odd or Even, 1 to 1, Dozen 2, Line 5, Street 11, Straight 35), a miss loses the bet. Chips stack on one bet.
 - **Scoring.** One ball: wins less losses, plus bonus Chips (a Chips pocket, a Chips modifier), never below 0, times Mult. A spin never lowers your score.
@@ -142,7 +157,30 @@ The full contract, with the test that enforces each line, is "What must remain t
   - Buying chips makes the bots worse (a bigger pouch draws the Stack less often). Chamber modifiers carry runs. Golden and Homing add nothing to a bot's score (they pay cash and consistency, which the bots do not use well).
 - Build `wheel-25a4929` is the five systems build.
 
+## This session (2026-12-17): the Possemen build
+
+- Built from the signed-off `systems/POSSE.md` in one change: engine, page, tests (98), bots, probe, pagecheck, save version 9 with a fixture. Every call the page left open is in `DECISIONS.md` under "Calls made in the Possemen build".
+- Two calls to raise with Triston: with Twin Guns, Doc counts each ball instead of the whole spin; and the Stranger decides the third of the wheel before you bet, not the exact pocket.
+- Not done here, on purpose: publishing to the artifact, the wording review of the new text, and any tuning.
+- Bot read (`node bots.js 300 --seed 1`, rough, nothing tuned to it):
+
+```
+First run, Sheriff, one chip, no shop          won   0.0% | cleared R1 50 R2 11 R3 2 B4 0 R5 0 R6 0 R7 0 B8 0 R9 0 R10 0 R11 0 B12 0 | best 80
+First run, Sheriff, one chip at a time, builds won  29.7% | cleared R1 84 R2 80 R3 76 B4 72 R5 70 R6 68 R7 67 B8 61 R9 57 R10 52 R11 44 B12 30 | best 30375
+First run, Sheriff, plans, builds              won  53.7% | cleared R1 97 R2 94 R3 92 B4 90 R5 88 R6 86 R7 85 B8 82 R9 79 R10 72 R11 66 B12 54 | best 25500
+First run, Desperado, thins the pouch, builds  won  74.7% | cleared R1 98 R2 93 R3 89 B4 87 R5 86 R6 84 R7 81 B8 80 R9 79 R10 79 R11 77 B12 75 | best 39000
+Unlocked, Sheriff, plans, builds               won  45.3% | cleared R1 96 R2 94 R3 89 B4 87 R5 84 R6 83 R7 79 B8 73 R9 69 R10 65 R11 55 B12 45 | best 235980
+Unlocked, Sharpshooter, plans, builds          won  36.7% | cleared R1 97 R2 96 R3 93 B4 90 R5 88 R6 85 R7 83 B8 77 R9 72 R10 65 R11 53 B12 37 | best 42240
+Unlocked, Quick Hand, plans, builds            won  46.0% | cleared R1 96 R2 92 R3 90 B4 87 R5 83 R6 82 R7 80 B8 76 R9 72 R10 66 R11 59 B12 46 | best 209280
+Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 R3 31 B4 19 R5 14 R6 12 R7 9 B8 5 R9 4 R10 3 R11 3 B12 1 | best 5510
+```
+
+- The game is much easier for a bot than before the posse: a planning bot wins about half its first runs, and the Desperado that pays to thin its pouch wins three in four. Targets were not touched.
+- `node probe.js` now ends with one line per Posseman (a run that starts with him and buys nothing).
+
 ## Next, in order
+
+0. The main session reviews the Possemen build, runs the wording pass, publishes it, and Triston plays it. Then tune: targets look low now, and the unlock list is a first pass.
 
 1. Triston plays the five systems build on the artifact (the main session publishes it after review). Read his run before suggesting changes.
 2. The wording review of all new player text (`WORDING.md`), then his approval of the calls listed in `DECISIONS.md`.
@@ -162,8 +200,8 @@ The full contract, with the test that enforces each line, is "What must remain t
 ## Known rough edges
 
 - A pocket carrying three bonuses stacks three labels outward on the wheel; can crowd near the edge.
-- The shop lists every chip in the pouch on its own row, so a big pouch makes a long page.
+- The start screen's unlock list is long now (40 goals).
+- With Twin Guns and the Stranger, both lit thirds are drawn on the wheel the same way; when they are the same third it reads as one.
 - When a slot fires several balls, the ball animation shows only the last one landing; the result screen lists them all.
-- A Sticky chip that keeps missing stays down until it hits or the round ends. It cannot be picked up.
 - The old-save line on the start screen is placeholder wording.
 - `bots.js` bots are simple; use them for "is anything broken or absurd", not for tuning. Their shop play is naive, so a person does better than they do.

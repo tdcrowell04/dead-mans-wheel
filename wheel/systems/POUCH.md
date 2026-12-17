@@ -17,20 +17,21 @@ One line: you draw chips from your pouch, bet them like real roulette, and bets 
 4. Stack: 3 chips on one bet. +2 Mult
 5. Cross: a Dozen chip and a Column chip that hit together. +2 Mult (2026-12-17, with the Column chip)
 
-## Chip abilities (Triston: "Sounds good for starters")
+## Chip abilities (rebuilt 2026-12-17 with Possemen)
 
-One per chip. A shop offer puts an ability on a chip in your pouch.
+One per chip. An ability chip is its own chip: it comes in a chip bundle and goes in your pouch. Nothing puts an ability on a chip you own.
 
-1. Charm (was Lucky, renamed so it differs from the Lucky modifier): when this chip hits, +1 Mult.
-2. Heavy: bets double (a 10 chip bets 20). Replaces today's chip upgrade.
-3. Golden: when this chip hits, +$1.
-4. Sticky: if it misses, it stays on the table for the next spin.
-5. Homing: when it hits, it comes back to your hand next spin.
+1. Charm (uncommon): when this chip hits, +1 Mult.
+2. Golden (uncommon): when this chip hits, +$1.
+3. Wild (rare, unlocks at 8 combos): when this chip hits, it counts as any bet type a combo needs. A chip of the right type is used first. It does not stand in for a chip on the same bet (a Stack), and it does not count as another type for a Posseman.
+
+Heavy, Sticky and Homing became the Possemen Gunsmith, Squatter and Scout (`POSSE.md`).
 
 ## Pouch
 
-- You start with 4 Even Money chips and 2 Dozen chips; the pouch minimum stays 5 (Triston).
-- You sell chips instead of paying to cut them (Triston). A chip sells for half what it cost, rounded down; starting chips sell for $1. The pouch never goes below its minimum.
+- You start with 12 chips: 6 Even Money and 6 Dozen (Triston, 2026-12-17). The pouch minimum stays 5.
+- Removing a chip costs $1, in the shop (Triston, 2026-12-17). This replaces selling chips. The Trader makes it free.
+- Chips come from chip bundles only.
 
 ## Open
 

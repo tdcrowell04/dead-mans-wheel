@@ -127,6 +127,73 @@ Changes after the build (2026-12-17, Triston)
 
 Removed outright, as agreed: the stake, the together bonus, the zero lock in normal rounds, ball finishes and separate balls, the rule refusing a second chip of one type on a bet.
 
+### Calls made in the Possemen build (2026-12-17)
+
+Built from `systems/POSSE.md`. Everything the page left open, for Triston to approve. Build `wheel-283d908`.
+
+How a spin is tallied
+- Order of the sum: every +Mult is added first (slot, pocket, combos, chips, character, Possemen), then every xMult, then the boss cap, then anything added after Mult (Undertaker). So the order of your Possemen changes nothing, except for the Copycat.
+- Losses come off bonus Score too (Triston's call), and Score never goes below 0. Outlaw's "at least 20" is a floor on Score before Mult.
+- With Twin Guns each ball is settled in full before the next one rolls. A Posseman that saves something from ball 1 (Barkeep, Drifter, Banker, Doc, Collector) has it for ball 2. Powder Monkey drops once per spin, not per ball.
+- **Flag:** Triston's call was "Doc counts whole spins". With one ball that is exactly what happens. With Twin Guns, Doc counts each ball. Making him count whole spins there would need a second rule for one Posseman; say if you want it.
+
+Copycat and order
+- Copycat does what the first Posseman on its left that is not a Copycat does. Two Copycats in a row both copy the same one. With nobody on its left it does nothing.
+- A copy uses the copied Posseman's numbers and what he has saved. It does not save anything of its own, and the saved number moves on once, not once per copy.
+- Copies of xMult multiply (Powder Monkey copied is x10 twice). Copying Twin Guns adds a third ball. Copying the Cook pays twice.
+- Possemen can be moved in the shop and while placing chips. They can be sold only in the shop.
+
+The Stranger
+- **Flag:** what is decided before you bet is the third of the wheel (three arcs in wheel order: 13, 13 and 12 pockets), one per ball. The exact pocket is rolled when you spin, inside that third. The page said "the landing pocket is decided before betting"; deciding the pocket itself would make Magnet meaningless and tell the player nothing more, so I kept the pocket open inside the third. He is still honest: the ball always lands in the lit part.
+- With Bounce, the re-roll stays inside the same third. With Magnet, your pockets are pulled inside the third only. With Twin Guns, each ball gets its own third and both are shown.
+- The odds on every spot and in the outcome box are worked out for that third, so a bet outside it shows 0%.
+- A third's chance is its share of the pockets (13, 13, 12 of 38).
+
+Other Possemen
+- Judge switches off the boss rule only. The boss round's target stands, and the Sheriff still gets his +3.
+- Accountant: score over a normal round's target comes off this floor's boss target, never below 0. The boss round itself banks nothing, and the count starts over each floor.
+- Squatter: the first chip you placed that misses stays for one more spin as a free extra chip, then goes. While down it is a chip like any other (Hermit, Preacher, Undertaker, Rustler and combos all count it). A chip that already stayed cannot stay again.
+- Snake Oil Salesman counts buys made after he is hired. An opened bundle is one buy. New offers and removing a chip are not buys.
+- Mapmaker pays every spin, hit or miss. Hermit pays hit or miss. Mule Skinner counts the whole pouch.
+- Bandleader counts other Possemen that are uncommon or rarer (Triston), Copycats included.
+- Powder Monkey leaves when he reaches x1, so his last spin is at x2.
+- Rainmaker doubles the pocket's Score bonus only (Triston). Copied, it is x4.
+- Gunsmith doubles the bet, so the win and the loss both double. Marksman doubles the win only. Together a Straight wins 1,400.
+- Wrangler's 3 to 1 is still halved by the boss that halves Dozens.
+
+Wild chip
+- When it hits it fills one missing bet type in a combo. A real chip of that type is used first. It does not count as "on the same bet" for a Stack, and it does not count as another type for a Posseman that pays per bet type.
+
+The shop
+- Main shelf: each of the 3 offers is a bundle 1 time in 6, else a Posseman. It never offers a Posseman you have or one already on the shelf. With 5 Possemen the offers still show and the shelf says to sell one first.
+- A rarity with nothing to give steps down one: a legendary roll in a rare bundle gives a rare, a rare modifier roll gives an uncommon.
+- The chamber shelf uses the bundle odds (70 / 25 / 5). A bundle is a rare bundle 1 time in 5, as before.
+- Pockets: plain is common, a bonus pocket uncommon, a double bonus rare.
+- An ability chip's rarity is its ability's. Its bet type is any unlocked type no rarer than that.
+- Magnet costs $4. The other modifiers keep their prices. A bundle shows no rarity label.
+- A Posseman sells for half what it cost, rounded down ($2, $3, $4, $6).
+
+Pouch and Desperado
+- 12 chips: 6 Even Money, 6 Dozen. Removing one costs $1, never below 5. The Desperado's bonus is worked out from those two numbers, so changing either changes his text and his Mult.
+
+Unlocks (first pass, all mine)
+- Open from the first run: 16 commons (Undertaker, Barkeep, Grave Digger, Deputy, Night Watchman, Hermit, Mule Skinner, Trader, Cook, Prospector, Red Bandana, Black Hat, Oddball, Even Keel, Card Sharp, Ranch Hand), 8 uncommons (Gambler, Drifter, Banker, Horseshoe, Doc, Moneylender, Squatter, Wrangler), 3 rares (Outlaw, Preacher, Powder Monkey), the Mult, Score, Cash and Magnet modifiers, Charm and Golden.
+- First-run goals open the other commons: play a run (Bounce, Low Rider, High Roller), make a combo (Rustler), clear 2 to 6 rounds (Street chip, Farmhand, Lineman, Brakeman, Quad chip, Mapmaker, Fiddler), hit on 15 and 30 spins (Surveyor, Blacksmith).
+- Later goals open uncommons and rares: beat a boss (Straight chip, Bounty Hunter), combos 5 to 20 (Collector, Wild, Matchmaker, Cartographer, Hoarder), a big spin of 150, 250, 400 (Tax Man, Gunsmith, Duo chip and Marksman), hit on 60 spins (Scout), 3 runs (Snake Oil Salesman), bosses 2 to 4 (Copycat, Twin Guns, Pit Boss), rounds 12 and 20 (Bandleader, Rainmaker).
+- The first win opens the Sharpshooter and all four legendaries.
+- The profile version did not change. An older profile keeps its counts: unlocks that no longer exist are dropped and any goal the counts already meet opens the next time the page loads.
+
+Screen
+- Possemen sit in a row under the chamber while placing (hidden with none), and in a box at the top of the shop. Tap one for his card: rarity, what he does, what he has saved, Move left, Move right, and in the shop Sell (two taps).
+- Result screen: each Posseman that did something lights up in turn with what he gave, then the sum. With "reduce motion" on, they all show at once.
+- The Stranger's third is a gold arc on the wheel and the rest of the wheel is dimmed.
+- The pouch in the shop lists like chips on one row ("Even Money x6") with one "Remove 1" button.
+- The start screen's unlock list is grouped by goal.
+
+Structure
+- Save version 9. A run from an older build cannot be continued.
+- `newRun` takes `posse` (ids to start with). Only the tests and the probe use it.
+
 ## Process
 
 - 2026-12-15 Every new system updates TUTORIAL.md in the same change (its step, layer and lesson).
@@ -226,3 +293,4 @@ Removed outright, as agreed: the stake, the together bonus, the zero lock in nor
 - 2026-12-16 The five systems build was not published to the artifact by the build session; the main session publishes after review. The wording review of its player text is still to run.
 - 2026-12-16 Build `wheel-25a4929`: the five systems build, pushed to `main` (GitHub Pages). Not yet on the artifact.
 - open (from the probes, for Triston): the Stack combo on a Color is the strongest opening by far, and the Desperado wins about four times as often as the other characters once everything is unlocked. Numbers are in `HANDOFF.md`. Nothing was changed for it.
+- 2026-12-17 The Possemen build (`systems/POSSE.md`): build `wheel-283d908`, pushed to `main`. Calls are listed under "Calls made in the Possemen build". Not published to the artifact by the build session, and its player text has not been through the wording review yet; the main session does both.

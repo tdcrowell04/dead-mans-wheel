@@ -9,13 +9,19 @@ const FULL = () => E.fullProfile();
 const withHand = (types, opts = {}) => {
   const R = E.newRun({ profile: FULL(), char: 'sharpshooter', ...opts }); // the Sharpshooter adds nothing to a score
   E.enter(R);
-  R.hand = types.map((type, i) => ({ id: 900 + i, type, ability: null, paid: null }));
+  R.hand = types.map((type, i) => ({ id: 900 + i, type, ability: null }));
   R.draw = []; R.discard = []; R.placed = [];
   return R;
 };
 // put the run in the boss round of floor 1 under one boss rule
 const underBoss = (R, boss) => { R.round = C.house.rounds + 1; R.bosses[0] = boss; return R; };
-const mod = (R, s, id, k = 1) => R.chamber[s].mods.push({ id, n: k });
+const mod = (R, s, id, k = 1) => { for (let g = 0; g < k; g++) R.chamber[s].mods.push({ id }); }; // k copies of a modifier on slot s
+const one = (type, id = 950) => ({ id, type, ability: null });
+// a Posseman as a run holds it
+const man = (id, v) => ({ id, v: v == null ? (E.POSSE[id].start ? E.POSSE[id].start() : 0) : v, cost: C.rarity[C.posse[id].rarity].cost });
+// a run with these Possemen and this hand, chips placed in order: with(['drifter'], [['evens', 'red'], ['dozen', 2]])
+const posse = (ids, bets, opts = {}) => { const R = withHand(bets.map((b) => b[0]), { posse: ids, ...opts }); bets.forEach((b, i) => assert(E.place(R, 900 + i, b[1]))); return R; };
+const at = (R, num) => E.scoreAt(R, idx(R, num));
 const shelf = (R, ...offers) => { R.phase = 'shop'; R.cash = 50; R.offers = offers.map((o) => ({ sold: false, tier: 'common', ...o })); };
 // every chip of the pouch is in exactly one place
 const conserved = (R, ids) => assert.deepEqual([...R.draw, ...R.discard, ...R.hand, ...R.back, ...R.held.map((h) => h.chip)].map((c) => c.id).sort(), ids.slice().sort());
@@ -29,9 +35,10 @@ t('the wheel has 38 pockets: 1 to 36 once each, plus the house\'s 0 and 00', () 
   assert.deepEqual(nums.filter(E.isZero).sort(), ['0', '00']);
   assert(!R.wheel.some((p) => E.isZero(p.num) && p.red));
 });
-t('you start with 4 Color and 2 Dozen chips, draw 5 and may place at most 3', () => {
+t('you start with 12 chips, 6 Even Money and 6 Dozen, draw 5 and may place at most 3', () => {
   const R = E.newRun();
-  assert.deepEqual(R.pouch.map((c) => c.type), ['evens', 'evens', 'evens', 'evens', 'dozen', 'dozen']);
+  assert.deepEqual(R.pouch.map((c) => c.type), ['evens', 'evens', 'evens', 'evens', 'evens', 'evens', 'dozen', 'dozen', 'dozen', 'dozen', 'dozen', 'dozen']);
+  assert.equal(R.pouch.length, 12); assert.deepEqual(R.posse, []);
   assert.equal(R.phase, 'floor');
   assert(E.enter(R));
   assert.equal(R.hand.length, C.hand);
@@ -169,13 +176,13 @@ t('boss 4: chips on 3 or more bets cap the whole spin\'s Mult at 2; three chips 
   const R2 = underBoss(withHand(['evens', 'evens', 'evens']), 'crowd'); E.place(R2, 900, 'red'); E.place(R2, 901, 'red'); E.place(R2, 902, 'red');
   assert.equal(E.scoreAt(R2, idx(R2, 16)).mult, 1 + C.combos.stack.mult); assert.equal(E.scoreAt(R2, idx(R2, 16)).cap, null);
 });
-t('boss 5: chamber slots fire at x1: Mult and Lucky modifiers do nothing, the others still work', () => {
+t('boss 5: chamber slots fire at x1: Mult modifiers do nothing, the others still work', () => {
   const R = underBoss(withHand(['evens']), 'flat');
-  E.place(R, 900, 'red'); mod(R, 0, 'mult'); mod(R, 0, 'lucky'); mod(R, 0, 'chips');
+  E.place(R, 900, 'red'); mod(R, 0, 'mult'); mod(R, 0, 'chips');
   const s = E.scoreAt(R, idx(R, 16));
   assert.equal(s.mult, C.chamber.baseMult); assert.equal(s.slotChips, C.mods.chips.add); assert.equal(s.total, 10 + C.mods.chips.add);
   R.round = 3;
-  assert.equal(E.scoreAt(R, idx(R, 16)).mult, (1 + C.mods.mult.add) * C.mods.lucky.times);
+  assert.equal(E.scoreAt(R, idx(R, 16)).mult, 1 + C.mods.mult.add);
 });
 t('boss 6: a zero you have no chip on locks your chips for one spin: they take a spot and score nothing', () => {
   const R = underBoss(withHand(['evens', 'dozen']), 'lock'); R.pouch = R.hand.slice();
@@ -197,7 +204,7 @@ t('every boss has a rule in the table and text built from its numbers', () => {
   assert.equal(Object.keys(E.BOSSES).length, 6);
   for (const b in E.BOSSES) { assert(C.bosses[b]); assert(E.bossText(b).length > 10); }
   assert.equal(E.bossText('outside'), 'Red, Black, Odd and Even bets pay half.');
-  assert.equal(E.bossText('dozens'), 'Dozen and Column bets pay half.');
+  assert.equal(E.bossText('dozens'), 'Dozen and Column bets pay half.'); assert.equal(E.bossText('flat'), 'This round, chamber Mult modifiers do nothing.');
   const was = [C.bosses.crowd.cap, C.bosses.crowd.bets, C.bosses.hungry.loses];
   try { C.bosses.crowd.cap = 4; C.bosses.crowd.bets = 2; C.bosses.hungry.loses = 3; assert.match(E.bossText('crowd'), /2 or more different bets.*over 4/); assert.match(E.bossText('hungry'), /triple/); } finally { [C.bosses.crowd.cap, C.bosses.crowd.bets, C.bosses.hungry.loses] = was; }
 });
@@ -209,19 +216,22 @@ t('clearing the last boss wins the run', () => {
 /* ---------- the chamber ---------- */
 t('the chamber fires in order and keeps turning across rounds', () => {
   const R = E.newRun(); E.enter(R);
-  R.chamber.forEach((s, i) => { for (let k = 0; k < i; k++) if (s.mods.length < 3) s.mods.push({ id: 'mult', n: i }); });
+  R.chamber.forEach((s, i) => { for (let k = 0; k < i; k++) if (s.mods.length < 3) s.mods.push({ id: 'mult' }); });
   const fired = [];
   for (let g = 0; g < 9; g++) { E.place(R, R.hand[0].id, E.spots(R.hand[0].type)[0]); const r = E.spin(R); fired.push(r.slot); R.score = g === 6 ? 99999 : 0; E.next(R); if (R.phase === 'shop') E.nextRound(R); }
   assert.deepEqual(fired, [0, 1, 2, 3, 4, 5, 0, 1, 2]);
   assert.equal(R.round, 2);
 });
-t('a slot holds up to 3 modifiers, any of them stack, and a rare one counts double', () => {
-  const R = E.newRun(); shelf(R, { cat: 'mod', mod: 'mult', n: 1, cost: 3 }, { cat: 'mod', mod: 'mult', n: 1, cost: 3 }, { cat: 'mod', mod: 'mult', n: 2, tier: 'rare', cost: 6 }, { cat: 'mod', mod: 'chips', n: 1, cost: 2 });
+t('a slot holds up to 3 modifiers, and any of them stack', () => {
+  const m = (id) => ({ cat: 'mod', mod: id, cost: C.mods[id].cost });
+  const R = E.newRun(); shelf(R, m('mult'), m('mult'), m('mult'), m('chips'));
   assert(!E.buy(R, 0, {}), 'you pick the slot'); assert(!E.buy(R, 0, { s: 9 })); assert.equal(R.cash, 50);
   assert(E.buy(R, 0, { s: 2 })); assert(E.buy(R, 1, { s: 2 })); assert(E.buy(R, 2, { s: 2 }));
-  assert.equal(R.chamber[2].mods.length, C.chamber.maxMods); assert.deepEqual(E.slotCount(R, 2), { mult: 4 }); assert.equal(E.slotMult(R, 2), 1 + 4 * C.mods.mult.add);
-  assert(!E.buy(R, 3, { s: 2 }), 'a full slot is refused'); assert.equal(R.cash, 50 - 3 - 3 - 6);
+  assert.equal(R.chamber[2].mods.length, C.chamber.maxMods); assert.deepEqual(E.slotCount(R, 2), { mult: 3 }); assert.equal(E.slotMult(R, 2), 1 + 3 * C.mods.mult.add);
+  assert.deepEqual(R.chamber[2].mods[0], { id: 'mult' }, 'a modifier is just its id: no stronger rare copies');
+  assert(!E.buy(R, 3, { s: 2 }), 'a full slot is refused'); assert.equal(R.cash, 50 - 3 * C.mods.mult.cost);
   assert(E.buy(R, 3, { s: 0 })); assert.equal(E.slotRoom(R, 0), 2);
+  assert.deepEqual(Object.keys(E.MODS), ['mult', 'chips', 'cash', 'bounce', 'magnet']); assert.equal(C.mods.chips.name, 'Score');
 });
 t('Mult, Chips and Cash modifiers: Mult always, Chips and Cash only if a chip hits', () => {
   const R = withHand(['evens']); E.place(R, 900, 'red'); mod(R, 0, 'mult'); mod(R, 0, 'chips'); mod(R, 0, 'cash');
@@ -231,7 +241,7 @@ t('Mult, Chips and Cash modifiers: Mult always, Chips and Cash only if a chip hi
   assert.equal(m.total, 0); assert.equal(m.cash, 0); assert.equal(m.slotChips, 0);
   const cash = R.cash; E.spin(R, idx(R, 16)); assert.equal(R.cash, cash + C.mods.cash.add);
   // the modifiers belong to the slot: the next slot fires plain
-  R.score = 0; E.next(R); R.hand = [{ id: 950, type: 'evens', ability: null, paid: null }]; E.place(R, 950, 'red');
+  R.score = 0; E.next(R); R.hand = [one('evens')]; E.place(R, 950, 'red');
   assert.equal(E.scoreAt(R, idx(R, 16)).total, 10);
 });
 t('Bounce: if nothing hits, the ball rolls once more per Bounce; a hit stops it, and the pocket it bounced off pays nothing', () => {
@@ -244,40 +254,54 @@ t('Bounce: if nothing hits, the ball rolls once more per Bounce; a hit stops it,
   const R3 = withHand(['evens']); E.place(R3, 900, 'red'); mod(R3, 0, 'bounce');
   assert.deepEqual(E.spin(R3, [idx(R3, 16), idx(R3, 17)]).balls[0].missed, [], 'a hit does not bounce');
 });
-t('Split Shot: one extra ball per copy; each ball scores on its own, a miss counts for nothing, hits add up', () => {
-  const R = withHand(['dozen', 'evens']); E.place(R, 900, 2); E.place(R, 901, 'black'); mod(R, 0, 'split');
+t('Twin Guns: 2 balls a spin; each ball scores on its own, a miss counts for nothing, hits add up', () => {
+  const R = posse(['twinguns'], [['dozen', 2], ['evens', 'black']]);
   assert.equal(E.ballsOf(R, 0), 2);
   const r = E.spin(R, [idx(R, 16), idx(R, 1)]); // ball 1: Dozen hits, Black misses: 20 - 10. ball 2: both miss: nothing
   assert.equal(r.balls.length, 2); assert.deepEqual(r.balls.map((b) => b.total), [10, 0]); assert.equal(r.total, 10);
-  const R2 = withHand(['dozen']); E.place(R2, 900, 2); mod(R2, 0, 'split', 2); mod(R2, 0, 'mult');
+  const R2 = posse(['twinguns', 'copycat'], [['dozen', 2]]); mod(R2, 0, 'mult'); // a Copycat to its right fires a third
   const r2 = E.spin(R2, [idx(R2, 16), idx(R2, 17), idx(R2, 1)]);
   assert.equal(r2.balls.length, 3); assert.equal(r2.total, 20 * 3 + 20 * 3 + 0); assert.equal(R2.score, 120);
 });
-t('Split Shot with Bounce re-rolls each ball that missed; a zero\'s lock needs every ball on a zero', () => {
-  const R = withHand(['dozen']); E.place(R, 900, 2); mod(R, 0, 'split'); mod(R, 0, 'bounce');
+t('Twin Guns with Bounce re-rolls each ball that missed; a zero\'s lock needs every ball on a zero', () => {
+  const R = posse(['twinguns'], [['dozen', 2]]); mod(R, 0, 'bounce');
   const r = E.spin(R, [idx(R, 16), idx(R, 1), idx(R, 17)]); // ball 1 hits at once (no bounce). ball 2 misses on 1, bounces, hits 17
   assert.deepEqual(r.balls.map((b) => b.missed), [[], [1]]); assert.equal(r.total, 40);
-  const L = underBoss(withHand(['evens']), 'lock'); E.place(L, 900, 'red'); mod(L, 0, 'split');
+  const L = underBoss(posse(['twinguns'], [['evens', 'red']]), 'lock');
   assert.equal(E.spin(L, [idx(L, '0'), idx(L, 17)]).locked, 0, 'one ball off the zeros: no lock');
-  const L2 = underBoss(withHand(['evens']), 'lock'); E.place(L2, 900, 'red'); mod(L2, 0, 'split');
+  const L2 = underBoss(posse(['twinguns'], [['evens', 'red']]), 'lock');
   assert.equal(E.spin(L2, [idx(L2, '0'), idx(L2, '00')]).locked, 1);
-  const L3 = underBoss(withHand(['evens']), 'lock'); E.place(L3, 900, 'red'); mod(L3, 0, 'split');
+  const L3 = underBoss(posse(['twinguns'], [['evens', 'red']]), 'lock');
   assert.equal(E.spin(L3, [idx(L3, '0'), idx(L3, 16)]).locked, 0, 'a hit on the other ball: no lock');
 });
-t('Lucky modifier: on a hit, Mult doubles, and copies add (x2, x3), never multiply', () => {
-  const R = withHand(['evens']); E.place(R, 900, 'red'); mod(R, 0, 'mult'); mod(R, 0, 'lucky');
-  assert.equal(E.scoreAt(R, idx(R, 16)).mult, (1 + C.mods.mult.add) * 2); assert.equal(E.scoreAt(R, idx(R, 16)).total, 10 * 6);
-  mod(R, 0, 'lucky');
-  assert.equal(E.scoreAt(R, idx(R, 16)).mult, (1 + C.mods.mult.add) * 3);
-  R.chamber[0].mods = [{ id: 'lucky', n: 2 }, { id: 'lucky', n: 2 }, { id: 'lucky', n: 2 }]; // three rare ones: x7, not x64
-  assert.equal(E.scoreAt(R, idx(R, 16)).mult, 1 * 7);
+t('Magnet: each pocket you have a chip on counts double when the ball picks where to land, a second copy triple; odds, the outcome box, expect and the spin all use it', () => {
+  const R = withHand(['evens', 'straight']); E.place(R, 900, 'red'); mod(R, 0, 'magnet');
+  const w = E.weights(R);
+  R.wheel.forEach((p, i) => assert.equal(w[i], p.red ? 2 : 1));
+  const ch = E.chances(R); assert(Math.abs(ch.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  const red = 18 * 2 / (18 * 2 + 20); // 36 of 56
+  assert(Math.abs(R.wheel.reduce((a, p, i) => a + (p.red ? ch[i] : 0), 0) - red) < 1e-9);
+  assert.equal(E.outcomes(R)[0].pct, Math.round(100 * red)); assert.equal(E.outcomes(R)[0].pct, 64); assert.equal(E.outcomes(R).reduce((a, o) => a + o.pct, 0), 100);
+  assert.equal(E.odds(R, 'evens', 'red').pct, 64, 'a second chip on Red: the same pockets'); assert.equal(E.odds(R, 'evens', 'black').pct, Math.round(100 * 18 * 2 / 74), 'a chip on Black would be pulled too: 36 of 74');
+  assert.equal(E.odds(R, 'straight', 17).pct, Math.round(100 * 2 / 57));
+  assert(Math.abs(E.expect(R) - 10 * red) < 1e-9, 'the bots plan on the boosted chance');
+  mod(R, 0, 'magnet'); assert.deepEqual([...new Set(E.weights(R))].sort(), [1, 3]); assert.equal(E.outcomes(R)[0].pct, Math.round(100 * 54 / 74));
+  // the spin really lands that way
+  E.setRandom(E.seeded(5)); let hit = 0; const N = 4000;
+  for (let g = 0; g < N; g++) { const S = withHand(['evens']); E.place(S, 900, 'red'); mod(S, 0, 'magnet'); if (E.spin(S).balls[0].hits.length) hit++; }
+  assert(Math.abs(hit / N - red) < 0.025, 'Red hit ' + hit / N + ', want ' + red);
+  // no Magnet: every pocket counts the same, and the modifier belongs to its slot
+  const P = withHand(['evens']); E.place(P, 900, 'red'); mod(P, 1, 'magnet'); assert.deepEqual([...new Set(E.weights(P))], [1]); assert.equal(E.odds(P, 'evens', 'red').pct, 47);
+  // a locked chip scores nothing and pulls nothing
+  const K = withHand([]); K.held = [{ chip: one('evens'), where: 'red', locked: true }]; mod(K, 0, 'magnet'); assert.deepEqual([...new Set(E.weights(K))], [1]);
+  assert.match(E.modText('magnet'), /counts double.*With 2 Magnets on one slot, triple/); assert.equal(C.mods.magnet.rarity, 'uncommon');
 });
 t('moving a modifier costs its price, needs room, and only happens in the shop', () => {
   const R = E.newRun(); mod(R, 0, 'mult'); mod(R, 0, 'chips'); for (let k = 0; k < 3; k++) mod(R, 1, 'cash');
   assert(!E.moveMod(R, 0, 0, 2), 'not outside the shop');
   R.phase = 'shop'; R.cash = C.shop.move * 2 + 1;
   assert(!E.moveMod(R, 0, 0, 1), 'no room'); assert(!E.moveMod(R, 0, 0, 0)); assert(!E.moveMod(R, 0, 5, 2)); assert.equal(R.cash, C.shop.move * 2 + 1);
-  assert(E.moveMod(R, 0, 0, 2)); assert.deepEqual(R.chamber[2].mods, [{ id: 'mult', n: 1 }]); assert.deepEqual(R.chamber[0].mods, [{ id: 'chips', n: 1 }]); assert.equal(R.cash, C.shop.move + 1);
+  assert(E.moveMod(R, 0, 0, 2)); assert.deepEqual(R.chamber[2].mods, [{ id: 'mult' }]); assert.deepEqual(R.chamber[0].mods, [{ id: 'chips' }]); assert.equal(R.cash, C.shop.move + 1);
   assert(E.moveMod(R, 0, 0, 2)); assert(!E.moveMod(R, 2, 0, 0), 'not enough cash'); assert.equal(R.cash, 1);
 });
 
@@ -309,73 +333,106 @@ t('combo words come from the shapes and the numbers', () => {
   assert.equal(E.say.comboRule('stack'), '+2 Mult when a bet with 3 chips on it hits.');
   const was = C.combos.nest.mult; try { C.combos.nest.mult = 9; assert.match(E.say.comboRule('nest'), /\+9 Mult/); } finally { C.combos.nest.mult = was; }
 });
-t('chip abilities: Lucky adds Mult, Heavy doubles the bet, Golden pays cash, each only for its own chip', () => {
+t('chip abilities: Charm adds Mult, Golden pays cash, each only for its own chip; there are three', () => {
+  assert.deepEqual(Object.keys(E.ABILITIES), ['charm', 'golden', 'wild']);
   let R = withHand(['evens', 'dozen']); R.hand[0].ability = 'charm'; E.place(R, 900, 'red'); E.place(R, 901, 1);
   assert.equal(E.scoreAt(R, idx(R, 16)).mult, 1 + C.abilities.charm.mult); assert.equal(E.scoreAt(R, idx(R, 2)).abilityMult, 0, 'the Charm chip missed');
-  R = withHand(['dozen']); R.hand[0].ability = 'heavy'; E.place(R, 900, 2);
-  assert.deepEqual(E.stakes(R, R.hand[0]), { bet: 20, win: 40, lose: 20 }); assert.equal(E.scoreAt(R, idx(R, 16)).total, 40); assert.equal(E.scoreAt(R, idx(R, 1)).lost, 20);
   R = withHand(['evens']); R.hand[0].ability = 'golden'; E.place(R, 900, 'red');
   const cash = R.cash; E.spin(R, idx(R, 16)); assert.equal(R.cash, cash + C.abilities.golden.cash);
   R = withHand(['evens']); R.hand[0].ability = 'golden'; E.place(R, 900, 'red'); E.spin(R, idx(R, 17)); assert.equal(R.cash, cash);
+  for (const a in E.ABILITIES) { assert(C.abilities[a].name && C.abilities[a].rarity); assert(E.abilityText(a).length > 10); }
 });
-t('Sticky: a chip that misses stays on the table for the next spin, bets again, and takes no spot', () => {
-  const R = withHand(['dozen', 'evens', 'evens', 'evens']); R.pouch = R.hand.slice(); R.hand[0].ability = 'sticky';
-  E.place(R, 900, 2); E.place(R, 901, 'red');
-  const r = E.spin(R, idx(R, 1)); assert.equal(r.kept, 1); assert.deepEqual(R.held.map((h) => [h.chip.id, h.where, h.locked]), [[900, 2, false]]);
-  E.next(R); conserved(R, [900, 901, 902, 903]);
-  assert.equal(E.room(R), C.place); assert(!R.hand.some((c) => c.id === 900));
-  assert.equal(E.scoreAt(R, idx(R, 16)).won, 20, 'it bets again with nothing new placed');
-  const r2 = E.spin(R, idx(R, 16)); assert.equal(r2.total, 20); assert.equal(R.held.length, 0, 'a hit takes it off the table');
-  E.next(R); conserved(R, [900, 901, 902, 903]);
+t('Wild: when its chip hits, it counts as any bet type a combo needs; a chip of the right type is used first; a Stack still needs its chips on one bet', () => {
+  // a Wild Even Money chip and a Dozen: it could be the Even Money of a Pair or the Column of a Cross. The bigger one counts
+  let R = withHand(['evens', 'dozen']); R.hand[0].ability = 'wild'; E.place(R, 900, 'red'); E.place(R, 901, 2);
+  assert.deepEqual(at(R, 16).combos.map((c) => c.id), ['cross']); assert.equal(at(R, 16).mult, 1 + C.combos.cross.mult);
+  assert.equal(at(R, 17).comboMult, 0, 'the Wild chip missed: no combo'); assert.equal(at(R, 1).comboMult, 0, 'a Wild chip alone makes nothing');
+  // a Wild Dozen with a Straight and a Street: it stands in for the Line of a Bullseye
+  R = withHand(['dozen', 'straight', 'street']); R.hand[0].ability = 'wild'; E.place(R, 900, 2); E.place(R, 901, 16); E.place(R, 902, 6);
+  assert.deepEqual(at(R, 16).combos.map((c) => c.id), ['bullseye']);
+  // with a real Even Money and a real Dozen the Wild is not spent on the Pair
+  R = withHand(['evens', 'dozen', 'column']); R.hand[2].ability = 'wild'; E.place(R, 900, 'red'); E.place(R, 901, 2); E.place(R, 902, 1);
+  assert.deepEqual(at(R, 16).combos.map((c) => c.id).sort(), ['cross']); // 16 is in column 1: Dozen + Column is the Cross, the Even Money is left over
+  // it does not count as "on the same bet" for a Stack, and it adds nothing to a per-type Posseman
+  R = withHand(['evens', 'evens', 'dozen']); R.hand[2].ability = 'wild'; E.place(R, 900, 'red'); E.place(R, 901, 'red'); E.place(R, 902, 2);
+  assert.deepEqual(at(R, 16).combos.map((c) => c.id), ['pair']);
+  assert.deepEqual(E.combosAt(R)[idx(R, 16)], ['pair'], 'the preview sees the Wild chip too');
+  assert.equal(C.abilities.wild.rarity, 'rare'); assert.match(E.abilityText('wild'), /any kind of chip a combo needs/);
+  R = withHand(['evens']); R.pouch = [{ id: 1, type: 'evens', ability: 'wild' }]; R.hand = R.pouch.slice(); assert(E.combosOwned(R).includes('pair'), 'the combo strip counts a Wild chip');
 });
-t('Homing: a chip that hits comes back to your hand next spin', () => {
-  const R = withHand(['dozen', 'evens', 'evens', 'evens', 'evens', 'evens', 'evens', 'evens']); R.pouch = R.hand.slice(); R.draw = R.hand.splice(5); R.hand[0].ability = 'homing';
-  E.place(R, 900, 2); E.spin(R, idx(R, 16)); assert.equal(R.back.length, 1);
-  E.next(R); assert(R.hand.some((c) => c.id === 900)); assert.equal(R.hand.length, C.hand); conserved(R, R.pouch.map((c) => c.id));
+t('Squatter: each spin the first chip you placed that misses stays for the next spin as a free extra chip, then goes', () => {
+  const R = withHand(['dozen', 'evens', 'evens', 'evens'], { posse: ['squatter'] }); R.pouch = R.hand.slice();
+  E.place(R, 901, 'red'); E.place(R, 900, 2); E.place(R, 902, 'red');
+  const r = E.spin(R, idx(R, 2)); // black 2: all three miss, the first one placed (901 on Red) stays
+  assert.equal(r.kept, 1); assert.deepEqual(R.held.map((h) => [h.chip.id, h.where, h.locked]), [[901, 'red', false]]);
+  E.next(R); conserved(R, [900, 901, 902, 903]);
+  assert.equal(E.room(R), C.place, 'it is free: three more chips can go down'); assert(!R.hand.some((c) => c.id === 901));
+  assert.equal(E.scoreAt(R, idx(R, 16)).won, 10, 'it bets again with nothing new placed'); assert.equal(E.table(R).length, 1);
+  const r2 = E.spin(R, idx(R, 17)); assert.equal(r2.kept, 0, 'a chip kept once is not kept again'); assert.equal(R.held.length, 0);
+  E.next(R); conserved(R, [900, 901, 902, 903]);
+  // a hit is not kept, and with a copy two chips stay
+  const H = posse(['squatter'], [['evens', 'red']]); assert.equal(E.spin(H, idx(H, 16)).kept, 0);
+  const T = posse(['squatter', 'copycat'], [['evens', 'red'], ['evens', 'red'], ['dozen', 3]]); assert.equal(E.spin(T, idx(T, 2)).kept, 2); assert.deepEqual(T.held.map((h) => h.chip.id), [900, 901]);
+});
+t('Scout: chips that hit come back to your hand next spin', () => {
+  const R = withHand(['dozen', 'evens', 'evens', 'evens', 'evens', 'evens', 'evens', 'evens'], { posse: ['scout'] }); R.pouch = R.hand.slice(); R.draw = R.hand.splice(5);
+  E.place(R, 900, 2); E.place(R, 901, 'red'); E.place(R, 902, 'black'); assert.equal(E.spin(R, idx(R, 16)).back, 2, 'the Dozen and Red hit, Black missed');
+  E.next(R); assert(R.hand.some((c) => c.id === 900) && R.hand.some((c) => c.id === 901) && !R.hand.some((c) => c.id === 902)); assert.equal(R.hand.length, C.hand); conserved(R, R.pouch.map((c) => c.id));
   E.place(R, 900, 2); E.spin(R, idx(R, 1)); assert.equal(R.back.length, 0, 'a miss does not come back');
 });
-t('an ability goes on a chip with none: one per chip', () => {
-  const R = E.newRun(); shelf(R, { cat: 'ability', ability: 'charm', cost: 3 }, { cat: 'ability', ability: 'golden', cost: 2 });
-  const c = R.pouch[0];
-  assert(!E.buy(R, 0, {})); assert(E.buy(R, 0, { id: c.id })); assert.equal(c.ability, 'charm');
-  assert(!E.buy(R, 1, { id: c.id }), 'a chip holds one ability'); assert.equal(R.cash, 47);
-  assert(E.buy(R, 1, { id: R.pouch[1].id }));
-  for (const a in E.ABILITIES) { assert(C.abilities[a]); assert(E.abilityText(a).length > 10); }
+t('an ability chip is its own chip: it comes in a chip bundle and goes in the pouch; nothing puts an ability on a chip you have', () => {
+  assert(!E.OFFERS.ability, 'there is no ability offer any more');
+  const R = E.newRun(); shelf(R, { cat: 'bundle', shelf: 'bundles', of: 'chip', tier: 'common', cost: 4, picks: 1, taken: [], items: [{ cat: 'chip', tier: 'uncommon', type: 'dozen', ability: 'charm' }, { cat: 'chip', tier: 'common', type: 'evens', ability: null }] });
+  assert.equal(E.offerText(R.offers[0].items[0]).name, 'Dozen chip with Charm'); assert.match(E.offerText(R.offers[0].items[0]).line, /Charm: When this chip hits, \+1 Mult\. Goes in your pouch\./);
+  const n = R.pouch.length; assert(E.buy(R, 0, { item: 0 }));
+  assert.equal(R.pouch.length, n + 1); assert.deepEqual(R.pouch[n], { id: n + 1, type: 'dozen', ability: 'charm' }); assert(R.pouch.slice(0, n).every((c) => !c.ability));
 });
-t('selling: half what the chip cost, rounded down; a starting chip sells for $1; never below 5 chips', () => {
-  const R = E.newRun({ char: 'sheriff' }); shelf(R, { cat: 'chip', type: 'street', ability: null, cost: 5 });
-  assert(E.buy(R, 0)); const c = R.pouch[R.pouch.length - 1];
-  assert.equal(E.sellPrice(c), 2); assert.equal(E.sellPrice(R.pouch[0]), C.sell.starting);
-  const cash = R.cash; assert(E.sell(R, c.id)); assert.equal(R.cash, cash + 2); assert.equal(R.pouch.length, 6);
-  assert(E.sell(R, R.pouch[0].id)); assert.equal(R.cash, cash + 3); assert.equal(R.pouch.length, C.shop.minPouch);
-  assert(!E.sell(R, R.pouch[0].id), 'the pouch minimum holds'); assert(!E.canSell(R)); assert(!E.sell(R, 12345));
-  R.phase = 'place'; R.pouch.push({ id: 77, type: 'evens', ability: null, paid: 2 }); assert(!E.sell(R, 77), 'only in the shop');
+t('the pouch: removing a chip costs $1, only in the shop, never below 5 chips; Trader makes it free', () => {
+  const R = E.newRun({ char: 'sheriff' }); R.phase = 'shop'; R.cash = 20;
+  assert.equal(E.cutCost(R), C.shop.cut); assert.equal(C.shop.cut, 1); assert.equal(C.shop.minPouch, 5);
+  for (let k = 0; k < 7; k++) assert(E.cut(R, R.pouch[0].id));
+  assert.equal(R.cash, 13); assert.equal(R.pouch.length, C.shop.minPouch);
+  assert(!E.cut(R, R.pouch[0].id), 'the pouch minimum holds'); assert(!E.canCut(R)); assert.equal(R.cash, 13);
+  const S = E.newRun(); S.phase = 'shop'; S.cash = 0; assert(!E.cut(S, S.pouch[0].id), 'no cash, no cut'); assert(!E.cut(S, 12345));
+  S.cash = 5; S.phase = 'place'; assert(!E.cut(S, S.pouch[0].id), 'only in the shop');
+  const T = E.newRun({ posse: ['trader'] }); T.phase = 'shop'; T.cash = 0;
+  assert.equal(E.cutCost(T), 0); assert(E.cut(T, T.pouch[0].id)); assert.equal(T.cash, 0); assert.equal(T.pouch.length, 11);
+  assert.match(E.say.cutRule(R), /costs \$1\..*below 5 chips/); assert.match(E.say.cutRule(T), /^Removing a chip is free\./);
+  // a chip that is cut is gone from the next round's draw
+  const D = E.newRun(); D.phase = 'shop'; D.cash = 5; const gone = D.pouch[3].id; E.cut(D, gone); D.offers = []; E.nextRound(D); assert(![...D.draw, ...D.hand].some((c) => c.id === gone)); assert.equal(D.draw.length + D.hand.length, 11);
 });
 
 /* ---------- the shop ---------- */
-t('a fresh shop: 3 on the main shelf, 2 on the chamber shelf, 2 bundles; every offer has a cost, text and the picks it needs', () => {
+t('a fresh shop: 3 on the main shelf (Possemen, now and then a bundle), 2 on the chamber shelf, 2 bundles; every offer has a cost, text and the picks it needs', () => {
   E.setRandom(E.seeded(8));
   const R = E.newRun({ profile: FULL() }); R.phase = 'result'; R.score = 1e6; E.next(R);
-  for (let g = 0; g < 80; g++) {
+  let men = 0, bundles = 0;
+  for (let g = 0; g < 400; g++) {
     R.cash = 5;
     assert.deepEqual(Object.keys(C.shelves).map((s) => R.offers.filter((o) => o.shelf === s).length), [3, 2, 2]);
-    for (const o of R.offers) { assert(o.cost > 0); const x = E.offerText(o); assert(x.name && x.line && !/undefined|NaN/.test(x.name + x.kind + x.line)); assert(Array.isArray(E.asks(o))); assert(C.offers[o.cat].shelf === o.shelf); }
+    for (const o of R.offers) { assert(o.cost > 0); const x = E.offerText(o); assert(x.name && x.line && !/undefined|NaN/.test(x.name + x.kind + x.line)); assert(Array.isArray(E.asks(o))); assert(C.offers[o.cat].on[o.shelf] > 0); }
+    const main = R.offers.filter((o) => o.shelf === 'main');
+    assert(main.every((o) => o.cat === 'posse' || o.cat === 'bundle')); men += main.filter((o) => o.cat === 'posse').length; bundles += main.filter((o) => o.cat === 'bundle').length;
+    assert.equal(new Set(main.filter((o) => o.posse).map((o) => o.posse)).size, main.filter((o) => o.posse).length, 'no Posseman twice on a shelf');
+    for (const o of main.filter((x) => x.posse)) assert.equal(o.cost, C.rarity[C.posse[o.posse].rarity].cost);
     assert(R.offers.filter((o) => o.shelf === 'chamber').every((o) => o.cat === 'mod')); assert(R.offers.filter((o) => o.shelf === 'bundles').every((o) => o.cat === 'bundle'));
     const keep = JSON.stringify(R.offers.filter((o) => o.shelf !== 'main'));
     assert(E.reroll(R)); assert.equal(R.cash, 5 - C.shop.reroll); assert.equal(JSON.stringify(R.offers.filter((o) => o.shelf !== 'main')), keep, 'New offers refreshes the main shelf only');
   }
+  assert(Math.abs(bundles / (men + bundles) - 1 / 6) < 0.03, 'a main shelf offer is a bundle 1 time in 6: ' + bundles / (men + bundles));
+  assert.deepEqual([C.rarity.common.cost, C.rarity.uncommon.cost, C.rarity.rare.cost, C.rarity.legendary.cost], [4, 6, 8, 12]);
 });
 t('new offers costs its price and is refused without the cash', () => {
   const R = E.newRun(); R.phase = 'shop'; R.cash = C.shop.reroll; R.offers = [];
   assert(E.reroll(R)); assert.equal(R.cash, 0); assert(!E.reroll(R));
 });
 t('buying: a pocket replaces one on the wheel and never a zero, a chip goes in the pouch, a bad pick charges nothing', () => {
-  const R = E.newRun(); shelf(R, { cat: 'pocket', num: 11, kind: 'mult', amount: 2, cost: 3 }, { cat: 'pocket', num: 7, kind: null, amount: 0, cost: 2 }, { cat: 'chip', type: 'evens', ability: null, cost: 2 }, { cat: 'chip', type: 'line', ability: 'heavy', tier: 'rare', cost: 6 });
+  const R = E.newRun(); shelf(R, { cat: 'pocket', num: 11, kind: 'mult', amount: 2, cost: 3 }, { cat: 'pocket', num: 7, kind: null, amount: 0, cost: 2 }, { cat: 'chip', type: 'evens', ability: null, cost: 2 }, { cat: 'chip', type: 'line', ability: 'charm', tier: 'uncommon', cost: 6 });
   const at = idx(R, 32);
   assert(E.buy(R, 0, { at })); assert.equal(R.wheel[at].num, 11); assert.equal(R.wheel[at].red, false); assert.equal(R.wheel[at].mult, 2); assert.equal(R.wheel.filter((p) => p.num === 11).length, 2); assert.equal(R.cash, 47);
   assert(!E.buy(R, 0, { at }), 'sold'); assert(!E.buy(R, 1, { at: idx(R, '0') }), 'a zero cannot be replaced'); assert(!E.buy(R, 1, { at: 99 })); assert(!E.buy(R, 1, {})); assert.equal(R.cash, 47);
   assert(E.buy(R, 1, { at: 2 })); assert.equal(R.wheel[2].num, 7); assert.equal(R.wheel[2].mult + R.wheel[2].chips + R.wheel[2].cash, 0);
-  assert(E.buy(R, 2)); assert(E.buy(R, 3)); assert.deepEqual(R.pouch.slice(-2).map((c) => [c.type, c.ability, c.paid]), [['evens', null, 2], ['line', 'heavy', 6]]);
+  assert(E.buy(R, 2)); assert(E.buy(R, 3)); assert.deepEqual(R.pouch.slice(-2).map((c) => [c.type, c.ability]), [['evens', null], ['line', 'charm']]);
   assert.equal(R.wheel.length, 38); assert.equal(R.cash, 50 - 3 - 2 - 2 - 6);
   R.cash = 1; R.offers.push({ cat: 'chip', type: 'dozen', ability: null, cost: 3, sold: false, tier: 'common' }); assert(!E.buy(R, 4), 'not enough cash'); assert.equal(R.cash, 1);
 });
@@ -385,27 +442,44 @@ t('pocket bonuses: Mult adds to the spin, Chips and Cash pay only on a hit', () 
   const s = E.scoreAt(R, idx(R, 16)); assert.equal(s.total, (10 + 30) * 3); assert.equal(s.cash, 2);
   const m = E.scoreAt(R, idx(R, 17)); assert.equal(m.total, 0); assert.equal(m.cash, 0);
 });
-t('rarity is strength: a rare pocket carries double, a rare modifier counts double, a rare chip comes with an ability', () => {
-  E.setRandom(E.seeded(21));
-  const R = E.newRun({ profile: FULL() }); R.phase = 'shop'; R.round = 12; const seen = {};
-  for (let g = 0; g < 400; g++) { R.offers = null; R.cash = 99; E.reroll(R); R.phase = 'result'; R.score = 1e6; R.round = 11; E.next(R); for (const o of R.offers) (seen[o.cat + ':' + o.tier] = seen[o.cat + ':' + o.tier] || []).push(o); }
-  for (const o of seen['pocket:rare']) { assert(o.kind); assert.equal(o.amount, C.kinds[o.kind].add * C.tiers.strength); assert.equal(o.cost, C.offers.pocket.cost.rare); assert(E.offerText(o).kind.includes(String(o.amount))); }
-  for (const o of seen['pocket:common']) assert.equal(o.amount, o.kind ? C.kinds[o.kind].add : 0);
-  for (const o of seen['mod:rare']) { assert.equal(o.n, C.tiers.strength); assert.equal(o.cost, C.mods[o.mod].cost * C.offers.mod.rareCost); }
-  for (const o of seen['mod:common']) { assert.equal(o.n, 1); assert.equal(o.cost, C.mods[o.mod].cost); }
-  for (const o of seen['chip:rare']) { assert(E.ABILITIES[o.ability]); assert.equal(o.cost, C.types[o.type].cost + C.offers.chip.rareExtra); }
-  for (const o of seen['chip:common']) { assert.equal(o.ability, null); assert.equal(o.cost, C.types[o.type].cost); }
-  assert(seen['chip:common'].some((o) => o.type === 'evens'), 'Odd/Even chips are sold');
-  assert.equal(E.modText('mult', 2), '+' + C.mods.mult.add * 2 + ' Mult on this slot\'s spins.');
-});
-t('rarity odds: rare starts at its base and grows each round', () => {
-  const T = C.tiers, N = 40000;
-  for (const round of [1, 12]) {
-    E.setRandom(E.seeded(11)); const R = E.newRun(); R.round = round; let rare = 0;
-    for (let g = 0; g < N; g++) { const o = { cat: 'mod' }; E.OFFERS.mod.roll(R, o); if (o.tier === 'rare') rare++; }
-    const want = T.rareBase + T.rarePerRound * (round - 1);
-    assert(Math.abs(rare / N - want) < 0.01, 'round ' + round + ': rare ' + rare / N + ' want ' + want);
+t('every item has one fixed rarity: chips, ability chips, pockets and modifiers as the posse page lists them; legendary is for Possemen only', () => {
+  const rar = (tbl) => Object.keys(tbl).map((k) => tbl[k].rarity[0]).join('');
+  assert.equal(rar(C.types), 'cccuurrr'); // Even Money, Dozen, Column common; Line, Quad uncommon; Street, Duo, Straight rare
+  assert.equal(rar(C.abilities), 'uur'); assert.equal(rar(C.mods), 'cccuu');
+  assert.deepEqual(C.offers.pocket.bonus, { common: 0, uncommon: 1, rare: 2 }, 'a plain number, a bonus, a double bonus');
+  assert.deepEqual(Object.keys(C.rarity), ['common', 'uncommon', 'rare', 'legendary']);
+  for (const tbl of [C.types, C.abilities, C.mods]) for (const k in tbl) assert(C.rarity[tbl[k].rarity] && tbl[k].rarity !== 'legendary', k);
+  E.setRandom(E.seeded(21)); const R = E.newRun({ profile: FULL() });
+  for (let g = 0; g < 3000; g++) {
+    const p = { cat: 'pocket' }; E.OFFERS.pocket.roll(R, p, C.odds.rareItem);
+    assert.equal(p.amount, p.kind ? C.kinds[p.kind].add * C.offers.pocket.bonus[p.tier] : 0); assert.equal(!!p.kind, p.tier !== 'common'); assert(p.tier !== 'legendary');
+    if (p.tier === 'rare') assert(E.offerText(p).kind.includes(String(C.kinds[p.kind].add * 2)));
+    const c = { cat: 'chip' }; E.OFFERS.chip.roll(R, c, C.odds.rareItem);
+    assert.equal(c.tier, c.ability ? C.abilities[c.ability].rarity : C.types[c.type].rarity, 'a plain chip has its bet type\'s rarity, an ability chip its ability\'s');
+    assert(Object.keys(C.rarity).indexOf(C.types[c.type].rarity) <= Object.keys(C.rarity).indexOf(c.tier), 'an ability chip\'s bet type is no rarer than the ability');
+    const m = { cat: 'mod' }; E.OFFERS.mod.roll(R, m, C.odds.rareItem); assert.equal(m.tier, C.mods[m.mod].rarity); assert.equal(m.cost, C.mods[m.mod].cost);
   }
+});
+t('rarity odds: a Posseman on the shelf 70/23/6/1, an item in a bundle 70/25/5, in a rare bundle 40/35/20/5; a rarity with nothing gives the next one down', () => {
+  assert.deepEqual(C.odds, { posse: { common: 0.7, uncommon: 0.23, rare: 0.06, legendary: 0.01 }, item: { common: 0.7, uncommon: 0.25, rare: 0.05 }, rareItem: { common: 0.4, uncommon: 0.35, rare: 0.2, legendary: 0.05 } });
+  const N = 40000, share = (roll) => { const n = {}; for (let g = 0; g < N; g++) { const t = roll(); n[t] = (n[t] || 0) + 1; } return (r) => (n[r] || 0) / N; };
+  const near = (got, want, what) => assert(Math.abs(got - want) < 0.012, what + ': ' + got + ', want ' + want);
+  E.setRandom(E.seeded(11)); const R = E.newRun({ profile: FULL() });
+  let s = share(() => { const o = { cat: 'posse' }; E.OFFERS.posse.roll(R, o, C.odds.posse); assert.equal(o.tier, C.posse[o.posse].rarity); return o.tier; });
+  near(s('common'), 0.7, 'common Possemen'); near(s('uncommon'), 0.23, 'uncommon'); near(s('rare'), 0.06, 'rare'); near(s('legendary'), 0.01, 'legendary');
+  s = share(() => { const o = { cat: 'chip' }; E.OFFERS.chip.roll(R, o, C.odds.item); return o.tier; });
+  near(s('common'), 0.7, 'common chips in a bundle'); near(s('uncommon'), 0.25, 'uncommon'); near(s('rare'), 0.05, 'rare'); assert.equal(s('legendary'), 0);
+  s = share(() => { const o = { cat: 'chip' }; E.OFFERS.chip.roll(R, o, C.odds.rareItem); return o.tier; });
+  near(s('common'), 0.4, 'common chips in a rare bundle'); near(s('uncommon'), 0.35, 'uncommon'); near(s('rare'), 0.25, 'rare, with the legendary share: there are no legendary chips'); assert.equal(s('legendary'), 0);
+  s = share(() => { const o = { cat: 'mod' }; E.OFFERS.mod.roll(R, o, C.odds.item); return o.tier; });
+  near(s('common'), 0.7, 'common modifiers'); near(s('uncommon'), 0.3, 'uncommon, with the rare share: there are no rare modifiers');
+  // a first run: no legendary or locked Possemen, so those rolls come down
+  const F = E.newRun({ profile: E.newProfile() });
+  s = share(() => { const o = { cat: 'posse' }; E.OFFERS.posse.roll(F, o, C.odds.posse); assert(E.has(F, 'posse', o.posse)); return o.tier; });
+  near(s('rare'), 0.07, 'rare on a first run, with the legendary share'); assert.equal(s('legendary'), 0);
+  // the shop rolls Possemen from the posse row, and never one you have
+  const H = E.newRun({ profile: FULL(), posse: ['undertaker', 'drifter'] }); for (let g = 0; g < 2000; g++) { const o = { cat: 'posse' }; E.OFFERS.posse.roll(H, o, C.odds.posse); assert(o.posse !== 'undertaker' && o.posse !== 'drifter'); }
+  assert.equal(C.offers.posse.odds, 'posse'); assert.equal(C.offers.bundle.common.odds, 'item'); assert.equal(C.offers.bundle.rare.odds, 'rareItem');
 });
 t('bundles: hidden until you pay to open; a bundle is pick 1 of 3, a rare bundle pick 2 of 5, one kind of item each', () => {
   E.setRandom(E.seeded(31));
@@ -416,37 +490,275 @@ t('bundles: hidden until you pay to open; a bundle is pick 1 of 3, a rare bundle
     assert.equal(o.items.length, B.choices); assert.equal(o.picks, B.pick); assert.equal(o.cost, B.cost); assert(o.items.every((it) => it.cat === o.of));
     const x = E.offerText(o); assert(!o.items.some((it) => x.name.includes(E.offerText(it).name) || x.line.includes(E.offerText(it).name)), 'the shelf text gives nothing away');
   }
-  assert.deepEqual([...kinds].sort(), ['ability', 'chip', 'mod', 'pocket']);
+  assert.deepEqual([...kinds].sort(), ['chip', 'mod', 'pocket']);
   assert.deepEqual([C.offers.bundle.common.choices, C.offers.bundle.common.pick, C.offers.bundle.rare.choices, C.offers.bundle.rare.pick], [3, 1, 5, 2]);
 });
 t('bundles: opening pays, then you must take your picks before the round starts; a rare bundle gives two', () => {
-  const item = (mod) => ({ cat: 'mod', tier: 'common', mod, n: 1, cost: 3 });
-  const R = E.newRun(); shelf(R, { cat: 'bundle', shelf: 'bundles', of: 'mod', tier: 'rare', cost: 8, picks: 2, taken: [], items: [item('mult'), item('chips'), item('cash'), item('bounce'), item('split')] }, { cat: 'bundle', shelf: 'bundles', of: 'chip', tier: 'common', cost: 4, picks: 1, taken: [], items: [{ cat: 'chip', type: 'line', ability: null, cost: 4 }, { cat: 'chip', type: 'dozen', ability: null, cost: 3 }, { cat: 'chip', type: 'evens', ability: null, cost: 2 }] });
+  const item = (mod) => ({ cat: 'mod', tier: 'common', mod, cost: 3 });
+  const R = E.newRun(); shelf(R, { cat: 'bundle', shelf: 'bundles', of: 'mod', tier: 'rare', cost: 8, picks: 2, taken: [], items: [item('mult'), item('chips'), item('cash'), item('bounce'), item('magnet')] }, { cat: 'bundle', shelf: 'bundles', of: 'chip', tier: 'common', cost: 4, picks: 1, taken: [], items: [{ cat: 'chip', type: 'line', ability: null, cost: 4 }, { cat: 'chip', type: 'dozen', ability: null, cost: 3 }, { cat: 'chip', type: 'evens', ability: null, cost: 2 }] });
   assert.deepEqual(E.asks(R.offers[0]), ['item']); assert.deepEqual(E.asks(R.offers[0], { item: 1 }), ['item', 'slot']); assert.deepEqual(E.asks(R.offers[1], { item: 0 }), ['item']);
   assert.equal(E.opened(R), -1); assert(E.open(R, 0)); assert.equal(R.cash, 42); assert(!E.open(R, 0), 'already open'); assert.equal(E.opened(R), 0);
   assert(!E.nextRound(R), 'an opened bundle must be used first');
   assert(!E.buy(R, 0, { item: 9, s: 0 })); assert(!E.buy(R, 0, { item: 1 }), 'the item still needs its slot');
   assert(E.buy(R, 0, { item: 1, s: 3 })); assert.equal(R.cash, 42, 'paid once, on opening'); assert(!R.offers[0].sold); assert(!E.nextRound(R));
   assert(!E.buy(R, 0, { item: 1, s: 3 }), 'the same item twice');
-  assert(E.buy(R, 0, { item: 4, s: 3 })); assert(R.offers[0].sold); assert.deepEqual(R.chamber[3].mods.map((m) => m.id), ['chips', 'split']); assert.equal(E.opened(R), -1);
+  assert(E.buy(R, 0, { item: 4, s: 3 })); assert(R.offers[0].sold); assert.deepEqual(R.chamber[3].mods.map((m) => m.id), ['chips', 'magnet']); assert.equal(E.opened(R), -1);
   assert(E.buy(R, 1, { item: 0 }), 'buy opens and picks in one step for bots'); assert.equal(R.cash, 38); assert(R.offers[1].sold); assert.equal(R.pouch[R.pouch.length - 1].type, 'line');
   assert(E.nextRound(R));
 });
 t('a bundle cannot be opened when there is no room for its picks', () => {
-  const R = E.newRun(); const item = { cat: 'mod', tier: 'common', mod: 'mult', n: 1, cost: 3 };
-  shelf(R, { cat: 'bundle', shelf: 'bundles', of: 'mod', tier: 'rare', cost: 8, picks: 2, taken: [], items: [item, item, item, item, item] }, { cat: 'mod', mod: 'mult', n: 1, cost: 3 });
-  R.chamber.forEach((s) => { while (s.mods.length < 3) s.mods.push({ id: 'cash', n: 1 }); });
+  const R = E.newRun(); const item = { cat: 'mod', tier: 'common', mod: 'mult', cost: 3 };
+  shelf(R, { cat: 'bundle', shelf: 'bundles', of: 'mod', tier: 'rare', cost: 8, picks: 2, taken: [], items: [item, item, item, item, item] }, { cat: 'mod', mod: 'mult', cost: 3 });
+  R.chamber.forEach((s) => { while (s.mods.length < 3) s.mods.push({ id: 'cash' }); });
   assert(!E.usable(R, R.offers[0])); assert(!E.usable(R, R.offers[1])); assert(!E.open(R, 0)); assert.equal(R.cash, 50);
   R.chamber[0].mods.pop(); assert(!E.usable(R, R.offers[0]), 'room for one, the bundle gives two'); assert(E.usable(R, R.offers[1]));
   R.chamber[1].mods.pop(); assert(E.usable(R, R.offers[0])); assert(E.open(R, 0));
 });
 t('shop actions are refused outside the shop, and spins outside the table', () => {
-  const R = withHand(['evens']); R.offers = [{ cat: 'chip', type: 'evens', ability: null, cost: 2, sold: false, tier: 'common' }]; R.cash = 50; mod(R, 0, 'mult');
-  assert(!E.buy(R, 0)); assert(!E.reroll(R)); assert(!E.sell(R, R.pouch[0].id)); assert(!E.moveMod(R, 0, 0, 1)); assert(!E.nextRound(R)); assert(!E.open(R, 0)); assert.equal(R.cash, 50);
+  const R = withHand(['evens'], { posse: ['cook', 'deputy'] }); R.offers = [{ cat: 'chip', type: 'evens', ability: null, cost: 2, sold: false, tier: 'common' }]; R.cash = 50; mod(R, 0, 'mult');
+  assert(!E.buy(R, 0)); assert(!E.reroll(R)); assert(!E.cut(R, R.pouch[0].id)); assert(!E.sell(R, 0)); assert(!E.moveMod(R, 0, 0, 1)); assert(!E.nextRound(R)); assert(!E.open(R, 0)); assert.equal(R.cash, 50);
   assert(!E.spin(R), 'no chip down'); assert(!E.next(R));
   R.phase = 'shop'; assert(!E.spin(R)); assert(!E.place(R, 900, 'red')); assert(!E.enter(R)); assert(!E.act(R, { s: 2 }));
+  R.phase = 'result'; assert(!E.movePosse(R, 0, 1), 'Possemen move in the shop or while placing'); R.phase = 'floor'; assert(!E.movePosse(R, 0, 1));
 });
 
+/* ---------- Possemen ---------- */
+// one ball's score with these Possemen and bets, where the ball stops on num. f(R) sets the run up first
+const sc = (ids, bets, num, f) => { const R = posse(ids, bets); if (f) f(R); return at(R, num); };
+const RED = [['evens', 'red']], BLACK = [['evens', 'black']];
+t('Possemen: 56 of them, 26 common, 17 uncommon, 9 rare, 4 legendary; a Posseman costs what its rarity costs: $4, $6, $8, $12', () => {
+  const ids = Object.keys(E.POSSE);
+  assert.deepEqual(ids.slice().sort(), Object.keys(C.posse).sort(), 'every Posseman has its rule and its numbers');
+  assert.equal(ids.length, 56);
+  assert.deepEqual(Object.keys(C.rarity).map((r) => ids.filter((id) => C.posse[id].rarity === r).length), [26, 17, 9, 4]);
+  assert.deepEqual(Object.keys(C.rarity).map((r) => C.rarity[r].cost), [4, 6, 8, 12]);
+  assert.equal(new Set(ids.map((id) => C.posse[id].name)).size, 56, 'no two share a name');
+  assert.equal(new Set(ids.map((id) => E.posseText(id))).size, 56, 'no two read the same');
+  assert.equal(C.posseMax, 5);
+});
+t('hiring: a Posseman comes from the main shelf at its rarity\'s price, up to 5; never one you have or one already on the shelf; it stays all run and sells for half', () => {
+  E.setRandom(E.seeded(3)); const R = E.newRun({ profile: FULL() }); R.phase = 'result'; R.score = 1e6; E.next(R);
+  for (let g = 0; g < 300; g++) {
+    R.cash = 99; const i = R.offers.findIndex((o) => o.cat === 'posse' && !o.sold);
+    if (i >= 0 && R.posse.length < C.posseMax) { const o = R.offers[i], was = R.cash; assert.equal(o.cost, C.rarity[C.posse[o.posse].rarity].cost); assert.equal(o.tier, C.posse[o.posse].rarity); assert(E.buy(R, i)); assert.equal(R.cash, was - o.cost); assert.equal(R.posse[R.posse.length - 1].id, o.posse); assert(o.sold); }
+    E.reroll(R);
+    const on = R.offers.filter((o) => o.cat === 'posse').map((o) => o.posse);
+    assert.equal(new Set(on).size, on.length, 'the same Posseman twice on one shelf'); for (const id of on) assert(!R.posse.some((me) => me.id === id), 'offered one you have');
+  }
+  assert.equal(R.posse.length, 5);
+  const full = R.offers.findIndex((o) => o.cat === 'posse'); assert(!E.usable(R, R.offers[full])); const cash = R.cash; assert(!E.buy(R, full), 'a sixth is refused'); assert.equal(R.cash, cash);
+  const ids = R.posse.map((me) => me.id); E.nextRound(R); if (R.phase === 'floor') E.enter(R);
+  assert.deepEqual(R.posse.map((me) => me.id), ids, 'they stay'); assert(!E.sell(R, 0), 'no selling at the table');
+  R.phase = 'shop'; const price = R.posse[1].cost; R.cash = 0; assert.equal(E.sellPrice(R.posse[1]), Math.floor(price / 2)); assert(E.sell(R, 1)); assert.equal(R.cash, Math.floor(price / 2)); assert.deepEqual(R.posse.map((me) => me.id), ids.filter((x, k) => k !== 1));
+  assert(!E.sell(R, 9)); assert.deepEqual([4, 6, 8, 12].map((cost) => E.sellPrice({ cost })), [2, 3, 4, 6]);
+});
+t('order: Possemen can be moved in the shop and while placing; it only matters to the Copycat, which does what the one on its left does', () => {
+  const R = posse(['copycat', 'redbandana', 'copycat', 'copycat', 'cook'], RED);
+  assert.equal(at(R, 16).posseMult, 3 * C.posse.redbandana.mult, 'the first has nobody to copy; a Copycat next to a Copycat copies what that one copies');
+  assert.deepEqual(at(R, 16).posseBy.map((e) => [e.k, e.id, e.copy]), [[1, 'redbandana', false], [2, 'redbandana', true], [3, 'redbandana', true]]);
+  assert.deepEqual(R.posse.map((me, k) => E.copyOf(R, k)), [-1, null, 1, 1, null]);
+  assert.equal(E.posseValue(R, 0), E.say.copying(null)); assert.equal(E.posseValue(R, 2), E.say.copying('redbandana')); assert.match(E.posseValue(R, 2), /Red Bandana/);
+  assert(E.movePosse(R, 0, 4)); assert.deepEqual(R.posse.map((me) => me.id), ['redbandana', 'copycat', 'copycat', 'cook', 'copycat']);
+  assert.equal(at(R, 16).posseMult, 3 * C.posse.redbandana.mult); assert.equal(E.copyOf(R, 4), 3, 'now it copies the Cook');
+  assert(!E.movePosse(R, 0, 0)); assert(!E.movePosse(R, 0, 5)); assert(!E.movePosse(R, 7, 0));
+  E.spin(R, idx(R, 16)); assert(!E.movePosse(R, 0, 1), 'not on the result screen'); R.phase = 'shop'; assert(E.movePosse(R, 0, 1));
+  // order changes nothing else: every +Mult is added first, then every xMult
+  const A = sc(['horseshoe', 'redbandana', 'preacher'], RED, 16), B = sc(['redbandana', 'preacher', 'horseshoe'], RED, 16);
+  assert.equal(A.mult, (1 + 3) * 1.5 * 2); assert.equal(B.mult, A.mult); assert.equal(A.total, 10 * 12);
+  // a copy uses the numbers and the saved value of the one it copies, and saved values move on once, not once per copy
+  const D = posse(['drifter', 'copycat'], BLACK); E.spin(D, idx(D, 16)); assert.deepEqual(D.posse.map((me) => me.v), [1, 0]);
+  const P = posse(['powder', 'copycat'], RED); assert.equal(at(P, 16).mult, 100); E.spin(P, idx(P, 16)); assert.equal(P.posse[0].v, 9);
+  const K = posse(['cook', 'copycat', 'prospector', 'copycat'], RED); E.spin(K, idx(K, 16)); K.score = 1e6; const left = K.spinsLeft; E.next(K);
+  assert.equal(K.cleared.pay, C.cash.perRound + (C.cash.perSpare + 2 * C.posse.prospector.spare) * left + 2 * C.posse.cook.cash);
+});
+t('Undertaker: +10 for each chip that misses, added after Mult, so Mult never touches it', () => {
+  let s = sc(['undertaker'], BLACK, 16); assert.equal(s.chips, 0); assert.equal(s.after, 10); assert.equal(s.total, 10, 'a lone miss still scores');
+  s = sc(['undertaker'], [['evens', 'red'], ['evens', 'red'], ['evens', 'black']], 16, (R) => mod(R, 0, 'mult', 2));
+  const m = 1 + 2 * C.mods.mult.add; assert.equal(s.mult, m); assert.equal(s.chips, 10); assert.equal(s.total, 10 * m + 10); assert.notEqual(s.total, (10 + 10) * m);
+  s = sc(['undertaker', 'powder'], [['evens', 'black'], ['dozen', 1]], 16); assert.equal(s.mult, 10); assert.equal(s.total, 20, 'x10 Mult and still +10 a chip');
+  assert.equal(sc(['undertaker'], RED, 16).after, 0);
+  const R = posse(['undertaker'], [['evens', 'black'], ['evens', 'black']]); const r = E.spin(R, idx(R, 16)); assert.equal(r.total, 20); assert.equal(R.score, 20); assert.equal(R.log[0].after, 20);
+  const B = underBoss(posse(['undertaker'], [['evens', 'red'], ['dozen', 1], ['column', 2]]), 'crowd'); mod(B, 0, 'mult', 3); const b = at(B, 16);
+  assert.equal(b.mult, C.bosses.crowd.cap); assert.equal(b.total, b.chips * b.mult + 20, 'added after the boss cap too');
+});
+t('the score: wins, less losses, plus bonus Score, never below 0, times Mult; losses come off bonus Score too', () => {
+  const R = posse([], [['evens', 'red'], ['evens', 'black'], ['evens', 'black']]); mod(R, 0, 'chips');
+  let s = at(R, 16); assert.equal(s.net, 10 - 20 + C.mods.chips.add); assert.equal(s.chips, Math.max(0, s.net));
+  s = sc(['gravedigger'], [['evens', 'red'], ['evens', 'black'], ['dozen', 1]], '0'); assert.equal(s.net, -30 + C.posse.gravedigger.score); assert.equal(s.chips, 20); assert.equal(s.total, 20);
+  s = sc(['cardsharp'], [['evens', 'red'], ['dozen', 1], ['dozen', 3]], 16); assert.equal(s.net, 10 - 20 + C.posse.cardsharp.score); assert.equal(s.total, 10);
+});
+t('commons that add on a kind of spin: Barkeep, Grave Digger, Deputy, Night Watchman, Hermit, Rustler, Surveyor, Blacksmith, Mapmaker, Mule Skinner', () => {
+  const N = C.posse;
+  let R = posse(['barkeep'], BLACK); assert.equal(at(R, 16).mult, 1); assert.equal(E.posseValue(R, 0), ''); E.spin(R, idx(R, 16)); assert.equal(R.posse[0].v, 1);
+  R = posse(['barkeep'], RED); R.posse[0].v = 1; assert.equal(at(R, 16).mult, 1 + N.barkeep.mult); assert.equal(at(R, 17).mult, 1 + N.barkeep.mult, 'the next spin, hit or miss'); assert.match(E.posseValue(R, 0), /\+2 Mult/); E.spin(R, idx(R, 16)); assert.equal(R.posse[0].v, 0);
+  assert.equal(sc(['gravedigger'], RED, '0').total, N.gravedigger.score - 10); assert.equal(sc(['gravedigger'], RED, '00').posseScore, N.gravedigger.score); assert.equal(sc(['gravedigger'], RED, 16).total, 10);
+  assert.equal(sc(['deputy'], RED, 16).mult, 1 + N.deputy.mult); assert.equal(sc(['deputy'], RED, 16, (X) => { X.spinsLeft--; }).mult, 1);
+  assert.equal(sc(['nightwatch'], RED, 16).mult, 1); assert.equal(sc(['nightwatch'], RED, 16, (X) => { X.spinsLeft = 1; }).mult, 1 + N.nightwatch.mult);
+  assert.equal(sc(['hermit'], RED, 16).mult, 1 + N.hermit.mult); assert.equal(sc(['hermit'], RED, 17).posseMult, N.hermit.mult, 'hit or miss'); assert.equal(sc(['hermit'], [['evens', 'red'], ['evens', 'red']], 16).mult, 1);
+  assert.equal(sc(['rustler'], [['evens', 'red'], ['evens', 'red'], ['dozen', 2]], 16).posseScore, 2 * N.rustler.score); assert.equal(sc(['rustler'], [['evens', 'red'], ['evens', 'black'], ['dozen', 2]], 16).posseScore, 0);
+  assert.equal(sc(['surveyor'], [['evens', 'red'], ['evens', 'red'], ['dozen', 2]], 16).posseScore, 2 * N.surveyor.score); assert.equal(sc(['surveyor'], [['evens', 'red'], ['evens', 'black'], ['dozen', 2]], 17).posseScore, 3 * N.surveyor.score);
+  assert.equal(sc(['blacksmith'], RED, 16).mult, 1); assert.equal(sc(['blacksmith'], RED, 16, (X) => mod(X, 0, 'cash', 2)).mult, 1 + 2 * N.blacksmith.mult); assert.equal(sc(['blacksmith'], RED, 16, (X) => mod(X, 1, 'cash', 3)).mult, 1, 'only the slot that fires');
+  R = posse(['mapmaker'], RED); R.wheel.forEach((p) => { p.mult = 0; p.chips = 0; p.cash = 0; }); assert.equal(at(R, 16).posseScore, 0);
+  R.wheel[3].mult = 2; R.wheel[9].cash = 2; R.wheel[9].chips = 30; R.wheel[20].chips = 30; assert.equal(at(R, 16).posseScore, 3 * N.mapmaker.score, 'a pocket with two bonuses is one bonus pocket'); assert.equal(at(R, 17).posseScore, 3 * N.mapmaker.score, 'every spin'); assert.equal(E.posseValue(R, 0), '+15 Score');
+  R = posse(['mule'], RED); assert.equal(R.pouch.length, 12); assert.equal(at(R, 16).mult, 1 + 4 * N.mule.mult); R.pouch.pop(); assert.equal(at(R, 16).mult, 1 + 3 * N.mule.mult); assert.equal(E.posseValue(R, 0), '+3 Mult');
+});
+t('commons that pay per chip that hits: on red, black, odd, even, low or high; and per bet type', () => {
+  const N = C.posse, three = [['evens', 'red'], ['dozen', 2], ['evens', 'black']];
+  // 16 is red, even, low. 35 is black, odd, high.
+  for (const [id, yes, no] of [['redbandana', 16, 35], ['blackhat', 35, 16], ['oddball', 35, 16], ['evenkeel', 16, 35], ['lowrider', 16, 35], ['highroller', 35, 16]]) {
+    assert.equal(sc([id], three, yes).posseMult, N[id].mult * at(posse([], three), yes).hits.length, id); assert.equal(sc([id], three, no).posseMult, 0, id); assert.equal(sc([id], three, '0').posseMult, 0, id + ' on a zero');
+  }
+  assert.equal(sc(['redbandana'], three, 16).mult, 1 + C.combos.pair.mult + 2 * 3);
+  assert.equal(sc(['cardsharp'], [['evens', 'red'], ['evens', 'even'], ['evens', 'black']], 16).posseScore, 2 * N.cardsharp.score);
+  assert.equal(sc(['ranchhand'], [['dozen', 2], ['dozen', 2], ['evens', 'red']], 16).posseScore, 2 * N.ranchhand.score); assert.equal(sc(['ranchhand'], [['dozen', 1]], 16).posseScore, 0);
+  assert.equal(sc(['farmhand'], [['column', 1], ['dozen', 2]], 16).posseScore, N.farmhand.score);
+  assert.equal(sc(['lineman'], [['line', 3], ['line', 3]], 16).posseMult, 2 * N.lineman.mult);
+  const q = E.spots('quad').find((w) => E.covers('quad', w, 16)), st = E.spots('street').find((w) => E.covers('street', w, 16));
+  assert.equal(sc(['fiddler'], [['quad', q]], 16).posseMult, N.fiddler.mult); assert.equal(sc(['brakeman'], [['street', st], ['evens', 'red']], 16).posseMult, N.brakeman.mult);
+  for (const id of ['cardsharp', 'ranchhand', 'farmhand', 'lineman', 'fiddler', 'brakeman']) assert(C.types[N[id].type], id);
+});
+t('commons about cash and the pouch: Cook, Prospector, Tax Man pay when a round is cleared; Trader is in the pouch test', () => {
+  const clear = (ids, over, left) => { const R = posse(ids, RED); E.spin(R, idx(R, 17)); R.score = E.target(R) + over; R.spinsLeft = left; const was = R.cash; E.next(R); assert.equal(R.cash - was, R.cleared.pay); return R.cleared; };
+  const base = C.cash.perRound;
+  assert.equal(clear([], 0, 2).pay, base + 2 * C.cash.perSpare);
+  let c = clear(['cook'], 0, 0); assert.equal(c.pay, base + C.posse.cook.cash); assert.deepEqual(c.extra, [{ k: 0, id: 'cook', cash: 3 }]);
+  c = clear(['prospector'], 0, 3); assert.equal(c.pay, base + 3 * (C.cash.perSpare + C.posse.prospector.spare)); assert.equal(c.perSpare, 2); assert.equal(clear(['prospector'], 0, 0).pay, base);
+  c = clear(['taxman'], 149, 0); assert.equal(c.pay, base + 2 * C.posse.taxman.cash); assert.equal(clear(['taxman'], 49, 0).pay, base); assert.deepEqual(clear(['taxman'], 49, 0).extra, []);
+  assert.match(E.say.clearedPay(clear(['cook', 'taxman'], 100, 1)), /^You get \$12: \$6, plus \$1 for the 1 spin left, \$3 from Cook and \$2 from Tax Man\.$/);
+});
+t('uncommons that save up: Drifter, Banker, Doc, Collector, Bounty Hunter', () => {
+  const N = C.posse, spun = (id, bets, num, v) => { const R = posse([id], bets); if (v != null) R.posse[0].v = v; E.spin(R, idx(R, num)); return R.posse[0].v; };
+  // Drifter: +1 Mult saved each spin with no hit; the next hit gets it all
+  assert.equal(spun('drifter', BLACK, 16, 2), 3); assert.equal(spun('drifter', RED, 16, 3), 0);
+  let R = posse(['drifter'], RED); R.posse[0].v = 3; assert.equal(at(R, 16).mult, 1 + 3 * N.drifter.mult); assert.equal(at(R, 17).posseMult, 0, 'nothing on a miss'); assert.equal(E.posseValue(R, 0), '+3 Mult saved');
+  // Banker: 5 Score saved for each chip that misses; the next hit scores it all, and that spin's misses start the next pile
+  assert.equal(spun('banker', [['evens', 'black'], ['dozen', 1]], 16, 5), 15); assert.equal(spun('banker', [['evens', 'red'], ['dozen', 1]], 16, 20), 5); assert.equal(spun('banker', RED, 16, 20), 0);
+  R = posse(['banker'], [['evens', 'red'], ['dozen', 1]]); R.posse[0].v = 20; assert.equal(at(R, 16).posseScore, 20); assert.equal(at(R, 16).net, 10 - 10 + 20); assert.equal(at(R, 35).posseScore, 0); assert.equal(E.posseValue(R, 0), '20 Score saved');
+  // Doc: +10 Score saved each spin a chip hits (any hit keeps the run going); the next spin with no hit scores it all
+  assert.equal(spun('doc', [['evens', 'red'], ['dozen', 1]], 16, 20), 30, 'one hit among misses still counts'); assert.equal(spun('doc', BLACK, 16, 30), 0);
+  R = posse(['doc'], BLACK); R.posse[0].v = 30; assert.equal(at(R, 16).total, 30 - 10, 'the miss still costs its bet'); assert.equal(at(R, 17).posseScore, 0, 'nothing while you keep hitting');
+  const r = E.spin(R, idx(R, 16)); assert.equal(r.total, 20); assert.equal(R.posse[0].v, 0);
+  // Collector: +1 Mult for good each combo made. Bounty Hunter: +1 Mult for good each round cleared
+  assert.equal(spun('collector', [['evens', 'red'], ['dozen', 2]], 16, 2), 3); assert.equal(spun('collector', [['evens', 'red'], ['dozen', 1]], 16, 2), 2);
+  assert.equal(spun('collector', [['evens', 'red'], ['dozen', 2], ['column', 1]], 16, 0), 1, 'a chip counts toward one combo, so this is one Cross');
+  R = posse(['collector'], RED); R.posse[0].v = 4; assert.equal(at(R, 16).mult, 5); assert.equal(at(R, 17).posseMult, 4); assert.equal(E.posseValue(R, 0), '+4 Mult');
+  R = posse(['bounty'], RED); assert.equal(at(R, 16).mult, 1); E.spin(R, idx(R, 16)); R.score = 1e6; E.next(R); assert.equal(R.posse[0].v, 1); E.nextRound(R); assert.equal(E.scoreAt(R, 0).posseMult, N.bounty.mult);
+  E.place(R, R.hand[0].id, E.spots(R.hand[0].type)[0]); E.spin(R); E.next(R); assert.equal(R.posse[0].v, 1, 'only when a round is cleared');
+});
+t('uncommons that change the bet: Gambler, Gunsmith, Marksman, Wrangler, Moneylender, Horseshoe', () => {
+  const N = C.posse;
+  let R = posse(['gambler'], [['evens', 'red'], ['evens', 'black']]); assert.deepEqual(E.stakes(R, R.placed.length ? { type: 'evens' } : null), { bet: 10, win: 10, lose: 5 }); assert.equal(at(R, 16).net, 5); assert.equal(at(R, '0').net, -10);
+  R = posse(['gunsmith'], [['straight', 16], ['evens', 'red']]);
+  for (const t of Object.keys(C.types)) { const s = E.stakes(R, { type: t }), k = N.gunsmith.types.includes(t) ? 2 : 1; assert.deepEqual(s, { bet: 10 * k, win: 10 * k * C.types[t].odds, lose: 10 * k }, t); }
+  assert.equal(at(R, 16).won, 700 + 10); assert.equal(at(R, 35).lost, 20 + 10);
+  R = posse(['marksman'], [['straight', 16]]); assert.deepEqual(E.stakes(R, { type: 'straight' }), { bet: 10, win: 700, lose: 10 }); assert.deepEqual(E.stakes(R, { type: 'duo' }), { bet: 10, win: 170, lose: 10 }); assert.equal(at(R, 16).total, 700);
+  R = posse(['gunsmith', 'marksman'], [['straight', 16]]); assert.deepEqual(E.stakes(R, { type: 'straight' }), { bet: 20, win: 1400, lose: 20 });
+  R = posse(['wrangler'], [['dozen', 2], ['column', 1], ['evens', 'red']]); assert.equal(E.stakes(R, { type: 'dozen' }).win, 30); assert.equal(E.stakes(R, { type: 'column' }).win, 30); assert.equal(E.stakes(R, { type: 'evens' }).win, 10); assert.equal(at(R, 16).won, 70);
+  assert.equal(E.stakes(underBoss(posse(['wrangler'], [['dozen', 2]]), 'dozens'), { type: 'dozen' }).win, 15, 'the boss still halves it');
+  R = posse(['moneylender'], RED); R.cash = 14; assert.equal(at(R, 16).mult, 1 + 2 * N.moneylender.mult); R.cash = 4; assert.equal(at(R, 16).mult, 1); R.cash = 25; assert.equal(E.posseValue(R, 0), '+5 Mult');
+  assert.equal(sc(['horseshoe'], RED, 16, (X) => mod(X, 0, 'mult')).mult, (1 + C.mods.mult.add) * N.horseshoe.times); assert.equal(sc(['horseshoe'], RED, 17).mult, 1); assert.equal(sc(['horseshoe'], RED, 16).total, 15);
+});
+t('uncommons that change combos: Matchmaker and Cartographer add Mult to one; Hoarder makes a Stack need 2 chips', () => {
+  const N = C.posse;
+  assert.equal(sc(['matchmaker'], [['evens', 'red'], ['dozen', 2]], 16).mult, 1 + C.combos.pair.mult + N.matchmaker.mult); assert.equal(sc(['matchmaker'], [['evens', 'red'], ['dozen', 1]], 16).mult, 1);
+  assert.equal(sc(['cartographer'], [['dozen', 2], ['column', 1]], 16).mult, 1 + C.combos.cross.mult + N.cartographer.mult); assert.equal(sc(['cartographer'], [['evens', 'red'], ['dozen', 2]], 16).posseMult, 0);
+  let R = posse(['hoarder'], [['evens', 'red'], ['evens', 'red']]); assert.deepEqual(at(R, 16).combos.map((c) => c.id), ['stack']); assert.equal(at(R, 16).mult, 1 + C.combos.stack.mult);
+  assert.deepEqual(at(posse([], [['evens', 'red'], ['evens', 'red']]), 16).combos, []); assert.equal(C.combos.stack.same, 3, 'the table itself is untouched');
+  assert.match(E.say.comboRule('stack', R), /2 chips/); assert.match(E.say.comboRule('stack'), /3 chips/); assert.equal(E.comboDef(R, 'stack').same, 2);
+  R = posse(['hoarder'], [['evens', 'red'], ['evens', 'red'], ['evens', 'red']]); assert.equal(at(R, 16).combos.length, 1, 'three chips are still one Stack');
+});
+t('rares: Outlaw, Preacher, Bandleader, Pit Boss, Rainmaker', () => {
+  const N = C.posse;
+  let s = sc(['outlaw'], BLACK, 16, (X) => mod(X, 0, 'mult')); assert.equal(s.chips, N.outlaw.score); assert.equal(s.total, N.outlaw.score * (1 + C.mods.mult.add), 'the least Score, then Mult'); assert.equal(s.floorBy, 'outlaw');
+  s = sc(['outlaw'], RED, 16); assert.equal(s.chips, 20); assert.equal(s.floorBy, 'outlaw'); s = sc(['outlaw'], [['dozen', 2]], 16); assert.equal(s.chips, 20); assert.equal(s.floorBy, null, 'a spin that scores more is left alone'); assert.equal(sc(['outlaw'], [['dozen', 2], ['evens', 'red']], 16).chips, 30);
+  assert.equal(sc(['preacher'], [['evens', 'red'], ['dozen', 2]], 16).mult, (1 + C.combos.pair.mult) * N.preacher.times); assert.equal(sc(['preacher'], [['evens', 'red'], ['dozen', 1]], 16).mult, 1); assert.equal(sc(['preacher'], RED, 17).mult, 1);
+  assert.equal(sc(['bandleader', 'cook', 'drifter', 'outlaw', 'judge'], RED, 16).posseMult, 3 * N.bandleader.mult, 'uncommon, rare and legendary count; a common and itself do not'); assert.equal(sc(['bandleader'], RED, 16).mult, 1);
+  let R = posse(['cook', 'bandleader', 'gambler'], RED); assert.equal(E.posseValue(R, 1), '+2 Mult');
+  R = posse(['pitboss'], [['evens', 'red'], ['dozen', 3], ['line', 1]]);
+  for (const z of ['0', '00']) { s = at(R, z); assert.equal(s.hits.length, 3); assert.equal(s.won, 10 + 20 + 50); assert.equal(s.misses.length, 0); } assert.equal(at(R, 16).hits.length, 1);
+  assert.equal(sc(['pitboss', 'preacher', 'redbandana'], RED, '0').mult, 2, 'every chip hit, but a zero is not red');
+  R = posse(['rainmaker'], RED); const p = R.wheel[idx(R, 16)]; p.chips = 30; p.mult = 2; p.cash = 2; s = at(R, 16);
+  assert.equal(s.pocketChips, 60); assert.equal(s.pocketMult, 2); assert.equal(s.pocketCash, 2); assert.equal(s.cash, 2); mod(R, 0, 'chips'); assert.equal(at(R, 16).slotChips, C.mods.chips.add, 'only the pocket\'s bonus, not a Score modifier');
+  R = posse(['rainmaker', 'copycat'], RED); R.wheel[idx(R, 16)].chips = 30; assert.equal(at(R, 16).pocketChips, 120);
+});
+t('Powder Monkey: Mult x10, one less each spin whatever the spin does, and it leaves at x1', () => {
+  const R = posse(['cook', 'powder'], RED); assert.equal(R.posse[1].v, 10); assert.equal(at(R, 16).mult, 10); assert.equal(at(R, 16).total, 100); assert.equal(E.posseValue(R, 1), 'x10 Mult');
+  const r = E.spin(R, idx(R, 17)); assert.equal(R.posse[1].v, 9); assert.deepEqual(r.left, []);
+  const T = posse(['powder', 'twinguns'], RED); E.spin(T, idx(T, 16)); assert.equal(T.posse[0].v, 9, 'two balls are one spin');
+  const L = posse(['cook', 'powder', 'copycat'], RED); L.posse[1].v = 2; assert.equal(at(L, 16).mult, 4); const l = E.spin(L, idx(L, 16));
+  assert.equal(l.total, 40); assert.deepEqual(l.left, [{ k: 1, id: 'powder' }]); assert.deepEqual(L.posse.map((me) => me.id), ['cook', 'copycat']); assert.equal(E.say.left(l.left.map((e) => e.id)), 'Powder Monkey has left your posse.');
+  assert.equal(L.log[0].posse, 'cook powder:2 copycat');
+});
+t('Snake Oil Salesman: starts at x1 and gains x0.2 each time you buy something after he is hired; an opened bundle is one buy; new offers and removing a chip are not', () => {
+  const R = posse(['snakeoil'], RED); assert.equal(at(R, 16).mult, 1); assert.equal(E.posseValue(R, 0), 'x1 Mult');
+  shelf(R, { cat: 'posse', posse: 'cook', cost: 4 }, { cat: 'mod', mod: 'mult', cost: 3 }, { cat: 'bundle', of: 'chip', tier: 'rare', cost: 8, picks: 2, taken: [], items: [0, 1, 2, 3, 4].map(() => ({ cat: 'chip', type: 'evens', ability: null })) }, { cat: 'posse', posse: 'snakeoil', cost: 8 });
+  assert(E.buy(R, 0)); assert.equal(R.posse[0].v, 1); assert(E.buy(R, 1, { s: 2 })); assert.equal(R.posse[0].v, 2);
+  assert(E.open(R, 2)); assert.equal(R.posse[0].v, 3); assert(E.buy(R, 2, { item: 0 })); assert(E.buy(R, 2, { item: 1 })); assert.equal(R.posse[0].v, 3, 'the picks are part of the one buy');
+  assert(!E.buy(R, 1, { s: 2 })); E.reroll(R); E.cut(R, R.pouch[0].id); assert.equal(R.posse[0].v, 3);
+  R.phase = 'place'; assert.equal(at(R, 16).mult, 1.6); assert.equal(at(R, 16).total, 16); assert.equal(E.posseValue(R, 0), 'x1.6 Mult');
+  const N = E.newRun({ profile: FULL() }); shelf(N, { cat: 'posse', posse: 'snakeoil', cost: 8 }); E.buy(N, 0); assert.equal(N.posse[0].v, 0, 'hiring him is not a buy he counts');
+});
+t('Gold Rush: Mult x2 with $10, x3 with $20, x4 with $30', () => {
+  const R = posse(['goldrush'], RED);
+  for (const [cash, x] of [[0, 1], [9, 1], [10, 2], [19, 2], [20, 3], [30, 4], [57, 6]]) { R.cash = cash; assert.equal(at(R, 16).mult, x, '$' + cash); assert.equal(E.posseValue(R, 0), 'x' + x + ' Mult'); }
+  R.cash = 20; mod(R, 0, 'mult'); assert.equal(at(R, 16).mult, (1 + C.mods.mult.add) * 3); assert.equal(at(R, 17).mult, (1 + C.mods.mult.add) * 3);
+});
+t('Judge: boss rules don\'t apply; the boss round\'s target still stands, and so does your character', () => {
+  for (const b of Object.keys(E.BOSSES)) { const R = underBoss(posse(['judge'], RED), b); assert.equal(E.scoreAt(R, idx(R, 16)).boss, null, b); assert.equal(E.target(R), C.targets[0][C.house.rounds]); }
+  assert.equal(at(underBoss(posse(['judge'], RED), 'outside'), 16).won, 10); assert.equal(at(underBoss(posse([], RED), 'outside'), 16).won, 5);
+  const L = underBoss(posse(['judge'], RED), 'lock'); const r = E.spin(L, idx(L, '0')); assert.equal(r.locked, 0); assert.deepEqual(L.held, []);
+  const F = underBoss(posse(['judge'], RED), 'flat'); mod(F, 0, 'mult'); assert.equal(at(F, 16).mult, 1 + C.mods.mult.add);
+  const P = E.floorPlan(posse(['judge'], RED)); assert(P[P.length - 1].boss, 'the menu still shows the boss you would have faced');
+});
+t('Accountant: what you score over a round\'s target comes off this floor\'s boss target, never below 0, and starts over each floor', () => {
+  const R = posse(['accountant'], RED), boss = C.house.rounds + 1, full = C.targets[0][C.house.rounds];
+  assert.equal(E.targetFor(R, boss), full); E.spin(R, idx(R, 16)); R.score = E.target(R) + 70; E.next(R);
+  assert.equal(R.cleared.off, 70); assert.equal(R.off, 70); assert.equal(E.targetFor(R, boss), full - 70); assert.equal(E.targetFor(R, 2), C.targets[0][1], 'only the boss round'); assert.equal(E.floorPlan(R)[C.house.rounds].target, full - 70);
+  assert.equal(E.targetFor(R, 2 * boss), C.targets[1][C.house.rounds], 'only this floor\'s boss'); assert.match(E.say.bossOff(70), /70/);
+  E.nextRound(R); E.place(R, R.hand[0].id, E.spots(R.hand[0].type)[0]); E.spin(R); R.score = E.target(R) + 1e5; R.phase = 'result'; E.next(R); assert.equal(E.targetFor(R, boss), 0);
+  while (R.round < boss) { R.phase = 'shop'; E.nextRound(R); }
+  assert.equal(E.target(R), 0); E.place(R, R.hand[0].id, E.spots(R.hand[0].type)[0]); E.spin(R); const off = R.off; R.score += 500; R.phase = 'result'; E.next(R); assert.equal(R.cleared.off, 0, 'the boss round itself banks nothing'); assert.equal(R.off, off);
+  R.phase = 'shop'; E.nextRound(R); assert.equal(R.phase, 'floor'); assert.equal(R.off, 0); assert.equal(E.targetFor(R, 2 * boss), C.targets[1][C.house.rounds]);
+  const N = posse([], RED); E.spin(N, idx(N, 16)); N.score = 1e4; E.next(N); assert.equal(N.off, 0); assert.equal(N.cleared.off, 0);
+  const D = posse(['accountant', 'copycat'], RED); E.spin(D, idx(D, 16)); D.score = E.target(D) + 30; E.next(D); assert.equal(D.off, 60);
+});
+t('Stranger: the third of the wheel each ball lands in is decided and shown before you bet, and the ball really lands there, with Bounce, Magnet and Twin Guns too', () => {
+  const R0 = posse([], RED); assert.deepEqual(R0.fate, []); assert(E.chances(R0).every((c) => Math.abs(c - 1 / 38) < 1e-12));
+  assert.deepEqual([0, 1, 2].map((k) => R0.wheel.filter((p, i) => E.arcOf(R0, i) === k).length), [13, 13, 12], 'three arcs in wheel order');
+  assert.deepEqual(R0.wheel.map((p, i) => E.arcOf(R0, i)), R0.wheel.map((p, i) => (i < 13 ? 0 : i < 26 ? 1 : 2)));
+  const seen = [0, 0, 0]; let spins = 0, bounced = 0;
+  for (let g = 0; g < 600; g++) {
+    E.setRandom(E.seeded(1000 + g));
+    const ids = ['stranger'].concat(g % 2 ? ['twinguns'] : [], g % 5 === 0 ? ['copycat'] : []), R = withHand(['evens', 'dozen', 'straight'], { posse: ids });
+    if (g % 3 === 0) mod(R, 0, 'bounce', 2); if (g % 4 === 0) mod(R, 0, 'magnet', 3);
+    const n = g % 2 ? (g % 5 === 0 ? 3 : 2) : 1, fate = R.fate.slice(); assert.equal(fate.length, n, 'decided when the chips are dealt, one part per ball'); fate.forEach((a) => { assert(a >= 0 && a < 3); seen[a]++; });
+    E.place(R, 900, g % 2 ? 'red' : 'black'); E.place(R, 901, 1 + (g % 3)); E.place(R, 902, R.wheel[g % 38].num); E.movePosse(R, 0, R.posse.length - 1);
+    assert.deepEqual(R.fate, fate, 'placing chips and moving Possemen never changes it');
+    for (let b = 0; b < n; b++) {
+      const ch = E.chances(R, R.placed, b); assert(Math.abs(ch.reduce((x, y) => x + y, 0) - 1) < 1e-9); ch.forEach((c, i) => assert.equal(c > 0, E.arcOf(R, i) === fate[b], 'the odds shown are for that part only'));
+      const rows = E.outcomes(R, R.placed, 4, b); assert.equal(rows.reduce((x, o) => x + o.n, 0), R.wheel.filter((p, i) => E.arcOf(R, i) === fate[b]).length);
+    }
+    const r = E.spin(R); assert.deepEqual(r.fate, fate); assert.equal(r.balls.length, n);
+    r.balls.forEach((ball, b) => { assert.equal(E.arcOf(R, ball.index), fate[b], 'ball ' + b + ' landed outside its part'); for (const num of ball.missed) { bounced++; assert.equal(E.arcOf(R, idx(R, num)), fate[b], 'a bounce left its part'); } });
+    spins++;
+    E.next(R); if (R.phase === 'place') assert.equal(R.fate.length, n, 'a new part for the next spin');
+  }
+  assert(bounced > 30); for (const [k, share] of [[0, 13 / 38], [1, 13 / 38], [2, 12 / 38]]) assert(Math.abs(seen[k] / (seen[0] + seen[1] + seen[2]) - share) < 0.05, 'part ' + k + ' comes up as often as its share of the wheel');
+  // a bet outside the part cannot hit, and the page's odds say so
+  const R = posse(['stranger'], []); const a = R.fate[0], inside = R.wheel.find((p, i) => E.arcOf(R, i) === a && p.num !== '0' && p.num !== '00').num, outside = R.wheel.find((p, i) => E.arcOf(R, i) !== a && p.num !== '0' && p.num !== '00').num;
+  assert.equal(E.odds(R, 'straight', outside).pct, 0); assert.equal(E.odds(R, 'straight', inside).pct, Math.round(100 / (a === 2 ? 12 : 13)));
+  // a Magnet pulls inside the part only
+  const T = posse(['stranger'], RED); mod(T, 0, 'magnet'); const w = E.weights(T);
+  T.wheel.forEach((p, i) => assert.equal(w[i], E.arcOf(T, i) !== T.fate[0] ? 0 : E.covers('evens', 'red', p.num) ? 1 + C.mods.magnet.pull : 1));
+  // without the Stranger nothing is decided ahead, and selling him clears it
+  T.phase = 'shop'; E.sell(T, 0); E.nextRound(T); assert.deepEqual(T.fate, []);
+  assert.match(E.posseText('stranger'), /which third/);
+});
+t('Twin Guns with Possemen: each ball is settled in full before the next, so what a Posseman saves from ball 1 is there for ball 2', () => {
+  const R = posse(['twinguns', 'drifter', 'banker'], BLACK); const r = E.spin(R, [idx(R, 16), idx(R, 17)]);
+  assert.equal(r.balls[0].total, 0); assert.equal(r.balls[1].mult, 1 + C.posse.drifter.mult); assert.equal(r.balls[1].chips, 10 + C.posse.banker.score); assert.equal(r.total, 30); assert.deepEqual(R.posse.map((me) => me.v), [0, 0, 0]);
+  assert.equal(r.balls.length, 2);
+});
 /* ---------- characters ---------- */
 t('a run starts as the Sheriff or the Desperado; the Sharpshooter and the Quick Hand are locked until unlocked', () => {
   assert.deepEqual(Object.keys(E.CHARS), ['sheriff', 'desperado', 'sharpshooter', 'quickhand']);
@@ -462,22 +774,23 @@ t('the Sheriff: the first spin of every round gets +3 Mult, and the boss rule ne
   const R = withHand(['evens'], { char: 'sheriff' }); E.place(R, 900, 'red');
   assert.equal(E.scoreAt(R, idx(R, 16)).mult, 1 + C.chars.sheriff.mult); assert.equal(E.scoreAt(R, idx(R, 16)).heroMult, 3);
   E.spin(R, idx(R, 16)); assert.equal(R.score, 40); E.next(R);
-  R.hand = [{ id: 950, type: 'evens', ability: null, paid: null }]; E.place(R, 950, 'red');
+  R.hand = [one('evens')]; E.place(R, 950, 'red');
   assert.equal(E.scoreAt(R, idx(R, 16)).mult, 1, 'only the first spin');
   const B = underBoss(withHand(['evens'], { char: 'sheriff' }), 'outside'); E.place(B, 900, 'red');
   assert.equal(E.bossNow(B), null); assert.equal(E.scoreAt(B, idx(B, 16)).total, 10 * 4);
-  E.spin(B, idx(B, 17)); E.next(B); B.hand = [{ id: 950, type: 'evens', ability: null, paid: null }]; E.place(B, 950, 'red');
+  E.spin(B, idx(B, 17)); E.next(B); B.hand = [one('evens')]; E.place(B, 950, 'red');
   assert.equal(E.bossNow(B), 'outside'); assert.equal(E.scoreAt(B, idx(B, 16)).total, 5);
 });
-t('the Desperado: can sell down to 3 chips, and every chip under 6 in the pouch gives +1 Mult', () => {
-  const R = E.newRun({ char: 'desperado' }); R.phase = 'shop';
-  assert.equal(E.minPouch(R), 3); assert.equal(E.minPouch(E.newRun({ char: 'sheriff' })), C.shop.minPouch);
-  for (let k = 0; k < 3; k++) assert(E.sell(R, R.pouch[R.pouch.length - 1].id));
-  assert(!E.sell(R, R.pouch[0].id)); assert.equal(R.pouch.length, 3);
-  E.nextRound(R); for (const c of R.hand) E.place(R, c.id, 'red');
-  const s = E.scoreAt(R, idx(R, 16)); assert.equal(s.heroMult, 3); assert.equal(s.mult, 1 + 3 + C.combos.stack.mult);
-  const R6 = withHand(['evens'], { char: 'desperado' }); E.place(R6, 900, 'red'); assert.equal(E.scoreAt(R6, idx(R6, 16)).heroMult, 0, '6 chips: nothing');
-  R6.pouch.pop(); assert.equal(E.scoreAt(R6, idx(R6, 16)).heroMult, 1);
+t('the Desperado: the same 12-chip pouch and minimum of 5 as everyone, and +1 Mult for each chip under 12, up to +7', () => {
+  const R = E.newRun({ char: 'desperado' }); R.phase = 'shop'; R.cash = 20;
+  assert.equal(R.pouch.length, 12); assert(!E.CHARS.desperado.minPouch, 'his own lower minimum is gone');
+  const hero = (n) => { const X = withHand(['evens'], { char: 'desperado' }); X.pouch = X.pouch.slice(0, n); E.place(X, 900, 'red'); return at(X, 16).heroMult; };
+  assert.deepEqual([12, 11, 9, 6, 5].map(hero), [0, 1, 3, 6, 7]); assert.equal(hero(14), 0, 'a bigger pouch: nothing'); assert.equal(hero(3), 7, 'never more than at the minimum');
+  for (let k = 0; k < 7; k++) assert(E.cut(R, R.pouch[R.pouch.length - 1].id));
+  assert(!E.cut(R, R.pouch[0].id)); assert.equal(R.pouch.length, 5); assert.equal(R.cash, 13, 'he pays to cut like everyone');
+  R.offers = []; E.nextRound(R); for (const c of R.hand.slice(0, 3)) E.place(R, c.id, 'red');
+  const s = at(R, 16); assert.equal(s.heroMult, 7); assert.equal(s.mult, 1 + 7 + C.combos.stack.mult);
+  assert.equal(E.charText('desperado'), '+1 Mult for each chip your pouch is under 12. At 5 chips, the fewest you can have, that\'s +7 Mult.');
 });
 t('the Sharpshooter: once a round, pick which slot fires next', () => {
   const R = withHand(['evens'], { char: 'sharpshooter' }); R.pouch = R.hand.slice(); mod(R, 4, 'mult');
@@ -494,50 +807,64 @@ t('the Quick Hand: draws one extra chip each spin', () => {
 });
 
 /* ---------- unlocks between runs ---------- */
-t('a first run\'s shop only holds what is unlocked; unlocks add items to the pool', () => {
-  const locked = Object.values(C.unlocks).filter((u) => ['type', 'mod', 'ability'].includes(u.kind));
-  assert(locked.length >= 5);
+t('a first run\'s shop only holds what is unlocked; unlocks add items to the pool; a fresh profile has enough Possemen to fill the shelf', () => {
+  const locked = Object.values(C.unlocks).filter((u) => ['type', 'mod', 'ability', 'posse'].includes(u.kind));
+  assert(locked.length >= 30);
   for (const prof of [E.newProfile(), FULL()]) {
     E.setRandom(E.seeded(17)); const R = E.newRun({ profile: prof }), seen = new Set();
-    for (let g = 0; g < 600; g++) { R.offers = null; R.phase = 'result'; R.score = 1e6; R.round = 3; E.next(R); const walk = (o) => { if (o.type) seen.add('type:' + o.type); if (o.mod) seen.add('mod:' + o.mod); if (o.ability) seen.add('ability:' + o.ability); (o.items || []).forEach(walk); }; R.offers.forEach(walk); }
+    for (let g = 0; g < 2500; g++) { R.offers = null; R.phase = 'result'; R.score = 1e6; R.round = 3; E.next(R); const walk = (o) => { if (o.type) seen.add('type:' + o.type); if (o.mod) seen.add('mod:' + o.mod); if (o.ability) seen.add('ability:' + o.ability); if (o.posse) seen.add('posse:' + o.posse); (o.items || []).forEach(walk); }; R.offers.forEach(walk); }
     for (const u of locked) assert.equal(seen.has(u.kind + ':' + u.id), prof.unlocked.length > 0, u.kind + ' ' + u.id);
-    for (const k of ['type:evens', 'type:dozen', 'mod:mult', 'ability:charm']) assert(seen.has(k), k + ' is there from the first run');
+    for (const k of ['type:evens', 'type:dozen', 'type:column', 'mod:mult', 'mod:magnet', 'ability:charm', 'posse:undertaker', 'posse:drifter', 'posse:outlaw']) assert(seen.has(k), k + ' is there from the first run');
   }
+  const open = (r) => Object.keys(E.POSSE).filter((id) => C.posse[id].rarity === r && E.openWith([], 'posse', id));
+  assert(open('common').length >= 12, 'enough commons to fill a shop many times over'); assert(open('uncommon').length >= 5); assert(open('rare').length >= 2); assert.equal(open('legendary').length, 0, 'legendaries wait for a win');
+  // the first pass: commons open on first-run goals, legendaries on a win
+  for (const u of Object.values(C.unlocks)) if (u.kind === 'posse' && C.posse[u.id].rarity === 'legendary') assert.equal(u.stat, 'wins');
 });
 t('progress is banked once per run: sums add up across runs, an acute goal needs one big moment', () => {
   const P = E.newProfile(), R = E.newRun();
   assert.deepEqual(E.bank(P, R, 'a'), [], 'a run in progress banks nothing'); assert.equal(P.banked, null);
-  R.over = 'lost'; R.stats.sum.roundsCleared = 3; R.stats.max.bestSpin = C.unlocks.luckyMod.at - 1;
-  assert.deepEqual(E.bank(P, R, 'a'), ['bounce', 'street'], 'a first run opens something'); assert.deepEqual(E.bank(P, R, 'a'), [], 'the same run twice'); assert.equal(P.sum.roundsCleared, 3); assert.equal(P.sum.runs, 1);
+  R.over = 'lost'; R.stats.sum.roundsCleared = 3; R.stats.max.bestSpin = C.unlocks.taxman.at - 1;
+  assert.deepEqual(E.bank(P, R, 'a'), ['bounce', 'lowrider', 'highroller', 'street', 'farmhand', 'lineman'], 'a first run opens something'); assert.deepEqual(E.bank(P, R, 'a'), [], 'the same run twice'); assert.equal(P.sum.roundsCleared, 3); assert.equal(P.sum.runs, 1);
   assert.deepEqual(E.progress(P, 'quad'), { have: 3, need: C.unlocks.quad.at });
-  const R2 = E.newRun(); R2.over = 'lost'; R2.stats.sum.roundsCleared = 2; R2.stats.max.bestSpin = C.unlocks.luckyMod.at - 1;
+  const R2 = E.newRun(); R2.over = 'lost'; R2.stats.sum.roundsCleared = 2; R2.stats.max.bestSpin = C.unlocks.taxman.at - 1;
   const got = E.bank(P, R2, 'b');
-  assert(got.includes('quad'), 'cumulative: 3 + 2 rounds'); assert(!got.includes('luckyMod'), 'acute: two near misses do not add up');
+  assert(got.includes('quad') && got.includes('mapmaker'), 'cumulative: 3 + 2 rounds'); assert(!got.includes('taxman'), 'acute: two near misses do not add up');
   const R3 = E.newRun({ profile: P }); assert(E.has(R3, 'type', 'quad')); assert(!E.has(R3, 'type', 'straight')); assert(E.has(R3, 'type', 'evens')); assert(E.has(R3, 'type', 'column'), 'Column is there from the first run');
-  R3.over = 'lost'; R3.stats.max.bestSpin = C.unlocks.luckyMod.at;
-  assert.deepEqual(E.bank(P, R3, 'c'), ['luckyMod']); assert.deepEqual(E.bank(P, E.newRun(), 'd'), []);
+  assert(E.has(R3, 'posse', 'lineman')); assert(!E.has(R3, 'posse', 'judge')); assert(E.has(R3, 'posse', 'undertaker'));
+  R3.over = 'lost'; R3.stats.max.bestSpin = C.unlocks.taxman.at;
+  assert.deepEqual(E.bank(P, R3, 'c'), ['taxman', 'snakeoil'], 'the big spin, and a third run'); assert.deepEqual(E.bank(P, E.newRun(), 'd'), []);
   assert(E.canLoadProfile(JSON.parse(JSON.stringify(P)))); assert(!E.canLoadProfile({ v: 0, unlocked: [] })); assert(!E.canLoadProfile(null));
 });
-t('winning unlocks the Sharpshooter, then the Quick Hand, and a harder challenge each time you win the hardest you have', () => {
+t('a profile from an older build: unlocks that no longer exist are dropped, and goals its counts already meet open at once', () => {
+  const P = { v: E.PROFILE_V, sum: { runs: 2, roundsCleared: 6, combos: 1 }, max: { bestSpin: 160 }, unlocked: ['bounce', 'street', 'heavy', 'luckyMod', 'sticky'], banked: 'run1' };
+  assert(E.canLoadProfile(P), 'the profile keeps its shape, so it is kept');
+  const got = E.settle(P);
+  assert(!P.unlocked.includes('heavy') && !P.unlocked.includes('luckyMod') && !P.unlocked.includes('sticky'));
+  for (const u of ['lowrider', 'highroller', 'rustler', 'farmhand', 'lineman', 'brakeman', 'quad', 'mapmaker', 'fiddler', 'taxman']) assert(got.includes(u) && P.unlocked.includes(u), u);
+  assert(!got.includes('bounce') && !got.includes('snakeoil') && !got.includes('judge')); assert.deepEqual(E.settle(P), [], 'settling twice opens nothing more');
+});
+t('winning unlocks the Sharpshooter and the legendary Possemen, then the Quick Hand, and a harder challenge each time you win the hardest you have', () => {
   const P = E.newProfile(), win = (ch) => { const R = E.newRun({ profile: P, challenge: ch }); R.over = 'won'; return E.bank(P, R, 'w' + Math.random()); };
   assert.equal(E.newRun({ profile: P, challenge: 1 }).challenge, 0, 'a locked challenge falls back');
   let got = win(0); assert(got.includes('sharpshooter') && got.includes('hard') && !got.includes('quickhand') && !got.includes('harder'));
+  for (const id of Object.keys(E.POSSE).filter((k) => C.posse[k].rarity === 'legendary')) assert(got.includes(id), id + ' opens on the first win');
   assert.equal(E.newRun({ profile: P, challenge: 1 }).challenge, 1);
   got = win(0); assert.deepEqual(got, ['quickhand'], 'the second win');
-  got = win(1); assert.deepEqual(got, ['harder']);
+  got = win(1); assert(got.includes('harder') && !got.includes('hardest'));
   got = win(2); assert.deepEqual(got, ['hardest']);
   const R = E.newRun({ profile: P, challenge: 3 }); assert.equal(E.target(R), Math.round((C.targets[0][0] * C.challenges[3].targets) / C.targetStep) * C.targetStep); assert(E.targetOf(12, 1) > E.targetOf(12, 0));
 });
 t('every unlock names something real, has a goal it can count, and reads from its numbers', () => {
   const R = E.newRun();
   for (const u in C.unlocks) {
-    const U = C.unlocks[u], tbl = { type: C.types, mod: C.mods, ability: C.abilities, char: C.chars, challenge: C.challenges }[U.kind];
+    const U = C.unlocks[u], tbl = { type: C.types, mod: C.mods, ability: C.abilities, posse: C.posse, char: C.chars, challenge: C.challenges }[U.kind];
     assert(tbl && tbl[U.id], u + ' gives nothing'); assert(C.stats[U.stat], u + ' has no stat text');
     assert(U.stat in R.stats.sum || U.stat in R.stats.max || ['runs', 'wins', 'bestWin'].includes(U.stat), u + ' counts something no run records');
     const x = E.say.unlock(u); assert(x.name && x.what && x.how && !/undefined|NaN/.test(x.name + x.what + x.how));
   }
   const was = C.unlocks.street.at; try { C.unlocks.street.at = 9; assert.equal(E.say.unlock('street').how, 'Clear 9 rounds in total'); } finally { C.unlocks.street.at = was; }
-  assert.equal(E.say.unlock('sharpshooter').how, 'Win a run'); assert.equal(E.say.unlock('hard').name, 'Hard challenge');
+  assert.equal(E.say.unlock('sharpshooter').how, 'Win a run'); assert.deepEqual(E.say.unlock('judge'), { name: 'Judge', what: 'Boss rules don\'t apply to you.', how: 'Win a run' }); assert.equal(E.say.unlock('hard').name, 'Hard challenge');
 });
 t('a run counts what unlocks need: spins won, combos, best spin', () => {
   const R = withHand(['evens', 'dozen']); R.pouch = R.hand.slice(); E.place(R, 900, 'red'); E.place(R, 901, 2);
@@ -548,7 +875,7 @@ t('a run counts what unlocks need: spins won, combos, best spin', () => {
 /* ---------- one place for each kind of thing ---------- */
 t('one place: a made-up offer added as a single entry rolls, shows, and buys through the shop', () => {
   E.OFFERS.test = { roll(R, o) { o.cost = 1; }, asks: () => [], ok: () => true, apply(R) { R.cash += 100; }, text: () => ({ name: 'Test', kind: '', line: 'x' }) };
-  C.offers.test = { shelf: 'main', weight: 1e9 };
+  C.offers.test = { on: { main: 1e9 } };
   try { const R = E.newRun(); R.phase = 'result'; R.score = 1e6; E.next(R); const i = R.offers.findIndex((o) => o.cat === 'test'); assert(i >= 0); assert.equal(E.offerText(R.offers[i]).name, 'Test'); const cash = R.cash; assert(E.buy(R, i)); assert.equal(R.cash, cash + 99); } finally { delete E.OFFERS.test; delete C.offers.test; }
 });
 t('Column, Duo and Quad: real roulette odds; a Column covers every third number; a Dozen and a Column make a Cross', () => {
@@ -568,7 +895,7 @@ t('combo previews: a spot shows the combo a chip there adds, and the box says wh
   E.place(R, 903, 1); assert.deepEqual(E.comboHints(R), [], 'no room left');
 });
 t('one place: a made-up bet type added as one CFG entry can be placed, named, scored and bought', () => {
-  C.types.sixer = { name: 'Sixer', covers: 4, odds: 8, cost: 4 };
+  C.types.sixer = { name: 'Sixer', covers: 4, odds: 8, rarity: 'common' };
   try {
     assert.equal(E.spots('sixer').length, 9); assert.equal(E.spotName('sixer', 2), '5 to 8'); assert(E.covers('sixer', 2, 7)); assert(!E.covers('sixer', 2, 9));
     const R = withHand(['sixer']); assert(E.place(R, 900, 2)); assert.equal(E.scoreAt(R, idx(R, 7)).total, 80); assert.equal(E.odds(R, 'sixer', 2).n, 4);
@@ -577,15 +904,16 @@ t('one place: a made-up bet type added as one CFG entry can be placed, named, sc
   } finally { delete C.types.sixer; }
 });
 t('one place: a made-up modifier, ability, boss, character and combo each work as one entry plus its numbers', () => {
-  E.MODS.test = { mult: (k) => 5 * k, text: (k) => 'test ' + k }; C.mods.test = { name: 'Test', color: '#fff', cost: 1 };
-  E.ABILITIES.test = { hit: () => ({ mult: 7 }), text: () => 'test' }; C.abilities.test = { name: 'Test', cost: 1 };
+  E.MODS.test = { mult: (k) => 5 * k, text: (k) => 'test ' + k }; C.mods.test = { name: 'Test', color: '#fff', rarity: 'common', cost: 1 };
+  E.ABILITIES.test = { hit: () => ({ mult: 7 }), text: () => 'test' }; C.abilities.test = { name: 'Test', rarity: 'uncommon' };
   E.BOSSES.test = { pays: () => 3, text: () => 'test' }; C.bosses.test = {};
   E.CHARS.test = { mult: () => 100, text: () => 'test' }; C.chars.test = { name: 'Test' };
   C.combos.test = { name: 'Test', mult: 50, needs: ['dozen', 'dozen'] };
   try {
     let R = withHand(['evens']); E.place(R, 900, 'red'); mod(R, 0, 'test', 2); assert.equal(E.scoreAt(R, idx(R, 16)).mult, 11); assert.equal(E.modText('test', 2), 'test 2');
-    E.setRandom(E.seeded(2)); let seen = false; for (let g = 0; g < 200 && !seen; g++) { const o = { cat: 'mod' }; E.OFFERS.mod.roll(R, o); seen = o.mod === 'test'; } assert(seen, 'it rolls on the chamber shelf');
+    E.setRandom(E.seeded(2)); let seen = false; for (let g = 0; g < 200 && !seen; g++) { const o = { cat: 'mod' }; E.OFFERS.mod.roll(R, o, C.odds.item); seen = o.mod === 'test'; } assert(seen, 'it rolls on the chamber shelf');
     R = withHand(['evens']); R.hand[0].ability = 'test'; E.place(R, 900, 'red'); assert.equal(E.scoreAt(R, idx(R, 16)).mult, 8);
+    seen = false; for (let g = 0; g < 300 && !seen; g++) { const o = { cat: 'chip' }; E.OFFERS.chip.roll(R, o, C.odds.item); seen = o.ability === 'test'; } assert(seen, 'it comes on a chip in a chip bundle');
     R = underBoss(withHand(['evens']), 'test'); E.place(R, 900, 'red'); assert.equal(E.scoreAt(R, idx(R, 16)).won, 30);
     let got = false; E.setRandom(E.seeded(3)); for (let g = 0; g < 100 && !got; g++) got = E.newRun().bosses.includes('test'); assert(got, 'it is drawn for a floor');
     R = withHand(['evens'], { char: 'test' }); assert.equal(R.char, 'test'); E.place(R, 900, 'red'); assert.equal(E.scoreAt(R, idx(R, 16)).heroMult, 100);
@@ -600,27 +928,45 @@ t('one place: a made-up unlock locks its item out of a first run and opens it wh
     assert.equal(E.say.unlock('test').name, 'Dozen chip');
   } finally { delete C.unlocks.test; }
 });
+t('one place: a made-up Posseman added as one entry plus its numbers rolls on the main shelf, is hired, scores, shows its value, and sells', () => {
+  E.POSSE.test = { mult: (x, a) => a.N.add + a.me.v, land: (me) => { me.v++; }, value: (me) => 'at ' + me.v, text: () => 'test ' + C.posse.test.add };
+  C.posse.test = { name: 'Test', rarity: 'legendary', add: 9 };
+  const was = C.odds.posse; C.odds.posse = { legendary: 1 };
+  try {
+    E.setRandom(E.seeded(2)); const R = E.newRun(); R.phase = 'result'; R.score = 1e6; E.next(R); R.cash = 50;
+    const i = R.offers.findIndex((o) => o.posse === 'test'); assert(i >= 0, 'a first run has no other legendary, so the shelf must offer it');
+    assert.deepEqual(E.offerText(R.offers[i]), { name: 'Test', kind: '', line: 'test 9' }); assert.equal(R.offers[i].cost, C.rarity.legendary.cost);
+    assert(E.buy(R, i)); assert.deepEqual(R.posse, [{ id: 'test', v: 0, cost: 12 }]); assert.equal(R.cash, 38);
+    R.offers = []; E.nextRound(R); E.place(R, R.hand[0].id, E.spots(R.hand[0].type)[0]);
+    assert.equal(E.scoreAt(R, 0).posseMult, 9); assert.deepEqual(E.scoreAt(R, 0).posseBy, [{ k: 0, id: 'test', copy: false, score: 0, mult: 9, times: 1, after: 0 }]);
+    E.spin(R, 0); assert.equal(E.posseValue(R, 0), 'at 1');
+    R.phase = 'shop'; assert.equal(E.sellPrice(R.posse[0]), 6); assert(E.sell(R, 0)); assert.deepEqual(R.posse, []);
+  } finally { delete E.POSSE.test; delete C.posse.test; C.odds.posse = was; }
+});
 
 /* ---------- one route, text, saves ---------- */
 t('one route: odds, stakes and a trial placement go through the same functions as the spin, and change nothing', () => {
-  const R = withHand(['evens', 'dozen', 'line']); E.place(R, 900, 'red'); mod(R, 0, 'split'); mod(R, 0, 'bounce'); R.hand[1].ability = 'sticky';
+  const R = withHand(['evens', 'dozen', 'line'], { posse: ['drifter', 'copycat', 'stranger', 'twinguns', 'banker'] }); E.place(R, 900, 'red'); mod(R, 0, 'magnet'); mod(R, 0, 'bounce'); R.hand[1].ability = 'wild';
   const before = JSON.stringify(R);
   const trial = [{ id: 900, where: 'red' }, { id: 901, where: 2 }];
-  const s = E.scoreAt(R, idx(R, 16), trial); E.expect(R, trial); E.outcomes(R, trial); E.odds(R, 'dozen', 2); E.stakes(R, R.hand[1]); E.bestCombo(R, trial); E.table(R, trial); E.floorPlan(R); E.usable(R, { cat: 'mod' }); E.canAct(R);
+  const s = E.scoreAt(R, idx(R, 16), trial); E.expect(R, trial); E.outcomes(R, trial); E.outcomes(R, trial, 4, 1); E.odds(R, 'dozen', 2); E.stakes(R, R.hand[1]); E.bestCombo(R, trial); E.table(R, trial); E.floorPlan(R); E.usable(R, { cat: 'mod' }); E.canAct(R);
+  E.weights(R, trial); E.chances(R, trial, 1); E.actors(R); E.posseValue(R, 1); E.copyOf(R, 1); E.combosAt(R, trial); E.comboHints(R); E.cutCost(R); E.canCut(R); E.targetFor(R, 4);
   assert.equal(JSON.stringify(R), before, 'previews changed the run');
-  assert.equal(s.total, (10 + 20) * (1 + C.combos.pair.mult));
-  E.place(R, 901, 2); const r = E.spin(R, [idx(R, 16), idx(R, 16)]);
-  assert.equal(r.balls[0].total, s.total, 'the spin scores what the preview said'); assert.equal(r.total, s.total * 2);
+  const X0 = withHand(['evens', 'dozen', 'line']); const s0 = E.scoreAt(X0, idx(X0, 16), trial);
+  assert.equal(s0.total, (10 + 20) * (1 + C.combos.pair.mult));
+  E.place(X0, 900, 'red'); E.place(X0, 901, 2); const r = E.spin(X0, idx(X0, 16));
+  assert.equal(r.balls[0].total, s0.total, 'the spin scores what the preview said'); assert.equal(r.total, s0.total);
   // odds: one figure for the page and the bots
-  assert.deepEqual(E.odds(R, 'evens', 'red'), { n: 18, pct: 47, top: {} }); R.wheel[idx(R, 16)].mult = 2; assert.deepEqual(E.odds(R, 'evens', 'red').top, { mult: 2 });
-  // expect is the average of scoreAt over the wheel, times the balls the slot fires
-  const X = withHand(['evens']); const tr = [{ id: 900, where: 'red' }];
-  assert.equal(E.expect(X, tr), X.wheel.reduce((a, p, i) => a + E.scoreAt(X, i, tr).total, 0) / 38); mod(X, 0, 'split'); assert.equal(E.expect(X, tr), 2 * X.wheel.reduce((a, p, i) => a + E.scoreAt(X, i, tr).total, 0) / 38);
+  assert.deepEqual(E.odds(X0, 'evens', 'red'), { n: 18, pct: 47, top: {} }); X0.wheel[idx(X0, 16)].mult = 2; assert.deepEqual(E.odds(X0, 'evens', 'red').top, { mult: 2 });
+  // expect is the average of scoreAt over the wheel, times the balls the spin fires
+  const X = withHand(['evens']); const tr = [{ id: 900, where: 'red' }], avg = (Y) => Y.wheel.reduce((a, p, i) => a + E.scoreAt(Y, i, tr).total, 0) / 38;
+  assert(Math.abs(E.expect(X, tr) - avg(X)) < 1e-9);
+  const Y = withHand(['evens'], { posse: ['twinguns'] }); assert(Math.abs(E.expect(Y, tr) - 2 * avg(Y)) < 1e-9);
 });
 t('the outcome box: every pocket counted once, rows match scoreAt, rows say what hits, nothing-scores rows come last', () => {
   const R = withHand(['evens', 'dozen', 'line']); E.place(R, 900, 'red'); E.place(R, 901, 1); E.place(R, 902, 1);
   const rows = E.outcomes(R);
-  assert.equal(rows.reduce((a, o) => a + o.n, 0), 38); assert.equal(rows.reduce((a, o) => a + o.pockets.length, 0), 38); assert(rows[rows.length - 1].none); assert(rows.filter((o) => !o.none).length <= 4);
+  assert.equal(rows.reduce((a, o) => a + o.n, 0), 38); assert.equal(rows.reduce((a, o) => a + o.pct, 0), 100); assert.equal(rows.reduce((a, o) => a + o.pockets.length, 0), 38); assert(rows[rows.length - 1].none); assert(rows.filter((o) => !o.none).length <= 4);
   assert.equal(rows[0].say, 'Red, Dozen 1 to 12 and Line 1 to 6 all hit: Pair'); assert.equal(rows[rows.length - 1].say, 'Nothing hits');
   for (const o of rows) for (const i of o.pockets) assert.equal(E.scoreAt(R, i).total === 0, !!o.none, 'a row\'s pockets score as the row says');
   // Red and a Dozen: Red alone wins 10 and loses 10, so it cancels out and is its own row
@@ -643,35 +989,65 @@ t('text comes from the numbers: change a number and the words change with it', (
   follows(C.chamber, 'maxMods', 4, () => E.say.chamberRule(), /up to 4 modifiers/);
   follows(C.house, 'rounds', 5, () => E.say.runRule(), /5 rounds, then a boss/);
   follows(C.shop, 'move', 3, () => E.say.moveRule(), /\$3/);
-  follows(C.sell, 'starting', 2, () => E.say.sellRule(E.newRun()), /sells for \$2/);
+  follows(C.shop, 'cut', 2, () => E.say.cutRule(E.newRun()), /costs \$2/);
+  follows(C.shop, 'minPouch', 4, () => E.say.cutRule(E.newRun()), /below 4 chips/);
+  follows(C, 'posseMax', 6, () => E.say.posseRule(), /up to 6 Possemen/);
+  follows(C, 'posseMax', 6, () => E.say.posseTitle(E.newRun({ posse: ['cook'] })), /1 of 6/);
   follows(C.mods.mult, 'add', 5, () => E.modText('mult'), /\+5 Mult/);
-  follows(C.mods.chips, 'add', 15, () => E.modText('chips'), /\+15 Chips/);
+  follows(C.mods.chips, 'add', 15, () => E.modText('chips'), /\+15 Score/);
   follows(C.mods.cash, 'add', 4, () => E.modText('cash'), /\+\$4/);
-  follows(C.mods.lucky, 'times', 3, () => E.modText('lucky'), /x3/);
+  follows(C.mods.magnet, 'pull', 2, () => E.modText('magnet'), /counts triple.*With 2 Magnets on one slot, 5 times/);
   follows(C.abilities.charm, 'mult', 2, () => E.abilityText('charm'), /\+2 Mult/);
-  follows(C.abilities.heavy, 'times', 3, () => E.abilityText('heavy'), /bets 30 instead of 10/);
   follows(C.abilities.golden, 'cash', 3, () => E.abilityText('golden'), /\+\$3/);
   follows(C.chars.sheriff, 'mult', 5, () => E.charText('sheriff'), /\+5 Mult/);
-  follows(C.chars.desperado, 'minPouch', 2, () => E.charText('desperado'), /down to 2 chips/);
+  follows(C.chars.desperado, 'mult', 2, () => E.charText('desperado'), /^\+2 Mult for each chip.*that's \+14 Mult/);
+  follows(C.shop, 'minPouch', 6, () => E.charText('desperado'), /At 6 chips.*\+6 Mult/);
   follows(C.chars.quickhand, 'extra', 2, () => E.charText('quickhand'), /2 extra chips/);
   follows(C.kinds.mult, 'add', 5, () => E.kindLine('mult'), /\+5 Mult/);
   follows(C.offers.bundle.common, 'choices', 4, () => E.offerText({ cat: 'bundle', of: 'chip', tier: 'common' }).line, /^Holds 4 hidden chips/);
   follows(C.cash, 'perSpare', 2, () => E.say.clearedPay({ pay: 18, spare: 6 }), /\$6, plus \$12 for the 6 spins left/);
   assert.equal(E.say.clearedPay({ pay: 6, spare: 0 }), 'You get $6.');
+  assert.equal(E.say.clearedPay({ pay: 14, spare: 2, perSpare: 2, extra: [{ id: 'cook', cash: 3 }, { id: 'taxman', cash: 1 }] }), 'You get $14: $6, plus $4 for the 2 spins left, $3 from Cook and $1 from Tax Man.');
   assert.equal(E.say.winLose({ win: 20, lose: 10 }), 'win 20 / lose 10');
   assert.match(E.say.zeroRule(), /0 and a 00.*unless you have a Straight chip on that exact number/);
-  assert.equal(E.say.sellRule(E.newRun({ char: 'desperado' })).includes('below 3 chips'), true);
+  assert.match(E.say.scoreRule(), /bonus Score/); assert.equal(E.kindSay('chips'), '+30 Score'); assert.equal(E.kindLine('chips'), 'Score pocket: +30 Score when the ball lands there, if any of your chips hit');
+});
+t('every Posseman\'s words come from its numbers: change any number in its entry and its text changes', () => {
+  for (const id in E.POSSE) {
+    const N = C.posse[id], text = E.posseText(id);
+    assert(text.length > 10 && !/undefined|NaN/.test(text), id);
+    for (const k in N) {
+      if (k === 'name' || k === 'rarity') continue;
+      const was = N[k];
+      try {
+        N[k] = typeof was === 'number' ? was + 7 : k === 'types' ? ['line'] : k === 'on' ? (was === 'red' ? 'black' : 'red') : k === 'type' ? (was === 'line' ? 'quad' : 'line') : k === 'combo' ? (was === 'pair' ? 'nest' : 'pair') : k === 'kind' ? 'mult' : k === 'from' ? 'rare' : was;
+        if (N[k] !== was && !(id === 'stranger' && k === 'arcs') && !(id === 'hermit' && k === 'chips')) assert.notEqual(E.posseText(id), text, id + '.' + k + ' is typed, not built');
+      } finally { N[k] = was; }
+    }
+  }
+  const was = C.posse.stranger.arcs; try { C.posse.stranger.arcs = 2; assert.match(E.posseText('stranger'), /which half/); } finally { C.posse.stranger.arcs = was; }
+  const h = C.posse.hermit.chips; try { C.posse.hermit.chips = 2; assert.match(E.posseText('hermit'), /only 2 chips down/); } finally { C.posse.hermit.chips = h; }
+  assert.equal(E.posseText('prospector'), 'When you clear a round, each spin left pays $2, not $1.');
+  assert.equal(E.posseText('gunsmith'), 'Straight, Duo, Street and Quad chips bet double.');
+  assert.equal(E.posseText('goldrush'), 'Mult x2 if you have $10, x3 with $20, x4 with $30, and so on.');
 });
 t('the text check can fail: a typed number does not follow a change in CFG', () => {
   const follows = (text, re) => { const was = C.mods.mult.add; try { C.mods.mult.add = 5; return re.test(text()); } finally { C.mods.mult.add = was; } };
   assert(follows(() => E.modText('mult'), /\+5 Mult/)); assert(!follows(() => '+2 Mult on this slot\'s spins.', /\+5 Mult/), 'a typed sentence must fail the check');
 });
 t('no em dashes or en dashes in anything the game says', () => {
-  const R = E.newRun({ profile: FULL() }), all = [];
-  for (const k in E.say) { try { const v = E.say[k](k === 'sellRule' ? R : k === 'comboRule' ? 'pair' : k === 'unlock' ? 'street' : k === 'typeLine' ? 'dozen' : k === 'winLose' ? { win: 1, lose: 1 } : k === 'clearedPay' ? { pay: 7, spare: 1 } : k === 'outcome' ? { hits: ['Red'], kinds: ['mult'], combos: ['pair'], sets: [] } : k === 'comboHint' ? { id: 'pair', type: 'dozen', where: null } : k === 'comboTag' || k === 'comboShape' ? 'cross' : 2); all.push(typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { throw new Error('say.' + k + ': ' + e.message); } }
+  const R = E.newRun({ profile: FULL(), posse: ['copycat', 'drifter', 'copycat'] }), all = [];
+  const ARG = { cutRule: [R], posseTitle: [R], comboRule: ['pair', R], unlock: ['street'], typeLine: ['dozen'], winLose: [{ win: 1, lose: 1 }], clearedPay: [{ pay: 7, spare: 1, extra: [{ id: 'cook', cash: 3 }] }],
+    outcome: [{ hits: ['Red'], kinds: ['mult'], combos: ['pair'], sets: [] }], comboHint: [{ id: 'pair', type: 'dozen', where: null }, R], comboTag: ['cross'], comboShape: ['cross', R],
+    left: [['powder', 'cook']], copying: ['drifter'], copied: ['drifter'], gave: [{ score: 5, mult: 2, times: 1.5, after: 10 }], afterMult: [[10, 30]] };
+  for (const k in E.say) { try { const v = E.say[k](...(ARG[k] || [2])); all.push(typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { throw new Error('say.' + k + ': ' + e.message); } }
+  all.push(E.say.noNet(false), E.say.copying(null), E.say.outcome({ hits: [], kinds: [], combos: [], sets: [], zero: true }), E.say.left(['powder']), E.say.fate(1), E.say.kept(1), E.say.back(1));
   for (const m in E.MODS) all.push(E.modText(m), E.modText(m, 2)); for (const a in E.ABILITIES) all.push(E.abilityText(a)); for (const b in E.BOSSES) all.push(E.bossText(b)); for (const c in E.CHARS) all.push(E.charText(c)); for (const u in C.unlocks) all.push(JSON.stringify(E.say.unlock(u))); for (const k in C.combos) all.push(E.say.comboRule(k));
+  for (const id in E.POSSE) all.push(E.posseText(id), C.posse[id].name); R.posse.forEach((me, k) => all.push(E.posseValue(R, k)));
+  for (const id in E.POSSE) if (E.POSSE[id].value) all.push(E.POSSE[id].value({ id, v: 3, cost: 4 }, R));
   for (const s of all) assert(!/[\u2013\u2014]|undefined|NaN/.test(s), s);
   for (const f of ['engine.js', 'page.html']) assert(!/[\u2013\u2014]/.test(fs.readFileSync(__dirname + '/' + f, 'utf8')), f + ' has a dash');
+  assert.equal(E.say.gave({ score: 5, mult: 2, times: 1.5, after: 10 }), '+5 Score +2 Mult x1.5 Mult +10'); assert.equal(E.say.left(['powder']), 'Powder Monkey has left your posse.');
 });
 // a bot-ish player for the structural tests: enters floors, places the first chip, buys what it can
 const autoplay = (R, steps, rich) => {
@@ -682,7 +1058,7 @@ const autoplay = (R, steps, rich) => {
     else if (R.phase === 'shop') {
       if (rich) R.cash += 30;
       for (let k = 0; k < 4; k++) for (let i = 0; i < R.offers.length; i++) { const bareChip = R.pouch.find((c) => !c.ability) || R.pouch[0]; const s = R.chamber.findIndex((x, j) => E.slotRoom(R, j) > 0); const o = R.offers[i]; E.buy(R, i, { at: 1, s, id: bareChip.id, item: o.items ? o.items.findIndex((x, j) => !o.taken.includes(j)) : 0 }); }
-      E.reroll(R); if (E.canSell(R)) E.sell(R, R.pouch[0].id); E.moveMod(R, R.chamber.findIndex((x) => x.mods.length), 0, R.chamber.findIndex((x, j) => E.slotRoom(R, j) === 3));
+      E.reroll(R); if (E.canCut(R) && g % 3 === 0) E.cut(R, R.pouch[0].id); if (R.posse.length === C.posseMax && g % 2) E.sell(R, 0); E.movePosse(R, 0, R.posse.length - 1); E.moveMod(R, R.chamber.findIndex((x) => x.mods.length), 0, R.chamber.findIndex((x, j) => E.slotRoom(R, j) === 3));
       E.nextRound(R);
     }
   }
@@ -700,8 +1076,8 @@ t('a new run declares every field a run ever gets', () => {
   } finally { C.targets = was; }
 });
 t('every chip stays in exactly one place through a whole run with every ability in play', () => {
-  E.setRandom(E.seeded(41)); const R = E.newRun({ profile: FULL(), char: 'quickhand' }); let checks = 0;
-  R.pouch.forEach((c, i) => { c.ability = ['sticky', 'homing', 'charm', 'sticky', 'homing', 'heavy'][i]; });
+  E.setRandom(E.seeded(41)); const R = E.newRun({ profile: FULL(), char: 'quickhand', posse: ['squatter', 'scout', 'copycat', 'twinguns'] }); let checks = 0;
+  R.pouch.forEach((c, i) => { c.ability = ['charm', 'golden', 'wild', null][i % 4]; if (i < 3) c.type = 'straight'; });
   R.bosses[0] = 'lock';
   for (let g = 0; g < 400 && !R.over; g++) {
     if (R.phase === 'floor') E.enter(R);
@@ -712,19 +1088,19 @@ t('every chip stays in exactly one place through a whole run with every ability 
 });
 t('a saved run plays on exactly like one never saved', () => {
   const play = (R, rng, steps) => { E.setRandom(rng); autoplay(R, steps, false); return R; };
-  const was = C.targets; C.targets = was.map((f) => f.map((x) => Math.round(x / 20)));
+  const was = C.targets; C.targets = was.map((f) => f.map((x) => Math.round(x / 60)));
   try {
-    const a = play(E.newRun({ profile: FULL(), char: 'quickhand' }), E.seeded(77), 25), rngState = E.seeded(78);
+    E.setRandom(E.seeded(77)); const a = play(E.newRun({ profile: FULL(), char: 'quickhand' }), E.seeded(77), 25), rngState = E.seeded(78);
     const b = JSON.parse(JSON.stringify(a));
     play(a, E.seeded(78), 200); play(b, rngState, 200);
     assert.equal(JSON.stringify(a), JSON.stringify(b));
-    assert(a.log.length > 20);
+    assert(a.log.length >= 12 && a.posse.length && a.round > 6, [a.log.length, a.posse.length, a.round, a.over].join());
   } finally { C.targets = was; }
 });
 t('the run log keeps its shape: the artifact database and the end screen read these fields', () => {
-  const R = withHand(['evens']); E.place(R, 900, 'red'); mod(R, 0, 'mult', 2); E.spin(R, idx(R, 16));
-  assert.deepEqual(Object.keys(R.log[0]), ['round', 'spin', 'placed', 'landed', 'bounced', 'slot', 'mods', 'boss', 'combos', 'net', 'chips', 'mult', 'cash', 'total', 'score', 'target', 'locked']);
-  assert.equal(R.log[0].placed, 'Red'); assert.equal(R.log[0].landed, '16'); assert.equal(R.log[0].mods, 'multx2'); assert.equal(R.log[0].total, R.score); assert.equal(R.log[0].target, C.targets[0][0]);
+  const R = withHand(['evens'], { posse: ['undertaker', 'copycat'] }); E.place(R, 900, 'black'); mod(R, 0, 'mult', 2); E.spin(R, idx(R, 16));
+  assert.deepEqual(Object.keys(R.log[0]), ['round', 'spin', 'placed', 'landed', 'bounced', 'slot', 'mods', 'posse', 'boss', 'combos', 'net', 'chips', 'mult', 'after', 'cash', 'total', 'score', 'target', 'locked']);
+  assert.equal(R.log[0].placed, 'Black'); assert.equal(R.log[0].landed, '16'); assert.equal(R.log[0].mods, 'mult+mult'); assert.equal(R.log[0].posse, 'undertaker copycat'); assert.equal(R.log[0].after, 2 * C.posse.undertaker.after); assert.equal(R.log[0].chips, 0); assert.equal(R.log[0].total, R.score); assert.equal(R.log[0].target, C.targets[0][0]);
 });
 t('bots only act through player actions: bots.js and probe.js never write to the run', () => {
   for (const f of ['bots.js', 'probe.js']) {
@@ -744,7 +1120,7 @@ t('save fixtures: the current save version has one and it plays on; every older 
   for (const f of files) {
     const R = JSON.parse(fs.readFileSync(dir + '/' + f, 'utf8'));
     if (f !== 'v' + E.SAVE_V + '.json') { assert(!E.canLoad(R), f + ' should be refused'); continue; }
-    assert(E.canLoad(R)); assert(!R.over, 'the fixture must be a run in progress'); assert(R.chamber.some((s) => s.mods.length), 'the fixture carries modifiers');
+    assert(E.canLoad(R)); assert(!R.over, 'the fixture must be a run in progress'); assert(R.chamber.some((s) => s.mods.length), 'the fixture carries modifiers'); assert(R.posse.length, 'the fixture carries a Posseman');
     E.setRandom(E.seeded(1)); const spins = R.log.length; autoplay(R, 40, false); assert(R.log.length > spins);
   }
 });

@@ -1,6 +1,6 @@
 // Bots for the roulette builder. Run: node bots.js [runs] [--seed N]
 // Rough balance reads only: "is anything broken or absurd". Never tune to bots alone.
-// Bots only act through the functions a tap uses (E.enter, E.place, E.spin, E.next, E.act, E.buy, E.reroll, E.sell, E.moveMod, E.nextRound). They never write to the run.
+// Bots only act through the functions a tap uses (E.enter, E.place, E.spin, E.next, E.act, E.buy, E.reroll, E.cut, E.sell, E.movePosse, E.moveMod, E.nextRound). They never write to the run.
 // The golden run (golden.txt) is these bots on fixed seeds, one line per spin and per shop. test.js checks it is unchanged.
 // After a change that is meant to change play or bot choices: node bots.js --save-golden, and add a line to GOLDEN.md saying why.
 const E = require('./engine.js'), C = E.CFG;
@@ -56,16 +56,27 @@ function picks(R, o, rand) {
 }
 // an opened bundle must be used up before the round can start
 function finish(R, rand) { for (let g = 0; g < 10 && E.opened(R) >= 0; g++) { const i = E.opened(R); if (!E.buy(R, i, picks(R, R.offers[i], rand))) break; } }
-// builder: buys whatever it can use, chamber shelf first, then the main shelf, then bundles. New offers while it has spare cash
+const rare = (id) => Object.keys(C.rarity).indexOf(C.posse[id].rarity);
+// a full posse: when the shelf holds a rarer Posseman than the least rare one it has, and selling that one makes it affordable, sell it to make room
+function makeRoom(R) {
+  if (R.posse.length < C.posseMax) return false;
+  const low = R.posse.map((me, k) => k).sort((a, b) => rare(R.posse[a].id) - rare(R.posse[b].id) || E.sellPrice(R.posse[a]) - E.sellPrice(R.posse[b]))[0];
+  const want = R.offers.some((o) => o.cat === 'posse' && !o.sold && rare(o.posse) > rare(R.posse[low].id) && o.cost <= R.cash + E.sellPrice(R.posse[low]));
+  return want && E.sell(R, low);
+}
+// a Posseman that copies its left neighbour is no use first in line: send it to the end
+function lineUp(R) { for (let g = 0; g < C.posseMax; g++) { const k = R.posse.findIndex((me, i) => E.copyOf(R, i) === -1); if (k < 0 || !E.movePosse(R, k, R.posse.length - 1)) break; } }
+// builder: buys whatever it can use, chamber shelf first, then the main shelf (Possemen), then bundles. New offers while it has spare cash
 function builder(R) {
   for (let g = 0; g < 30; g++) {
-    let did = false;
+    let did = makeRoom(R);
     const order = R.offers.map((o, i) => i).sort((a, b) => KNOBS.shelves.indexOf(R.offers[a].shelf) - KNOBS.shelves.indexOf(R.offers[b].shelf));
     for (const i of order) { const o = R.offers[i]; if (did || o.sold || R.cash < o.cost || !E.usable(R, o)) continue; did = E.buy(R, i, picks(R, o, false)); finish(R, false); }
     if (!did) { if (R.cash >= KNOBS.rerollAt && E.reroll(R)) continue; break; }
   }
+  lineUp(R);
 }
-// random: buys whatever it can afford, picks at random, sometimes sells a chip or moves a modifier
+// random: buys whatever it can afford, picks at random, sometimes removes a chip, sells or moves a Posseman, or moves a modifier
 function random(R) {
   for (let g = 0; g < 20; g++) {
     const open = R.offers.map((o, i) => i).filter((i) => !R.offers[i].sold && R.cash >= R.offers[i].cost && E.usable(R, R.offers[i]));
@@ -74,15 +85,17 @@ function random(R) {
     if (!E.buy(R, i, picks(R, R.offers[i], true))) break;
     finish(R, true);
   }
-  if (brnd() < 0.3 && E.canSell(R)) E.sell(R, any(R.pouch).id);
+  if (brnd() < 0.3 && E.canCut(R)) E.cut(R, any(R.pouch).id);
+  if (brnd() < 0.15 && R.posse.length) E.sell(R, Math.floor(brnd() * R.posse.length));
+  if (brnd() < 0.3 && R.posse.length > 1) E.movePosse(R, Math.floor(brnd() * R.posse.length), Math.floor(brnd() * R.posse.length));
   if (brnd() < 0.3) { const from = R.chamber.map((s, i) => i).filter((i) => R.chamber[i].mods.length), to = R.chamber.map((s, i) => i).filter((i) => E.slotRoom(R, i) > 0); if (from.length && to.length) E.moveMod(R, any(from), 0, any(to)); }
 }
-// thin: sells down to the smallest pouch the character allows, keeping the bet type it has most of, then builds
+// thin: pays to remove chips down to the smallest pouch allowed, as far as its cash goes, keeping the bet type it has most of, then builds
 function thin(R) {
-  for (let g = 0; g < 10 && E.canSell(R); g++) {
+  for (let g = 0; g < 10 && E.canCut(R); g++) {
     const count = (t) => R.pouch.filter((c) => c.type === t).length;
     const c = R.pouch.slice().sort((a, b) => count(a.type) - count(b.type))[0];
-    if (!E.sell(R, c.id)) break;
+    if (!E.cut(R, c.id)) break;
   }
   builder(R);
 }
@@ -93,26 +106,26 @@ function useAction(R) {
   if (best !== R.slot) E.act(R, { s: best });
 }
 const FULL = () => E.fullProfile();
-// profile: what is unlocked (none: a first run). char: who plays. k: chips placed at most
+// profile: what is unlocked (none: a first run). char: who plays. k: chips placed at most. posse: Possemen the run starts with (probe.js only)
 const BOTS = {
   'First run, Sheriff, one chip, no shop': { k: 1, char: 'sheriff', shop: () => {} },
   'First run, Sheriff, one chip at a time, builds': { k: 3, char: 'sheriff', shop: builder, place: placeGreedy },
   'First run, Sheriff, plans, builds': { k: 3, char: 'sheriff', shop: builder },
-  'First run, Desperado, sells down, builds': { k: 3, char: 'desperado', shop: thin },
+  'First run, Desperado, thins the pouch, builds': { k: 3, char: 'desperado', shop: thin },
   'Unlocked, Sheriff, plans, builds': { k: 3, char: 'sheriff', shop: builder, profile: FULL },
   'Unlocked, Sharpshooter, plans, builds': { k: 3, char: 'sharpshooter', shop: builder, profile: FULL },
   'Unlocked, Quick Hand, plans, builds': { k: 3, char: 'quickhand', shop: builder, profile: FULL },
   'Unlocked, Desperado, random buys, random chips': { k: 3, char: 'desperado', shop: random, place: placeRandom, profile: FULL },
 };
-const modsOf = (R) => R.chamber.map((s) => s.mods.map((m) => m.id + (m.n > 1 ? 'x' + m.n : '')).join('+') || '-').join(' ');
+const modsOf = (R) => R.chamber.map((s) => s.mods.map((m) => m.id).join('+') || '-').join(' ');
 /* one run of bot B. trace: optional array that gets one line per spin and per shop */
 function playRun(B, trace) {
-  const R = E.newRun({ char: B.char, profile: B.profile ? B.profile() : E.newProfile(), challenge: B.challenge || 0 }); let g = 0, top = 0;
+  const R = E.newRun({ char: B.char, profile: B.profile ? B.profile() : E.newProfile(), challenge: B.challenge || 0, posse: B.posse }); let g = 0, top = 0;
   if (trace) trace.push('bosses ' + R.bosses.join(' '));
   while (!R.over && g++ < 5000) {
     if (R.phase === 'floor') E.enter(R);
     else if (R.phase === 'place') { useAction(R); (B.place || placeBest)(R, Math.min(B.k, E.room(R))); const r = E.spin(R); top = Math.max(top, r.total); if (trace) trace.push('spin ' + JSON.stringify(R.log[R.log.length - 1])); E.next(R); }
-    else if (R.phase === 'shop') { B.shop(R); finish(R, false); if (trace) trace.push('shop R' + R.round + ' cash ' + R.cash + ' | bought ' + R.offers.filter((o) => o.sold).map((o) => E.offerText(o).name).join(', ') + ' | chamber ' + modsOf(R) + ' | pouch ' + R.pouch.map((c) => c.type + (c.ability ? ':' + c.ability : '')).join(' ') + ' | wheel ' + R.wheel.map((p) => p.num + (p.mult ? 'm' + p.mult : '') + (p.chips ? 'c' + p.chips : '') + (p.cash ? '$' + p.cash : '')).join(' ')); E.nextRound(R); }
+    else if (R.phase === 'shop') { B.shop(R); finish(R, false); if (trace) trace.push('shop R' + R.round + ' cash ' + R.cash + ' | bought ' + R.offers.filter((o) => o.sold).map((o) => E.offerText(o).name).join(', ') + ' | posse ' + (R.posse.map((me) => me.id).join(' ') || '-') + ' | chamber ' + modsOf(R) + ' | pouch ' + R.pouch.map((c) => c.type + (c.ability ? ':' + c.ability : '')).join(' ') + ' | wheel ' + R.wheel.map((p) => p.num + (p.mult ? 'm' + p.mult : '') + (p.chips ? 'c' + p.chips : '') + (p.cash ? '$' + p.cash : '')).join(' ')); E.nextRound(R); }
   }
   return { R, top };
 }

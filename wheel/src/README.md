@@ -1,6 +1,6 @@
 # Roulette builder source
 
-- `engine.js` the rules, and the progress kept between runs. Every number lives in `CFG`. Each kind of thing is one entry in a table: shop offers (`OFFERS`), chamber modifiers (`MODS`), chip abilities (`ABILITIES`), bosses (`BOSSES`), characters (`CHARS`), and in `CFG` the bet types, combos, pocket bonuses and unlocks. Shared by the page, the tests and the bots.
+- `engine.js` the rules, and the progress kept between runs. Every number lives in `CFG`. Each kind of thing is one entry in a table: shop offers (`OFFERS`), chamber modifiers (`MODS`), chip abilities (`ABILITIES`), Possemen (`POSSE`), bosses (`BOSSES`), characters (`CHARS`), and in `CFG` the bet types, combos, pocket bonuses, rarities and unlocks. Shared by the page, the tests and the bots.
 - `page.html` the UI template. `{{engine}}` is replaced with the engine at build time.
 - `build.js` run `node build.js` to write `../index.html`, the playable page.
 - `test.js` run `node test.js`. Rule checks; all must pass before shipping.
@@ -13,4 +13,4 @@ The gate before shipping: `node test.js`, `node build.js`, `node pagecheck.js`. 
 
 Design: `../CORE_SYSTEMS.md` and `../systems/`. Decisions: `../DECISIONS.md`. Tutorial plan: `../TUTORIAL.md` (update it with every new system).
 
-`probe.js` is the playtest probe: how far a bot gets when it buys only one kind of offer, one modifier or one ability, and as each character. Run `node probe.js` (a few minutes). A read for finding dead or dominant things, not a balance target.
+`probe.js` is the playtest probe: how far a bot gets when it buys only one kind of offer or one modifier, as each character, and when it starts with one Posseman and buys nothing (one line per Posseman). Run `node probe.js` (about 20 minutes). A read for finding dead or dominant things, not a balance target.
