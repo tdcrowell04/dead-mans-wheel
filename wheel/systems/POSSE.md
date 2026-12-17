@@ -1,4 +1,4 @@
-# The posse, and the shop and pouch rework (Triston reviewed every line, 2026-12-17)
+# The posse, and the shop and pouch rework (signed off by Triston, 2026-12-17)
 
 One line: you hire up to 5 Possemen who stay all run and change how scoring works, including scoring on misses.
 
@@ -29,7 +29,7 @@ Why: in Triston's second run, round 5 was all-in on 3 chips on Black, about 150 
 
 ## Possemen (starting list of 50)
 
-Triston's review: all 50 kept, none vetoed. His changes are below. Every "Other calls" line in the review doc was approved. Still open: Night Watchman's new text.
+Triston's review: all 50 kept, none vetoed. His changes are below. Every "Other calls" line in the review doc was approved. Signed off by Triston, 2026-12-17.
 
 Showing them (Triston): a Posseman that saves something up shows the saved amount on its card. When the score is tallied, each Posseman that adds to it plays a small animation on its card, so you can see what it did.
 
@@ -53,7 +53,7 @@ Tags: G = general (fits most builds), S = specific (makes or needs one build).
 | Red Bandana | S | Red bets win +10 Score. |
 | Black Hat | S | Black bets win +10 Score. |
 | Deputy | G | +1 Mult on the first spin of each round. |
-| Night Watchman | G | +4 Mult on the last spin of each round. (My replacement after Triston asked for a new one; waiting for his OK.) |
+| Night Watchman | G | +4 Mult on the last spin of each round. (Triston approved) |
 | Hermit | S | +4 Mult on spins with only 1 chip down. |
 | Rustler | S | +5 Score for each chip that shares a spot with another chip. |
 | Surveyor | S | +4 Score for each different spot you have a chip on. |
