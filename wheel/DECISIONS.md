@@ -159,6 +159,7 @@ Removed outright, as agreed: the stake, the together bonus, the zero lock in nor
   - New chips, real roulette odds: Column (12 numbers, 2 to 1, $3, there from the start), Duo (2 numbers, 17 to 1, $6) and Quad (4 numbers, 8 to 1, $5). Duo and Quad are runs of numbers (1 and 2; 1 to 4), not table shapes, so the reviewer renamed them from Split and Corner (also clashed with Split Shot). Prices and names my call.
   - New combo, Cross: a Dozen and a Column that both hit, +2 Mult (my call on the number).
   - The Dozens boss also halves Column; the narrow-bet boss also covers Duo and Quad (my call).
+  - Build `wheel-7308b1b` published to the artifact (version 1797527009-a6bc). This is the build Triston plays next.
 
 - 2026-12-15 Build `wheel-5850e2c` published to the artifact (version 1797360564-c126): the plain-English wording pass.
 - 2026-12-15 Build `wheel-277c6c0` published to the artifact (version 1797361047-5a49): the full wording pass.
