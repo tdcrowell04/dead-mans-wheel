@@ -165,6 +165,7 @@ Removed outright, as agreed: the stake, the together bonus, the zero lock in nor
   - Pockets that would make a combo glow in that combo's color. With chips down, pockets no bet covers are dimmed, so the bet-on pockets stand out.
   - Each combo has a color in CFG (Pair teal, Cross yellow, Nest violet, Bullseye blue, Stack orange; my call). Spot tags and hints use the same colors.
   - Duo and Quad kept as names (Triston: fix the names on your own).
+  - Build `wheel-2289c54` published to the artifact (version 1797527586-210d). This is the build Triston plays next.
 
 - 2026-12-15 Build `wheel-5850e2c` published to the artifact (version 1797360564-c126): the plain-English wording pass.
 - 2026-12-15 Build `wheel-277c6c0` published to the artifact (version 1797361047-5a49): the full wording pass.
