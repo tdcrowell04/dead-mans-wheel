@@ -173,6 +173,7 @@ Removed outright, as agreed: the stake, the together bonus, the zero lock in nor
 - 2026-12-17 Gold Rush multiplies: x2 with $10, x3 with $20, and so on (Triston).
 - 2026-12-17 Night Watchman: +4 Mult on the last spin of each round (Triston approved). The posse design is signed off; build next.
 - 2026-12-17 Correction: there was no Wild chip in the game. My slim-base list named one by mistake. Triston's "keep it as an ability chip" makes Wild a new, rare chip ability (its chip counts as any bet type in a combo).
+- 2026-12-17 Triston: we're missing Balatro-style commons ("each Club scored gives +4 Mult"). Drafted 12 per-hit commons (6 rewrites, 6 new) in the review doc, waiting for his verdicts. The posse build is on hold until then, and until he decides whether losses still eat bonus Score.
 
 - 2026-12-15 Build `wheel-5850e2c` published to the artifact (version 1797360564-c126): the plain-English wording pass.
 - 2026-12-15 Build `wheel-277c6c0` published to the artifact (version 1797361047-5a49): the full wording pass.
