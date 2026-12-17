@@ -472,21 +472,27 @@ const RB = (() => {
       mult, total: chips * mult, cash: hit ? pocketCash + slot.cash + abil.cash : 0,
     };
   }
-  /* what a placement can bring from one ball: every distinct result with its chance, best first, everything that scores nothing as one last row.
-     Past `most` scoring rows the smallest are merged into one row with a range. Through scoreAt. Changes nothing */
+  /* what a placement can bring from one ball: every distinct result with its chance, best first. Through scoreAt. Changes nothing.
+     A row is one result: the bets that hit (hits, bet names), any bonus pocket that changed the score (kinds), the pockets it covers (pockets).
+     Past `most` scoring rows the smallest are merged into one row with a range (other: true). Then one row for hits that cancel out (cancel: true),
+     then one row for everything missing (none). Both score nothing */
   function outcomes(R, placed = R.placed, most = 4) {
     const g = {};
     R.wheel.forEach((p, i) => {
-      const s = scoreAt(R, i, placed), key = s.total ? s.chips + 'x' + s.mult : 'none';
-      const o = g[key] || (g[key] = { n: 0, chips: [s.total ? s.chips : 0, s.total ? s.chips : 0], mult: [s.mult, s.mult], total: [s.total, s.total] });
-      o.n++;
+      const s = scoreAt(R, i, placed), hits = [...new Set(s.hits.map((h) => betName(h.type, h.where)))];
+      const kinds = s.total ? Object.keys(CFG.kinds).filter((k) => (k === 'mult' ? s.pocketMult : k === 'chips' ? s.pocketChips : 0)) : [];
+      const key = s.total ? s.chips + 'x' + s.mult + '|' + hits.join('+') + '|' + kinds.join('+') : hits.length ? 'cancel' : 'none';
+      const o = g[key] || (g[key] = { n: 0, hits, kinds, pockets: [], sets: [], chips: [s.total ? s.chips : 0, s.total ? s.chips : 0], mult: [s.mult, s.mult], total: [s.total, s.total] });
+      o.n++; o.pockets.push(i);
+      if (key === 'cancel' && !o.sets.some((x) => x.join('+') === hits.join('+'))) o.sets.push(hits);
     });
-    const merge = (a, b) => ({ n: a.n + b.n, chips: [Math.min(a.chips[0], b.chips[0]), Math.max(a.chips[1], b.chips[1])], mult: [Math.min(a.mult[0], b.mult[0]), Math.max(a.mult[1], b.mult[1])], total: [Math.min(a.total[0], b.total[0]), Math.max(a.total[1], b.total[1])] });
-    const none = g.none; delete g.none;
-    let rows = Object.values(g).sort((a, b) => b.total[1] - a.total[1]);
+    const merge = (a, b) => ({ n: a.n + b.n, hits: [], kinds: [], other: true, pockets: a.pockets.concat(b.pockets), chips: [Math.min(a.chips[0], b.chips[0]), Math.max(a.chips[1], b.chips[1])], mult: [Math.min(a.mult[0], b.mult[0]), Math.max(a.mult[1], b.mult[1])], total: [Math.min(a.total[0], b.total[0]), Math.max(a.total[1], b.total[1])] });
+    const cancel = g.cancel, none = g.none; delete g.cancel; delete g.none;
+    let rows = Object.values(g).sort((a, b) => b.total[1] - a.total[1] || b.n - a.n);
     if (rows.length > most) rows = rows.slice(0, most - 1).concat(rows.slice(most - 1).reduce(merge));
+    if (cancel) rows.push({ ...cancel, chips: [0, 0], none: true, cancel: true });
     if (none) rows.push({ ...none, chips: [0, 0], none: true });
-    return rows.map((o) => ({ ...o, pct: Math.round((100 * o.n) / R.wheel.length) }));
+    return rows.map((o) => ({ ...o, pct: Math.round((100 * o.n) / R.wheel.length), say: say.outcome(o) }));
   }
   /* the average score of a placement: one ball over every pocket through scoreAt, times the balls the slot fires. For the bots; changes nothing */
   const expect = (R, placed = R.placed) => (ballsOf(R, R.slot) * sum(R.wheel.map((p, i) => i), (i) => scoreAt(R, i, placed).total)) / R.wheel.length;
@@ -772,6 +778,12 @@ const RB = (() => {
     back: (n) => (n === 1 ? 'Your ' + CFG.abilities.homing.name + ' chip hit, so it comes back to your hand next spin.' : 'Your ' + word(n).toLowerCase() + ' ' + CFG.abilities.homing.name + ' chips hit, so they come back to your hand next spin.'),
     // the result screen, when the losses are as big as the wins
     noNet: () => 'Your losses cancel your wins, so this scores 0.',
+    // under the outcome box
+    tapRow: () => 'Tap a row to see its pockets on the wheel.',
+    // a row of the outcome box: what has to happen for it
+    outcome: (o) => (o.cancel ? (o.sets.length === 1 ? andJoin(o.sets[0]) + (o.sets[0].length > 1 ? ' hit' : ' hits') + ', but a miss cancels it out' : 'Hits canceled out by misses')
+      : o.none ? 'Nothing hits' : o.other ? 'Smaller wins'
+      : andJoin(o.hits) + (o.hits.length > 1 ? ' hit' : ' hits') + (o.kinds.length ? ' ' + an(andJoin(o.kinds.map((k) => CFG.kinds[k].name))) + ' pocket' : '')),
     // a boss round, on a spin the character keeps the boss rule off
     shielded: () => 'The boss rule doesn\'t apply to this spin.',
     // the character's once-a-round action, when it asks for a slot

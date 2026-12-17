@@ -25,7 +25,7 @@ button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}butt
 .g6 button.b{padding:4px 1px;min-width:0}
 .seat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.seat small{color:var(--dim)}.seat.gold{border:2px solid var(--gold)}.seat.boss{border-color:var(--bad)}
 .it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #33271a;padding:6px 0}.it:first-of-type{border-top:0}.it small{color:var(--dim)}.it button{min-width:80px;min-height:44px;flex:none}
-.ob{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;margin-top:4px}.ob>small{color:var(--dim);text-align:right}.ob>b{text-align:right;font-size:17px}.ob .c{color:var(--chip)}.ob .m{color:var(--mult)}.ob .none{color:var(--dim);font-weight:normal;font-size:14px;grid-column:2/4}
+.ob{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;margin-top:4px}.ob .or{display:contents;cursor:pointer}.ob .or>div small{display:block;color:var(--dim);font-size:12px}.ob .or.on>div{color:#fff}.ob .or.on>div small{color:#e6b450}.ob>small{color:var(--dim);text-align:right}.ob>b{text-align:right;font-size:17px}.ob .c{color:var(--chip)}.ob .m{color:var(--mult)}.ob .none{color:var(--dim);font-weight:normal;font-size:14px;grid-column:2/4}
 .calc{text-align:center;font-size:22px;font-weight:bold;margin:8px 0}.calc .c{color:var(--chip)}.calc .m{color:var(--mult)}.calc .t{color:var(--gold);font-size:28px}
 .msg{font-weight:bold;margin:8px 0;font-size:17px}.good{color:var(--good)}.bad{color:var(--bad)}.c{color:var(--chip)}.m{color:var(--mult)}.gold{color:var(--gold)}
 .nb{position:relative;min-height:50px;border-radius:6px;border:0;font:bold 16px Georgia,serif;color:#fff;cursor:pointer;min-width:0}.nb.rd{background:var(--red)}.nb.bk{background:#2a2a30}.nb small{display:block;font-size:10px;font-weight:normal;color:#ddd}.nb:disabled{opacity:.6}
@@ -510,21 +510,27 @@ const RB = (() => {
       mult, total: chips * mult, cash: hit ? pocketCash + slot.cash + abil.cash : 0,
     };
   }
-  /* what a placement can bring from one ball: every distinct result with its chance, best first, everything that scores nothing as one last row.
-     Past `most` scoring rows the smallest are merged into one row with a range. Through scoreAt. Changes nothing */
+  /* what a placement can bring from one ball: every distinct result with its chance, best first. Through scoreAt. Changes nothing.
+     A row is one result: the bets that hit (hits, bet names), any bonus pocket that changed the score (kinds), the pockets it covers (pockets).
+     Past `most` scoring rows the smallest are merged into one row with a range (other: true). Then one row for hits that cancel out (cancel: true),
+     then one row for everything missing (none). Both score nothing */
   function outcomes(R, placed = R.placed, most = 4) {
     const g = {};
     R.wheel.forEach((p, i) => {
-      const s = scoreAt(R, i, placed), key = s.total ? s.chips + 'x' + s.mult : 'none';
-      const o = g[key] || (g[key] = { n: 0, chips: [s.total ? s.chips : 0, s.total ? s.chips : 0], mult: [s.mult, s.mult], total: [s.total, s.total] });
-      o.n++;
+      const s = scoreAt(R, i, placed), hits = [...new Set(s.hits.map((h) => betName(h.type, h.where)))];
+      const kinds = s.total ? Object.keys(CFG.kinds).filter((k) => (k === 'mult' ? s.pocketMult : k === 'chips' ? s.pocketChips : 0)) : [];
+      const key = s.total ? s.chips + 'x' + s.mult + '|' + hits.join('+') + '|' + kinds.join('+') : hits.length ? 'cancel' : 'none';
+      const o = g[key] || (g[key] = { n: 0, hits, kinds, pockets: [], sets: [], chips: [s.total ? s.chips : 0, s.total ? s.chips : 0], mult: [s.mult, s.mult], total: [s.total, s.total] });
+      o.n++; o.pockets.push(i);
+      if (key === 'cancel' && !o.sets.some((x) => x.join('+') === hits.join('+'))) o.sets.push(hits);
     });
-    const merge = (a, b) => ({ n: a.n + b.n, chips: [Math.min(a.chips[0], b.chips[0]), Math.max(a.chips[1], b.chips[1])], mult: [Math.min(a.mult[0], b.mult[0]), Math.max(a.mult[1], b.mult[1])], total: [Math.min(a.total[0], b.total[0]), Math.max(a.total[1], b.total[1])] });
-    const none = g.none; delete g.none;
-    let rows = Object.values(g).sort((a, b) => b.total[1] - a.total[1]);
+    const merge = (a, b) => ({ n: a.n + b.n, hits: [], kinds: [], other: true, pockets: a.pockets.concat(b.pockets), chips: [Math.min(a.chips[0], b.chips[0]), Math.max(a.chips[1], b.chips[1])], mult: [Math.min(a.mult[0], b.mult[0]), Math.max(a.mult[1], b.mult[1])], total: [Math.min(a.total[0], b.total[0]), Math.max(a.total[1], b.total[1])] });
+    const cancel = g.cancel, none = g.none; delete g.cancel; delete g.none;
+    let rows = Object.values(g).sort((a, b) => b.total[1] - a.total[1] || b.n - a.n);
     if (rows.length > most) rows = rows.slice(0, most - 1).concat(rows.slice(most - 1).reduce(merge));
+    if (cancel) rows.push({ ...cancel, chips: [0, 0], none: true, cancel: true });
     if (none) rows.push({ ...none, chips: [0, 0], none: true });
-    return rows.map((o) => ({ ...o, pct: Math.round((100 * o.n) / R.wheel.length) }));
+    return rows.map((o) => ({ ...o, pct: Math.round((100 * o.n) / R.wheel.length), say: say.outcome(o) }));
   }
   /* the average score of a placement: one ball over every pocket through scoreAt, times the balls the slot fires. For the bots; changes nothing */
   const expect = (R, placed = R.placed) => (ballsOf(R, R.slot) * sum(R.wheel.map((p, i) => i), (i) => scoreAt(R, i, placed).total)) / R.wheel.length;
@@ -810,6 +816,12 @@ const RB = (() => {
     back: (n) => (n === 1 ? 'Your ' + CFG.abilities.homing.name + ' chip hit, so it comes back to your hand next spin.' : 'Your ' + word(n).toLowerCase() + ' ' + CFG.abilities.homing.name + ' chips hit, so they come back to your hand next spin.'),
     // the result screen, when the losses are as big as the wins
     noNet: () => 'Your losses cancel your wins, so this scores 0.',
+    // under the outcome box
+    tapRow: () => 'Tap a row to see its pockets on the wheel.',
+    // a row of the outcome box: what has to happen for it
+    outcome: (o) => (o.cancel ? (o.sets.length === 1 ? andJoin(o.sets[0]) + (o.sets[0].length > 1 ? ' hit' : ' hits') + ', but a miss cancels it out' : 'Hits canceled out by misses')
+      : o.none ? 'Nothing hits' : o.other ? 'Smaller wins'
+      : andJoin(o.hits) + (o.hits.length > 1 ? ' hit' : ' hits') + (o.kinds.length ? ' ' + an(andJoin(o.kinds.map((k) => CFG.kinds[k].name))) + ' pocket' : '')),
     // a boss round, on a spin the character keeps the boss rule off
     shielded: () => 'The boss rule doesn\'t apply to this spin.',
     // the character's once-a-round action, when it asks for a slot
@@ -846,7 +858,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='7d0a6c6'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='524c988'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 let P=E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
 let fresh=[]; /* what the run that just ended unlocked */
@@ -855,6 +867,7 @@ let pickChar=null,pickChal=0; /* the start screen's choices */
 let buying=null;
 let moving=null; /* moving a chamber modifier: null, {} while picking which one, { from, k } while picking where to */
 let selling=null; /* the chip whose Sell button was tapped once */
+let orow=null; /* the outcome row tapped: its pockets light up on the wheel. Any other tap clears it */
 let DB=null,saving=false,dirty=false;
 try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
 const chipTag=c=>C.types[c.type].name+(c.ability?' ('+C.abilities[c.ability].name+')':'');
@@ -922,7 +935,7 @@ function spotBtn(c,w){const o=E.odds(R,c.type,w),s=E.stakes(R,c),tight=C.types[c
 /* what the chips down can bring this spin (E.outcomes): one row per result, with its chance, Chips and Mult. No score: the player sees that when the ball lands */
 const rng=(a,pre)=>a[0]===a[1]?pre+num(a[0]):pre+num(a[0])+'-'+pre+num(a[1]); /* a range in the box: 5-10, x1-x3 (a plain hyphen) */
 function outBox(){const balls=E.ballsOf(R,R.slot),combos=E.bestCombo(R);
-  return '<div class="seat"><small>'+(balls>1?'Each ball can score':'This spin can score')+'</small><div class="ob"><span></span><small>Chips</small><small>Mult</small>'+E.outcomes(R).map(o=>'<div>'+o.pct+'% chance</div>'+(o.none?'<span class="none">nothing</span>':'<b class="c">'+rng(o.chips,'')+'</b><b class="m">'+rng(o.mult,'x')+'</b>')).join('')+'</div>'
+  return '<div class="seat"><small>'+(balls>1?'Each ball can score':'This spin can score')+'</small><div class="ob"><span></span><small>Chips</small><small>Mult</small>'+E.outcomes(R).map((o,i)=>'<span class="or'+(orow===i?' on':'')+'" data-a="orow" data-i="'+i+'"><div>'+o.pct+'% chance<small>'+o.say+'</small></div>'+(o.none?'<span class="none">nothing</span>':'<b class="c">'+rng(o.chips,'')+'</b><b class="m">'+rng(o.mult,'x')+'</b>')+'</span>').join('')+'</div><small style="display:block;margin-top:4px">'+E.say.tapRow()+'</small>'
     +combos.map(k=>'<small style="display:block;margin-top:4px"><b class="m">'+C.combos[k.id].name+':</b> '+E.say.comboRule(k.id)+'</small>').join('')+(balls>1?'<small style="display:block;margin-top:4px">'+E.say.balls(balls)+'</small>':'')+'</div>';}
 function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.spots(c.type),n=sp.length,g=n<=3?'g'+n:n===4?'g2':n<=6?'g3':n<=12?'g4':'g6'; /* grid columns from how many spots the bet has */
   return '<div class="seat"><small>Where does your '+C.types[c.type].name+' chip go?'+(c.ability?' <span class="gold">'+C.abilities[c.ability].name+':</span> '+E.abilityText(c.ability):'')+'</small><div class="grid '+g+'">'+sp.map(w=>spotBtn(c,w)).join('')+'</div></div>';}
@@ -1024,7 +1037,8 @@ function resultScreen(){const L=R.last,done=R.score>=E.target(R),n=L.balls.lengt
   return h+'<button class="b big" data-a="next">'+(done?(R.round>=E.roundsInRun()?'Target reached. See your win':'Target reached. Go to the shop'):R.spinsLeft?'Next spin':'Out of spins. See results')+'</button>';}
 function placeScreen(){const k=R.placed.length,act=E.canAct(R),balls=E.ballsOf(R,R.slot);
   let h=bar()+bossLine()+(act==='slot'?'<p class="hint gold">'+E.say.actSlot()+'</p>':'')+cylHTML(act==='slot'?'act':null)+modLegend();
-  h+=wheelSVG({bets:betsNow(),hub:'Next slot: x'+E.slotMult(R,R.slot,!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat))+' Mult',hub2:(balls>1?balls+' balls':k?k+' chip'+(k>1?'s':'')+' down':'')});
+  const lit=orow==null||!(k||R.held.some(x=>!x.locked))?null:(E.outcomes(R)[orow]||{}).pockets;
+  h+=wheelSVG({bets:betsNow(),land:lit||undefined,hub:'Next slot: x'+E.slotMult(R,R.slot,!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat))+' Mult',hub2:(balls>1?balls+' balls':k?k+' chip'+(k>1?'s':'')+' down':'')});
   h+=(k||R.held.some(x=>!x.locked)?outBox():'<p class="msg">'+E.say.tapChip()+'</p>')+heldHTML()+handHTML()+picker();
   return h+'<p class="hint">Tap a chip you placed to take it back.</p><button class="b big" data-a="spin"'+(k||R.held.length?'':' disabled')+'>Spin</button>';}
 function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bossIn=nf*(C.house.rounds+1)-nextR,newFloor=nf!==E.floorOf(R.round);
@@ -1050,12 +1064,14 @@ function animate(res,placed,was){const n=R.wheel.length,end=res.balls[res.balls.
   timer=setTimeout(tick,22);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||roll)return;const a=b.dataset.a;
   if(a!=='sell')selling=null;
+  if(a!=='orow')orow=null;
   if(a==='char'){pickChar=b.dataset.v;}
   else if(a==='chal'){pickChal=+b.dataset.v;}
   else if(a==='again'){R=null;buying=moving=sel=null;}
   else if(a==='new'){R=E.newRun({char:pickChar,challenge:pickChal,profile:P});runId='run'+Date.now();started=new Date().toISOString();sel=buying=moving=null;buys=[];fresh=[];lastPlaced=[];save();}
   else if(!R)return;
   else if(a==='enter'){E.enter(R);}
+  else if(a==='orow'){const i=+b.dataset.i;orow=orow===i?null:i;}
   else if(a==='act'){E.act(R,{s:+b.dataset.v});}
   else if(a==='chip'){const id=+b.dataset.id;if(R.placed.some(p=>p.id===id)){E.unplace(R,id);sel=null;}else if(E.room(R)>0)sel=sel===id?null:id;}
   else if(a==='spot'){const c=R.hand.find(x=>x.id===sel),w=c&&E.spots(c.type).find(x=>String(x)===b.dataset.w);if(c&&E.place(R,sel,w))sel=null;}

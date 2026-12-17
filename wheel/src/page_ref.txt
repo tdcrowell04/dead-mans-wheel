@@ -369,10 +369,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -457,10 +460,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -559,10 +565,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 20
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -647,10 +656,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 20
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -749,10 +761,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 30
 x3
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Stack: +2 Mult when a bet with 3 chips on it hits.
 Even Money
 Red
@@ -1057,10 +1072,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -1145,10 +1163,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -1246,13 +1267,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -1338,13 +1366,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -1441,13 +1476,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 50
 x2
 16% chance
+Dozen 1 to 12 hits
 30
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -1755,10 +1797,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -1843,10 +1888,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -1941,13 +1989,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -2033,13 +2088,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -2139,13 +2201,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 40
 x2
 32% chance
+Red hits
 10
 x1
-53% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -3662,10 +3731,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -3752,10 +3824,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -3858,10 +3933,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 20
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -3948,10 +4026,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 20
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -4049,13 +4130,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 40
 x2
 32% chance
+Red hits
 10
 x1
-53% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -4375,10 +4463,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -4465,10 +4556,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -4570,13 +4664,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -4664,13 +4765,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -4774,13 +4882,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 40
 x2
 32% chance
+Red hits
 10
 x1
-53% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -5100,10 +5215,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -5190,10 +5308,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -5292,10 +5413,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 40
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -5382,10 +5506,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 40
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -5487,13 +5614,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 50
 x2
 16% chance
+Dozen 1 to 12 hits
 30
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -5817,10 +5951,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -5907,10 +6044,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -6013,10 +6153,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 20
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -6103,10 +6246,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 20
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -6204,13 +6350,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 40
 x2
 32% chance
+Red hits
 10
 x1
-53% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -6534,10 +6687,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -6624,10 +6780,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -6725,13 +6884,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -6819,13 +6985,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -6929,13 +7102,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 40
 x2
 32% chance
+Red hits
 10
 x1
-53% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -7258,10 +7438,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -7348,10 +7531,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -7449,13 +7635,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -7543,13 +7736,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -7653,13 +7853,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 40
 x2
 32% chance
+Red hits
 10
 x1
-53% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -7983,10 +8190,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -8073,10 +8283,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -8174,13 +8387,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -8268,13 +8488,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -8378,13 +8605,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 40
 x2
 32% chance
+Red hits
 10
 x1
-53% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -8857,10 +9091,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -8945,10 +9182,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -9046,13 +9286,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 30
 x5
 16% chance
+Dozen 1 to 12 hits
 10
 x4
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -9138,13 +9385,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 30
 x5
 16% chance
+Dozen 1 to 12 hits
 10
 x4
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -9244,13 +9498,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 40
 x5
 32% chance
+Red hits
 10
 x4
-53% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -9558,10 +9819,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -9646,10 +9910,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -9744,13 +10011,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -9836,13 +10110,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -9942,13 +10223,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 40
 x2
 32% chance
+Red hits
 10
 x1
-53% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -11791,10 +12079,13 @@ This spin can score
 Chips
 Mult
 34% chance
+Dozen 1 to 12 hits
 20
 x4
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -11880,10 +12171,13 @@ This spin can score
 Chips
 Mult
 34% chance
+Dozen 1 to 12 hits
 20
 x4
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -11982,13 +12276,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 30
 x5
 18% chance
+Dozen 1 to 12 hits
 10
 x4
-66% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+34% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -12075,13 +12376,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 30
 x5
 18% chance
+Dozen 1 to 12 hits
 10
 x4
-66% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+34% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -12182,13 +12490,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 40
 x5
 32% chance
+Red hits
 10
 x4
-53% chance
+18% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+34% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -13826,10 +14141,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -13919,10 +14237,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -14027,13 +14348,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 30
 x5
 16% chance
+Dozen 1 to 12 hits
 10
 x4
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -14124,13 +14452,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 30
 x5
 16% chance
+Dozen 1 to 12 hits
 10
 x4
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -14237,13 +14572,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 40
 x6
 32% chance
+Red hits
 10
 x5
-53% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -16101,10 +16443,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x5
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Charm
 Red
@@ -16200,10 +16545,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x5
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Charm
 Red
@@ -16310,13 +16658,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x6
 16% chance
+Dozen 1 to 12 hits
 10
 x4
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Charm
@@ -16413,13 +16768,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x6
 16% chance
+Dozen 1 to 12 hits
 10
 x4
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Charm
@@ -16528,13 +16890,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 50
 x7
 16% chance
+Dozen 1 to 12 hits
 30
 x5
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Charm
@@ -16886,10 +17255,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 50
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -16984,10 +17356,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 50
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -17097,13 +17472,20 @@ This spin can score
 Chips
 Mult
 8% chance
+Line 1 to 6 and Red hit
 60
 x2
 8% chance
+Line 1 to 6 hits
 40
 x1
-84% chance
+39% chance
+Red hits, but a miss cancels it out
 nothing
+45% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -17198,13 +17580,20 @@ This spin can score
 Chips
 Mult
 8% chance
+Line 1 to 6 and Red hit
 60
 x2
 8% chance
+Line 1 to 6 hits
 40
 x1
-84% chance
+39% chance
+Red hits, but a miss cancels it out
 nothing
+45% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -17315,16 +17704,21 @@ This spin can score
 Chips
 Mult
 8% chance
+Line 1 to 6 and Red hit
 70
 x3
 39% chance
+Red hits
 10
 x3
 8% chance
+Line 1 to 6 hits
 30
 x1
 45% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -19243,13 +19637,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Red hits a Chips pocket
 50
 x6
 47% chance
+Red hits
 20
 x6
 50% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -19342,13 +19740,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Red hits a Chips pocket
 50
 x6
 47% chance
+Red hits
 20
 x6
 50% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -19461,19 +19863,25 @@ This spin can score
 Chips
 Mult
 8% chance
+Red and Line 1 to 6 hit
 70
 x6
 8% chance
+Line 1 to 6 hits
 50
 x6
 3% chance
+Red hits a Chips pocket
 40
 x6
 39% chance
+Red hits
 10
 x6
 42% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -19566,19 +19974,25 @@ This spin can score
 Chips
 Mult
 8% chance
+Red and Line 1 to 6 hit
 70
 x6
 8% chance
+Line 1 to 6 hits
 50
 x6
 3% chance
+Red hits a Chips pocket
 40
 x6
 39% chance
+Red hits
 10
 x6
 42% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -19682,19 +20096,28 @@ This spin can score
 Chips
 Mult
 8% chance
+Red, Line 1 to 6 and Dozen 1 to 12 hit
 90
 x8
 8% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 70
 x7
 8% chance
+Red and Dozen 1 to 12 hit
 30
 x8
 11% chance
+Smaller wins
 10-30
 x6-x7
-66% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+34% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -20034,10 +20457,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 80
 x3
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -20130,10 +20556,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 80
 x3
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -20241,19 +20670,25 @@ This spin can score
 Chips
 Mult
 8% chance
+Line 1 to 6 and Red hit
 90
 x4
 3% chance
+Red hits a Chips pocket
 60
 x4
 8% chance
+Line 1 to 6 hits
 70
 x3
 39% chance
+Red hits
 30
 x4
 42% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -20346,19 +20781,25 @@ This spin can score
 Chips
 Mult
 8% chance
+Line 1 to 6 and Red hit
 90
 x4
 3% chance
+Red hits a Chips pocket
 60
 x4
 8% chance
+Line 1 to 6 hits
 70
 x3
 39% chance
+Red hits
 30
 x4
 42% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -20462,19 +20903,25 @@ This spin can score
 Chips
 Mult
 8% chance
+Line 1 to 6, Red and Dozen 1 to 12 hit
 110
 x6
 8% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 90
 x4
 8% chance
+Red and Dozen 1 to 12 hit
 50
 x6
 42% chance
+Smaller wins
 20-50
 x4
 34% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Line
 1 to 6
@@ -20809,13 +21256,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Red hits a Chips pocket
 40
 x2
 47% chance
+Red hits
 10
 x2
 50% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Charm
 Red
@@ -20908,13 +21359,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Red hits a Chips pocket
 40
 x2
 47% chance
+Red hits
 10
 x2
 50% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Charm
 Red
@@ -21018,16 +21473,24 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x4
 3% chance
+Red hits a Chips pocket
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x2
-66% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+34% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Charm
@@ -21121,16 +21584,24 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x4
 3% chance
+Red hits a Chips pocket
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x2
-66% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+34% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Charm
@@ -21244,19 +21715,28 @@ This spin can score
 Chips
 Mult
 8% chance
+Red, Dozen 1 to 12 and Line 1 to 6 hit
 80
 x4
 8% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 60
 x2
 8% chance
+Red and Dozen 1 to 12 hit
 20
 x4
 3% chance
+Red hits a Chips pocket
 20
 x2
-74% chance
+39% chance
+Hits canceled out by misses
 nothing
+34% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Charm
@@ -23170,10 +23650,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x5
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -23264,10 +23747,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x5
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -23370,10 +23856,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 40
 x5
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -23464,10 +23953,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 40
 x5
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -23573,13 +24065,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 50
 x6
 16% chance
+Dozen 1 to 12 hits
 30
 x5
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 Charm
@@ -23906,10 +24405,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -24001,10 +24503,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -24108,10 +24613,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 40
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -24203,10 +24711,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 40
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -24310,10 +24821,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 60
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Stack: +2 Mult when a bet with 3 chips on it hits.
 Dozen
 Golden
@@ -24645,10 +25159,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -24740,10 +25257,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -24846,13 +25366,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -24945,13 +25472,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -25056,13 +25590,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 50
 x2
 16% chance
+Dozen 1 to 12 hits
 30
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -26495,10 +27036,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x7
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -26588,10 +27132,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x7
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -26694,13 +27241,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 30
 x8
 16% chance
+Dozen 1 to 12 hits
 10
 x7
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 Charm
@@ -26791,13 +27345,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 30
 x8
 16% chance
+Dozen 1 to 12 hits
 10
 x7
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 Charm
@@ -26899,13 +27460,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 50
 x8
 16% chance
+Dozen 1 to 12 hits
 30
 x7
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 Charm
@@ -28353,13 +28921,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 hits a Chips pocket
 110
 x6
 32% chance
+Dozen 1 to 12 hits
 50
 x6
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -28453,13 +29025,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 hits a Chips pocket
 110
 x6
 32% chance
+Dozen 1 to 12 hits
 50
 x6
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -28565,13 +29141,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 hits a Chips pocket
 130
 x6
 32% chance
+Dozen 1 to 12 hits
 70
 x6
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -28665,13 +29245,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 hits a Chips pocket
 130
 x6
 32% chance
+Dozen 1 to 12 hits
 70
 x6
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -28780,19 +29364,25 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 and Red hit a Chips pocket
 140
 x7
 16% chance
+Dozen 1 to 12 and Red hit
 80
 x7
 16% chance
+Dozen 1 to 12 hits
 60
 x6
 32% chance
+Red hits
 20
 x6
 34% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 Golden
@@ -30195,10 +30785,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 60
 x4
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -30290,10 +30883,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 60
 x4
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -30395,13 +30991,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 80
 x4
 16% chance
+Dozen 1 to 12 hits
 20
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -30493,13 +31093,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 80
 x4
 16% chance
+Dozen 1 to 12 hits
 20
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -30604,19 +31208,28 @@ This spin can score
 Chips
 Mult
 8% chance
+Line 1 to 6, Dozen 1 to 12 and Red hit
 90
 x6
 8% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 70
 x4
 8% chance
+Dozen 1 to 12 and Red hit
 30
 x6
 8% chance
+Dozen 1 to 12 hits
 10
 x4
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Line
 1 to 6
@@ -30942,10 +31555,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -31037,10 +31653,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -31143,10 +31762,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 40
 x2
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -31238,10 +31860,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 40
 x2
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -31346,13 +31971,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 50
 x4
 16% chance
+Dozen 1 to 12 hits
 30
 x2
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -31687,10 +32319,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 50
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -31782,10 +32417,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 50
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -31887,13 +32525,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 70
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x2
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -31985,13 +32627,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 70
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x2
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -32096,16 +32742,24 @@ This spin can score
 Chips
 Mult
 8% chance
+Line 1 to 6, Dozen 1 to 12 and Red hit
 80
 x4
 8% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 60
 x2
 8% chance
+Dozen 1 to 12 and Red hit
 20
 x4
-76% chance
+39% chance
+Hits canceled out by misses
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Line
 1 to 6
@@ -33529,10 +34183,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -33623,10 +34280,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -33728,10 +34388,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 40
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -33822,10 +34485,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 40
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -33935,13 +34601,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 90
 x4
 16% chance
+Dozen 1 to 12 hits
 30
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -34272,10 +34942,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 50
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -34366,10 +35039,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 50
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -34470,13 +35146,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 70
 x1
 16% chance
+Dozen 1 to 12 hits
 10
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -34567,13 +35247,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 70
 x1
 16% chance
+Dozen 1 to 12 hits
 10
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -34675,13 +35359,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 90
 x2
 16% chance
+Dozen 1 to 12 hits
 30
 x2
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -35012,10 +35700,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 80
 x3
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -35106,10 +35797,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 80
 x3
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -35210,13 +35904,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 100
 x3
 16% chance
+Dozen 1 to 12 hits
 40
 x3
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -35307,13 +36005,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 100
 x3
 16% chance
+Dozen 1 to 12 hits
 40
 x3
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -35415,13 +36117,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 120
 x4
 16% chance
+Dozen 1 to 12 hits
 60
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -35743,10 +36449,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 30
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -35837,10 +36546,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 30
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -35942,10 +36654,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 50
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -36036,10 +36751,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 50
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -36149,13 +36867,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 100
 x4
 16% chance
+Dozen 1 to 12 hits
 40
 x4
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -37232,10 +37954,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x5
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -37329,10 +38054,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x5
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -37446,13 +38174,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 70
 x5
 16% chance
+Dozen 1 to 12 hits
 10
 x5
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -37546,13 +38278,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 70
 x5
 16% chance
+Dozen 1 to 12 hits
 10
 x5
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -37667,10 +38403,16 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 120
 x5
-84% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+68% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Charm
 1 to 12
@@ -38003,10 +38745,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -38100,10 +38845,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -38217,13 +38965,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 70
 x1
 16% chance
+Dozen 1 to 12 hits
 10
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -38317,13 +39069,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 70
 x1
 16% chance
+Dozen 1 to 12 hits
 10
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -38429,13 +39185,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 90
 x2
 16% chance
+Dozen 1 to 12 hits
 30
 x2
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -38777,10 +39537,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 50
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -38874,10 +39637,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 50
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -38992,10 +39758,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 100
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -39089,10 +39858,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 100
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -39197,10 +39969,16 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 120
 x1
-84% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+68% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -40453,10 +41231,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 60
 x4
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Golden
 1 to 6
@@ -40553,10 +41334,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 60
 x4
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Golden
 1 to 6
@@ -40664,13 +41448,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 80
 x5
 16% chance
+Dozen 1 to 12 hits
 20
 x5
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Golden
 1 to 6
@@ -40767,13 +41555,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 80
 x5
 16% chance
+Dozen 1 to 12 hits
 20
 x5
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Golden
 1 to 6
@@ -40882,13 +41674,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 100
 x5
 16% chance
+Dozen 1 to 12 hits
 40
 x5
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Golden
 1 to 6
@@ -41227,10 +42023,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 50
 x3
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -41326,10 +42125,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 50
 x3
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -41445,13 +42247,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 100
 x3
 16% chance
+Dozen 1 to 12 hits
 40
 x3
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -41547,13 +42353,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 100
 x3
 16% chance
+Dozen 1 to 12 hits
 40
 x3
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -41661,13 +42471,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 120
 x3
 16% chance
+Dozen 1 to 12 hits
 60
 x3
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 Golden
 1 to 12
@@ -42352,10 +43166,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -42440,10 +43257,13 @@ This spin can score
 Chips
 Mult
 47% chance
+Red hits
 10
 x1
 53% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -42538,13 +43358,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -42630,13 +43457,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 30
 x2
 16% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -42736,13 +43570,20 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 40
 x2
 32% chance
+Red hits
 10
 x1
-53% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+37% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -44717,10 +45558,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 50
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -44807,10 +45651,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 50
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -44908,13 +45755,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 70
 x1
 18% chance
+Dozen 1 to 12 hits
 10
 x1
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -45001,13 +45852,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 70
 x1
 18% chance
+Dozen 1 to 12 hits
 10
 x1
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 1 to 6
 win 50
@@ -45109,16 +45964,24 @@ This spin can score
 Chips
 Mult
 8% chance
+Line 1 to 6, Dozen 1 to 12 and Red hit
 80
 x2
 8% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 60
 x1
 11% chance
+Dozen 1 to 12 and Red hit
 20
 x2
-74% chance
+39% chance
+Hits canceled out by misses
 nothing
+34% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Line
 1 to 6
@@ -47133,13 +47996,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 hits a Mult pocket
 20
 x5
 32% chance
+Dozen 1 to 12 hits
 20
 x3
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -47227,13 +48094,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 hits a Mult pocket
 20
 x5
 32% chance
+Dozen 1 to 12 hits
 20
 x3
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -47333,13 +48204,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 hits a Mult pocket
 40
 x5
 32% chance
+Dozen 1 to 12 hits
 40
 x3
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -47427,13 +48302,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 hits a Mult pocket
 40
 x5
 32% chance
+Dozen 1 to 12 hits
 40
 x3
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -47536,16 +48415,24 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Red hit
 50
 x4
 3% chance
+Dozen 1 to 12 hits a Mult pocket
 30
 x5
 16% chance
+Dozen 1 to 12 hits
 30
 x3
-66% chance
+32% chance
+Red hits, but a miss cancels it out
 nothing
+34% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -49340,10 +50227,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 30
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -49435,10 +50325,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 30
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -49646,13 +50539,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 and Straight 1 hit
 380
 x1
 29% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -49744,13 +50641,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 and Straight 1 hit
 380
 x1
 29% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -49959,13 +50860,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 and Straight 1 hit
 730
 x1
 29% chance
+Dozen 1 to 12 hits
 10
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -51516,13 +52421,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Red hits a Mult pocket
 20
 x5
 47% chance
+Red hits
 20
 x3
 50% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -51612,13 +52521,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Red hits a Mult pocket
 20
 x5
 47% chance
+Red hits
 20
 x3
 50% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -51724,13 +52637,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Red hits a Mult pocket
 30
 x5
 47% chance
+Red hits
 30
 x3
 50% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -51820,13 +52737,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Red hits a Mult pocket
 30
 x5
 47% chance
+Red hits
 30
 x3
 50% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Red
 win 10
@@ -51927,19 +52848,25 @@ This spin can score
 Chips
 Mult
 16% chance
+Red and Dozen 1 to 12 hit
 50
 x4
 3% chance
+Red hits a Mult pocket
 20
 x5
 32% chance
+Red hits
 20
 x3
 16% chance
+Dozen 1 to 12 hits
 10
 x3
 34% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Even Money
 Red
@@ -53306,13 +54233,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Red hits a Mult pocket
 20
 x5
 47% chance
+Red hits
 20
 x3
 50% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Golden
 Red
@@ -53404,13 +54335,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Red hits a Mult pocket
 20
 x5
 47% chance
+Red hits
 20
 x3
 50% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Golden
 Red
@@ -53522,19 +54457,25 @@ This spin can score
 Chips
 Mult
 8% chance
+Red and Line 1 to 6 hit
 70
 x3
 8% chance
+Line 1 to 6 hits
 50
 x3
 3% chance
+Red hits a Mult pocket
 10
 x5
 39% chance
+Red hits
 10
 x3
 42% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Golden
 Red
@@ -53626,19 +54567,25 @@ This spin can score
 Chips
 Mult
 8% chance
+Red and Line 1 to 6 hit
 70
 x3
 8% chance
+Line 1 to 6 hits
 50
 x3
 3% chance
+Red hits a Mult pocket
 10
 x5
 39% chance
+Red hits
 10
 x3
 42% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Golden
 Red
@@ -53846,16 +54793,24 @@ This spin can score
 Chips
 Mult
 3% chance
+Red, Line 1 to 6 and Straight 1 hit
 420
 x3
 5% chance
+Red and Line 1 to 6 hit
 60
 x3
 8% chance
+Line 1 to 6 hits
 40
 x3
-84% chance
+42% chance
+Red hits, but a miss cancels it out
 nothing
+42% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Even Money
 Golden
 Red
@@ -55898,10 +56853,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 30
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -55992,10 +56950,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 30
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -56105,13 +57066,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 80
 x1
 16% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -56202,13 +57167,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 80
 x1
 16% chance
+Dozen 1 to 12 hits
 20
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -56312,19 +57281,28 @@ This spin can score
 Chips
 Mult
 8% chance
+Dozen 1 to 12, Line 1 to 6 and Red hit
 90
 x2
 8% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 70
 x1
 8% chance
+Dozen 1 to 12 and Red hit
 30
 x2
 8% chance
+Dozen 1 to 12 hits
 10
 x1
-68% chance
+34% chance
+Red hits, but a miss cancels it out
 nothing
+34% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Pair: +1 Mult when an Even Money chip and a Dozen chip both hit.
 Dozen
 1 to 12
@@ -58083,10 +59061,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 10
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 10
@@ -58180,10 +59161,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 10
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 10
@@ -58296,10 +59280,16 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 60
 x1
-84% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+68% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 10
@@ -58393,10 +59383,16 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 60
 x1
-84% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+68% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 10
@@ -58605,13 +59601,20 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12, Line 1 to 6 and Straight 1 hit
 410
 x1
 13% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 50
 x1
-84% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+68% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 10
@@ -60011,10 +61014,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 100
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Heavy
 1 to 6
@@ -60107,10 +61113,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 100
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Heavy
 1 to 6
@@ -60318,13 +61327,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Line 1 to 6 and Straight 1 hit
 450
 x1
 13% chance
+Line 1 to 6 hits
 90
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Heavy
 1 to 6
@@ -60417,13 +61430,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Line 1 to 6 and Straight 1 hit
 450
 x1
 13% chance
+Line 1 to 6 hits
 90
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Heavy
 1 to 6
@@ -60632,13 +61649,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Line 1 to 6 and Straight 1 hit
 800
 x1
 13% chance
+Line 1 to 6 hits
 80
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Heavy
 1 to 6
@@ -62217,10 +63238,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 100
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Heavy
 1 to 6
@@ -62315,10 +63339,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 100
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Heavy
 1 to 6
@@ -62433,10 +63460,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 150
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Heavy
 1 to 6
@@ -62531,10 +63561,13 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 hits
 150
 x1
 84% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Heavy
 1 to 6
@@ -62639,13 +63672,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Line 1 to 6 and Dozen 1 to 12 hit
 190
 x1
 16% chance
+Dozen 1 to 12 hits
 10
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Line
 Heavy
 1 to 6
@@ -64232,13 +65269,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 hits a Chips pocket
 60
 x1
 32% chance
+Dozen 1 to 12 hits
 30
 x1
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -64331,13 +65372,17 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 hits a Chips pocket
 60
 x1
 32% chance
+Dozen 1 to 12 hits
 30
 x1
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -64546,16 +65591,21 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 and Straight 1 hit
 380
 x1
 3% chance
+Dozen 1 to 12 hits a Chips pocket
 50
 x1
 29% chance
+Dozen 1 to 12 hits
 20
 x1
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -64648,16 +65698,21 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 and Straight 1 hit
 380
 x1
 3% chance
+Dozen 1 to 12 hits a Chips pocket
 50
 x1
 29% chance
+Dozen 1 to 12 hits
 20
 x1
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -64867,16 +65922,21 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12 and Straight 1 hit
 730
 x1
 3% chance
+Dozen 1 to 12 hits a Chips pocket
 40
 x1
 29% chance
+Dozen 1 to 12 hits
 10
 x1
 66% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -66595,10 +67655,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 30
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -66693,10 +67756,13 @@ This spin can score
 Chips
 Mult
 32% chance
+Dozen 1 to 12 hits
 30
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -66811,13 +67877,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 130
 x1
 16% chance
+Dozen 1 to 12 hits
 10
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -66912,13 +67982,17 @@ This spin can score
 Chips
 Mult
 16% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 130
 x1
 16% chance
+Dozen 1 to 12 hits
 10
 x1
 68% chance
+Nothing hits
 nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20
@@ -67129,13 +68203,20 @@ This spin can score
 Chips
 Mult
 3% chance
+Dozen 1 to 12, Line 1 to 6 and Straight 1 hit
 480
 x1
 13% chance
+Dozen 1 to 12 and Line 1 to 6 hit
 120
 x1
-84% chance
+16% chance
+Dozen 1 to 12 hits, but a miss cancels it out
 nothing
+68% chance
+Nothing hits
+nothing
+Tap a row to see its pockets on the wheel.
 Dozen
 1 to 12
 win 20

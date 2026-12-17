@@ -601,15 +601,22 @@ t('one route: odds, stakes and a trial placement go through the same functions a
   const X = withHand(['evens']); const tr = [{ id: 900, where: 'red' }];
   assert.equal(E.expect(X, tr), X.wheel.reduce((a, p, i) => a + E.scoreAt(X, i, tr).total, 0) / 38); mod(X, 0, 'split'); assert.equal(E.expect(X, tr), 2 * X.wheel.reduce((a, p, i) => a + E.scoreAt(X, i, tr).total, 0) / 38);
 });
-t('the outcome box: every pocket counted once, rows match scoreAt, nothing-scores is one last row', () => {
+t('the outcome box: every pocket counted once, rows match scoreAt, rows say what hits, nothing-scores rows come last', () => {
   const R = withHand(['evens', 'dozen', 'line']); E.place(R, 900, 'red'); E.place(R, 901, 1); E.place(R, 902, 1);
   const rows = E.outcomes(R);
-  assert.equal(rows.reduce((a, o) => a + o.n, 0), 38); assert(rows[rows.length - 1].none); assert(rows.length <= 5);
+  assert.equal(rows.reduce((a, o) => a + o.n, 0), 38); assert.equal(rows.reduce((a, o) => a + o.pockets.length, 0), 38); assert(rows[rows.length - 1].none); assert(rows.filter((o) => !o.none).length <= 4);
+  assert.equal(rows[0].say, 'Red, Dozen 1 to 12 and Line 1 to 6 hit'); assert.equal(rows[rows.length - 1].say, 'Nothing hits');
+  for (const o of rows) for (const i of o.pockets) assert.equal(E.scoreAt(R, i).total === 0, !!o.none, 'a row\'s pockets score as the row says');
+  // Red and a Dozen: Red alone wins 10 and loses 10, so it cancels out and is its own row
+  const C2 = withHand(['evens', 'dozen']); E.place(C2, 900, 'red'); E.place(C2, 901, 3);
+  const r2 = E.outcomes(C2), cx = r2.find((o) => o.cancel);
+  assert.equal(cx.say, 'Red hits, but a miss cancels it out'); assert(cx.pockets.every((i) => C2.wheel[i].red && C2.wheel[i].num < 25));
+  assert.deepEqual(r2.map((o) => o.say), ['Red and Dozen 25 to 36 hit', 'Dozen 25 to 36 hits', 'Red hits, but a miss cancels it out', 'Nothing hits']);
   // red in 1 to 6 (1, 3, 5): 10 + 20 + 50 with a Pair
   assert.deepEqual([rows[0].n, rows[0].chips, rows[0].mult], [3, [80, 80], [1 + C.combos.pair.mult, 1 + C.combos.pair.mult]]);
   for (let k = 1; k < rows.length - 1; k++) assert(rows[k].total[1] <= rows[k - 1].total[1], 'best first');
-  const all = R.wheel.map((p, i) => E.scoreAt(R, i).total); assert.equal(rows[rows.length - 1].n, all.filter((x) => x === 0).length); assert.equal(rows[0].total[1], Math.max(...all));
-  assert.equal(E.outcomes(R, R.placed, 2).length, 3, 'past the limit the smallest scoring rows merge into a range');
+  const all = R.wheel.map((p, i) => E.scoreAt(R, i).total); assert.equal(rows.filter((o) => o.none).reduce((a, o) => a + o.n, 0), all.filter((x) => x === 0).length); assert.equal(rows[0].total[1], Math.max(...all));
+  const two = E.outcomes(R, R.placed, 2).filter((o) => !o.none); assert.equal(two.length, 2, 'past the limit the smallest scoring rows merge into a range'); assert.equal(two[1].say, 'Smaller wins');
 });
 t('text comes from the numbers: change a number and the words change with it', () => {
   const follows = (obj, key, val, text, re) => { const was = obj[key]; try { obj[key] = val; assert.match(text(), re); } finally { obj[key] = was; } };
@@ -645,7 +652,7 @@ t('the text check can fail: a typed number does not follow a change in CFG', () 
 });
 t('no em dashes or en dashes in anything the game says', () => {
   const R = E.newRun({ profile: FULL() }), all = [];
-  for (const k in E.say) { try { const v = E.say[k](k === 'sellRule' ? R : k === 'comboRule' ? 'pair' : k === 'unlock' ? 'street' : k === 'typeLine' ? 'dozen' : k === 'winLose' ? { win: 1, lose: 1 } : k === 'clearedPay' ? { pay: 7, spare: 1 } : 2); all.push(typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { throw new Error('say.' + k + ': ' + e.message); } }
+  for (const k in E.say) { try { const v = E.say[k](k === 'sellRule' ? R : k === 'comboRule' ? 'pair' : k === 'unlock' ? 'street' : k === 'typeLine' ? 'dozen' : k === 'winLose' ? { win: 1, lose: 1 } : k === 'clearedPay' ? { pay: 7, spare: 1 } : k === 'outcome' ? { hits: ['Red'], kinds: ['mult'], sets: [] } : 2); all.push(typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { throw new Error('say.' + k + ': ' + e.message); } }
   for (const m in E.MODS) all.push(E.modText(m), E.modText(m, 2)); for (const a in E.ABILITIES) all.push(E.abilityText(a)); for (const b in E.BOSSES) all.push(E.bossText(b)); for (const c in E.CHARS) all.push(E.charText(c)); for (const u in C.unlocks) all.push(JSON.stringify(E.say.unlock(u))); for (const k in C.combos) all.push(E.say.comboRule(k));
   for (const s of all) assert(!/[\u2013\u2014]|undefined|NaN/.test(s), s);
   for (const f of ['engine.js', 'page.html']) assert(!/[\u2013\u2014]/.test(fs.readFileSync(__dirname + '/' + f, 'utf8')), f + ' has a dash');
