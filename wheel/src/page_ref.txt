@@ -12697,6 +12697,64 @@ Red loses
 Your losses cancel your wins, so this scores 0.
 0 Score x 4 Mult = 0
 Next spin
+"In the bar. That's what you're here for."
+A hit adds its win to this spin's Score. Your cash didn't change. Cash is only for the shop.
+Got it
+
+### long hint
+Round 1 of 12
+Spins left 6
+Cash $25
+0 of 1
+0
+28
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+11
+The ball lands on black 11.
+Dozen 1 to 12 wins
++20
+Red loses
+10
+Red loses
+10
+Your losses cancel your wins, so this scores 0.
+0 Score x 4 Mult = 0
+Next spin
 "One chip gives. Another takes."
 Each miss loses 10, and that comes off what your hits won.
 Got it
@@ -13450,6 +13508,67 @@ bets 10
 Tap a chip you placed to take it back.
 Spin
 
+### long hint
+Round 1 of 12
+Spins left 5
+Cash $25
+100 of 1
+0
+28
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+1
+The ball lands on red 1.
+Dozen 1 to 12 wins
++20
+Dozen 1 to 12 wins
++20
+Red wins
++10
+Slot 2 fires
+x1
+Pair
++1 Mult
+50 Score x 2 Mult = 100
+Target reached. Go to the shop
+"A combo. Now you're thinkin' like a cheat."
+Mult multiplies the spin's Score before it goes in your bar. Combos add Mult when certain chips hit together.
+Got it
+
 ### long result
 Round 1 of 12
 Spins left 5
@@ -13507,6 +13626,210 @@ Pair
 +1 Mult
 50 Score x 2 Mult = 100
 Target reached. Go to the shop
+
+### long hint
+Round 1 of 12
+The shop
+Cash $36
+Round 1 cleared with 100 (target 1). You get $11: $6 for clearing, plus $5 for the 5 spins left.
+Next target: 1
+The boss comes after 2 more rounds. This round, chamber Mult modifiers do nothing.
+Your posse · 0 of 5
+No Possemen yet. Hire some on the main shelf.
+Main shelf
+UNCOMMON
+Moneylender
++1 Mult for every $5 you have.
+$6
+Pocket bundle
+Holds 3 hidden pockets. Pay to open it, then pick 1. You can't skip.
+Open · $4
+COMMON
+Cook
++$3 when you clear a round.
+$4
+New offers on this shelf · $1
+Chamber shelf
+COMMON
+Cash modifier
++$2 on this slot's spins if any of your chips hit. Pick a slot with room (each holds up to 3).
+$2
+COMMON
+Mult modifier
++2 Mult on this slot's spins. Pick a slot with room (each holds up to 3).
+$3
+Bundles
+Rare chamber modifier bundle
+Holds 5 hidden chamber modifiers. Pay to open it, then pick 2. You can't skip.
+Open · $8
+Chip bundle
+Holds 3 hidden chips. Pay to open it, then pick 1. You can't skip.
+Open · $4
+Your chamber · slot 3 fires first next round
+x1
+slot 1
+x1
+slot 2
+x1
+next
+x1
+slot 4
+x1
+slot 5
+x1
+slot 6
+Your wheel
+0
+28
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+Your wheel
+Your pouch · 12 chips · you draw 5 each spin
+Even Money x6 pays 1 to 1
+Remove 1 · $1
+Dozen x6 pays 2 to 1
+Remove 1 · $1
+Removing a chip costs $1. Your pouch can't go below 5 chips.
+Start round 2
+"The House pays for clearin'. Don't get used to it."
+Cash is what you spend in the shop. Clearing a round pays $6, plus $1 for each spin you have left.
+Got it
+
+### long hint
+Round 1 of 12
+The shop
+Cash $36
+Round 1 cleared with 100 (target 1). You get $11: $6 for clearing, plus $5 for the 5 spins left.
+Next target: 1
+The boss comes after 2 more rounds. This round, chamber Mult modifiers do nothing.
+Your posse · 0 of 5
+No Possemen yet. Hire some on the main shelf.
+Main shelf
+UNCOMMON
+Moneylender
++1 Mult for every $5 you have.
+$6
+Pocket bundle
+Holds 3 hidden pockets. Pay to open it, then pick 1. You can't skip.
+Open · $4
+COMMON
+Cook
++$3 when you clear a round.
+$4
+New offers on this shelf · $1
+Chamber shelf
+COMMON
+Cash modifier
++$2 on this slot's spins if any of your chips hit. Pick a slot with room (each holds up to 3).
+$2
+COMMON
+Mult modifier
++2 Mult on this slot's spins. Pick a slot with room (each holds up to 3).
+$3
+Bundles
+Rare chamber modifier bundle
+Holds 5 hidden chamber modifiers. Pay to open it, then pick 2. You can't skip.
+Open · $8
+Chip bundle
+Holds 3 hidden chips. Pay to open it, then pick 1. You can't skip.
+Open · $4
+Your chamber · slot 3 fires first next round
+x1
+slot 1
+x1
+slot 2
+x1
+next
+x1
+slot 4
+x1
+slot 5
+x1
+slot 6
+Your wheel
+0
+28
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+Your wheel
+Your pouch · 12 chips · you draw 5 each spin
+Even Money x6 pays 1 to 1
+Remove 1 · $1
+Dozen x6 pays 2 to 1
+Remove 1 · $1
+Removing a chip costs $1. Your pouch can't go below 5 chips.
+Start round 2
+"That cash ain't for the table. It's for help. Go on, hire some."
+Hire up to 5 Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.
+Got it
 
 ### long hint
 Round 1 of 12
@@ -16710,6 +17033,69 @@ pays
 bets 10
 Tap a chip you placed to take it back.
 Spin
+
+### long hint
+Round 2 of 12
+Spins left 6
+Cash $13
+0 of 1
+Cook
+Moneylender
++2 Mult
++2 Mult
+0
+33
++30
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+27
+The ball lands on red 27.
+Red wins
++10
+Dozen 1 to 12 loses
+10
+Dozen 1 to 12 loses
+10
+Your losses cancel your wins, so this scores 0.
+0 Score x 6 Mult = 0
+Next spin
+"See him light up? Help ain't free, but it works."
+When a Posseman does something, it shows what it added.
+Got it
 
 ### long result
 Round 2 of 12
@@ -31433,6 +31819,64 @@ bets 10
 Tap a chip you placed to take it back.
 Spin
 
+### long hint
+Boss · round 8 of 12
+Spins left 6
+Cash $0
+0 of 1
+Moneylender
++0 Mult
+Black Hat
+Oddball
+Card Sharp
+Wrangler
+0
+33
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+19
+The ball lands on red 19.
+None of your chips cover it.
+0 Score x 4 Mult = 0
+Next spin
+"Wheel don't owe you nothin'."
+A miss loses its bet, but your bar never goes down.
+Got it
+
 ### long result
 Boss · round 8 of 12
 Spins left 6
@@ -45881,6 +46325,182 @@ pays
 bets 10
 Tap a chip you placed to take it back.
 Spin
+"Evenin', stranger. Sit. I'll show you how this table works."
+The bar up top fills with Score. Get it to 0 within 7 spins to clear the round.
+Got it
+
+### full hint
+Round 1 of 12
+Spins left 7
+Cash $25
+0 of 0
+Once a round: tap a slot to make it fire next.
+x1
+next
+x1
+slot 2
+x1
+slot 3
+x1
+slot 4
+x1
+slot 5
+x1
+slot 6
+0
+28
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
+Tap a chip, then pick where it goes.
+Dozen
+pays
+2 to 1
+bets 10
+Even Money
+pays
+1 to 1
+bets 10
+Even Money
+pays
+1 to 1
+bets 10
+Even Money
+pays
+1 to 1
+bets 10
+Dozen
+pays
+2 to 1
+bets 10
+Tap a chip you placed to take it back.
+Spin
+"Chips are your bets. Pick one. Tell me where it goes."
+Each chip bets 10 Score. A hit wins Score, a miss loses the 10. Chips bet Score, never cash.
+Got it
+
+### full hint
+Round 1 of 12
+Spins left 7
+Cash $25
+0 of 0
+Once a round: tap a slot to make it fire next.
+x1
+next
+x1
+slot 2
+x1
+slot 3
+x1
+slot 4
+x1
+slot 5
+x1
+slot 6
+0
+28
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+Next slot: x1 Mult
+Pair +1 Mult
+Even Money & Dozen
+Stack +2 Mult
+3 chips on one spot
+Tap a chip, then pick where it goes.
+Dozen
+pays
+2 to 1
+bets 10
+Even Money
+pays
+1 to 1
+bets 10
+Even Money
+pays
+1 to 1
+bets 10
+Even Money
+pays
+1 to 1
+bets 10
+Dozen
+pays
+2 to 1
+bets 10
+Tap a chip you placed to take it back.
+Spin
 "Every chamber gets its turn, stranger."
 The chamber has 6 slots. The lit one fires this spin, then the next one is up.
 Got it
@@ -47036,6 +47656,58 @@ bets 10
 Tap a chip you placed to take it back.
 Spin
 
+### full hint
+Round 1 of 12
+Spins left 6
+Cash $25
+0 of 0
+0
+28
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+20
+The ball lands on black 20.
+None of your chips cover it.
+0 Score x 1 Mult = 0
+Target reached. Go to the shop
+"Wheel don't owe you nothin'."
+A miss loses its bet, but your bar never goes down.
+Got it
+
 ### full result
 Round 1 of 12
 Spins left 6
@@ -47084,6 +47756,212 @@ The ball lands on black 20.
 None of your chips cover it.
 0 Score x 1 Mult = 0
 Target reached. Go to the shop
+
+### full hint
+Round 1 of 12
+The shop
+Cash $37
+Round 1 cleared with 0 (target 0). You get $12: $6 for clearing, plus $6 for the 6 spins left.
+Next target: 0
+The boss comes after 2 more rounds. This round, chamber Mult modifiers do nothing.
+Your posse · 0 of 5
+No Possemen yet. Hire some on the main shelf.
+Main shelf
+UNCOMMON
+Doc
+Saves +10 Score each spin with a hit. The next spin with no hit gets it all, then it starts over.
+$6
+COMMON
+Blacksmith
++1 Mult for each modifier on the slot that fires.
+$4
+COMMON
+Even Keel
++3 Mult for each chip that hits when the ball lands on an even number.
+$4
+New offers on this shelf · $1
+Chamber shelf
+COMMON
+Score modifier
++10 Score on this slot's spins if any of your chips hit. Pick a slot with room (each holds up to 3).
+$2
+COMMON
+Mult modifier
++2 Mult on this slot's spins. Pick a slot with room (each holds up to 3).
+$3
+Bundles
+Rare chamber modifier bundle
+Holds 5 hidden chamber modifiers. Pay to open it, then pick 2. You can't skip.
+Open · $8
+Pocket bundle
+Holds 3 hidden pockets. Pay to open it, then pick 1. You can't skip.
+Open · $4
+Your chamber · slot 3 fires first next round
+x1
+slot 1
+x1
+slot 2
+x1
+next
+x1
+slot 4
+x1
+slot 5
+x1
+slot 6
+Your wheel
+0
+28
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+Your wheel
+Your pouch · 12 chips · you draw 5 each spin
+Even Money x6 pays 1 to 1
+Remove 1 · $1
+Dozen x6 pays 2 to 1
+Remove 1 · $1
+Removing a chip costs $1. Your pouch can't go below 5 chips.
+Start round 2
+"The House pays for clearin'. Don't get used to it."
+Cash is what you spend in the shop. Clearing a round pays $6, plus $1 for each spin you have left.
+Got it
+
+### full hint
+Round 1 of 12
+The shop
+Cash $37
+Round 1 cleared with 0 (target 0). You get $12: $6 for clearing, plus $6 for the 6 spins left.
+Next target: 0
+The boss comes after 2 more rounds. This round, chamber Mult modifiers do nothing.
+Your posse · 0 of 5
+No Possemen yet. Hire some on the main shelf.
+Main shelf
+UNCOMMON
+Doc
+Saves +10 Score each spin with a hit. The next spin with no hit gets it all, then it starts over.
+$6
+COMMON
+Blacksmith
++1 Mult for each modifier on the slot that fires.
+$4
+COMMON
+Even Keel
++3 Mult for each chip that hits when the ball lands on an even number.
+$4
+New offers on this shelf · $1
+Chamber shelf
+COMMON
+Score modifier
++10 Score on this slot's spins if any of your chips hit. Pick a slot with room (each holds up to 3).
+$2
+COMMON
+Mult modifier
++2 Mult on this slot's spins. Pick a slot with room (each holds up to 3).
+$3
+Bundles
+Rare chamber modifier bundle
+Holds 5 hidden chamber modifiers. Pay to open it, then pick 2. You can't skip.
+Open · $8
+Pocket bundle
+Holds 3 hidden pockets. Pay to open it, then pick 1. You can't skip.
+Open · $4
+Your chamber · slot 3 fires first next round
+x1
+slot 1
+x1
+slot 2
+x1
+next
+x1
+slot 4
+x1
+slot 5
+x1
+slot 6
+Your wheel
+0
+28
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+Your wheel
+Your pouch · 12 chips · you draw 5 each spin
+Even Money x6 pays 1 to 1
+Remove 1 · $1
+Dozen x6 pays 2 to 1
+Remove 1 · $1
+Removing a chip costs $1. Your pouch can't go below 5 chips.
+Start round 2
+"That cash ain't for the table. It's for help. Go on, hire some."
+Hire up to 5 Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.
+Got it
 
 ### full hint
 Round 1 of 12
@@ -50568,6 +51446,61 @@ bets 10
 Tap a chip you placed to take it back.
 Spin
 
+### full hint
+Round 2 of 12
+Spins left 6
+Cash $12
+0 of 0
+Even Keel
+Blacksmith
++2 Mult
+0
+28
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+24
+The ball lands on black 24.
+None of your chips cover it.
+0 Score x 3 Mult = 0
+Target reached. Go to the shop
+"See him light up? Help ain't free, but it works."
+When a Posseman does something, it shows what it added.
+Got it
+
 ### full result
 Round 2 of 12
 Spins left 6
@@ -52819,6 +53752,150 @@ pays
 bets 10
 Tap a chip you placed to take it back.
 Spin
+
+### full hint
+Round 3 of 12
+Spins left 6
+Cash $0
+300 of 0
+Even Keel
+Blacksmith
++3 Mult
+Mapmaker
++0 Score
+Marksman
+Hermit
+0
+28
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+9
+The ball lands on red 9.
+Dozen 1 to 12 wins
++20
+Dozen 1 to 12 wins
++20
+Red wins
++10
+Score modifier
++10
+Slot 1 fires
+x1
+Pair
++1 Mult
+Blacksmith
++3 Mult
+60 Score x 5 Mult = 300
+Target reached. Go to the shop
+"In the bar. That's what you're here for."
+A hit adds its win to this spin's Score. Your cash didn't change. Cash is only for the shop.
+Got it
+
+### full hint
+Round 3 of 12
+Spins left 6
+Cash $0
+300 of 0
+Even Keel
+Blacksmith
++3 Mult
+Mapmaker
++0 Score
+Marksman
+Hermit
+0
+28
+9
+26
+30
+11
+7
+20
+32
+17
+5
+22
+34
+15
+3
+24
+36
+13
+1
+00
+27
+10
+25
+29
+12
+8
+19
+31
+18
+6
+21
+33
+16
+4
+23
+35
+14
+2
+9
+The ball lands on red 9.
+Dozen 1 to 12 wins
++20
+Dozen 1 to 12 wins
++20
+Red wins
++10
+Score modifier
++10
+Slot 1 fires
+x1
+Pair
++1 Mult
+Blacksmith
++3 Mult
+60 Score x 5 Mult = 300
+Target reached. Go to the shop
+"A combo. Now you're thinkin' like a cheat."
+Mult multiplies the spin's Score before it goes in your bar. Combos add Mult when certain chips hit together.
+Got it
 
 ### full result
 Round 3 of 12

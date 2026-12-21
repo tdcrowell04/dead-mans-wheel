@@ -73,7 +73,7 @@ const W = 390, H = 844, STEPS = 1500;
   await click('[data-a=again]'); await snap('long start');
   // How to play starts the walkthrough again and every hint with it; Skip the rest leaves it
   { const before = await logged(); await click('[data-a=how]'); await snap('how to play'); await click('.tgo'); await snap('how to play, step 2'); await click('[data-a=tutskip]');
-    const l = await logged(); if (l.db !== before.db || l.run || l.profile.tut.seen.length) errors.push('How to play: logged something or kept old hints: ' + JSON.stringify(l)); }
+    const l = await logged(); if (l.db !== before.db || l.run || l.profile.tut.seen.some((id) => !/^w\d$/.test(id))) errors.push('How to play: logged something or kept old hints: ' + JSON.stringify(l)); }
   await click('[data-a=char][data-v=sheriff]'); await click('[data-a=new]');
   await play('long ');
   // the same with everything unlocked, as the Sharpshooter on a harder challenge

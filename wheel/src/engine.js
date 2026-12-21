@@ -1350,6 +1350,9 @@ const RB = (() => {
     } else if (R.phase === 'result' && R.last) {
       if (R.last.balls.some((b) => isZero(b.pocket.num))) add('landed:zero');
       if (R.last.balls.some((b) => b.hits.length && b.misses.length)) add('result:mixed');
+      add(R.last.balls.some((b) => b.hits.length) ? 'result:hit' : 'result:nohit');
+      if (R.last.balls.some((b) => b.combos.length)) add('result:combo');
+      if (R.last.balls.some((b) => b.posseBy.some((e) => e.score || e.mult || e.after || (e.times && e.times !== 1)))) add('result:posse');
     } else if (R.phase === 'shop') {
       if (R.posse.length) add('shop:posse');
       if (R.chamber.some((s) => s.mods.length)) add('shop:mods');
@@ -1374,6 +1377,10 @@ const RB = (() => {
     w6: 'Spins to spare. The House pays for those. Don\'t get used to it.',
     w7: 'That cash ain\'t for the table. It\'s for help. Go on, hire some.',
     w8: 'See him light up? Help ain\'t free, but it works.',
+    // the same lessons as hints, for a save that skipped the walkthrough (only where the step's own line wouldn't fit)
+    w3h: 'In the bar. That\'s what you\'re here for.',
+    w5h: 'A combo. Now you\'re thinkin\' like a cheat.',
+    w6h: 'The House pays for clearin\'. Don\'t get used to it.',
     w9: 'That\'s the table. The rest I\'ll tell you when it matters. I\'m always watchin\'.',
     // hints in a normal run
     char: 'Everybody\'s got one trick. That\'s yours.',
@@ -1445,14 +1452,14 @@ const RB = (() => {
      When several are due at once the first in the list shows first. A new system adds its lesson here and its line to SILAS */
   const LESSONS = [
     // the walkthrough
-    { id: 'w1', when: 'walk:1', plain: (R) => 'The bar up top fills with Score. Get it to ' + target(R) + ' within ' + CFG.spins + ' spins to clear the round.' },
-    { id: 'w2', when: 'walk:2', plain: () => 'Each chip bets ' + CFG.bet + ' Score. A hit wins Score, a miss loses the ' + CFG.bet + '. Chips bet Score, never cash.' },
-    { id: 'w3', when: 'walk:3', plain: () => 'A hit adds its win to this spin\'s Score. Your cash didn\'t change. Cash is only for the shop.' },
-    { id: 'w4', when: 'walk:4', plain: () => 'A miss loses its bet, but your bar never goes down.' },
-    { id: 'w5', when: 'walk:5', covers: ['combo:pair'], plain: () => 'Mult multiplies the spin\'s Score before it goes in your bar. Combos add Mult when certain chips hit together.' },
-    { id: 'w6', when: 'walk:6', plain: () => 'Cash is what you spend in the shop. Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you have left.' },
-    { id: 'w7', when: 'walk:7', covers: ['offer:posse'], plain: () => say.posseRule() },
-    { id: 'w8', when: 'walk:8', plain: () => 'When a Posseman does something, it shows what it added.' },
+    { id: 'w1', when: 'walk:1', also: 'place', plain: (R) => 'The bar up top fills with Score. Get it to ' + target(R) + ' within ' + CFG.spins + ' spins to clear the round.' },
+    { id: 'w2', when: 'walk:2', also: 'place', plain: () => 'Each chip bets ' + CFG.bet + ' Score. A hit wins Score, a miss loses the ' + CFG.bet + '. Chips bet Score, never cash.' },
+    { id: 'w3', when: 'walk:3', also: 'result:hit', plain: () => 'A hit adds its win to this spin\'s Score. Your cash didn\'t change. Cash is only for the shop.' },
+    { id: 'w4', when: 'walk:4', also: 'result:nohit', plain: () => 'A miss loses its bet, but your bar never goes down.' },
+    { id: 'w5', when: 'walk:5', also: 'result:combo', covers: ['combo:pair'], plain: () => 'Mult multiplies the spin\'s Score before it goes in your bar. Combos add Mult when certain chips hit together.' },
+    { id: 'w6', when: 'walk:6', also: 'shop', plain: () => 'Cash is what you spend in the shop. Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you have left.' },
+    { id: 'w7', when: 'walk:7', also: 'shop', covers: ['offer:posse'], plain: () => say.posseRule() },
+    { id: 'w8', when: 'walk:8', also: 'result:posse', plain: () => 'When a Posseman does something, it shows what it added.' },
     { id: 'w9', when: 'walk:9', plain: () => '' },
     // the floor menu
     { id: 'char', when: 'floor', covers: () => Object.keys(CHARS).map((c) => 'char:' + c), plain: (R) => (CFG.chars[R.char] ? named(CFG.chars[R.char].name, charText(R.char)) : '') },
@@ -1492,13 +1499,15 @@ const RB = (() => {
   ];
   const lessonOf = (id) => LESSONS.find((L) => L.id === id) || null;
   /* a lesson as shown: Silas's line and the plain line under it */
-  const lessonText = (id, R) => { const L = lessonOf(id); return { silas: SILAS[id] || SILAS[L.line] || '', plain: L.plain(R) }; };
+  const lessonText = (id, R, hint) => { const L = lessonOf(id); return { silas: (hint && SILAS[id + 'h']) || SILAS[id] || SILAS[L.line] || '', plain: L.plain(R) }; };
+  /* is this lesson's moment now? A walkthrough lesson also shows in a normal run, at its 'also' moment, when the walkthrough never showed it (skipped) */
+  const lessonDue = (L, ms) => ms.includes(L.when) || (!!L.also && ms.includes(L.also));
   /* what a lesson teaches, as '<kind>:<id>' */
   const lessonCovers = (L) => (typeof L.covers === 'function' ? L.covers() : L.covers || []);
   /* the hint to show now: the first lesson this profile has not seen whose moment the run is in. null: none */
   function lessonNow(P, R) {
     const ms = moments(R), seen = (P.tut && P.tut.seen) || [];
-    return LESSONS.find((L) => ms.includes(L.when) && !seen.includes(L.id) && L.plain(R)) || null;
+    return LESSONS.find((L) => lessonDue(L, ms) && !seen.includes(L.id) && L.plain(R)) || null;
   }
   /* a hint was closed, or its moment passed: it never shows again on this profile */
   function lessonSeen(P, id) { if (!P.tut) settle(P); if (!P.tut.seen.includes(id)) P.tut.seen.push(id); }
@@ -1613,7 +1622,7 @@ const RB = (() => {
     spin, next, nextRound, enter,
     open, opened, buy, asks, usable, offerText, reroll, cutCost, canCut, cut,
     kindSay, kindLine, say, andJoin,
-    moments, LESSONS, SILAS, WALK, teach, lessonOf, lessonText, lessonCovers, lessonNow, lessonSeen, lessonsReset, walk,
+    moments, LESSONS, SILAS, WALK, teach, lessonOf, lessonText, lessonCovers, lessonDue, lessonNow, lessonSeen, lessonsReset, walk,
   };
 })();
 if (typeof module !== 'undefined') module.exports = RB;

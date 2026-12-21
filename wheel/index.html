@@ -1407,6 +1407,9 @@ const RB = (() => {
     } else if (R.phase === 'result' && R.last) {
       if (R.last.balls.some((b) => isZero(b.pocket.num))) add('landed:zero');
       if (R.last.balls.some((b) => b.hits.length && b.misses.length)) add('result:mixed');
+      add(R.last.balls.some((b) => b.hits.length) ? 'result:hit' : 'result:nohit');
+      if (R.last.balls.some((b) => b.combos.length)) add('result:combo');
+      if (R.last.balls.some((b) => b.posseBy.some((e) => e.score || e.mult || e.after || (e.times && e.times !== 1)))) add('result:posse');
     } else if (R.phase === 'shop') {
       if (R.posse.length) add('shop:posse');
       if (R.chamber.some((s) => s.mods.length)) add('shop:mods');
@@ -1431,6 +1434,10 @@ const RB = (() => {
     w6: 'Spins to spare. The House pays for those. Don\'t get used to it.',
     w7: 'That cash ain\'t for the table. It\'s for help. Go on, hire some.',
     w8: 'See him light up? Help ain\'t free, but it works.',
+    // the same lessons as hints, for a save that skipped the walkthrough (only where the step's own line wouldn't fit)
+    w3h: 'In the bar. That\'s what you\'re here for.',
+    w5h: 'A combo. Now you\'re thinkin\' like a cheat.',
+    w6h: 'The House pays for clearin\'. Don\'t get used to it.',
     w9: 'That\'s the table. The rest I\'ll tell you when it matters. I\'m always watchin\'.',
     // hints in a normal run
     char: 'Everybody\'s got one trick. That\'s yours.',
@@ -1502,14 +1509,14 @@ const RB = (() => {
      When several are due at once the first in the list shows first. A new system adds its lesson here and its line to SILAS */
   const LESSONS = [
     // the walkthrough
-    { id: 'w1', when: 'walk:1', plain: (R) => 'The bar up top fills with Score. Get it to ' + target(R) + ' within ' + CFG.spins + ' spins to clear the round.' },
-    { id: 'w2', when: 'walk:2', plain: () => 'Each chip bets ' + CFG.bet + ' Score. A hit wins Score, a miss loses the ' + CFG.bet + '. Chips bet Score, never cash.' },
-    { id: 'w3', when: 'walk:3', plain: () => 'A hit adds its win to this spin\'s Score. Your cash didn\'t change. Cash is only for the shop.' },
-    { id: 'w4', when: 'walk:4', plain: () => 'A miss loses its bet, but your bar never goes down.' },
-    { id: 'w5', when: 'walk:5', covers: ['combo:pair'], plain: () => 'Mult multiplies the spin\'s Score before it goes in your bar. Combos add Mult when certain chips hit together.' },
-    { id: 'w6', when: 'walk:6', plain: () => 'Cash is what you spend in the shop. Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you have left.' },
-    { id: 'w7', when: 'walk:7', covers: ['offer:posse'], plain: () => say.posseRule() },
-    { id: 'w8', when: 'walk:8', plain: () => 'When a Posseman does something, it shows what it added.' },
+    { id: 'w1', when: 'walk:1', also: 'place', plain: (R) => 'The bar up top fills with Score. Get it to ' + target(R) + ' within ' + CFG.spins + ' spins to clear the round.' },
+    { id: 'w2', when: 'walk:2', also: 'place', plain: () => 'Each chip bets ' + CFG.bet + ' Score. A hit wins Score, a miss loses the ' + CFG.bet + '. Chips bet Score, never cash.' },
+    { id: 'w3', when: 'walk:3', also: 'result:hit', plain: () => 'A hit adds its win to this spin\'s Score. Your cash didn\'t change. Cash is only for the shop.' },
+    { id: 'w4', when: 'walk:4', also: 'result:nohit', plain: () => 'A miss loses its bet, but your bar never goes down.' },
+    { id: 'w5', when: 'walk:5', also: 'result:combo', covers: ['combo:pair'], plain: () => 'Mult multiplies the spin\'s Score before it goes in your bar. Combos add Mult when certain chips hit together.' },
+    { id: 'w6', when: 'walk:6', also: 'shop', plain: () => 'Cash is what you spend in the shop. Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you have left.' },
+    { id: 'w7', when: 'walk:7', also: 'shop', covers: ['offer:posse'], plain: () => say.posseRule() },
+    { id: 'w8', when: 'walk:8', also: 'result:posse', plain: () => 'When a Posseman does something, it shows what it added.' },
     { id: 'w9', when: 'walk:9', plain: () => '' },
     // the floor menu
     { id: 'char', when: 'floor', covers: () => Object.keys(CHARS).map((c) => 'char:' + c), plain: (R) => (CFG.chars[R.char] ? named(CFG.chars[R.char].name, charText(R.char)) : '') },
@@ -1549,13 +1556,15 @@ const RB = (() => {
   ];
   const lessonOf = (id) => LESSONS.find((L) => L.id === id) || null;
   /* a lesson as shown: Silas's line and the plain line under it */
-  const lessonText = (id, R) => { const L = lessonOf(id); return { silas: SILAS[id] || SILAS[L.line] || '', plain: L.plain(R) }; };
+  const lessonText = (id, R, hint) => { const L = lessonOf(id); return { silas: (hint && SILAS[id + 'h']) || SILAS[id] || SILAS[L.line] || '', plain: L.plain(R) }; };
+  /* is this lesson's moment now? A walkthrough lesson also shows in a normal run, at its 'also' moment, when the walkthrough never showed it (skipped) */
+  const lessonDue = (L, ms) => ms.includes(L.when) || (!!L.also && ms.includes(L.also));
   /* what a lesson teaches, as '<kind>:<id>' */
   const lessonCovers = (L) => (typeof L.covers === 'function' ? L.covers() : L.covers || []);
   /* the hint to show now: the first lesson this profile has not seen whose moment the run is in. null: none */
   function lessonNow(P, R) {
     const ms = moments(R), seen = (P.tut && P.tut.seen) || [];
-    return LESSONS.find((L) => ms.includes(L.when) && !seen.includes(L.id) && L.plain(R)) || null;
+    return LESSONS.find((L) => lessonDue(L, ms) && !seen.includes(L.id) && L.plain(R)) || null;
   }
   /* a hint was closed, or its moment passed: it never shows again on this profile */
   function lessonSeen(P, id) { if (!P.tut) settle(P); if (!P.tut.seen.includes(id)) P.tut.seen.push(id); }
@@ -1670,12 +1679,12 @@ const RB = (() => {
     spin, next, nextRound, enter,
     open, opened, buy, asks, usable, offerText, reroll, cutCost, canCut, cut,
     kindSay, kindLine, say, andJoin,
-    moments, LESSONS, SILAS, WALK, teach, lessonOf, lessonText, lessonCovers, lessonNow, lessonSeen, lessonsReset, walk,
+    moments, LESSONS, SILAS, WALK, teach, lessonOf, lessonText, lessonCovers, lessonDue, lessonNow, lessonSeen, lessonsReset, walk,
   };
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='a9f8a02'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='485e8df'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 let P=E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
 let fresh=[]; /* what the run that just ended unlocked */
@@ -1855,7 +1864,7 @@ function endTut(){tut=null;R=null;sel=buying=moving=null;lastPlaced=[];}
 /* a button as the tap the walkthrough is asked about */
 const tapOf=b=>({a:b.dataset.a,id:+b.dataset.id,w:b.dataset.w,i:+b.dataset.i});
 /* the walkthrough's panel: the step, Silas's line, the plain line, what to tap, and its own button when the step has one */
-function walkPanel(){const B=E.walk.beat(tut);
+function walkPanel(){const B=E.walk.beat(tut),L=E.WALK[tut.at].lesson;if(L&&!P.tut.seen.includes(L)){E.lessonSeen(P,L);keepProfile();}
   return '<div class="sil"><div class="in">'+silasSVG()+'<div class="tx"><div class="st"><span>'+TS.stepOf(B.step,B.steps)+'</span><button class="lk" data-a="tutskip">'+TS.leave()+'</button></div>'+(B.silas?'<div class="q">"'+B.silas+'"</div>':'')+(B.plain?'<div class="pl">'+B.plain+'</div>':'')+(B.cue?'<div class="cue">'+B.cue+'</div>':'')+(B.button?'<button class="b big" data-a="'+(tut.at===E.WALK.length-1?'real':'ok')+'">'+B.button+'</button>':'')+'</div></div></div>';}
 /* what the walkthrough lights up, by the names its beats use */
 const LIT={bar:'.bar',cash:'.cashv',down:'.chipc.on',calc:'.calc',pay:'.payline',posse:'.posse',wheel:'svg.wheel',result:'.seat'};
@@ -1867,9 +1876,9 @@ function tutMark(){const B=E.walk.beat(tut),lit=B.lit.map(k=>LIT[k]).filter(Bool
     on.forEach(x=>x.classList.add('tlit'));ok.forEach(b=>b.classList.add('tgo'));
     if(!ok.length&&!on.length&&!(show&&el.matches(show)))el.classList.add('tdim');else bs.forEach(b=>{if(!ok.includes(b)&&!b.closest('.tlit'))b.classList.add('tdim');});}}
 /* the hint for the moment a normal run is in, if this save has not seen it. A hint whose moment has passed counts as seen */
-function hintNow(){const ms=E.moments(R);if(hint&&!ms.includes(E.lessonOf(hint).when)){E.lessonSeen(P,hint);hint=null;keepProfile();}
+function hintNow(){const ms=E.moments(R);if(hint&&!E.lessonDue(E.lessonOf(hint),ms)){E.lessonSeen(P,hint);hint=null;keepProfile();}
   if(!hint){const L=E.lessonNow(P,R);hint=L?L.id:null;}return hint;}
-function hintPanel(){const id=hintNow();if(!id)return '';const T=E.lessonText(id,R);
+function hintPanel(){const id=hintNow();if(!id)return '';const T=E.lessonText(id,R,true);
   return '<div class="sil hintp"><div class="in">'+silasSVG()+'<div class="tx">'+(T.silas?'<div class="q">"'+T.silas+'"</div>':'')+'<div class="pl">'+T.plain+'</div></div><button class="b" data-a="gotit">'+TS.gotIt()+'</button></div></div>';}
 /* keep the page clear of the panel: room under the last button, and in the walkthrough what to tap (or what is lit) is scrolled into view */
 function panelRoom(){const s=app.querySelector('.sil'),h=s?s.offsetHeight:0;if(s||!roll)app.style.paddingBottom=s?(h+28)+'px':'';if(!tut||!s)return;

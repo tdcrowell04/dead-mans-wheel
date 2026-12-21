@@ -145,9 +145,8 @@ Different from the plan above
 - The one-line hints are their own short sentences built from the numbers, not the long rule sentences (`say.chamberRule` and the rest are too long for one line). Where a short game sentence exists it is used as is: `say.zeroRule`, `say.cutRule`, `say.actSlot`, `say.posseRule`, `say.comboRule`, `modText`, `abilityText`, `posseText`, `bossText`, `charText`.
 - Layers 5 and 6 beyond Pair: there is no separate hint for Cross, Nest and Bullseye. Each is taught with the chip that makes it, the first time that chip is seen.
 - The Magnet hint shows when Magnet is first seen (shop or chamber), and says the % on each spot goes up.
-- A player who skips the walkthrough gets no hint for what it teaches (Score and cash, Pair, hiring).
+- Skip hints (Triston, 2026-12-21): a walkthrough lesson the player never saw shows as a hint in a normal run, at the same kind of moment, before the other hints due then: the score bar and what a chip bets at the first table, a hit and a miss on their first result screens, Mult and combos on the first combo, cash and hiring at the first shop, and a Posseman adding something on its first result. A lesson seen in the walkthrough is never repeated as a hint; Skip the rest leaves only the unseen ones. Three get a hint form of Silas's line (`w3h`, `w5h`, `w6h`) where the step's own line wouldn't fit.
 
 ## Open questions for Triston
 
-- Should a player who taps Skip still get one hint that says Score is the goal and cash is only for the shop?
-- "Each Posseman that does something shows what he gave" says "he". The rest of the game says "it" for a Posseman.
+- None right now. (The "he gave" line now reads "When a Posseman does something, it shows what it added.")

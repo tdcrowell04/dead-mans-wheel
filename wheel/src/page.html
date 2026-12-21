@@ -237,7 +237,7 @@ function endTut(){tut=null;R=null;sel=buying=moving=null;lastPlaced=[];}
 /* a button as the tap the walkthrough is asked about */
 const tapOf=b=>({a:b.dataset.a,id:+b.dataset.id,w:b.dataset.w,i:+b.dataset.i});
 /* the walkthrough's panel: the step, Silas's line, the plain line, what to tap, and its own button when the step has one */
-function walkPanel(){const B=E.walk.beat(tut);
+function walkPanel(){const B=E.walk.beat(tut),L=E.WALK[tut.at].lesson;if(L&&!P.tut.seen.includes(L)){E.lessonSeen(P,L);keepProfile();}
   return '<div class="sil"><div class="in">'+silasSVG()+'<div class="tx"><div class="st"><span>'+TS.stepOf(B.step,B.steps)+'</span><button class="lk" data-a="tutskip">'+TS.leave()+'</button></div>'+(B.silas?'<div class="q">"'+B.silas+'"</div>':'')+(B.plain?'<div class="pl">'+B.plain+'</div>':'')+(B.cue?'<div class="cue">'+B.cue+'</div>':'')+(B.button?'<button class="b big" data-a="'+(tut.at===E.WALK.length-1?'real':'ok')+'">'+B.button+'</button>':'')+'</div></div></div>';}
 /* what the walkthrough lights up, by the names its beats use */
 const LIT={bar:'.bar',cash:'.cashv',down:'.chipc.on',calc:'.calc',pay:'.payline',posse:'.posse',wheel:'svg.wheel',result:'.seat'};
@@ -249,9 +249,9 @@ function tutMark(){const B=E.walk.beat(tut),lit=B.lit.map(k=>LIT[k]).filter(Bool
     on.forEach(x=>x.classList.add('tlit'));ok.forEach(b=>b.classList.add('tgo'));
     if(!ok.length&&!on.length&&!(show&&el.matches(show)))el.classList.add('tdim');else bs.forEach(b=>{if(!ok.includes(b)&&!b.closest('.tlit'))b.classList.add('tdim');});}}
 /* the hint for the moment a normal run is in, if this save has not seen it. A hint whose moment has passed counts as seen */
-function hintNow(){const ms=E.moments(R);if(hint&&!ms.includes(E.lessonOf(hint).when)){E.lessonSeen(P,hint);hint=null;keepProfile();}
+function hintNow(){const ms=E.moments(R);if(hint&&!E.lessonDue(E.lessonOf(hint),ms)){E.lessonSeen(P,hint);hint=null;keepProfile();}
   if(!hint){const L=E.lessonNow(P,R);hint=L?L.id:null;}return hint;}
-function hintPanel(){const id=hintNow();if(!id)return '';const T=E.lessonText(id,R);
+function hintPanel(){const id=hintNow();if(!id)return '';const T=E.lessonText(id,R,true);
   return '<div class="sil hintp"><div class="in">'+silasSVG()+'<div class="tx">'+(T.silas?'<div class="q">"'+T.silas+'"</div>':'')+'<div class="pl">'+T.plain+'</div></div><button class="b" data-a="gotit">'+TS.gotIt()+'</button></div></div>';}
 /* keep the page clear of the panel: room under the last button, and in the walkthrough what to tap (or what is lit) is scrolled into view */
 function panelRoom(){const s=app.querySelector('.sil'),h=s?s.offsetHeight:0;if(s||!roll)app.style.paddingBottom=s?(h+28)+'px':'';if(!tut||!s)return;

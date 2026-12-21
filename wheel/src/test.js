@@ -1124,10 +1124,29 @@ t('every system has a lesson: every offer type, modifier, ability, combo, boss, 
   const ids = E.LESSONS.map((L) => L.id); assert.equal(new Set(ids).size, ids.length);
   const real = { offer: E.OFFERS, mod: E.MODS, ability: E.ABILITIES, combo: C.combos, boss: E.BOSSES, char: E.CHARS, type: C.types, posse: E.POSSE };
   for (const L of E.LESSONS) { assert(L.when && typeof L.plain === 'function', L.id); assert(E.SILAS[L.id], L.id + ' has no line of its own in SILAS'); for (const x of E.lessonCovers(L)) { const [k, id] = x.split(':'); assert(real[k] && real[k][id], L.id + ' covers ' + x); } }
-  for (const k in E.SILAS) assert(E.lessonOf(k) || k === 'type' || k === 'bossRound', 'SILAS.' + k + ' belongs to no lesson');
+  for (const k in E.SILAS) assert(E.lessonOf(k) || (/^w\dh$/.test(k) && E.lessonOf(k.slice(0, 2))) || k === 'type' || k === 'bossRound', 'SILAS.' + k + ' belongs to no lesson');
+});
+// a save that played the walkthrough has seen its lessons, so they don't come back as hints
+const walked = (P) => { for (const L of E.LESSONS) if (/^w\d$/.test(L.id)) E.lessonSeen(P, L.id); return P; };
+t('skipped the walkthrough: its lessons show as hints at the same moments in a normal run, once, before the other hints', () => {
+  const P = E.newProfile(), due = (R) => { const L = E.lessonNow(P, R); return L ? L.id : null; }, got = (R) => { const id = due(R); E.lessonSeen(P, id); return id; };
+  const R = E.newRun({ profile: P }); E.enter(R);
+  assert.equal(got(R), 'w1'); assert(/fills with Score/.test(E.lessonText('w1', R, true).plain)); assert.equal(got(R), 'w2'); assert.equal(due(R), 'chamber');
+  const H = withHand(['evens', 'evens'], { profile: E.newProfile() }); E.place(H, 900, 'red'); E.spin(H, idx(H, 9)); assert(E.moments(H).includes('result:hit'));
+  assert.equal(due(H), 'w3'); assert.equal(E.lessonText('w3', H, true).silas, E.SILAS.w3h); assert.equal(E.lessonText('w3', H).silas, E.SILAS.w3);
+  const N = withHand(['evens', 'evens'], { profile: E.newProfile() }); E.place(N, 900, 'red'); E.spin(N, idx(N, 2)); assert(E.moments(N).includes('result:nohit')); assert.equal(due(N), 'w4');
+  const C = withHand(['evens', 'dozen'], { profile: E.newProfile() }); E.place(C, 900, 'red'); E.place(C, 901, 1); E.spin(C, idx(C, 9)); assert(E.moments(C).includes('result:combo'));
+  E.lessonSeen(P, 'w3'); assert.equal(due(C), 'w5'); assert.equal(E.lessonText('w5', C, true).silas, E.SILAS.w5h);
+  const S = E.newRun({ profile: E.newProfile() }); E.enter(S); S.score = 1e6; S.phase = 'result'; E.next(S); assert.equal(due(S), 'w6'); E.lessonSeen(P, 'w6'); assert.equal(due(S), 'w7'); E.lessonSeen(P, 'w7'); assert.equal(due(S), 'modshelf');
+  const B = withHand(['evens'], { profile: E.newProfile(), posse: ['redbandana'] }); E.place(B, 900, 'red'); E.spin(B, idx(B, 9)); assert(E.moments(B).includes('result:posse'));
+  for (const id of ['w4', 'w5', 'cancel']) E.lessonSeen(P, id); assert.equal(due(B), 'w8');
+  // a save that played the walkthrough gets none of them
+  const W = walked(E.newProfile()); assert.equal(E.lessonNow(W, R).id, 'chamber'); assert.equal(E.lessonNow(W, H), null);
+  // no hint text has a dash or a hole in it
+  for (const k of ['w3h', 'w5h', 'w6h']) assert(!/\d|\$|[\u2013\u2014]/.test(E.SILAS[k]), k);
 });
 t('moments: the game names the moment it is in, and a hint shows once, in order, at its moment', () => {
-  const P = E.newProfile(), R = E.newRun({ profile: P });
+  const P = walked(E.newProfile()), R = E.newRun({ profile: P });
   assert.deepEqual(E.moments(null), []); assert(E.moments(R).includes('floor'));
   const due = () => { const L = E.lessonNow(P, R); return L ? L.id : null; }, got = () => { const id = due(); E.lessonSeen(P, id); return id; };
   assert.equal(got(), 'char'); assert.equal(E.lessonText('char', R).plain, 'The Sheriff: ' + E.charText('sheriff')); assert.equal(got(), 'boss'); assert.equal(due(), null, 'nothing else on the floor menu');
@@ -1135,15 +1154,15 @@ t('moments: the game names the moment it is in, and a hint shows once, in order,
   assert.equal(got(), 'chamber'); assert.equal(got(), 'stack', 'a hand of 5 from two bet types always holds three alike'); assert.equal(due(), null);
   E.place(R, R.hand[0].id, E.spots(R.hand[0].type)[0]); assert(E.moments(R).includes('place:down')); assert.equal(got(), 'box'); assert.equal(due(), null);
   // seen lessons never come back, and they are kept in the profile
-  const P2 = JSON.parse(JSON.stringify(P)); assert.deepEqual(P2.tut.seen, ['char', 'boss', 'chamber', 'stack', 'box']); assert.equal(E.lessonNow(P2, R), null);
+  const P2 = JSON.parse(JSON.stringify(P)); assert.deepEqual(P2.tut.seen.filter((id) => !/^w\d$/.test(id)), ['char', 'boss', 'chamber', 'stack', 'box']); assert.equal(E.lessonNow(P2, R), null);
   // How to play: every hint shows again
-  E.lessonsReset(P2); assert.equal(E.lessonNow(P2, R).id, 'chamber');
+  E.lessonsReset(P2); walked(P2); assert.equal(E.lessonNow(P2, R).id, 'chamber');
   // a zero, and a spin with a hit and a miss
   const Z = withHand(['evens', 'evens'], { profile: E.newProfile() }); E.place(Z, 900, 'red'); E.spin(Z, idx(Z, '0')); assert(E.moments(Z).includes('landed:zero')); assert.equal(E.lessonNow(P, Z).id, 'zero'); assert.equal(E.lessonText('zero', Z).plain, E.say.zeroRule());
   const M = withHand(['evens', 'evens']); E.place(M, 900, 'red'); E.place(M, 901, 'black'); E.spin(M, idx(M, 9)); assert(E.moments(M).includes('result:mixed') && !E.moments(M).includes('landed:zero')); assert.equal(E.lessonNow(P, M).id, 'cancel');
   // the shop: the chamber shelf, removing a chip, then what is on the shelves
   const S = E.newRun({ profile: FULL() }); E.enter(S); S.score = 1e6; S.phase = 'result'; E.next(S); assert.equal(S.phase, 'shop');
-  const PS = E.newProfile(), order = []; for (let g = 0; g < 20; g++) { const L = E.lessonNow(PS, S); if (!L) break; order.push(L.id); E.lessonSeen(PS, L.id); }
+  const PS = walked(E.newProfile()), order = []; for (let g = 0; g < 20; g++) { const L = E.lessonNow(PS, S); if (!L) break; order.push(L.id); E.lessonSeen(PS, L.id); }
   assert.deepEqual(order.slice(0, 2), ['modshelf', 'cut']); assert(!order.includes('card') && !order.includes('movemod') && !order.includes('bundle'));
   S.offers = [{ cat: 'mod', shelf: 'chamber', tier: 'uncommon', sold: false, mod: 'bounce', cost: 3 }, { cat: 'posse', shelf: 'main', tier: 'rare', sold: false, posse: 'copycat', cost: 8 }, { cat: 'bundle', shelf: 'bundles', tier: 'common', of: 'chip', cost: 0, picks: 1, taken: [], items: [{ cat: 'chip', tier: 'rare', type: 'street', ability: 'wild' }, { cat: 'chip', tier: 'common', type: 'dozen', ability: null }], sold: false }];
   let ms = E.moments(S); for (const m of ['see:mod:bounce', 'see:rarer', 'see:posse:copycat', 'see:bundle']) assert(ms.includes(m), m); assert(!ms.includes('see:type:street') && !ms.includes('bundle:open'), 'a closed bundle shows nothing');
