@@ -2442,7 +2442,7 @@ bets 10
 Tap a chip you placed to take it back.
 Spin
 "Three alike in your hand. I'd notice that."
-Chips can share a spot. Stack: +2 Mult when a bet with 3 chips on it hits.
+You've got 3 of the same chip. Put all 3 on one spot. If it hits, that's a Stack: +2 Mult.
 Got it
 
 ### place
@@ -11845,7 +11845,7 @@ bets 10
 Tap a chip you placed to take it back.
 Spin
 "Three alike in your hand. I'd notice that."
-Chips can share a spot. Stack: +2 Mult when a bet with 3 chips on it hits.
+You've got 3 of the same chip. Put all 3 on one spot. If it hits, that's a Stack: +2 Mult.
 Got it
 
 ### long place
@@ -46678,7 +46678,7 @@ bets 10
 Tap a chip you placed to take it back.
 Spin
 "Three alike in your hand. I'd notice that."
-Chips can share a spot. Stack: +2 Mult when a bet with 3 chips on it hits.
+You've got 3 of the same chip. Put all 3 on one spot. If it hits, that's a Stack: +2 Mult.
 Got it
 
 ### full place

@@ -1470,7 +1470,7 @@ const RB = (() => {
     ...Object.keys(BOSSES).filter((b) => CFG.bosses[b]).map((b) => ({ id: 'boss-' + b, when: 'boss:' + b, line: 'bossRound', covers: ['boss:' + b], plain: () => named('Boss round', bossText(b)) })),
     { id: 'sharpshooter', when: 'act:slot', covers: ['char:sharpshooter'], plain: () => say.actSlot() },
     { id: 'quickhand', when: 'hand:extra', covers: ['char:quickhand'], plain: (R) => 'You draw ' + handSize(R) + ' chips each spin, not ' + CFG.hand + '.' },
-    { id: 'stack', when: 'combo:stack', covers: ['combo:stack'], plain: (R) => 'Chips can share a spot. ' + named(CFG.combos.stack.name, say.comboRule('stack', R)) },
+    { id: 'stack', when: 'combo:stack', covers: ['combo:stack'], plain: (R) => { const K = comboDef(R, 'stack'); return 'You\'ve got ' + K.same + ' of the same chip. Put all ' + K.same + ' on one spot. If it hits, that\'s a ' + named(CFG.combos.stack.name, '+' + K.mult + ' Mult.'); } },
     // after a spin
     { id: 'zero', when: 'landed:zero', plain: () => say.zeroRule() },
     { id: 'cancel', when: 'result:mixed', plain: () => 'Each miss loses ' + CFG.bet + ', and that comes off what your hits won.' },
