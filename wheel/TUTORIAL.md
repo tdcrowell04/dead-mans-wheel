@@ -90,6 +90,10 @@ A Posseman needs no hint of its own: his card says what he does. Four get one li
 
 Triston (2026-12-21): use the art from his first game to start. The dealer portrait (`ART_HEAD` in the root `index.html`, the skeleton cowboy with the purple bandana) sits beside every Silas line, small. No new art.
 
+The portrait is two layers, as in the first game, and both come over (Triston: "don't forget the layer that has his eyes"):
+- The picture: `ART_HEAD`, drawn at x 4, y 4, 192 by 192 in a 200 by 200 view, inside a gold ring (the first game's `portraitSVG`, early-night look: no horror layers).
+- The eyes, drawn on top: two pupils at (84.8, 67.1) and (118.3, 67.1), radius 2.8, white with a 1.1 black outline. They look around (the first game's `scLook`: left, then right, about every 9 seconds, moved about 1.5 at this size) and blink (`scBlink`: lids over both sockets for a moment about every 5.5 seconds, skin color #c9a78f, about 9 by 6). No motion under reduced motion; the eyes stay open.
+
 ## Groundwork in code (so it is cheap to build later)
 
 - **One list of lessons.** Each lesson is one data entry: its id, the moment that shows it (for example "first shop" or "first pack opened"), and its text built from the same functions the game uses. Adding a system means adding its lesson entry.
