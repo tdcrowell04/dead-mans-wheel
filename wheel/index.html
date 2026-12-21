@@ -45,7 +45,7 @@ button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}butt
 .sil .st{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--dim);margin-bottom:2px}
 .sil .lk{font:inherit;font-size:12px;color:var(--dim);background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px 0 6px 12px;margin:-6px 0}
 .sil button.b{min-height:44px;margin-top:6px;padding:4px 18px}.sil.hintp button.b{margin-top:0;flex:none;align-self:center}
-.tdim{opacity:.3;pointer-events:none}.tlit{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px;box-shadow:0 0 12px #e6b450aa}
+.tdim{opacity:.3;pointer-events:none}.top .tlit{outline-offset:0;padding:0 3px;margin-right:-3px}.tlit{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px;box-shadow:0 0 12px #e6b450aa}
 .tgo{outline:3px solid #fff;outline-offset:2px;animation:tgo 1.2s ease-in-out infinite}@keyframes tgo{50%{outline-color:var(--gold);box-shadow:0 0 14px var(--gold)}}
 /* Silas's eyes: the pupils look left, then right, and the lids blink (from the first game) */
 .pup{animation:scLook 9s ease-in-out infinite}.lids{opacity:0;animation:scBlink 5.5s steps(1) infinite}
@@ -1472,7 +1472,7 @@ const RB = (() => {
     bossRound: 'Boss round. His table, his rule.',
     'boss-outside': 'Boss don\'t care for the easy bets.',
     'boss-dozens': 'Boss has a grudge against the dozens.',
-    'boss-hungry': 'Long shots cost extra tonight.',
+    'boss-hungry': 'Long shots cost you extra at this table.',
     'boss-crowd': 'Boss don\'t like a crowded table.',
     'boss-flat': 'Your chamber\'s gone quiet. Boss\'s doin\'.',
     'boss-lock': 'Mind the green, stranger. It holds on.',
@@ -1480,7 +1480,7 @@ const RB = (() => {
   /* The words of the tutorial's own buttons and its offer screen */
   const teach = {
     offer: () => 'New here? Play a short first round to see how the game works.',
-    offerNote: () => 'You can play it later from How to play on the start screen.',
+    offerNote: () => 'You can find it later under How to play on the start screen.',
     learn: () => 'Learn to play (about 2 minutes)',
     skip: () => 'Skip',
     how: () => 'How to play',
@@ -1502,39 +1502,39 @@ const RB = (() => {
      When several are due at once the first in the list shows first. A new system adds its lesson here and its line to SILAS */
   const LESSONS = [
     // the walkthrough
-    { id: 'w1', when: 'walk:1', plain: (R) => 'Your Score is the bar up top. Reach the target, ' + target(R) + ', before your ' + CFG.spins + ' spins run out and you clear the round.' },
-    { id: 'w2', when: 'walk:2', plain: () => 'A chip wins Score if it hits and loses Score if it misses. Chips bet Score, never cash.' },
-    { id: 'w3', when: 'walk:3', plain: () => 'A hit adds its win to your Score. Your cash didn\'t move: cash is only for the shop.' },
-    { id: 'w4', when: 'walk:4', plain: () => 'A miss loses its bet, but a spin never takes Score out of your bar.' },
-    { id: 'w5', when: 'walk:5', covers: ['combo:pair'], plain: () => 'Mult multiplies your Score. Combos add Mult when certain chips hit together.' },
-    { id: 'w6', when: 'walk:6', plain: () => 'Cash is what you spend in the shop. Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you didn\'t need.' },
+    { id: 'w1', when: 'walk:1', plain: (R) => 'The bar up top fills with Score. Get it to ' + target(R) + ' within ' + CFG.spins + ' spins to clear the round.' },
+    { id: 'w2', when: 'walk:2', plain: () => 'Each chip bets ' + CFG.bet + ' Score. A hit wins Score, a miss loses the ' + CFG.bet + '. Chips bet Score, never cash.' },
+    { id: 'w3', when: 'walk:3', plain: () => 'A hit adds its win to this spin\'s Score. Your cash didn\'t change. Cash is only for the shop.' },
+    { id: 'w4', when: 'walk:4', plain: () => 'A miss loses its bet, but your bar never goes down.' },
+    { id: 'w5', when: 'walk:5', covers: ['combo:pair'], plain: () => 'Mult multiplies the spin\'s Score before it goes in your bar. Combos add Mult when certain chips hit together.' },
+    { id: 'w6', when: 'walk:6', plain: () => 'Cash is what you spend in the shop. Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you have left.' },
     { id: 'w7', when: 'walk:7', covers: ['offer:posse'], plain: () => say.posseRule() },
-    { id: 'w8', when: 'walk:8', plain: () => 'Each Posseman that does something shows what he gave.' },
+    { id: 'w8', when: 'walk:8', plain: () => 'When a Posseman does something, it shows what it added.' },
     { id: 'w9', when: 'walk:9', plain: () => '' },
     // the floor menu
     { id: 'char', when: 'floor', covers: () => Object.keys(CHARS).map((c) => 'char:' + c), plain: (R) => (CFG.chars[R.char] ? named(CFG.chars[R.char].name, charText(R.char)) : '') },
     { id: 'boss', when: 'floor', plain: () => 'The last round of a floor is a boss round with its own rule. You can read the rule here before you start.' },
     // at the table
     { id: 'chamber', when: 'place', plain: () => 'The chamber has ' + CFG.chamber.slots + ' slots. The lit one fires this spin, then the next one is up.' },
-    { id: 'box', when: 'place:down', plain: () => 'This box shows what the spin can score: each result, its chance, its Score and its Mult.' },
+    { id: 'box', when: 'place:down', plain: () => 'This box shows each possible result, its chance, its Score and its Mult.' },
     ...Object.keys(BOSSES).filter((b) => CFG.bosses[b]).map((b) => ({ id: 'boss-' + b, when: 'boss:' + b, line: 'bossRound', covers: ['boss:' + b], plain: () => named('Boss round', bossText(b)) })),
     { id: 'sharpshooter', when: 'act:slot', covers: ['char:sharpshooter'], plain: () => say.actSlot() },
     { id: 'quickhand', when: 'hand:extra', covers: ['char:quickhand'], plain: (R) => 'You draw ' + handSize(R) + ' chips each spin, not ' + CFG.hand + '.' },
     { id: 'stack', when: 'combo:stack', covers: ['combo:stack'], plain: (R) => 'Chips can share a spot. ' + named(CFG.combos.stack.name, say.comboRule('stack', R)) },
     // after a spin
     { id: 'zero', when: 'landed:zero', plain: () => say.zeroRule() },
-    { id: 'cancel', when: 'result:mixed', plain: () => 'A chip that misses loses its bet, and that comes off what your other chips won.' },
+    { id: 'cancel', when: 'result:mixed', plain: () => 'Each miss loses ' + CFG.bet + ', and that comes off what your hits won.' },
     // the shop
-    { id: 'modshelf', when: 'shop', covers: ['offer:mod', 'mod:mult', 'mod:chips', 'mod:cash'], plain: () => 'A chamber modifier goes on a slot you pick and works on that slot\'s spins. A slot holds up to ' + CFG.chamber.maxMods + '.' },
+    { id: 'modshelf', when: 'shop', covers: ['offer:mod', 'mod:mult', 'mod:chips', 'mod:cash'], plain: () => 'A chamber modifier goes on a slot you pick and works when that slot fires. A slot holds up to ' + CFG.chamber.maxMods + ' modifiers.' },
     { id: 'cut', when: 'shop', plain: (R) => say.cutRule(R) },
     { id: 'card', when: 'shop:posse', plain: () => say.posseOrder() + ' In the shop you can sell it for ' + (SHARES[CFG.sell.share] || 'x' + CFG.sell.share) + ' what it cost.' },
     { id: 'movemod', when: 'shop:mods', plain: () => 'You can move a modifier to another slot for $' + CFG.shop.move + '.' },
-    { id: 'bundle', when: 'bundle:open', covers: ['offer:bundle', 'offer:chip'], plain: () => 'Once a bundle is open you have to pick from it. Chips and pockets only come from bundles.' },
+    { id: 'bundle', when: 'bundle:open', covers: ['offer:bundle', 'offer:chip'], plain: () => 'Once you open a bundle, you have to pick from it. Chips and pockets only come from bundles.' },
     { id: 'pocket', when: 'see:pocket', covers: ['offer:pocket'], plain: () => 'A pocket goes on your wheel in place of a number you pick. It can\'t replace a zero.' },
-    { id: 'abilitychip', when: 'see:ability', covers: ['ability:charm', 'ability:golden'], plain: () => 'A chip with an ability is its own chip. It goes in your pouch with the rest.' },
+    { id: 'abilitychip', when: 'see:ability', covers: ['ability:charm', 'ability:golden'], plain: () => 'A chip with an ability is a new chip, not an upgrade. It goes in your pouch with the rest.' },
     { id: 'wild', when: 'see:ability:wild', covers: ['ability:wild'], plain: () => named(CFG.abilities.wild.name, abilityText('wild')) },
     ...Object.keys(CFG.types).filter((t) => !CFG.pouch.includes(t)).map((t) => { const k = comboFor(t); return { id: 'type-' + t, when: 'see:type:' + t, line: 'type', covers: ['type:' + t].concat(k ? ['combo:' + k] : []), plain: (R) => chipLine(t) + (k && CFG.combos[k] ? ' ' + named(CFG.combos[k].name, say.comboRule(k, R)) : '') }; }),
-    { id: 'rarity', when: 'see:rarer', plain: () => RARITIES().map((r) => CFG.rarity[r].name).join(', ') + '. The rarer something is, the less often it shows up. A rarer Posseman costs more.' },
+    { id: 'rarity', when: 'see:rarer', plain: () => 'Rarity goes ' + RARITIES().map((r) => CFG.rarity[r].name).join(', ') + '. Rarer things show up less often, and rarer Possemen cost more.' },
     { id: 'bounce', when: 'see:mod:bounce', covers: ['mod:bounce'], plain: () => named(CFG.mods.bounce.name, modText('bounce')) },
     { id: 'magnet', when: 'see:mod:magnet', covers: ['mod:magnet'], plain: () => named(CFG.mods.magnet.name, firstSentence(modText('magnet'))) + ' The % on each spot goes up to match.' },
     // Possemen that change the screen
@@ -1543,9 +1543,9 @@ const RB = (() => {
     posseLesson('stranger'),
     posseLesson('squatter'),
     // the end of a run
-    { id: 'lost', when: 'over:lost', plain: () => 'Miss a target and the run ends. Your next run starts over from round 1.' },
+    { id: 'lost', when: 'over:lost', plain: () => 'Fall short of a target and the run ends. Your next run starts over from round 1.' },
     { id: 'unlocks', when: 'over', plain: () => 'What you do in a run counts toward goals. Each goal you reach unlocks something new for later runs.' },
-    { id: 'challenge', when: 'over:won', plain: () => 'Each time you win on your hardest challenge, a harder one unlocks with higher targets.' },
+    { id: 'challenge', when: 'over:won', plain: () => 'Win a run on your hardest challenge to unlock a harder one with higher targets.' },
   ];
   const lessonOf = (id) => LESSONS.find((L) => L.id === id) || null;
   /* a lesson as shown: Silas's line and the plain line under it */
@@ -1675,7 +1675,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='808d952'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='a9f8a02'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 let P=E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
 let fresh=[]; /* what the run that just ended unlocked */

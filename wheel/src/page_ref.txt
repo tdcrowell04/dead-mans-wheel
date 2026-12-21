@@ -3,7 +3,7 @@ Roulette builder
 New here? Play a short first round to see how the game works.
 Learn to play (about 2 minutes)
 Skip
-You can play it later from How to play on the start screen.
+You can find it later under How to play on the start screen.
 Build (stamp)
 
 ### walkthrough
@@ -92,7 +92,7 @@ Spin
 Step 1 of 9
 Skip the rest
 "Evenin', stranger. Sit. I'll show you how this table works."
-Your Score is the bar up top. Reach the target, 60, before your 7 spins run out and you clear the round.
+The bar up top fills with Score. Get it to 60 within 7 spins to clear the round.
 Next
 
 ### walkthrough
@@ -181,7 +181,7 @@ Spin
 Step 2 of 9
 Skip the rest
 "Chips are your bets. Pick one. Tell me where it goes."
-A chip wins Score if it hits and loses Score if it misses. Chips bet Score, never cash.
+Each chip bets 10 Score. A hit wins Score, a miss loses the 10. Chips bet Score, never cash.
 Tap an Even Money chip, then Red.
 
 ### walkthrough
@@ -283,7 +283,7 @@ Spin
 Step 2 of 9
 Skip the rest
 "Chips are your bets. Pick one. Tell me where it goes."
-A chip wins Score if it hits and loses Score if it misses. Chips bet Score, never cash.
+Each chip bets 10 Score. A hit wins Score, a miss loses the 10. Chips bet Score, never cash.
 Now tap Red.
 
 ### walkthrough
@@ -384,7 +384,7 @@ Spin
 Step 2 of 9
 Skip the rest
 "Chips are your bets. Pick one. Tell me where it goes."
-A chip wins Score if it hits and loses Score if it misses. Chips bet Score, never cash.
+Each chip bets 10 Score. A hit wins Score, a miss loses the 10. Chips bet Score, never cash.
 Now tap Spin.
 
 ### walkthrough
@@ -441,7 +441,7 @@ Next spin
 Step 3 of 9
 Skip the rest
 "Ten in the bar. That's what you're here for."
-A hit adds its win to your Score. Your cash didn't move: cash is only for the shop.
+A hit adds its win to this spin's Score. Your cash didn't change. Cash is only for the shop.
 Tap Next spin.
 
 ### walkthrough
@@ -781,7 +781,7 @@ Next spin
 Step 4 of 9
 Skip the rest
 "Wheel don't owe you nothin'."
-A miss loses its bet, but a spin never takes Score out of your bar.
+A miss loses its bet, but your bar never goes down.
 Tap Next spin.
 
 ### walkthrough
@@ -1345,7 +1345,7 @@ Target reached. Go to the shop
 Step 5 of 9
 Skip the rest
 "Two at once. Now you're thinkin' like a cheat."
-Mult multiplies your Score. Combos add Mult when certain chips hit together.
+Mult multiplies the spin's Score before it goes in your bar. Combos add Mult when certain chips hit together.
 Tap Go to the shop.
 
 ### walkthrough
@@ -1442,7 +1442,7 @@ Start round 2
 Step 6 of 9
 Skip the rest
 "Spins to spare. The House pays for those. Don't get used to it."
-Cash is what you spend in the shop. Clearing a round pays $6, plus $1 for each spin you didn't need.
+Cash is what you spend in the shop. Clearing a round pays $6, plus $1 for each spin you have left.
 Next
 
 ### walkthrough
@@ -1985,7 +1985,7 @@ Next spin
 Step 8 of 9
 Skip the rest
 "See him light up? Help ain't free, but it works."
-Each Posseman that does something shows what he gave.
+When a Posseman does something, it shows what it added.
 Next
 
 ### walkthrough
@@ -2722,7 +2722,7 @@ bets 10
 Tap a chip you placed to take it back.
 Spin
 "The table don't hide much. Read it."
-This box shows what the spin can score: each result, its chance, its Score and its Mult.
+This box shows each possible result, its chance, its Score and its Mult.
 Got it
 
 ### place
@@ -3302,7 +3302,7 @@ Your losses cancel your wins, so this scores 0.
 0 Score x 1 Mult = 0
 Next spin
 "One chip gives. Another takes."
-A chip that misses loses its bet, and that comes off what your other chips won.
+Each miss loses 10, and that comes off what your hits won.
 Got it
 
 ### result
@@ -4208,7 +4208,7 @@ Remove 1 · $1
 Removing a chip costs $1. Your pouch can't go below 5 chips.
 Start round 2
 "Parts for the chamber. Choose where they sit."
-A chamber modifier goes on a slot you pick and works on that slot's spins. A slot holds up to 3.
+A chamber modifier goes on a slot you pick and works when that slot fires. A slot holds up to 3 modifiers.
 Got it
 
 ### hint
@@ -4412,7 +4412,7 @@ Remove 1 · $1
 Removing a chip costs $1. Your pouch can't go below 5 chips.
 Start round 2
 "Some help's harder to find. It don't come cheap."
-Common, Uncommon, Rare, Legendary. The rarer something is, the less often it shows up. A rarer Posseman costs more.
+Rarity goes Common, Uncommon, Rare, Legendary. Rarer things show up less often, and rarer Possemen cost more.
 Got it
 
 ### shop
@@ -4537,7 +4537,7 @@ Covers 12 numbers. Pays 2 to 1: bet 10, win 20. Goes in your pouch.
 Pick
 Start round 2
 "You paid to look. Now you choose."
-Once a bundle is open you have to pick from it. Chips and pockets only come from bundles.
+Once you open a bundle, you have to pick from it. Chips and pockets only come from bundles.
 Got it
 
 ### hint
@@ -11170,7 +11170,7 @@ Rd	Bets	Landed	Score	Mult	Total
 2	Dozen 1 to 12 + Red + Red	28	0	x5	0
 2	Red + Red + Dozen 1 to 12	25	10	x4	40
 "Out of spins. The wheel didn't care."
-Miss a target and the run ends. Your next run starts over from round 1.
+Fall short of a target and the run ends. Your next run starts over from round 1.
 Got it
 
 ### hint
@@ -11525,7 +11525,7 @@ Spin
 Step 1 of 9
 Skip the rest
 "Evenin', stranger. Sit. I'll show you how this table works."
-Your Score is the bar up top. Reach the target, 1, before your 7 spins run out and you clear the round.
+The bar up top fills with Score. Get it to 1 within 7 spins to clear the round.
 Next
 
 ### how to play, step 2
@@ -11614,7 +11614,7 @@ Spin
 Step 2 of 9
 Skip the rest
 "Chips are your bets. Pick one. Tell me where it goes."
-A chip wins Score if it hits and loses Score if it misses. Chips bet Score, never cash.
+Each chip bets 10 Score. A hit wins Score, a miss loses the 10. Chips bet Score, never cash.
 Tap an Even Money chip, then Red.
 
 ### long hint
@@ -12125,7 +12125,7 @@ bets 10
 Tap a chip you placed to take it back.
 Spin
 "The table don't hide much. Read it."
-This box shows what the spin can score: each result, its chance, its Score and its Mult.
+This box shows each possible result, its chance, its Score and its Mult.
 Got it
 
 ### long place
@@ -12698,7 +12698,7 @@ Your losses cancel your wins, so this scores 0.
 0 Score x 4 Mult = 0
 Next spin
 "One chip gives. Another takes."
-A chip that misses loses its bet, and that comes off what your other chips won.
+Each miss loses 10, and that comes off what your hits won.
 Got it
 
 ### long result
@@ -13607,7 +13607,7 @@ Remove 1 · $1
 Removing a chip costs $1. Your pouch can't go below 5 chips.
 Start round 2
 "Parts for the chamber. Choose where they sit."
-A chamber modifier goes on a slot you pick and works on that slot's spins. A slot holds up to 3.
+A chamber modifier goes on a slot you pick and works when that slot fires. A slot holds up to 3 modifiers.
 Got it
 
 ### long hint
@@ -13811,7 +13811,7 @@ Remove 1 · $1
 Removing a chip costs $1. Your pouch can't go below 5 chips.
 Start round 2
 "Some help's harder to find. It don't come cheap."
-Common, Uncommon, Rare, Legendary. The rarer something is, the less often it shows up. A rarer Posseman costs more.
+Rarity goes Common, Uncommon, Rare, Legendary. Rarer things show up less often, and rarer Possemen cost more.
 Got it
 
 ### long shop
@@ -13938,7 +13938,7 @@ Puts a black 20 on your wheel. You pick which pocket it replaces.
 Pick
 Start round 2
 "You paid to look. Now you choose."
-Once a bundle is open you have to pick from it. Chips and pockets only come from bundles.
+Once you open a bundle, you have to pick from it. Chips and pockets only come from bundles.
 Got it
 
 ### long hint
@@ -27902,7 +27902,7 @@ Covers 12 numbers. Pays 2 to 1: bet 10, win 20. Golden: When this chip hits, +$1
 Pick
 Start round 7
 "That chip ain't like the others."
-A chip with an ability is its own chip. It goes in your pouch with the rest.
+A chip with an ability is a new chip, not an upgrade. It goes in your pouch with the rest.
 Got it
 
 ### long hint
@@ -45494,7 +45494,7 @@ Rd	Bets	Landed	Score	Mult	Total
 11	Dozen 1 to 12 + Red + Dozen 1 to 12	12	90	x4	360
 12	Dozen 1 to 12 + Red + Dozen 1 to 12	27	10	x10	100
 "Lucky. This time. Next time it's steeper."
-Each time you win on your hardest challenge, a harder one unlocks with higher targets.
+Win a run on your hardest challenge to unlock a harder one with higher targets.
 Got it
 
 ### long over
@@ -45673,7 +45673,7 @@ Roulette builder
 New here? Play a short first round to see how the game works.
 Learn to play (about 2 minutes)
 Skip
-You can play it later from How to play on the start screen.
+You can find it later under How to play on the start screen.
 Build (stamp)
 
 ### full start
@@ -46504,7 +46504,7 @@ bets 10
 Tap a chip you placed to take it back.
 Spin
 "The table don't hide much. Read it."
-This box shows what the spin can score: each result, its chance, its Score and its Mult.
+This box shows each possible result, its chance, its Score and its Mult.
 Got it
 
 ### full place
@@ -47185,7 +47185,7 @@ Remove 1 · $1
 Removing a chip costs $1. Your pouch can't go below 5 chips.
 Start round 2
 "Parts for the chamber. Choose where they sit."
-A chamber modifier goes on a slot you pick and works on that slot's spins. A slot holds up to 3.
+A chamber modifier goes on a slot you pick and works when that slot fires. A slot holds up to 3 modifiers.
 Got it
 
 ### full hint
@@ -47391,7 +47391,7 @@ Remove 1 · $1
 Removing a chip costs $1. Your pouch can't go below 5 chips.
 Start round 2
 "Some help's harder to find. It don't come cheap."
-Common, Uncommon, Rare, Legendary. The rarer something is, the less often it shows up. A rarer Posseman costs more.
+Rarity goes Common, Uncommon, Rare, Legendary. Rarer things show up less often, and rarer Possemen cost more.
 Got it
 
 ### full shop
@@ -47525,7 +47525,7 @@ Score modifier
 Pick
 Start round 2
 "You paid to look. Now you choose."
-Once a bundle is open you have to pick from it. Chips and pockets only come from bundles.
+Once you open a bundle, you have to pick from it. Chips and pockets only come from bundles.
 Got it
 
 ### full hint
@@ -57003,7 +57003,7 @@ Blacksmith
 40 Score x 10 Mult = 400
 Target reached. Go to the shop
 "One chip gives. Another takes."
-A chip that misses loses its bet, and that comes off what your other chips won.
+Each miss loses 10, and that comes off what your hits won.
 Got it
 
 ### full result
@@ -63736,7 +63736,7 @@ Covers 18 numbers. Pays 1 to 1: bet 10, win 10. Goes in your pouch.
 Pick
 On to floor 3
 "That chip ain't like the others."
-A chip with an ability is its own chip. It goes in your pouch with the rest.
+A chip with an ability is a new chip, not an upgrade. It goes in your pouch with the rest.
 Got it
 
 ### full hint
@@ -72968,7 +72968,7 @@ Rd	Bets	Landed	Score	Mult	Total
 11	Line 1 to 6 + Dozen 1 to 12 + Dozen 1 to 12	15	0	x4	0
 12	Red + Quad 1 to 4 (Golden) + Dozen 1 to 12	21	5	x4	20
 "Lucky. This time. Next time it's steeper."
-Each time you win on your hardest challenge, a harder one unlocks with higher targets.
+Win a run on your hardest challenge to unlock a harder one with higher targets.
 Got it
 
 ### full over
