@@ -11,8 +11,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -100,8 +101,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -189,8 +191,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -291,8 +294,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -451,8 +455,9 @@ Cash $4
 10 of 60
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -538,8 +543,9 @@ Cash $4
 10 of 60
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -638,8 +644,9 @@ Cash $4
 10 of 60
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -793,8 +800,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -880,8 +888,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -980,8 +989,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -1079,8 +1089,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -1191,8 +1202,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -1386,8 +1398,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -1483,8 +1496,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -1581,8 +1595,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -1649,8 +1664,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -1737,8 +1753,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -1838,8 +1855,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -2276,8 +2294,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -2363,8 +2382,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -2450,8 +2470,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -2537,8 +2558,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -2621,8 +2643,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -2718,8 +2741,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -2817,8 +2841,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -2913,8 +2938,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -3022,8 +3048,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -3124,8 +3151,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -3237,8 +3265,9 @@ Round 1 of 12
 Spins left 7
 Cash $4
 0 of 60
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -3454,8 +3483,9 @@ Cash $4
 0 of 60
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -3538,8 +3568,9 @@ Cash $4
 0 of 60
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -3635,8 +3666,9 @@ Cash $4
 0 of 60
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -3731,8 +3763,9 @@ Cash $4
 0 of 60
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -3841,8 +3874,9 @@ Cash $4
 0 of 60
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -3938,8 +3972,9 @@ Cash $4
 0 of 60
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -4050,8 +4085,9 @@ Cash $4
 0 of 60
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -4239,8 +4275,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -4341,8 +4378,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -4443,8 +4481,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -4545,8 +4584,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -4719,8 +4759,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -4820,8 +4861,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -4924,8 +4966,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -5049,8 +5092,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -5155,8 +5199,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -5259,8 +5304,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -5369,8 +5415,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -5473,8 +5520,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -5540,8 +5588,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -5627,8 +5676,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -5720,8 +5770,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -5807,8 +5858,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -5904,8 +5956,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -6003,8 +6056,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -6113,8 +6167,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -6213,8 +6268,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -6325,8 +6381,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -6477,8 +6534,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -6564,8 +6622,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -6664,8 +6723,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -6763,8 +6823,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -6875,8 +6936,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -6980,8 +7042,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -7096,8 +7159,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -7261,8 +7325,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -7348,8 +7413,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -7448,8 +7514,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -7547,8 +7614,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -7660,8 +7728,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -7760,8 +7829,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -7875,8 +7945,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -8027,8 +8098,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
 Powder Monkey
 x7 Mult
@@ -8114,8 +8186,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
 Powder Monkey
 x7 Mult
@@ -8214,8 +8287,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
 Powder Monkey
 x7 Mult
@@ -8313,8 +8387,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
 Powder Monkey
 x7 Mult
@@ -8426,8 +8501,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
 Powder Monkey
 x7 Mult
@@ -8526,8 +8602,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
 Powder Monkey
 x7 Mult
@@ -8641,8 +8718,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Cash: +$2 on this slot's spins if any of your chips hit.
 Powder Monkey
 x7 Mult
@@ -8836,8 +8914,9 @@ Round 2 of 12
 Spins left 3
 Cash $0
 0 of 90
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -8923,8 +9002,9 @@ Round 2 of 12
 Spins left 3
 Cash $0
 0 of 90
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -9023,8 +9103,9 @@ Round 2 of 12
 Spins left 3
 Cash $0
 0 of 90
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -9122,8 +9203,9 @@ Round 2 of 12
 Spins left 3
 Cash $0
 0 of 90
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -9234,8 +9316,9 @@ Round 2 of 12
 Spins left 3
 Cash $0
 0 of 90
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -9339,8 +9422,9 @@ Round 2 of 12
 Spins left 3
 Cash $0
 0 of 90
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -9455,8 +9539,9 @@ Round 2 of 12
 Spins left 3
 Cash $0
 0 of 90
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -9614,8 +9699,9 @@ Cash $0
 0 of 90
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -9701,8 +9787,9 @@ Cash $0
 0 of 90
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -9798,8 +9885,9 @@ Cash $0
 0 of 90
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -9897,8 +9985,9 @@ Cash $0
 0 of 90
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -10013,8 +10102,9 @@ Cash $0
 0 of 90
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -10118,8 +10208,9 @@ Cash $0
 0 of 90
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -10237,8 +10328,9 @@ Cash $0
 0 of 90
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -10396,8 +10488,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -10483,8 +10576,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -10583,8 +10677,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -10682,8 +10777,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -10795,8 +10891,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -10895,8 +10992,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -11008,8 +11106,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -11531,8 +11630,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -11620,8 +11720,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -11766,8 +11867,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -11853,8 +11955,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -11940,8 +12043,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -12027,8 +12131,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -12111,8 +12216,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -12208,8 +12314,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -12307,8 +12414,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -12403,8 +12511,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -12513,8 +12622,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -12610,8 +12720,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -12720,8 +12831,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 1
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -12995,8 +13107,9 @@ Cash $25
 0 of 1
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -13079,8 +13192,9 @@ Cash $25
 0 of 1
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -13173,8 +13287,9 @@ Cash $25
 0 of 1
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -13269,8 +13384,9 @@ Cash $25
 0 of 1
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -13376,8 +13492,9 @@ Cash $25
 0 of 1
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -13473,8 +13590,9 @@ Cash $25
 0 of 1
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -13587,8 +13705,9 @@ Cash $25
 0 of 1
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -13844,8 +13963,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -13946,8 +14066,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -14048,8 +14169,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -14150,8 +14272,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -14252,8 +14375,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -14354,8 +14478,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -14588,8 +14713,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -14690,8 +14816,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -14795,8 +14922,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -14898,8 +15026,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -15025,8 +15154,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -15133,8 +15263,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -15263,8 +15394,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -15370,8 +15502,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -15477,8 +15610,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -15584,8 +15718,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -15697,8 +15832,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -15804,8 +15940,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -16117,8 +16254,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -16186,8 +16324,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -16276,8 +16415,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -16372,8 +16512,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -16468,8 +16609,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -16558,8 +16700,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -16663,8 +16806,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -16765,8 +16909,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -16881,8 +17026,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -16989,8 +17135,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -17109,8 +17256,9 @@ x3
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -17342,8 +17490,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -17432,8 +17581,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -17533,8 +17683,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -17635,8 +17786,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -17756,8 +17908,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -17864,8 +18017,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -17984,8 +18138,9 @@ x1
 slot 2
 x1
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -18154,8 +18309,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Mult: +2 Mult on this slot's spins.
@@ -18244,8 +18400,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Mult: +2 Mult on this slot's spins.
@@ -18349,8 +18506,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Mult: +2 Mult on this slot's spins.
@@ -18451,8 +18609,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Mult: +2 Mult on this slot's spins.
@@ -18567,8 +18726,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Mult: +2 Mult on this slot's spins.
@@ -18675,8 +18835,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Mult: +2 Mult on this slot's spins.
@@ -18795,8 +18956,9 @@ x1
 slot 3
 x1
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Mult: +2 Mult on this slot's spins.
@@ -19008,8 +19170,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
 Move a modifier · $2
@@ -19191,8 +19354,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Mult: +2 Mult on this slot's spins.
  Bounce: If none of your chips hit, the ball rolls again.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -19300,8 +19464,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Mult: +2 Mult on this slot's spins.
  Bounce: If none of your chips hit, the ball rolls again.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -19410,8 +19575,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Mult: +2 Mult on this slot's spins.
  Bounce: If none of your chips hit, the ball rolls again.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -19522,8 +19688,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Mult: +2 Mult on this slot's spins.
  Bounce: If none of your chips hit, the ball rolls again.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -19661,8 +19828,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Mult: +2 Mult on this slot's spins.
  Bounce: If none of your chips hit, the ball rolls again.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -19772,8 +19940,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Mult: +2 Mult on this slot's spins.
  Bounce: If none of your chips hit, the ball rolls again.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -19883,8 +20052,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Mult: +2 Mult on this slot's spins.
  Bounce: If none of your chips hit, the ball rolls again.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -19994,8 +20164,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Mult: +2 Mult on this slot's spins.
  Bounce: If none of your chips hit, the ball rolls again.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -20110,8 +20281,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Mult: +2 Mult on this slot's spins.
  Bounce: If none of your chips hit, the ball rolls again.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -20226,8 +20398,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Mult: +2 Mult on this slot's spins.
  Bounce: If none of your chips hit, the ball rolls again.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -20335,8 +20508,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Mult: +2 Mult on this slot's spins.
  Bounce: If none of your chips hit, the ball rolls again.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -20658,8 +20832,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -20728,8 +20903,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -20821,8 +20997,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -20925,8 +21102,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -21038,8 +21216,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -21163,8 +21342,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -21277,8 +21457,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -21410,8 +21591,9 @@ x1
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -21624,8 +21806,9 @@ Chip bundle
 Holds 3 hidden chips. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x3
 next
+x3
+slot 1
 x3
 slot 2
 x1
@@ -21811,8 +21994,9 @@ Chip bundle
 Holds 3 hidden chips. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x3
 next
+x3
+slot 1
 x3
 slot 2
 x1
@@ -21921,8 +22105,9 @@ Chip bundle
 Holds 3 hidden chips. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x3
 next
+x3
+slot 1
 x3
 slot 2
 x1
@@ -22109,8 +22294,9 @@ Chip bundle
 Holds 3 hidden chips. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x3
 next
+x3
+slot 1
 x3
 slot 2
 x1
@@ -22245,8 +22431,9 @@ Chip bundle
 Holds 3 hidden chips. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x1
@@ -22360,8 +22547,9 @@ Chip bundle
 Holds 3 hidden chips. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x1
@@ -22469,8 +22657,9 @@ Chip bundle
 Holds 3 hidden chips. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x1
@@ -22541,8 +22730,9 @@ Cash $0
 Boss rule
 This round, chamber Mult modifiers do nothing.
 The boss rule doesn't apply to this spin.
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x1
@@ -22640,8 +22830,9 @@ Cash $0
 Boss rule
 This round, chamber Mult modifiers do nothing.
 The boss rule doesn't apply to this spin.
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x1
@@ -22736,8 +22927,9 @@ Cash $0
 Boss rule
 This round, chamber Mult modifiers do nothing.
 The boss rule doesn't apply to this spin.
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x1
@@ -22845,8 +23037,9 @@ Cash $0
 Boss rule
 This round, chamber Mult modifiers do nothing.
 The boss rule doesn't apply to this spin.
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x1
@@ -22957,8 +23150,9 @@ Cash $0
 Boss rule
 This round, chamber Mult modifiers do nothing.
 The boss rule doesn't apply to this spin.
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x1
@@ -23082,8 +23276,9 @@ Cash $0
 Boss rule
 This round, chamber Mult modifiers do nothing.
 The boss rule doesn't apply to this spin.
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x1
@@ -23201,8 +23396,9 @@ Cash $0
 Boss rule
 This round, chamber Mult modifiers do nothing.
 The boss rule doesn't apply to this spin.
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x1
@@ -23331,8 +23527,9 @@ Cash $0
 Boss rule
 This round, chamber Mult modifiers do nothing.
 The boss rule doesn't apply to this spin.
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x1
@@ -23558,8 +23755,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x1
 slot 3
 x1
@@ -23748,8 +23946,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x1
 slot 3
 x1
@@ -23887,8 +24086,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x1
 slot 3
 x1
@@ -24028,8 +24228,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -24141,8 +24342,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -24254,8 +24456,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -24367,8 +24570,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -24486,8 +24690,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -24599,8 +24804,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -24687,8 +24893,9 @@ Cash $1
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -24782,8 +24989,9 @@ Cash $1
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -24888,8 +25096,9 @@ Cash $1
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -25003,8 +25212,9 @@ Cash $1
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -25137,8 +25347,9 @@ Cash $1
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -25255,8 +25466,9 @@ Cash $1
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -25389,8 +25601,9 @@ Cash $1
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x1
@@ -25626,8 +25839,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -25790,8 +26004,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -25930,8 +26145,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -26070,8 +26286,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -26260,8 +26477,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -26371,8 +26589,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -26482,8 +26701,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -26593,8 +26813,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -26710,8 +26931,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -26821,8 +27043,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -26891,8 +27114,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -26985,8 +27209,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -27089,8 +27314,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -27203,8 +27429,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -27328,8 +27555,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -27443,8 +27671,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -27570,8 +27799,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x1
 slot 4
 x1
@@ -27798,8 +28028,9 @@ x3
 slot 2
 x3
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -27912,8 +28143,9 @@ x3
 slot 2
 x3
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -28099,8 +28331,9 @@ x3
 slot 2
 x3
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -28238,8 +28471,9 @@ x3
 slot 2
 x3
 slot 3
-x1
 next
+x1
+slot 4
 x1
 slot 5
 x1
@@ -28379,8 +28613,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -28566,8 +28801,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -28680,8 +28916,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -28800,8 +29037,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -28914,8 +29152,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -28987,8 +29226,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -29082,8 +29322,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -29187,8 +29428,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -29302,8 +29544,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -29434,8 +29677,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -29552,8 +29796,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -29681,8 +29926,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -29913,8 +30159,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -30103,8 +30350,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -30292,8 +30540,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -30434,8 +30683,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -30549,8 +30799,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -30664,8 +30915,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -30779,8 +31031,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -30900,8 +31153,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -31015,8 +31269,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -31091,8 +31346,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -31192,8 +31448,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -31290,8 +31547,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -31407,8 +31665,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -31516,8 +31775,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -31635,8 +31895,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -31756,8 +32017,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -31888,8 +32150,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -32123,8 +32386,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -32220,8 +32484,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -32330,8 +32595,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -32443,8 +32709,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -32569,8 +32836,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -32689,8 +32957,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -32820,8 +33089,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -33036,8 +33306,9 @@ Chamber modifier bundle
 Holds 3 hidden chamber modifiers. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -33202,8 +33473,9 @@ Chamber modifier bundle
 Holds 3 hidden chamber modifiers. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -33364,8 +33636,9 @@ Chamber modifier bundle
 Holds 3 hidden chamber modifiers. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -33506,8 +33779,9 @@ Chamber modifier bundle
 Holds 3 hidden chamber modifiers. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -33621,8 +33895,9 @@ Chamber modifier bundle
 Holds 3 hidden chamber modifiers. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -33742,8 +34017,9 @@ Chamber modifier bundle
 Holds 3 hidden chamber modifiers. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -33857,8 +34133,9 @@ Chamber modifier bundle
 Holds 3 hidden chamber modifiers. Pay to open it, then pick 1. You can't skip.
 Open · $4
 Your chamber · slot 1 fires first next round
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -33947,8 +34224,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -34042,8 +34320,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -34147,8 +34426,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -34262,8 +34542,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -34388,8 +34669,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -34504,8 +34786,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -34632,8 +34915,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -34861,8 +35145,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -34956,8 +35241,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -35061,8 +35347,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -35176,8 +35463,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -35302,8 +35590,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -35418,8 +35707,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -35553,8 +35843,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -35728,8 +36019,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -35823,8 +36115,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -35928,8 +36221,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -36043,8 +36337,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -36169,8 +36464,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -36285,8 +36581,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -36418,8 +36715,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -36648,8 +36946,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -36885,8 +37184,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -37029,8 +37329,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -37167,8 +37468,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -37288,8 +37590,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -37403,8 +37706,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -37476,8 +37780,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -37571,8 +37876,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -37679,8 +37985,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -37790,8 +38097,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -37914,8 +38222,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -38032,8 +38341,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -38161,8 +38471,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -38336,8 +38647,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -38431,8 +38743,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -38539,8 +38852,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -38650,8 +38964,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -38774,8 +39089,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -38892,8 +39208,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -39021,8 +39338,9 @@ x3
 slot 3
 x3
 slot 4
-x1
 next
+x1
+slot 5
 x1
 slot 6
  Bounce: If none of your chips hit, the ball rolls again.
@@ -39196,8 +39514,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -39291,8 +39610,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -39399,8 +39719,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -39510,8 +39831,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -39640,8 +39962,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -39759,8 +40082,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -39891,8 +40215,9 @@ x3
 slot 4
 x1
 slot 5
-x1
 next
+x1
+slot 6
  Bounce: If none of your chips hit, the ball rolls again.
  Mult: +2 Mult on this slot's spins.
  Cash: +$2 on this slot's spins if any of your chips hit.
@@ -40054,8 +40379,9 @@ Round 10 of 12
 Spins left 4
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -40149,8 +40475,9 @@ Round 10 of 12
 Spins left 4
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -40257,8 +40584,9 @@ Round 10 of 12
 Spins left 4
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -40368,8 +40696,9 @@ Round 10 of 12
 Spins left 4
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -40492,8 +40821,9 @@ Round 10 of 12
 Spins left 4
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -40610,8 +40940,9 @@ Round 10 of 12
 Spins left 4
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -40739,8 +41070,9 @@ Round 10 of 12
 Spins left 4
 Cash $0
 0 of 1
-x5
 next
+x5
+slot 1
 x3
 slot 2
 x3
@@ -40966,8 +41298,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -41157,8 +41490,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -41349,8 +41683,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -41462,8 +41797,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -41581,8 +41917,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -41694,8 +42031,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -41767,8 +42105,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -41862,8 +42201,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -41967,8 +42307,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -42082,8 +42423,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -42216,8 +42558,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -42335,8 +42678,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -42465,8 +42809,9 @@ Cash $0
 0 of 1
 x5
 slot 1
-x3
 next
+x3
+slot 2
 x3
 slot 3
 x3
@@ -42640,8 +42985,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -42735,8 +43081,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -42840,8 +43187,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -42955,8 +43303,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -43087,8 +43436,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -43205,8 +43555,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -43334,8 +43685,9 @@ x5
 slot 1
 x3
 slot 2
-x3
 next
+x3
+slot 3
 x3
 slot 4
 x1
@@ -43566,8 +43918,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -43704,8 +44057,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -43821,8 +44175,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -43938,8 +44293,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -44055,8 +44411,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -44178,8 +44535,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -44295,8 +44653,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -44680,8 +45039,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -44758,8 +45118,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -44861,8 +45222,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -44961,8 +45323,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -45071,8 +45434,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -45191,8 +45555,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -45328,8 +45693,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -45451,8 +45817,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -45585,8 +45952,9 @@ x3
 slot 2
 x3
 slot 3
-x3
 next
+x3
+slot 4
 x1
 slot 5
 x1
@@ -46421,8 +46789,9 @@ Spins left 7
 Cash $25
 0 of 0
 Once a round: tap a slot to make it fire next.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -46509,8 +46878,9 @@ Spins left 7
 Cash $25
 0 of 0
 Once a round: tap a slot to make it fire next.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -46597,8 +46967,9 @@ Spins left 7
 Cash $25
 0 of 0
 Once a round: tap a slot to make it fire next.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -46685,8 +47056,9 @@ Spins left 7
 Cash $25
 0 of 0
 Once a round: tap a slot to make it fire next.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -46773,8 +47145,9 @@ Spins left 7
 Cash $25
 0 of 0
 Once a round: tap a slot to make it fire next.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -46861,8 +47234,9 @@ Spins left 7
 Cash $25
 0 of 0
 Once a round: tap a slot to make it fire next.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -46949,8 +47323,9 @@ Spins left 7
 Cash $25
 0 of 0
 Once a round: tap a slot to make it fire next.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -47035,8 +47410,9 @@ Cash $25
 0 of 0
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -47119,8 +47495,9 @@ Cash $25
 0 of 0
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -47203,8 +47580,9 @@ Cash $25
 0 of 0
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -47297,8 +47675,9 @@ Cash $25
 0 of 0
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -47396,8 +47775,9 @@ Cash $25
 0 of 0
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -47492,8 +47872,9 @@ Cash $25
 0 of 0
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -47605,8 +47986,9 @@ Cash $25
 0 of 0
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -47707,8 +48089,9 @@ Cash $25
 0 of 0
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -47823,8 +48206,9 @@ Cash $25
 0 of 0
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -48063,8 +48447,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -48166,8 +48551,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -48269,8 +48655,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -48372,8 +48759,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -48475,8 +48863,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -48578,8 +48967,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -48927,8 +49317,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -49032,8 +49423,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -49140,8 +49532,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -49246,8 +49639,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -49353,8 +49747,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -49486,8 +49881,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -49593,8 +49989,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -49700,8 +50097,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -49807,8 +50205,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -49920,8 +50319,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -50033,8 +50433,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -50138,8 +50539,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -50446,8 +50848,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -50516,8 +50919,9 @@ x1
 slot 1
 x1
 slot 2
-x1
 next
+x1
+slot 3
 x1
 slot 4
 x1
@@ -50601,8 +51005,9 @@ Round 2 of 12
 Spins left 7
 Cash $12
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -50690,8 +51095,9 @@ Round 2 of 12
 Spins left 7
 Cash $12
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -50779,8 +51185,9 @@ Round 2 of 12
 Spins left 7
 Cash $12
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -50873,8 +51280,9 @@ Round 2 of 12
 Spins left 7
 Cash $12
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -50967,8 +51375,9 @@ Round 2 of 12
 Spins left 7
 Cash $12
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -51056,8 +51465,9 @@ Round 2 of 12
 Spins left 7
 Cash $12
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -51158,8 +51568,9 @@ Round 2 of 12
 Spins left 7
 Cash $12
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -51263,8 +51674,9 @@ Round 2 of 12
 Spins left 7
 Cash $12
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -51382,8 +51794,9 @@ Round 2 of 12
 Spins left 7
 Cash $12
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -51488,8 +51901,9 @@ Round 2 of 12
 Spins left 7
 Cash $12
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -51609,8 +52023,9 @@ Round 2 of 12
 Spins left 7
 Cash $12
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -51859,8 +52274,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -52084,8 +52500,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -52193,8 +52610,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -52303,8 +52721,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -52415,8 +52834,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -52526,8 +52946,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -52637,8 +53058,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -52748,8 +53170,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -52864,8 +53287,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -52975,8 +53399,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -53046,8 +53471,9 @@ Cash $0
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -53138,8 +53564,9 @@ Round 3 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -53232,8 +53659,9 @@ Round 3 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -53326,8 +53754,9 @@ Round 3 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -53430,8 +53859,9 @@ Round 3 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -53540,8 +53970,9 @@ Round 3 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -53661,8 +54092,9 @@ Round 3 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -53772,8 +54204,9 @@ Round 3 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -53900,8 +54333,9 @@ Round 3 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -54276,8 +54710,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -54507,8 +54942,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -54646,8 +55082,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -54759,8 +55196,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -54877,8 +55315,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -54990,8 +55429,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -55064,8 +55504,9 @@ This round, chamber Mult modifiers do nothing.
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -55165,8 +55606,9 @@ This round, chamber Mult modifiers do nothing.
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x1
 slot 3
 x1
@@ -55260,8 +55702,9 @@ Cash $0
 0 of 0
 Boss rule
 This round, chamber Mult modifiers do nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -55357,8 +55800,9 @@ Cash $0
 0 of 0
 Boss rule
 This round, chamber Mult modifiers do nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -55454,8 +55898,9 @@ Cash $0
 0 of 0
 Boss rule
 This round, chamber Mult modifiers do nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -55561,8 +56006,9 @@ Cash $0
 0 of 0
 Boss rule
 This round, chamber Mult modifiers do nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -55674,8 +56120,9 @@ Cash $0
 0 of 0
 Boss rule
 This round, chamber Mult modifiers do nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -55798,8 +56245,9 @@ Cash $0
 0 of 0
 Boss rule
 This round, chamber Mult modifiers do nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -55912,8 +56360,9 @@ Cash $0
 0 of 0
 Boss rule
 This round, chamber Mult modifiers do nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -56038,8 +56487,9 @@ Cash $0
 0 of 0
 Boss rule
 This round, chamber Mult modifiers do nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -56260,8 +56710,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -56474,8 +56925,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -56615,8 +57067,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -56756,8 +57209,9 @@ Open · $4
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -56943,8 +57397,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -57062,8 +57517,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -57176,8 +57632,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -57267,8 +57724,9 @@ Cash $0
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -57362,8 +57820,9 @@ Round 5 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -57459,8 +57918,9 @@ Round 5 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -57556,8 +58016,9 @@ Round 5 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -57663,8 +58124,9 @@ Round 5 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -57777,8 +58239,9 @@ Round 5 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -57904,8 +58367,9 @@ Round 5 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -58025,8 +58489,9 @@ Round 5 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -58157,8 +58622,9 @@ Round 5 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -58463,8 +58929,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -58653,8 +59120,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -58796,8 +59264,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -58939,8 +59408,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -59054,8 +59524,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -59169,8 +59640,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -59284,8 +59756,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -59404,8 +59877,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -59519,8 +59993,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -59593,8 +60068,9 @@ Cash $1
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -59688,8 +60164,9 @@ Round 6 of 12
 Spins left 7
 Cash $1
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -59785,8 +60262,9 @@ Round 6 of 12
 Spins left 7
 Cash $1
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -59882,8 +60360,9 @@ Round 6 of 12
 Spins left 7
 Cash $1
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -59989,8 +60468,9 @@ Round 6 of 12
 Spins left 7
 Cash $1
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -60102,8 +60582,9 @@ Round 6 of 12
 Spins left 7
 Cash $1
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -60228,8 +60709,9 @@ Round 6 of 12
 Spins left 7
 Cash $1
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -60349,8 +60831,9 @@ Round 6 of 12
 Spins left 7
 Cash $1
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -60487,8 +60970,9 @@ Round 6 of 12
 Spins left 7
 Cash $1
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -60721,8 +61205,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -61006,8 +61491,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -61150,8 +61636,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -61294,8 +61781,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -61409,8 +61897,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -61529,8 +62018,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -61644,8 +62134,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -61718,8 +62209,9 @@ Cash $0
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -61813,8 +62305,9 @@ Round 7 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -61910,8 +62403,9 @@ Round 7 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -62007,8 +62501,9 @@ Round 7 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -62114,8 +62609,9 @@ Round 7 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -62227,8 +62723,9 @@ Round 7 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -62353,8 +62850,9 @@ Round 7 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -62475,8 +62973,9 @@ Round 7 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -62611,8 +63110,9 @@ Round 7 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -62845,8 +63345,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -63139,8 +63640,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -63284,8 +63786,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -63400,8 +63903,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -63521,8 +64025,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -63637,8 +64142,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -63714,8 +64220,9 @@ Red, Black, Odd and Even chips win half when they hit.
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -63818,8 +64325,9 @@ Red, Black, Odd and Even chips win half when they hit.
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -63916,8 +64424,9 @@ Cash $0
 0 of 0
 Boss rule
 Red, Black, Odd and Even chips win half when they hit.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -64016,8 +64525,9 @@ Cash $0
 0 of 0
 Boss rule
 Red, Black, Odd and Even chips win half when they hit.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -64116,8 +64626,9 @@ Cash $0
 0 of 0
 Boss rule
 Red, Black, Odd and Even chips win half when they hit.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -64227,8 +64738,9 @@ Cash $0
 0 of 0
 Boss rule
 Red, Black, Odd and Even chips win half when they hit.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -64347,8 +64859,9 @@ Cash $0
 0 of 0
 Boss rule
 Red, Black, Odd and Even chips win half when they hit.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -64481,8 +64994,9 @@ Cash $0
 0 of 0
 Boss rule
 Red, Black, Odd and Even chips win half when they hit.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -64605,8 +65119,9 @@ Cash $0
 0 of 0
 Boss rule
 Red, Black, Odd and Even chips win half when they hit.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -64741,8 +65256,9 @@ Cash $0
 0 of 0
 Boss rule
 Red, Black, Odd and Even chips win half when they hit.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -64977,8 +65493,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -65223,8 +65740,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -65371,8 +65889,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -65519,8 +66038,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -65643,8 +66163,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -65762,8 +66283,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -65857,8 +66379,9 @@ Cash $0
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -65954,8 +66477,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -66053,8 +66577,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -66152,8 +66677,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -66262,8 +66788,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -66381,8 +66908,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -66515,8 +67043,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -66639,8 +67168,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -66780,8 +67310,9 @@ Round 9 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -67017,8 +67548,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -67186,8 +67718,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -67398,8 +67931,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -67521,8 +68055,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -67639,8 +68174,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -67719,8 +68255,9 @@ Cash $0
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -67815,8 +68352,9 @@ Round 10 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -67913,8 +68451,9 @@ Round 10 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -68011,8 +68550,9 @@ Round 10 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -68120,8 +68660,9 @@ Round 10 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -68238,8 +68779,9 @@ Round 10 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -68375,8 +68917,9 @@ Round 10 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -68496,8 +69039,9 @@ Round 10 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -68629,8 +69173,9 @@ Round 10 of 12
 Spins left 7
 Cash $0
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -68868,8 +69413,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -69085,8 +69631,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -69210,8 +69757,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -69335,8 +69883,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -69460,8 +70009,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -69590,8 +70140,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -69715,8 +70266,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -70124,8 +70676,9 @@ Bought
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -70209,8 +70762,9 @@ Cash $2
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -70305,8 +70859,9 @@ Round 11 of 12
 Spins left 7
 Cash $2
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -70403,8 +70958,9 @@ Round 11 of 12
 Spins left 7
 Cash $2
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -70501,8 +71057,9 @@ Round 11 of 12
 Spins left 7
 Cash $2
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -70619,8 +71176,9 @@ Round 11 of 12
 Spins left 7
 Cash $2
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -70732,8 +71290,9 @@ Round 11 of 12
 Spins left 7
 Cash $2
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -70856,8 +71415,9 @@ Round 11 of 12
 Spins left 7
 Cash $2
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -70977,8 +71537,9 @@ Round 11 of 12
 Spins left 7
 Cash $2
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -71110,8 +71671,9 @@ Round 11 of 12
 Spins left 7
 Cash $2
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -71341,8 +71903,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -71546,8 +72109,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -71694,8 +72258,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -71823,8 +72388,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -71952,8 +72518,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -72081,8 +72648,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -72215,8 +72783,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -72344,8 +72913,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -72765,8 +73335,9 @@ Open · $8
 Your chamber · slot 2 fires first next round
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -72855,8 +73426,9 @@ If the ball lands on a zero you have no chip on, your chips stay locked on the t
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -72960,8 +73532,9 @@ If the ball lands on a zero you have no chip on, your chips stay locked on the t
 Once a round: tap a slot to make it fire next.
 x1
 slot 1
-x1
 next
+x1
+slot 2
 x3
 slot 3
 x1
@@ -73059,8 +73632,9 @@ Cash $4
 0 of 0
 Boss rule
 If the ball lands on a zero you have no chip on, your chips stay locked on the table next spin. Each one counts as 1 of your 3 chips and scores nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -73160,8 +73734,9 @@ Cash $4
 0 of 0
 Boss rule
 If the ball lands on a zero you have no chip on, your chips stay locked on the table next spin. Each one counts as 1 of your 3 chips and scores nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -73261,8 +73836,9 @@ Cash $4
 0 of 0
 Boss rule
 If the ball lands on a zero you have no chip on, your chips stay locked on the table next spin. Each one counts as 1 of your 3 chips and scores nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -73377,8 +73953,9 @@ Cash $4
 0 of 0
 Boss rule
 If the ball lands on a zero you have no chip on, your chips stay locked on the table next spin. Each one counts as 1 of your 3 chips and scores nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -73498,8 +74075,9 @@ Cash $4
 0 of 0
 Boss rule
 If the ball lands on a zero you have no chip on, your chips stay locked on the table next spin. Each one counts as 1 of your 3 chips and scores nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -73648,8 +74226,9 @@ Cash $4
 0 of 0
 Boss rule
 If the ball lands on a zero you have no chip on, your chips stay locked on the table next spin. Each one counts as 1 of your 3 chips and scores nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -73773,8 +74352,9 @@ Cash $4
 0 of 0
 Boss rule
 If the ball lands on a zero you have no chip on, your chips stay locked on the table next spin. Each one counts as 1 of your 3 chips and scores nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -73912,8 +74492,9 @@ Cash $4
 0 of 0
 Boss rule
 If the ball lands on a zero you have no chip on, your chips stay locked on the table next spin. Each one counts as 1 of your 3 chips and scores nothing.
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x3
@@ -74417,8 +74998,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 0
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1
@@ -74508,8 +75090,9 @@ Round 1 of 12
 Spins left 7
 Cash $25
 0 of 90
-x1
 next
+x1
+slot 1
 x1
 slot 2
 x1

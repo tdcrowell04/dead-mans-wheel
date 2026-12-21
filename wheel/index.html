@@ -31,7 +31,7 @@ button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}butt
 .nb{position:relative;min-height:50px;border-radius:6px;border:0;font:bold 16px Georgia,serif;color:#fff;cursor:pointer;min-width:0}.nb.rd{background:var(--red)}.nb.bk{background:#2a2a30}.nb small{display:block;font-size:10px;font-weight:normal;color:#ddd}.nb:disabled{opacity:.6}
 .cyl{display:grid;gap:5px;margin:8px 0}.slot{border:2px solid var(--line);border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0704;font-weight:bold;color:var(--mult);font-size:16px;min-width:0}.slot small{font-size:10px;color:var(--dim);font-weight:normal}
 .fin{display:flex;gap:2px;justify-content:center;min-height:9px;margin-top:1px}.fin i,.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.fin i.r,.dot.r{box-shadow:0 0 0 2px #fff}
-.slot.up{border-color:#fff;background:#3b2c10;box-shadow:0 0 10px #e6b45088}.slot.up small{color:#fff}button.slot{font:inherit;font-weight:bold;cursor:pointer;padding:0}button.slot:disabled{opacity:.35}
+.slot.up{border-color:#fff;background:#3b2c10;box-shadow:0 0 10px #e6b45088}.slot.up small{color:#fff}.slot{position:relative}.slot .nx{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--gold);color:#1a1208;font-size:9px;font-weight:bold;line-height:1;padding:2px 6px;border-radius:8px;letter-spacing:.5px;white-space:nowrap;font-style:normal}button.slot{font:inherit;font-weight:bold;cursor:pointer;padding:0}button.slot:disabled{opacity:.35}
 .who{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px}.who b{display:block}.who small{color:var(--dim)!important;font-size:13px!important}.who.on small{color:#1a1208!important}
 .posse{display:grid;gap:4px;margin:6px 0}.pm{position:relative;border:2px solid var(--rc);border-radius:8px;background:#1d140b;color:#f1e8d6;font:inherit;font-size:11px;line-height:1.15;min-height:46px;padding:4px 2px;cursor:pointer;min-width:0;overflow:hidden;overflow-wrap:anywhere}.pm b{display:block;font-size:11px;color:var(--rc)}.pm small{display:block;font-size:10px;color:var(--gold);margin-top:2px}.pm .gv{display:block;font-size:11px;font-weight:bold;color:#fff;margin-top:2px}.pm.sel{background:#3a2a16;border-color:#fff}.pm.empty{border:2px dashed #33271a;background:none;cursor:default}
 .pm.pop{animation:pop .5s ease-out both;animation-delay:calc(var(--i)*.2s)}.pm.pop .gv{animation:rise .5s ease-out both;animation-delay:calc(var(--i)*.2s)}
@@ -1686,7 +1686,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='2512691'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='1da1df9'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 let P=E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
 let fresh=[]; /* what the run that just ended unlocked */
@@ -1744,8 +1744,8 @@ function cylHTML(mode,upSlot){
   return '<div class="cyl" style="grid-template-columns:repeat('+R.chamber.length+',1fr)">'+R.chamber.map((s,i)=>{
     const face='x'+E.slotMult(R,i,!!flat)+modDots(s),up=i===(upSlot==null?R.slot:upSlot),full=E.slotRoom(R,i)<=0;
     if(mode==='pick'||mode==='to'){const ok=mode==='to'?(!full&&i!==moving.from):pickOk({s:i});return '<button class="slot" data-a="'+(mode==='to'?'moveto':'pick')+'" data-k="s" data-v="'+i+'"'+(ok?'':' disabled')+'>'+face+'<small>'+(full?'full':'slot '+(i+1))+'</small></button>';}
-    if(mode==='act')return '<button class="slot'+(up?' up':'')+'" data-a="act" data-v="'+i+'"'+(up?' disabled':'')+'>'+face+'<small>'+(up?'next':'slot '+(i+1))+'</small></button>';
-    return '<div class="slot'+(up&&R.phase!=='over'?' up':'')+'">'+face+'<small>'+(up&&R.phase!=='over'?'next':'slot '+(i+1))+'</small></div>';}).join('')+'</div>';}
+    if(mode==='act')return '<button class="slot'+(up?' up':'')+'" data-a="act" data-v="'+i+'"'+(up?' disabled':'')+'>'+(up?'<em class="nx">next</em>':'')+face+'<small>slot '+(i+1)+'</small></button>';
+    return '<div class="slot'+(up&&R.phase!=='over'?' up':'')+'">'+(up&&R.phase!=='over'?'<em class="nx">next</em>':'')+face+'<small>slot '+(i+1)+'</small></div>';}).join('')+'</div>';}
 /* what each modifier in the chamber does, one line each, for the modifiers in play */
 function modLegend(){const seen={},rows=[];R.chamber.forEach(s=>s.mods.forEach(m=>{if(!seen[m.id]){seen[m.id]=1;rows.push(dot(m)+' <b>'+C.mods[m.id].name+':</b> '+E.modText(m.id));}}));return rows.length?'<div class="hint">'+rows.join('<br>')+'</div>':'';}
 /* the wheel: every pocket shows its number. A pocket with a bonus has a colored frame and its bonus. Blue dots = your chips covering it */
