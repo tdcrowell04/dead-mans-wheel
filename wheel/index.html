@@ -37,6 +37,21 @@ button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}butt
 .pm.pop{animation:pop .5s ease-out both;animation-delay:calc(var(--i)*.2s)}.pm.pop .gv{animation:rise .5s ease-out both;animation-delay:calc(var(--i)*.2s)}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.16);box-shadow:0 0 12px var(--rc)}100%{transform:scale(1)}}@keyframes rise{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pm.pop,.pm.pop .gv{animation:none}}
+/* the tutorial: Silas's panel along the bottom (the walkthrough's steps, and hints in a normal run), and the walkthrough's dimming */
+.sil{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#1d140bf5;border-top:2px solid var(--gold);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.sil .in{max-width:536px;margin:0 auto;display:flex;gap:10px;align-items:flex-start}.sil .tx{flex:1;min-width:0;font-size:14px;line-height:1.3}
+.silf{width:56px;height:56px;flex:none;display:block}.sil.hintp .silf{width:46px;height:46px}
+.sil .q{font-style:italic;color:var(--gold)}.sil .pl{margin-top:3px}.sil .cue{margin-top:4px;font-weight:bold;color:var(--good)}
+.sil .st{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--dim);margin-bottom:2px}
+.sil .lk{font:inherit;font-size:12px;color:var(--dim);background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px 0 6px 12px;margin:-6px 0}
+.sil button.b{min-height:44px;margin-top:6px;padding:4px 18px}.sil.hintp button.b{margin-top:0;flex:none;align-self:center}
+.tdim{opacity:.3;pointer-events:none}.tlit{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px;box-shadow:0 0 12px #e6b450aa}
+.tgo{outline:3px solid #fff;outline-offset:2px;animation:tgo 1.2s ease-in-out infinite}@keyframes tgo{50%{outline-color:var(--gold);box-shadow:0 0 14px var(--gold)}}
+/* Silas's eyes: the pupils look left, then right, and the lids blink (from the first game) */
+.pup{animation:scLook 9s ease-in-out infinite}.lids{opacity:0;animation:scBlink 5.5s steps(1) infinite}
+@keyframes scLook{0%,40%,100%{transform:translate(0,0)}45%,60%{transform:translate(-1.5px,.3px)}65%,85%{transform:translate(1.2px,0)}}
+@keyframes scBlink{0%,96%{opacity:0}97%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.pup,.lids,.tgo{animation:none}}
 table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #33271a;padding:3px 4px;text-align:left}th{color:var(--gold)}
 </style></head><body><div id="app"></div>
 <script>
@@ -287,6 +302,7 @@ const RB = (() => {
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
   const SAVE_V = 9; // bump when the run's shape changes, and add saves/v<N>.json (test.js says how)
   const PROFILE_V = 1; // the progress kept between runs
+  const LESSON_V = 1; // the lessons a profile has seen (P.tut). Bump when the lessons change so much that every hint should show again
   let rnd = Math.random;
   const setRandom = (f) => (rnd = f);
   /* a seeded random stream (mulberry32): same seed, same numbers. The bots and the golden run use it; play uses Math.random */
@@ -312,7 +328,9 @@ const RB = (() => {
   const openWith = (unlocked, kind, id) => { const u = lockOf(kind, id); return !u || unlocked.includes(u); };
   /* is the item in this run's pool? */
   const has = (R, kind, id) => openWith(R.unlocked, kind, id);
-  const newProfile = () => ({ v: PROFILE_V, sum: {}, max: {}, unlocked: [], banked: null });
+  /* what a profile knows of the tutorial: whether the walkthrough has been offered, and the lessons already seen (by id) */
+  const newTut = () => ({ v: LESSON_V, offered: false, seen: [] });
+  const newProfile = () => ({ v: PROFILE_V, sum: {}, max: {}, unlocked: [], banked: null, tut: newTut() });
   /* a profile with everything open: the bots and the tests use it for "after many runs" */
   const fullProfile = () => ({ ...newProfile(), unlocked: Object.keys(CFG.unlocks) });
   const canLoadProfile = (P) => !!P && typeof P === 'object' && P.v === PROFILE_V && Array.isArray(P.unlocked);
@@ -324,6 +342,8 @@ const RB = (() => {
   /* bring a profile in line with the unlock list as it is now: unlocks that no longer exist are dropped, and every goal already met is opened.
      Returns what it opened, in table order. Run after a finished run is banked, and when a profile from an older build is loaded */
   function settle(P) {
+    // a profile from before the tutorial has seen no lesson; one whose lessons are another version sees every hint again
+    if (!P.tut || P.tut.v !== LESSON_V || !Array.isArray(P.tut.seen)) P.tut = { ...newTut(), offered: !!(P.tut && P.tut.offered) };
     P.unlocked = P.unlocked.filter((u) => CFG.unlocks[u]);
     const fresh = Object.keys(CFG.unlocks).filter((u) => !P.unlocked.includes(u) && progress(P, u).have >= CFG.unlocks[u].at);
     P.unlocked.push(...fresh);
@@ -356,11 +376,12 @@ const RB = (() => {
   /* a Posseman in a run: which one, the number it has saved up (v), and what was paid for it */
   const hired = (id, cost = CFG.rarity[CFG.posse[id].rarity].cost) => ({ id, v: POSSE[id].start ? POSSE[id].start() : 0, cost });
   /* a new run. opts: { char, challenge, profile, posse }. A locked character or challenge falls back to the first open one.
+     char: null is a run with no character and so no ability (the scripted walkthrough).
      posse: Possemen to start with (for tests, the probe and a scripted walkthrough; a normal run starts with none) */
   function newRun(opts = {}) {
     const unlocked = ((opts.profile && opts.profile.unlocked) || []).filter((u) => CFG.unlocks[u]);
     const chars = Object.keys(CHARS).filter((c) => openWith(unlocked, 'char', c));
-    const char = chars.includes(opts.char) ? opts.char : chars[0];
+    const char = opts.char === null ? null : chars.includes(opts.char) ? opts.char : chars[0];
     const challenge = opts.challenge > 0 && CFG.challenges[opts.challenge] && openWith(unlocked, 'challenge', opts.challenge) ? opts.challenge : 0;
     // every field a run has, declared here. Saves carry the version; the page refuses a save from another version
     const R = {
@@ -389,7 +410,7 @@ const RB = (() => {
   const bossOf = (R, floor) => R.bosses[floor - 1];
   function bossNow(R) {
     if (!isBossRound(R.round)) return null;
-    const H = CHARS[R.char];
+    const H = hero(R);
     return (H.shield && H.shield(R)) || actors(R).some((a) => a.P.noBoss) ? null : bossOf(R, floorOf(R.round));
   }
   const firstSpin = (R) => R.spinsLeft === CFG.spins;
@@ -523,12 +544,14 @@ const RB = (() => {
     },
   };
   const charText = (c) => CHARS[c].text();
-  const charMult = (R) => (CHARS[R.char].mult ? CHARS[R.char].mult(R) : 0);
-  const handSize = (R) => CFG.hand + (CHARS[R.char].hand ? CHARS[R.char].hand(R) : 0);
+  const NOCHAR = {}; // a run with no character (R.char null): no hooks
+  const hero = (R) => CHARS[R.char] || NOCHAR;
+  const charMult = (R) => (hero(R).mult ? hero(R).mult(R) : 0);
+  const handSize = (R) => CFG.hand + (hero(R).hand ? hero(R).hand(R) : 0);
   /* can the character's action be used now, and what it asks for */
-  const canAct = (R) => (R.phase === 'place' && !R.acted && CHARS[R.char].act ? CHARS[R.char].asks : null);
+  const canAct = (R) => (R.phase === 'place' && !R.acted && hero(R).act ? hero(R).asks : null);
   function act(R, a) {
-    if (!canAct(R) || !CHARS[R.char].act(R, a || {})) return false;
+    if (!canAct(R) || !hero(R).act(R, a || {})) return false;
     R.acted = true;
     foresee(R); // the slot changed, and the spin may fire a different number of balls
     return true;
@@ -1351,8 +1374,291 @@ const RB = (() => {
       return { name, what, how: CFG.stats[U.stat](U.at) };
     },
   };
+  /* ---------- the tutorial ---------- */
+  /* Three parts, and none of it is in the rules above:
+     - moments(R): the named moments the game is in right now. The game only names them; it holds no tutorial text.
+     - LESSONS: one list. A lesson is its id, the moment that shows it, Silas's line (SILAS) and the plain line under it, built from CFG and the text functions.
+     - WALK: the scripted walkthrough, a list of beats. It plays a real run through the same actions a tap uses, with set landings, a set hand and a set shelf.
+     Silas's lines are text on the screen, never sound. */
+  /* The moments the game is in, as names: the phase ('floor', 'place', 'result', 'shop', 'over'), then what is on the screen or in the run.
+     'hired:<Posseman>' he is in your posse. 'see:<kind>' and 'see:<kind>:<id>': something of that kind can be seen (an offer on a shelf, an item of an open bundle,
+     a chip in your hand, a modifier in your chamber). 'see:rarer': an offer above the lowest rarity. 'place:down': chips are down. 'combo:<id>': your hand can make it.
+     'act:<pick>': the character's action can be used. 'hand:extra': you drew more than the usual hand. 'boss:<id>': a boss round with that rule.
+     'landed:zero', 'result:mixed' (a ball with a hit and a miss). 'shop:posse', 'shop:mods', 'bundle:open'. 'over:won', 'over:lost' */
+  const SEE_NOT = ['cat', 'shelf', 'tier', 'of'];
+  function moments(R) {
+    const m = [], add = (x) => { if (!m.includes(x)) m.push(x); };
+    if (!R) return m;
+    add(R.phase);
+    for (const me of R.posse) add('hired:' + me.id);
+    const see = (o) => { add('see:' + o.cat); if (rank(o.tier) > 0) add('see:rarer'); for (const k in o) if (typeof o[k] === 'string' && !SEE_NOT.includes(k)) { add('see:' + k); add('see:' + k + ':' + o[k]); } };
+    if (R.phase === 'place' || R.phase === 'shop') R.chamber.forEach((s) => s.mods.forEach((mo) => { add('see:mod'); add('see:mod:' + mo.id); }));
+    if (R.phase === 'place') {
+      for (const c of R.hand) { add('see:type:' + c.type); if (c.ability) { add('see:ability'); add('see:ability:' + c.ability); } }
+      if (R.placed.length || R.held.some((h) => !h.locked)) add('place:down');
+      if (isBossRound(R.round)) add('boss:' + bossOf(R, floorOf(R.round)));
+      if (canAct(R)) add('act:' + canAct(R));
+      if (handSize(R) > CFG.hand) add('hand:extra');
+      const wild = R.hand.filter(isWild).length;
+      for (const id in CFG.combos) {
+        const K = comboDef(R, id);
+        if (K.same ? R.hand.some((c) => R.hand.filter((x) => x.type === c.type).length >= K.same) : K.needs.filter((t) => !R.hand.some((c) => c.type === t)).length <= wild) add('combo:' + id);
+      }
+    } else if (R.phase === 'result' && R.last) {
+      if (R.last.balls.some((b) => isZero(b.pocket.num))) add('landed:zero');
+      if (R.last.balls.some((b) => b.hits.length && b.misses.length)) add('result:mixed');
+    } else if (R.phase === 'shop') {
+      if (R.posse.length) add('shop:posse');
+      if (R.chamber.some((s) => s.mods.length)) add('shop:mods');
+      for (const o of R.offers || []) {
+        if (o.sold) continue;
+        if (!OFFERS[o.cat].opens) see(o);
+        else if (o.open) { add('bundle:open'); o.items.forEach((it, k) => { if (!o.taken.includes(k)) see(it); }); }
+        else add('see:' + o.cat);
+      }
+    } else if (R.phase === 'over') add('over:' + R.over);
+    return m;
+  }
+
+  /* Silas's lines, all of them, by lesson id. TEMPORARY: every one of these is Triston's to rewrite.
+     Text only. A line never carries a rule; the plain line under it does. w1 to w9 are the walkthrough's steps */
+  const SILAS = {
+    w1: 'Evenin\', stranger. Sit. I\'ll show you how this table works.',
+    w2: 'Chips are your bets. Pick one. Tell me where it goes.',
+    w3: 'Ten in the bar. That\'s what you\'re here for.',
+    w4: 'Wheel don\'t owe you nothin\'.',
+    w5: 'Two at once. Now you\'re thinkin\' like a cheat.',
+    w6: 'Spins to spare. The House pays for those. Don\'t get used to it.',
+    w7: 'That cash ain\'t for the table. It\'s for help. Go on, hire some.',
+    w8: 'See him light up? Help ain\'t free, but it works.',
+    w9: 'That\'s the table. The rest I\'ll tell you when it matters. I\'m always watchin\'.',
+    // hints in a normal run
+    char: 'Everybody\'s got one trick. That\'s yours.',
+    boss: 'Every floor\'s got a boss. He don\'t play fair.',
+    chamber: 'Every chamber gets its turn, stranger.',
+    box: 'The table don\'t hide much. Read it.',
+    stack: 'Three alike in your hand. I\'d notice that.',
+    sharpshooter: 'Pick your shot, stranger.',
+    quickhand: 'Quick hands. I\'m watchin\' \'em.',
+    zero: 'Green. The House keeps those.',
+    cancel: 'One chip gives. Another takes.',
+    modshelf: 'Parts for the chamber. Choose where they sit.',
+    cut: 'Travel light, stranger. If you like.',
+    card: 'Want to know a man? Ask him.',
+    movemod: 'Don\'t like where it sits? Move it.',
+    bundle: 'You paid to look. Now you choose.',
+    pocket: 'A new number for your wheel. An old one goes.',
+    abilitychip: 'That chip ain\'t like the others.',
+    wild: 'A wild one. Fits wherever it\'s needed.',
+    rarity: 'Some help\'s harder to find. It don\'t come cheap.',
+    bounce: 'A miss ain\'t always a miss.',
+    magnet: 'Somethin\'s pullin\' on that ball.',
+    copycat: 'That one\'s got no ideas of his own.',
+    twinguns: 'Two balls now. I\'m watchin\' both.',
+    stranger: 'He knows where it\'s headed. Don\'t ask how.',
+    squatter: 'That one don\'t leave when he\'s told.',
+    lost: 'Out of spins. The wheel didn\'t care.',
+    unlocks: 'Come back, stranger. There\'s more to see.',
+    challenge: 'Lucky. This time. Next time it\'s steeper.',
+    // one per bet type you don't start with ('type' is used for a type with no line of its own)
+    type: 'A new kind of chip. Mind what it covers.',
+    'type-column': 'Columns. The long way down the table.',
+    'type-line': 'Gettin\' braver, stranger.',
+    'type-quad': 'Tighter bet. Bigger nerve.',
+    'type-street': 'Narrow bet. Hope you picked right.',
+    'type-duo': 'Thin odds. Your funeral.',
+    'type-straight': 'One number. All or nothin\'.',
+    // one per boss rule ('bossRound' is used for a boss with no line of its own)
+    bossRound: 'Boss round. His table, his rule.',
+    'boss-outside': 'Boss don\'t care for the easy bets.',
+    'boss-dozens': 'Boss has a grudge against the dozens.',
+    'boss-hungry': 'Long shots cost extra tonight.',
+    'boss-crowd': 'Boss don\'t like a crowded table.',
+    'boss-flat': 'Your chamber\'s gone quiet. Boss\'s doin\'.',
+    'boss-lock': 'Mind the green, stranger. It holds on.',
+  };
+  /* The words of the tutorial's own buttons and its offer screen */
+  const teach = {
+    offer: () => 'New here? Play a short first round to see how the game works.',
+    offerNote: () => 'You can play it later from How to play on the start screen.',
+    learn: () => 'Learn to play (about 2 minutes)',
+    skip: () => 'Skip',
+    how: () => 'How to play',
+    gotIt: () => 'Got it',
+    walkNext: () => 'Next',
+    real: () => 'Play for real',
+    leave: () => 'Skip the rest',
+    stepOf: (n, of) => 'Step ' + n + ' of ' + of,
+  };
+  const firstSentence = (s) => s.split('. ')[0].replace(/\.?$/, '.');
+  const named = (name, text) => name + ': ' + text;
+  /* a bet type in a few words: "Street chip: covers 3 numbers, pays 11 to 1." */
+  const chipLine = (t) => { const T = CFG.types[t]; return T.name + ' chip: covers ' + T.covers + (T.covers > 1 ? ' numbers' : ' number') + ', pays ' + T.odds + ' to 1.'; };
+  /* the combo a bet type is taught with: the smallest one that needs it */
+  const comboFor = (t) => Object.keys(CFG.combos).filter((k) => (CFG.combos[k].needs || []).includes(t)).sort((a, b) => CFG.combos[a].mult - CFG.combos[b].mult)[0] || null;
+  const posseLesson = (id, more) => ({ id, when: 'hired:' + id, covers: ['posse:' + id], plain: () => named(CFG.posse[id].name, posseText(id)) + (more ? ' ' + more() : '') });
+  /* Every lesson, in one list. id; when: the moment that shows it (moments above, or 'walk:<step>' for a step of the walkthrough);
+     plain(R): the plain line, from the numbers; covers: the things it teaches, as '<kind>:<id>' (a test checks nothing is left untaught).
+     When several are due at once the first in the list shows first. A new system adds its lesson here and its line to SILAS */
+  const LESSONS = [
+    // the walkthrough
+    { id: 'w1', when: 'walk:1', plain: (R) => 'Your Score is the bar up top. Reach the target, ' + target(R) + ', before your ' + CFG.spins + ' spins run out and you clear the round.' },
+    { id: 'w2', when: 'walk:2', plain: () => 'A chip wins Score if it hits and loses Score if it misses. Chips bet Score, never cash.' },
+    { id: 'w3', when: 'walk:3', plain: () => 'A hit adds its win to your Score. Your cash didn\'t move: cash is only for the shop.' },
+    { id: 'w4', when: 'walk:4', plain: () => 'A miss loses its bet, but a spin never takes Score out of your bar.' },
+    { id: 'w5', when: 'walk:5', covers: ['combo:pair'], plain: () => 'Mult multiplies your Score. Combos add Mult when certain chips hit together.' },
+    { id: 'w6', when: 'walk:6', plain: () => 'Cash is what you spend in the shop. Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you didn\'t need.' },
+    { id: 'w7', when: 'walk:7', covers: ['offer:posse'], plain: () => say.posseRule() },
+    { id: 'w8', when: 'walk:8', plain: () => 'Each Posseman that does something shows what he gave.' },
+    { id: 'w9', when: 'walk:9', plain: () => '' },
+    // the floor menu
+    { id: 'char', when: 'floor', covers: () => Object.keys(CHARS).map((c) => 'char:' + c), plain: (R) => (CFG.chars[R.char] ? named(CFG.chars[R.char].name, charText(R.char)) : '') },
+    { id: 'boss', when: 'floor', plain: () => 'The last round of a floor is a boss round with its own rule. You can read the rule here before you start.' },
+    // at the table
+    { id: 'chamber', when: 'place', plain: () => 'The chamber has ' + CFG.chamber.slots + ' slots. The lit one fires this spin, then the next one is up.' },
+    { id: 'box', when: 'place:down', plain: () => 'This box shows what the spin can score: each result, its chance, its Score and its Mult.' },
+    ...Object.keys(BOSSES).filter((b) => CFG.bosses[b]).map((b) => ({ id: 'boss-' + b, when: 'boss:' + b, line: 'bossRound', covers: ['boss:' + b], plain: () => named('Boss round', bossText(b)) })),
+    { id: 'sharpshooter', when: 'act:slot', covers: ['char:sharpshooter'], plain: () => say.actSlot() },
+    { id: 'quickhand', when: 'hand:extra', covers: ['char:quickhand'], plain: (R) => 'You draw ' + handSize(R) + ' chips each spin, not ' + CFG.hand + '.' },
+    { id: 'stack', when: 'combo:stack', covers: ['combo:stack'], plain: (R) => 'Chips can share a spot. ' + named(CFG.combos.stack.name, say.comboRule('stack', R)) },
+    // after a spin
+    { id: 'zero', when: 'landed:zero', plain: () => say.zeroRule() },
+    { id: 'cancel', when: 'result:mixed', plain: () => 'A chip that misses loses its bet, and that comes off what your other chips won.' },
+    // the shop
+    { id: 'modshelf', when: 'shop', covers: ['offer:mod', 'mod:mult', 'mod:chips', 'mod:cash'], plain: () => 'A chamber modifier goes on a slot you pick and works on that slot\'s spins. A slot holds up to ' + CFG.chamber.maxMods + '.' },
+    { id: 'cut', when: 'shop', plain: (R) => say.cutRule(R) },
+    { id: 'card', when: 'shop:posse', plain: () => say.posseOrder() + ' In the shop you can sell it for ' + (SHARES[CFG.sell.share] || 'x' + CFG.sell.share) + ' what it cost.' },
+    { id: 'movemod', when: 'shop:mods', plain: () => 'You can move a modifier to another slot for $' + CFG.shop.move + '.' },
+    { id: 'bundle', when: 'bundle:open', covers: ['offer:bundle', 'offer:chip'], plain: () => 'Once a bundle is open you have to pick from it. Chips and pockets only come from bundles.' },
+    { id: 'pocket', when: 'see:pocket', covers: ['offer:pocket'], plain: () => 'A pocket goes on your wheel in place of a number you pick. It can\'t replace a zero.' },
+    { id: 'abilitychip', when: 'see:ability', covers: ['ability:charm', 'ability:golden'], plain: () => 'A chip with an ability is its own chip. It goes in your pouch with the rest.' },
+    { id: 'wild', when: 'see:ability:wild', covers: ['ability:wild'], plain: () => named(CFG.abilities.wild.name, abilityText('wild')) },
+    ...Object.keys(CFG.types).filter((t) => !CFG.pouch.includes(t)).map((t) => { const k = comboFor(t); return { id: 'type-' + t, when: 'see:type:' + t, line: 'type', covers: ['type:' + t].concat(k ? ['combo:' + k] : []), plain: (R) => chipLine(t) + (k && CFG.combos[k] ? ' ' + named(CFG.combos[k].name, say.comboRule(k, R)) : '') }; }),
+    { id: 'rarity', when: 'see:rarer', plain: () => RARITIES().map((r) => CFG.rarity[r].name).join(', ') + '. The rarer something is, the less often it shows up. A rarer Posseman costs more.' },
+    { id: 'bounce', when: 'see:mod:bounce', covers: ['mod:bounce'], plain: () => named(CFG.mods.bounce.name, modText('bounce')) },
+    { id: 'magnet', when: 'see:mod:magnet', covers: ['mod:magnet'], plain: () => named(CFG.mods.magnet.name, firstSentence(modText('magnet'))) + ' The % on each spot goes up to match.' },
+    // Possemen that change the screen
+    posseLesson('copycat', () => 'Open its card to move it left or right.'),
+    posseLesson('twinguns'),
+    posseLesson('stranger'),
+    posseLesson('squatter'),
+    // the end of a run
+    { id: 'lost', when: 'over:lost', plain: () => 'Miss a target and the run ends. Your next run starts over from round 1.' },
+    { id: 'unlocks', when: 'over', plain: () => 'What you do in a run counts toward goals. Each goal you reach unlocks something new for later runs.' },
+    { id: 'challenge', when: 'over:won', plain: () => 'Each time you win on your hardest challenge, a harder one unlocks with higher targets.' },
+  ];
+  const lessonOf = (id) => LESSONS.find((L) => L.id === id) || null;
+  /* a lesson as shown: Silas's line and the plain line under it */
+  const lessonText = (id, R) => { const L = lessonOf(id); return { silas: SILAS[id] || SILAS[L.line] || '', plain: L.plain(R) }; };
+  /* what a lesson teaches, as '<kind>:<id>' */
+  const lessonCovers = (L) => (typeof L.covers === 'function' ? L.covers() : L.covers || []);
+  /* the hint to show now: the first lesson this profile has not seen whose moment the run is in. null: none */
+  function lessonNow(P, R) {
+    const ms = moments(R), seen = (P.tut && P.tut.seen) || [];
+    return LESSONS.find((L) => ms.includes(L.when) && !seen.includes(L.id) && L.plain(R)) || null;
+  }
+  /* a hint was closed, or its moment passed: it never shows again on this profile */
+  function lessonSeen(P, id) { if (!P.tut) settle(P); if (!P.tut.seen.includes(id)) P.tut.seen.push(id); }
+  /* How to play: every hint shows again */
+  function lessonsReset(P) { if (!P.tut) settle(P); P.tut.seen = []; }
+
+  /* The walkthrough: a first round and one shop, scripted. A beat is one thing on the screen with the one thing the player may tap.
+     step: its step of the 9 (TUTORIAL.md). lesson: the lesson shown with it. lit: what is lit up besides the target (names the page knows). show: what is left bright, not lit.
+     ok: the target is the panel's Next button. next: the result screen's button. round: the shop's Start round button. real: the last button.
+     bets: the chips to put down, as [bet type, where] ('any': one chip, anywhere), then Spin. land: where the ball is made to stop: on a number that
+     every chip down hits ('hit') or none does ('miss'), the first such number at or after place `from` on the wheel.
+     shelf: the Possemen the main shelf holds when this beat's tap opens the shop. hire: the Posseman to hire.
+     The run it plays has no character, starts no log entry anywhere but its own, and is never banked. */
+  const WALK_HAND = ['evens', 'dozen', 'evens', 'dozen', 'evens']; // every hand of the walkthrough, in this order
+  const SEEN = ['wheel', 'result', 'calc']; // a result screen: the wheel and the spin's sum stay bright
+  const WALK = [
+    { step: 1, lesson: 'w1', lit: ['bar'], ok: true },
+    { step: 2, lesson: 'w2', bets: [['evens', 'red']], land: 'hit', from: 0, lit: ['down'] },
+    { step: 3, lesson: 'w3', lit: ['bar', 'cash', 'calc'], show: SEEN, next: true },
+    { step: 4, bets: 'any', land: 'miss', from: 6, lit: ['down'] },
+    { step: 4, lesson: 'w4', lit: ['bar'], show: SEEN, next: true },
+    { step: 5, bets: [['evens', 'red'], ['dozen', 1]], land: 'hit', from: 10, lit: ['down'] },
+    { step: 5, lesson: 'w5', lit: ['bar', 'calc'], show: SEEN, next: true, shelf: ['redbandana'] },
+    { step: 6, lesson: 'w6', lit: ['pay', 'cash'], ok: true },
+    { step: 7, lesson: 'w7', lit: ['cash'], hire: 'redbandana' },
+    { step: 8, lit: ['posse'], round: true },
+    { step: 8, bets: [['evens', 'red']], land: 'hit', from: 20, lit: ['down'] },
+    { step: 8, lesson: 'w8', lit: ['posse', 'calc'], show: SEEN, ok: true },
+    { step: 9, lesson: 'w9', show: SEEN, real: true },
+  ];
+  /* make the next hand these bet types, in order, from every chip not on the table. Uses no randomness */
+  function stackHand(R, types) {
+    const pool = R.hand.concat(R.draw, R.discard), top = [];
+    for (const t of types.slice(0, handSize(R))) { const k = pool.findIndex((c) => c.type === t); if (k >= 0) top.push(pool.splice(k, 1)[0]); }
+    R.hand = []; R.back = []; R.discard = []; R.draw = pool.concat(top.reverse());
+    deal(R);
+  }
+  const walk = {
+    /* a walkthrough: { R (its run), at (the beat), sel (the chip picked up), done } */
+    start() { const R = newRun({ char: null }); enter(R); stackHand(R, WALK_HAND); return { R, at: 0, sel: null, done: false }; },
+    /* the bets of this beat still to put down */
+    needs(W) { const B = WALK[W.at], bets = table(W.R); return B.bets === 'any' ? (bets.length ? [] : null) : (B.bets || []).filter(([t, w]) => !bets.some((b) => b.chip.type === t && b.where === w)); },
+    /* may this tap happen now? tap: { a, id, w, i } as the page's buttons carry them (a: 'ok', 'chip', 'spot', 'spin', 'next', 'offer', 'round', 'real') */
+    can(W, tap) {
+      const B = WALK[W.at], R = W.R;
+      if (W.done || !B || !tap) return false;
+      if (B.ok) return tap.a === 'ok';
+      if (B.real) return tap.a === 'real';
+      if (B.next) return tap.a === 'next';
+      if (B.round) return tap.a === 'round';
+      if (B.hire) return tap.a === 'offer' && !!R.offers[tap.i] && R.offers[tap.i].posse === B.hire && !R.offers[tap.i].sold;
+      const need = walk.needs(W), down = need !== null && !need.length;
+      if (down) return tap.a === 'spin';
+      if (tap.a === 'chip') { const c = R.hand.find((x) => x.id === tap.id); return !!c && W.sel == null && !R.placed.some((p) => p.id === c.id) && (need === null || need.some(([t]) => t === c.type)); }
+      if (tap.a === 'spot') { const c = R.hand.find((x) => x.id === W.sel), w = c && spots(c.type).find((x) => String(x) === String(tap.w)); return w != null && (need === null || need.some(([t, x]) => t === c.type && x === w)); }
+      return false;
+    },
+    /* where this beat's ball stops (a place on the wheel) */
+    land(W) {
+      const B = WALK[W.at], R = W.R, bets = table(R), n = R.wheel.length;
+      for (let k = 0; k < n; k++) { const i = (B.from + k) % n, p = R.wheel[i], c = bets.filter((b) => covers(b.chip.type, b.where, p.num)).length; if (!isZero(p.num) && (B.land === 'hit' ? c === bets.length : c === 0)) return i; }
+      return 0;
+    },
+    /* do a tap, through the same actions a normal tap uses. Returns false when it is not this beat's tap; a spin returns its result */
+    tap(W, tap) {
+      if (!walk.can(W, tap)) return false;
+      const B = WALK[W.at], R = W.R;
+      let out = true;
+      if (tap.a === 'chip') { W.sel = tap.id; return true; }
+      if (tap.a === 'spot') { const c = R.hand.find((x) => x.id === W.sel); place(R, c.id, spots(c.type).find((x) => String(x) === String(tap.w))); W.sel = null; return true; }
+      if (tap.a === 'spin') out = spin(R, walk.land(W));
+      else if (tap.a === 'next') {
+        next(R);
+        if (R.phase === 'place') stackHand(R, WALK_HAND);
+        if (R.phase === 'shop' && B.shelf) {
+          const shelf = Object.keys(CFG.offers.posse.on)[0];
+          R.offers = B.shelf.map((id) => ({ cat: 'posse', shelf, tier: CFG.posse[id].rarity, sold: false, posse: id, cost: Math.min(CFG.rarity[CFG.posse[id].rarity].cost, R.cash) })).concat(R.offers.filter((o) => o.shelf !== shelf));
+        }
+      } else if (tap.a === 'offer') buy(R, tap.i);
+      else if (tap.a === 'round') { nextRound(R); stackHand(R, WALK_HAND); }
+      else if (tap.a === 'real') W.done = true;
+      W.sel = null;
+      if (!W.done) W.at++;
+      return out;
+    },
+    /* what the panel shows for this beat: { step, steps, lesson, silas, plain, cue (what to tap, or ''), button (the panel's own button, or ''), lit, show } */
+    beat(W) {
+      const B = WALK[W.at], R = W.R, T = B.lesson ? lessonText(B.lesson, R) : { silas: '', plain: '' };
+      let cue = '';
+      if (B.bets) {
+        const need = walk.needs(W), c = R.hand.find((x) => x.id === W.sel);
+        if (need !== null && !need.length) cue = 'Now tap Spin.';
+        else if (need === null) cue = c ? 'Now pick where it goes.' : 'Tap any chip, then pick where it goes.';
+        else if (c && need.some(([t]) => t === c.type)) cue = 'Now tap ' + spotName(c.type, need.find(([t]) => t === c.type)[1]) + '.';
+        else cue = need.map(([t, w], k) => (k ? 'Then tap ' : 'Tap ') + an(CFG.types[t].name) + ' chip, then ' + spotName(t, w) + '.').join(' ');
+      } else if (B.next) cue = R.score >= target(R) ? 'Tap Go to the shop.' : 'Tap Next spin.';
+      else if (B.hire) { const o = (R.offers || []).find((x) => x.posse === B.hire); cue = 'Tap $' + (o ? o.cost : 0) + ' to hire ' + CFG.posse[B.hire].name + '.'; }
+      else if (B.round) cue = 'Tap Start round ' + (R.round + 1) + '.';
+      return { step: B.step, steps: WALK[WALK.length - 1].step, lesson: B.lesson || null, silas: T.silas, plain: T.plain, cue, button: B.ok ? teach.walkNext() : B.real ? teach.real() : '', lit: B.lit || [], show: B.show || [] };
+    },
+  };
   return {
-    CFG, SAVE_V, PROFILE_V, ORDER, NUMS, REDS, isZero, setRandom, seeded,
+    CFG, SAVE_V, PROFILE_V, LESSON_V, ORDER, NUMS, REDS, isZero, setRandom, seeded,
     OFFERS, MODS, ABILITIES, BOSSES, CHARS, POSSE, BY, ON,
     newProfile, fullProfile, canLoadProfile, progress, settle, bank, lockOf, openWith, has,
     newRun, canLoad, target, targetOf, targetFor, floorOf, isBossRound, roundsInRun, floorPlan, bossOf, bossNow, bossText,
@@ -1364,11 +1670,12 @@ const RB = (() => {
     spin, next, nextRound, enter,
     open, opened, buy, asks, usable, offerText, reroll, cutCost, canCut, cut,
     kindSay, kindLine, say, andJoin,
+    moments, LESSONS, SILAS, WALK, teach, lessonOf, lessonText, lessonCovers, lessonNow, lessonSeen, lessonsReset, walk,
   };
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='d9a195c'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='808d952'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 let P=E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
 let fresh=[]; /* what the run that just ended unlocked */
@@ -1380,12 +1687,16 @@ let selling=null; /* the chip whose Remove button was tapped once */
 let posOpen=null,posSell=null; /* the Posseman whose card is open (its place in the posse), and the one whose Sell button was tapped once */
 let tally=false; /* the result screen is being shown for the first time: Possemen that added to the score pop, once */
 let orow=null; /* the outcome row tapped: its pockets light up on the wheel. Any other tap clears it */
+let tut=null; /* the walkthrough being played (E.walk), or null. Its run is R while it lasts; it is never saved, logged or banked */
+let hint=null; /* the lesson whose hint is showing in a normal run (its id) */
+const SILAS_ART='data:image/png;base64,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'; /* Silas's portrait, inlined by build.js from art/silas.png */
+const TS=E.teach;
 let DB=null,saving=false,dirty=false;
 try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
 const chipTag=c=>C.types[c.type].name+(c.ability?' ('+C.abilities[c.ability].name+')':'');
 const modTag=m=>C.mods[m.id].name;
 /* the run, as one row in the artifact's database */
-function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
+function save(){if(tut||!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
   try{p=DB.doc('runs/'+runId).set({id:runId,started,updated:new Date().toISOString(),build:'wheel-'+BUILD,over:R.over,round:R.round,cash:R.cash,
     char:R.char,challenge:C.challenges[R.challenge].name,bosses:R.bosses.join(' '),unlocked:R.unlocked.join(' '),
     pouch:R.pouch.map(chipTag).join(', '),posse:R.posse.map(m=>C.posse[m.id].name+(m.v?' '+m.v:'')).join(', '),
@@ -1398,10 +1709,10 @@ function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=t
 function warn(msg){if(document.getElementById('warn'))return;document.body.insertAdjacentHTML('afterbegin','<div id="warn" style="background:#5a1a1d;color:#fff;font-size:13px;padding:6px 10px">'+msg+'</div>');}
 window.onerror=m=>{warn('Something went wrong: '+m+'. Build '+BUILD+(runId?', '+runId:'')+'.');};
 /* save the run. A spin is saved the moment it resolves, before the ball animation, so closing the page mid-roll cannot undo it */
-function keep(){try{if(!R)localStorage.removeItem('rb-run');else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,fresh,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;}}catch(e){warn('This browser isn\'t saving your run. If you close the page, you\'ll lose it.');}}
+function keep(){if(tut)return;try{if(!R)localStorage.removeItem('rb-run');else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,fresh,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;}}catch(e){warn('This browser isn\'t saving your run. If you close the page, you\'ll lose it.');}}
 const keepProfile=()=>{try{localStorage.setItem('rb-profile',JSON.stringify(P));}catch(e){}};
 /* a finished run's counts go into the profile, once; what it unlocked is kept to show */
-function bankRun(){if(!R||!R.over)return;const got=E.bank(P,R,runId);if(got.length)fresh=got;keepProfile();}
+function bankRun(){if(tut||!R||!R.over)return;const got=E.bank(P,R,runId);if(got.length)fresh=got;keepProfile();}
 const num=n=>n.toLocaleString('en-US');
 /* colors come from CFG: each pocket kind and each chamber modifier carries its own, so the page names none of them */
 const KC=k=>C.kinds[k].color,MC=m=>(C.mods[m]&&C.mods[m].color)||'#fff';
@@ -1530,6 +1841,40 @@ function unlockRow(u){const x=E.say.unlock(u),U=C.unlocks[u],r=U.kind==='posse'?
 function goalRows(locked){const g={};locked.forEach(u=>{const x=E.say.unlock(u);(g[x.how]=g[x.how]||{how:x.how,p:E.progress(P,u),acute:C.unlocks[u].acute,names:[]}).names.push(x.name);});
   return Object.values(g).map(q=>'<div class="it"><div><b class="gold">'+q.how+(q.p.need>1&&!q.acute?' ('+num(q.p.have)+' of '+num(q.p.need)+')':'')+'</b><br><small>'+q.names.join(', ')+'</small></div></div>').join('');}
 function freshHTML(){return fresh.length?'<div class="seat gold"><b class="gold">New unlocks</b>'+fresh.map(u=>unlockRow(u)).join('')+'</div>':'';}
+/* ---------- the tutorial ---------- */
+/* Silas's face: the portrait from the first game inside a gold ring, with the eye layer on top (two pupils that look around, and lids that blink) */
+function silasSVG(){const eyes=[[84.8,67.1],[118.3,67.1]];
+  return '<svg class="silf" viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="silc"><circle cx="100" cy="100" r="96"/></clipPath></defs><g clip-path="url(#silc)"><rect width="200" height="200" fill="#6b4423"/><image href="'+SILAS_ART+'" x="4" y="4" width="192" height="192"/>'
+    +'<g class="pup">'+eyes.map(q=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.8" fill="#fff" stroke="#000" stroke-width="1.1"/>').join('')+'</g><g class="lids">'+eyes.map(q=>'<ellipse cx="'+q[0]+'" cy="'+q[1]+'" rx="4.5" ry="3" fill="#c9a78f"/>').join('')+'</g></g><circle cx="100" cy="100" r="96" fill="none" stroke="#d9a441" stroke-width="4"/></svg>';}
+/* a new save is offered the walkthrough before the start screen */
+function offerScreen(){return '<h1>Roulette builder</h1><div class="seat"><p class="msg">'+TS.offer()+'</p><button class="b big" data-a="learn">'+TS.learn()+'</button><div class="row"><button class="b" data-a="tutskip">'+TS.skip()+'</button></div><p class="hint">'+TS.offerNote()+'</p></div><p class="hint" style="font-size:11px;text-align:center">Build '+BUILD+'</p>';}
+/* start the walkthrough. again: from How to play, so every hint shows again too */
+function startTut(again){if(again)E.lessonsReset(P);P.tut.offered=true;keepProfile();tut=E.walk.start();R=tut.R;runId=null;sel=buying=moving=hint=null;lastPlaced=[];}
+/* leave the walkthrough for the start screen. Nothing of its run is kept */
+function endTut(){tut=null;R=null;sel=buying=moving=null;lastPlaced=[];}
+/* a button as the tap the walkthrough is asked about */
+const tapOf=b=>({a:b.dataset.a,id:+b.dataset.id,w:b.dataset.w,i:+b.dataset.i});
+/* the walkthrough's panel: the step, Silas's line, the plain line, what to tap, and its own button when the step has one */
+function walkPanel(){const B=E.walk.beat(tut);
+  return '<div class="sil"><div class="in">'+silasSVG()+'<div class="tx"><div class="st"><span>'+TS.stepOf(B.step,B.steps)+'</span><button class="lk" data-a="tutskip">'+TS.leave()+'</button></div>'+(B.silas?'<div class="q">"'+B.silas+'"</div>':'')+(B.plain?'<div class="pl">'+B.plain+'</div>':'')+(B.cue?'<div class="cue">'+B.cue+'</div>':'')+(B.button?'<button class="b big" data-a="'+(tut.at===E.WALK.length-1?'real':'ok')+'">'+B.button+'</button>':'')+'</div></div></div>';}
+/* what the walkthrough lights up, by the names its beats use */
+const LIT={bar:'.bar',cash:'.cashv',down:'.chipc.on',calc:'.calc',pay:'.payline',posse:'.posse',wheel:'svg.wheel',result:'.seat'};
+/* after a walkthrough screen is drawn: the buttons this beat allows are marked, what it points at is lit, and everything else is dimmed */
+function tutMark(){const B=E.walk.beat(tut),lit=B.lit.map(k=>LIT[k]).filter(Boolean).join(','),show=B.show.map(k=>LIT[k]).filter(Boolean).join(',');
+  for(const el of [...app.children]){if(el.classList.contains('sil')){el.querySelectorAll('[data-a=ok],[data-a=real]').forEach(b=>b.classList.add('tgo'));continue;}
+    const bs=[...el.querySelectorAll('[data-a]')];if(el.dataset.a)bs.push(el);
+    const ok=bs.filter(b=>!b.disabled&&E.walk.can(tut,tapOf(b))),on=lit?[...el.querySelectorAll(lit)].concat(el.matches(lit)?[el]:[]):[];
+    on.forEach(x=>x.classList.add('tlit'));ok.forEach(b=>b.classList.add('tgo'));
+    if(!ok.length&&!on.length&&!(show&&el.matches(show)))el.classList.add('tdim');else bs.forEach(b=>{if(!ok.includes(b)&&!b.closest('.tlit'))b.classList.add('tdim');});}}
+/* the hint for the moment a normal run is in, if this save has not seen it. A hint whose moment has passed counts as seen */
+function hintNow(){const ms=E.moments(R);if(hint&&!ms.includes(E.lessonOf(hint).when)){E.lessonSeen(P,hint);hint=null;keepProfile();}
+  if(!hint){const L=E.lessonNow(P,R);hint=L?L.id:null;}return hint;}
+function hintPanel(){const id=hintNow();if(!id)return '';const T=E.lessonText(id,R);
+  return '<div class="sil hintp"><div class="in">'+silasSVG()+'<div class="tx">'+(T.silas?'<div class="q">"'+T.silas+'"</div>':'')+'<div class="pl">'+T.plain+'</div></div><button class="b" data-a="gotit">'+TS.gotIt()+'</button></div></div>';}
+/* keep the page clear of the panel: room under the last button, and in the walkthrough what to tap (or what is lit) is scrolled into view */
+function panelRoom(){const s=app.querySelector('.sil'),h=s?s.offsetHeight:0;if(s||!roll)app.style.paddingBottom=s?(h+28)+'px':'';if(!tut||!s)return;
+  const el=[...app.querySelectorAll('.tgo')].find(x=>!x.closest('.sil'))||app.querySelector('.tlit');if(!el)return;
+  const r=el.getBoundingClientRect(),low=window.innerHeight-h-12;if(r.bottom>low)window.scrollBy(0,r.bottom-low);else if(r.top<8)window.scrollBy(0,r.top-8);}
 /* ---------- screens ---------- */
 function startScreen(){
   const chars=Object.keys(E.CHARS).filter(c=>C.chars[c]),open=c=>E.openWith(P.unlocked,'char',c);
@@ -1540,7 +1885,7 @@ function startScreen(){
   let h='<h1>Roulette builder</h1>'+(oldSave?'<p class="hint bad">Your last run is from an older version of the game, so it can\'t be continued.</p>':'');
   h+='<div class="seat"><small>Who do you play as?</small>'+chars.map(c=>'<button class="b who'+(pickChar===c?' on':'')+'" data-a="char" data-v="'+c+'"'+(open(c)?'':' disabled')+'><b>'+C.chars[c].name+'</b><small>'+E.charText(c)+(open(c)?'':' Unlock: '+E.say.unlock(E.lockOf('char',c)).how+'.')+'</small></button>').join('')+'</div>';
   if(chals.length>1)h+='<div class="seat"><small>Challenge</small><div class="grid g'+Math.min(4,chals.length)+'">'+chals.map(k=>'<button class="b'+(pickChal===k?' on':'')+'" data-a="chal" data-v="'+k+'">'+C.challenges[k].name+(k?'<small>targets x'+C.challenges[k].targets+'</small>':'')+'</button>').join('')+'</div></div>';
-  h+='<button class="b big" data-a="new">Sit down</button>';
+  h+='<button class="b big" data-a="new">Sit down</button><div class="row"><button class="b" data-a="how">'+TS.how()+'</button></div>';
   h+='<p class="hint"><b>Betting:</b> '+E.say.betRule()+'</p><p class="hint"><b>Scoring:</b> '+E.say.scoreRule()+'</p><p class="hint"><b>Combos:</b> '+Object.keys(C.combos).map(k=>'<span class="m">'+C.combos[k].name+'.</span> '+E.say.comboRule(k)).join(' ')+'</p><p class="hint"><b>The chamber:</b> '+E.say.chamberRule()+'</p><p class="hint"><b>The posse:</b> '+E.say.posseRule()+'</p><p class="hint"><b>The zeros:</b> '+E.say.zeroRule()+'</p><p class="hint"><b>The run:</b> '+E.say.runRule()+'</p>';
   h+='<div class="seat"><small>Unlocks · '+P.unlocked.length+' of '+Object.keys(C.unlocks).length+' · reach goals to unlock more</small>'+(locked.length?goalRows(locked):'<p class="hint">Everything is unlocked.</p>')+'</div>';
   return h+'<p class="hint" style="font-size:11px;text-align:center">Build '+BUILD+'</p>';}
@@ -1597,7 +1942,7 @@ function placeScreen(){const k=R.placed.length,act=E.canAct(R),balls=E.ballsOf(R
   return h+'<p class="hint">Tap a chip you placed to take it back.</p><button class="b big" data-a="spin"'+(k||R.held.length?'':' disabled')+'>Spin</button>';}
 function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bossIn=nf*(C.house.rounds+1)-nextR,newFloor=nf!==E.floorOf(R.round);
   if(!buying&&E.opened(R)>=0)buying={i:E.opened(R),a:{}};
-  let h='<p class="msg good">'+(cl.boss?'Boss beaten':'Round '+cl.round+' cleared')+' with '+num(cl.score)+' (target '+num(cl.target)+'). '+E.say.clearedPay(cl)+(cl.off?' '+E.say.bossOff(cl.off):'')+'</p>';
+  let h='<p class="msg good payline">'+(cl.boss?'Boss beaten':'Round '+cl.round+' cleared')+' with '+num(cl.score)+' (target '+num(cl.target)+'). '+E.say.clearedPay(cl)+(cl.off?' '+E.say.bossOff(cl.off):'')+'</p>';
   h+='<p class="hint">Next target: <b style="color:#fff">'+num(newFloor?E.targetOf(nextR,R.challenge):E.targetFor(R,nextR))+'</b></p><p class="hint"><b class="bad">'+E.say.bossAhead(bossIn)+'</b> '+E.bossText(E.bossOf(R,nf))+'</p>';
   if(!buying)h+=posseSeat();
   h+=buying?pickerShop():shelfHTML();
@@ -1609,22 +1954,31 @@ function overScreen(){const won=R.over==='won',best=R.stats.max.bestSpin;
   h+='<button class="b big" data-a="again">Play again</button>'+(won?'<p class="msg" style="margin-top:14px">Your build</p>':'')+buildHTML();
   return h+'<div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Bets</th><th>Landed</th><th>Score</th><th>Mult</th><th>Total</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>x'+String(l.mult).replace(/ /g,', x')+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>';}
 function render(){keep();
-  if(!R){app.innerHTML=startScreen();return;}
-  const top='<div class="top"><span>'+(E.isBossRound(R.round)?'<b class="bad">Boss</b> · round':'Round')+' <b>'+R.round+'</b> of '+E.roundsInRun()+'</span>'+(R.phase==='shop'?'<span>The shop</span>':R.phase==='floor'||R.phase==='over'?'':'<span>Spins left <b>'+(roll?roll.spins:R.spinsLeft)+'</b></span>')+'<span>Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></div>';
-  if(roll){app.innerHTML=top+bar()+cylHTML(null,roll.slot)+posseRow({ids:roll.crew,bare:true})+wheelSVG({wheel:roll.wheel,land:roll.i,bets:roll.placed,fate:roll.fate,hub:'x'+roll.mult})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';return;}
-  app.innerHTML=top+(R.phase==='floor'?floorScreen():R.phase==='place'?placeScreen():R.phase==='result'?resultScreen():R.phase==='shop'?shopScreen():overScreen());tally=false;}
+  if(!R){app.innerHTML=P.tut.offered?startScreen():offerScreen();panelRoom();return;}
+  const top='<div class="top"><span>'+(E.isBossRound(R.round)?'<b class="bad">Boss</b> · round':'Round')+' <b>'+R.round+'</b> of '+E.roundsInRun()+'</span>'+(R.phase==='shop'?'<span>The shop</span>':R.phase==='floor'||R.phase==='over'?'':'<span>Spins left <b>'+(roll?roll.spins:R.spinsLeft)+'</b></span>')+'<span class="cashv">Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></div>';
+  if(roll){app.innerHTML=top+bar()+cylHTML(null,roll.slot)+posseRow({ids:roll.crew,bare:true})+wheelSVG({wheel:roll.wheel,land:roll.i,bets:roll.placed,fate:roll.fate,hub:'x'+roll.mult})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';panelRoom();return;}
+  app.innerHTML=top+(R.phase==='floor'?floorScreen():R.phase==='place'?placeScreen():R.phase==='result'?resultScreen():R.phase==='shop'?shopScreen():overScreen())+(tut?walkPanel():hintPanel());tally=false;if(tut)tutMark();panelRoom();}
 /* the ball runs round the wheel and settles on the pocket the engine chose (the last ball, when a slot fires several) */
 function animate(res,placed,was){const n=R.wheel.length,end=res.balls[res.balls.length-1].index;let steps=n+((end-0+n)%n)+n,i=0,k=0;roll={i:0,placed,score:was.score,spins:was.spins,slot:was.slot,cash:was.cash,wheel:was.wheel,mult:was.mult,crew:was.crew,fate:res.fate};render();
   const tick=()=>{k++;i=(i+1)%n;roll.i=i;const left=steps-k;if(left<=0){roll=null;lastPlaced=placed;tally=true;save();render();return;}render();timer=setTimeout(tick,left<8?120:left<16?60:22);};
   timer=setTimeout(tick,22);}
+/* the table as it stands before a spin, for the ball animation */
+const wasNow=()=>({score:R.score,spins:R.spinsLeft,slot:R.slot,cash:R.cash,mult:E.slotMult(R,R.slot,!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat)),wheel:JSON.parse(JSON.stringify(R.wheel)),crew:R.posse.map(m=>m.id)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||roll)return;const a=b.dataset.a;
+  /* the tutorial's own buttons, then the walkthrough: only the tap its beat asks for does anything, and the walkthrough does it (E.walk.tap) */
+  if(a==='gotit'){if(hint){E.lessonSeen(P,hint);hint=null;keepProfile();}render();return;}
+  if(a==='learn'||a==='how'){startTut(a==='how');window.scrollTo(0,0);render();return;}
+  if(a==='tutskip'){if(tut)endTut();else{P.tut.offered=true;keepProfile();}window.scrollTo(0,0);render();return;}
+  if(tut){const tap=tapOf(b);if(!E.walk.can(tut,tap))return;
+    if(a==='spin'){const placed=betsNow(),was=wasNow(),res=E.walk.tap(tut,tap);sel=null;animate(res,placed,was);return;}
+    E.walk.tap(tut,tap);sel=tut.sel;if(tut.done){endTut();window.scrollTo(0,0);}render();return;}
   if(a!=='cut')selling=null;
   if(a!=='possell')posSell=null;
   if(!/^pos/.test(a))posOpen=null;
   if(a!=='orow')orow=null;
   if(a==='char'){pickChar=b.dataset.v;}
   else if(a==='chal'){pickChal=+b.dataset.v;}
-  else if(a==='again'){R=null;buying=moving=sel=null;}
+  else if(a==='again'){R=null;buying=moving=sel=null;if(hint){E.lessonSeen(P,hint);hint=null;keepProfile();}}
   else if(a==='new'){R=E.newRun({char:pickChar,challenge:pickChal,profile:P});runId='run'+Date.now();started=new Date().toISOString();sel=buying=moving=null;buys=[];fresh=[];lastPlaced=[];save();}
   else if(!R)return;
   else if(a==='enter'){E.enter(R);}
@@ -1635,7 +1989,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='act'){E.act(R,{s:+b.dataset.v});}
   else if(a==='chip'){const id=+b.dataset.id;if(R.placed.some(p=>p.id===id)){E.unplace(R,id);sel=null;}else if(E.room(R)>0)sel=sel===id?null:id;}
   else if(a==='spot'){const c=R.hand.find(x=>x.id===sel),w=c&&E.spots(c.type).find(x=>String(x)===b.dataset.w);if(c&&E.place(R,sel,w))sel=null;}
-  else if(a==='spin'){const placed=betsNow(),flat=!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat),was={score:R.score,spins:R.spinsLeft,slot:R.slot,cash:R.cash,mult:E.slotMult(R,R.slot,flat),wheel:JSON.parse(JSON.stringify(R.wheel)),crew:R.posse.map(m=>m.id)};const res=E.spin(R);if(res){sel=null;save();animate(res,placed,was);return;}}
+  else if(a==='spin'){const placed=betsNow(),was=wasNow();const res=E.spin(R);if(res){sel=null;save();animate(res,placed,was);return;}}
   else if(a==='next'){E.next(R);buying=moving=null;if(R.over)bankRun();if(R.phase==='shop'||R.phase==='over')save();}
   else if(a==='offer'){moving=null;const i=+b.dataset.i,o=R.offers[i];if(E.OFFERS[o.cat].opens&&!o.open){if(!E.open(R,i)){render();return;}buys.push('R'+R.round+' opened '+E.offerText(o).name+': '+o.items.map(x=>E.offerText(x).name).join(', '));save();}buying={i,a:{}};tryBuy();}
   else if(a==='back'&&buying){buying.a={};}

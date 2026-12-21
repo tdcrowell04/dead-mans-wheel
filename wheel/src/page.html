@@ -37,6 +37,21 @@ button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}butt
 .pm.pop{animation:pop .5s ease-out both;animation-delay:calc(var(--i)*.2s)}.pm.pop .gv{animation:rise .5s ease-out both;animation-delay:calc(var(--i)*.2s)}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.16);box-shadow:0 0 12px var(--rc)}100%{transform:scale(1)}}@keyframes rise{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pm.pop,.pm.pop .gv{animation:none}}
+/* the tutorial: Silas's panel along the bottom (the walkthrough's steps, and hints in a normal run), and the walkthrough's dimming */
+.sil{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#1d140bf5;border-top:2px solid var(--gold);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.sil .in{max-width:536px;margin:0 auto;display:flex;gap:10px;align-items:flex-start}.sil .tx{flex:1;min-width:0;font-size:14px;line-height:1.3}
+.silf{width:56px;height:56px;flex:none;display:block}.sil.hintp .silf{width:46px;height:46px}
+.sil .q{font-style:italic;color:var(--gold)}.sil .pl{margin-top:3px}.sil .cue{margin-top:4px;font-weight:bold;color:var(--good)}
+.sil .st{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--dim);margin-bottom:2px}
+.sil .lk{font:inherit;font-size:12px;color:var(--dim);background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px 0 6px 12px;margin:-6px 0}
+.sil button.b{min-height:44px;margin-top:6px;padding:4px 18px}.sil.hintp button.b{margin-top:0;flex:none;align-self:center}
+.tdim{opacity:.3;pointer-events:none}.tlit{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px;box-shadow:0 0 12px #e6b450aa}
+.tgo{outline:3px solid #fff;outline-offset:2px;animation:tgo 1.2s ease-in-out infinite}@keyframes tgo{50%{outline-color:var(--gold);box-shadow:0 0 14px var(--gold)}}
+/* Silas's eyes: the pupils look left, then right, and the lids blink (from the first game) */
+.pup{animation:scLook 9s ease-in-out infinite}.lids{opacity:0;animation:scBlink 5.5s steps(1) infinite}
+@keyframes scLook{0%,40%,100%{transform:translate(0,0)}45%,60%{transform:translate(-1.5px,.3px)}65%,85%{transform:translate(1.2px,0)}}
+@keyframes scBlink{0%,96%{opacity:0}97%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.pup,.lids,.tgo{animation:none}}
 table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #33271a;padding:3px 4px;text-align:left}th{color:var(--gold)}
 </style></head><body><div id="app"></div>
 <script>
@@ -54,12 +69,16 @@ let selling=null; /* the chip whose Remove button was tapped once */
 let posOpen=null,posSell=null; /* the Posseman whose card is open (its place in the posse), and the one whose Sell button was tapped once */
 let tally=false; /* the result screen is being shown for the first time: Possemen that added to the score pop, once */
 let orow=null; /* the outcome row tapped: its pockets light up on the wheel. Any other tap clears it */
+let tut=null; /* the walkthrough being played (E.walk), or null. Its run is R while it lasts; it is never saved, logged or banked */
+let hint=null; /* the lesson whose hint is showing in a normal run (its id) */
+const SILAS_ART='{{silas}}'; /* Silas's portrait, inlined by build.js from art/silas.png */
+const TS=E.teach;
 let DB=null,saving=false,dirty=false;
 try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
 const chipTag=c=>C.types[c.type].name+(c.ability?' ('+C.abilities[c.ability].name+')':'');
 const modTag=m=>C.mods[m.id].name;
 /* the run, as one row in the artifact's database */
-function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
+function save(){if(tut||!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
   try{p=DB.doc('runs/'+runId).set({id:runId,started,updated:new Date().toISOString(),build:'wheel-'+BUILD,over:R.over,round:R.round,cash:R.cash,
     char:R.char,challenge:C.challenges[R.challenge].name,bosses:R.bosses.join(' '),unlocked:R.unlocked.join(' '),
     pouch:R.pouch.map(chipTag).join(', '),posse:R.posse.map(m=>C.posse[m.id].name+(m.v?' '+m.v:'')).join(', '),
@@ -72,10 +91,10 @@ function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=t
 function warn(msg){if(document.getElementById('warn'))return;document.body.insertAdjacentHTML('afterbegin','<div id="warn" style="background:#5a1a1d;color:#fff;font-size:13px;padding:6px 10px">'+msg+'</div>');}
 window.onerror=m=>{warn('Something went wrong: '+m+'. Build '+BUILD+(runId?', '+runId:'')+'.');};
 /* save the run. A spin is saved the moment it resolves, before the ball animation, so closing the page mid-roll cannot undo it */
-function keep(){try{if(!R)localStorage.removeItem('rb-run');else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,fresh,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;}}catch(e){warn('This browser isn\'t saving your run. If you close the page, you\'ll lose it.');}}
+function keep(){if(tut)return;try{if(!R)localStorage.removeItem('rb-run');else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,fresh,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;}}catch(e){warn('This browser isn\'t saving your run. If you close the page, you\'ll lose it.');}}
 const keepProfile=()=>{try{localStorage.setItem('rb-profile',JSON.stringify(P));}catch(e){}};
 /* a finished run's counts go into the profile, once; what it unlocked is kept to show */
-function bankRun(){if(!R||!R.over)return;const got=E.bank(P,R,runId);if(got.length)fresh=got;keepProfile();}
+function bankRun(){if(tut||!R||!R.over)return;const got=E.bank(P,R,runId);if(got.length)fresh=got;keepProfile();}
 const num=n=>n.toLocaleString('en-US');
 /* colors come from CFG: each pocket kind and each chamber modifier carries its own, so the page names none of them */
 const KC=k=>C.kinds[k].color,MC=m=>(C.mods[m]&&C.mods[m].color)||'#fff';
@@ -204,6 +223,40 @@ function unlockRow(u){const x=E.say.unlock(u),U=C.unlocks[u],r=U.kind==='posse'?
 function goalRows(locked){const g={};locked.forEach(u=>{const x=E.say.unlock(u);(g[x.how]=g[x.how]||{how:x.how,p:E.progress(P,u),acute:C.unlocks[u].acute,names:[]}).names.push(x.name);});
   return Object.values(g).map(q=>'<div class="it"><div><b class="gold">'+q.how+(q.p.need>1&&!q.acute?' ('+num(q.p.have)+' of '+num(q.p.need)+')':'')+'</b><br><small>'+q.names.join(', ')+'</small></div></div>').join('');}
 function freshHTML(){return fresh.length?'<div class="seat gold"><b class="gold">New unlocks</b>'+fresh.map(u=>unlockRow(u)).join('')+'</div>':'';}
+/* ---------- the tutorial ---------- */
+/* Silas's face: the portrait from the first game inside a gold ring, with the eye layer on top (two pupils that look around, and lids that blink) */
+function silasSVG(){const eyes=[[84.8,67.1],[118.3,67.1]];
+  return '<svg class="silf" viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="silc"><circle cx="100" cy="100" r="96"/></clipPath></defs><g clip-path="url(#silc)"><rect width="200" height="200" fill="#6b4423"/><image href="'+SILAS_ART+'" x="4" y="4" width="192" height="192"/>'
+    +'<g class="pup">'+eyes.map(q=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.8" fill="#fff" stroke="#000" stroke-width="1.1"/>').join('')+'</g><g class="lids">'+eyes.map(q=>'<ellipse cx="'+q[0]+'" cy="'+q[1]+'" rx="4.5" ry="3" fill="#c9a78f"/>').join('')+'</g></g><circle cx="100" cy="100" r="96" fill="none" stroke="#d9a441" stroke-width="4"/></svg>';}
+/* a new save is offered the walkthrough before the start screen */
+function offerScreen(){return '<h1>Roulette builder</h1><div class="seat"><p class="msg">'+TS.offer()+'</p><button class="b big" data-a="learn">'+TS.learn()+'</button><div class="row"><button class="b" data-a="tutskip">'+TS.skip()+'</button></div><p class="hint">'+TS.offerNote()+'</p></div><p class="hint" style="font-size:11px;text-align:center">Build '+BUILD+'</p>';}
+/* start the walkthrough. again: from How to play, so every hint shows again too */
+function startTut(again){if(again)E.lessonsReset(P);P.tut.offered=true;keepProfile();tut=E.walk.start();R=tut.R;runId=null;sel=buying=moving=hint=null;lastPlaced=[];}
+/* leave the walkthrough for the start screen. Nothing of its run is kept */
+function endTut(){tut=null;R=null;sel=buying=moving=null;lastPlaced=[];}
+/* a button as the tap the walkthrough is asked about */
+const tapOf=b=>({a:b.dataset.a,id:+b.dataset.id,w:b.dataset.w,i:+b.dataset.i});
+/* the walkthrough's panel: the step, Silas's line, the plain line, what to tap, and its own button when the step has one */
+function walkPanel(){const B=E.walk.beat(tut);
+  return '<div class="sil"><div class="in">'+silasSVG()+'<div class="tx"><div class="st"><span>'+TS.stepOf(B.step,B.steps)+'</span><button class="lk" data-a="tutskip">'+TS.leave()+'</button></div>'+(B.silas?'<div class="q">"'+B.silas+'"</div>':'')+(B.plain?'<div class="pl">'+B.plain+'</div>':'')+(B.cue?'<div class="cue">'+B.cue+'</div>':'')+(B.button?'<button class="b big" data-a="'+(tut.at===E.WALK.length-1?'real':'ok')+'">'+B.button+'</button>':'')+'</div></div></div>';}
+/* what the walkthrough lights up, by the names its beats use */
+const LIT={bar:'.bar',cash:'.cashv',down:'.chipc.on',calc:'.calc',pay:'.payline',posse:'.posse',wheel:'svg.wheel',result:'.seat'};
+/* after a walkthrough screen is drawn: the buttons this beat allows are marked, what it points at is lit, and everything else is dimmed */
+function tutMark(){const B=E.walk.beat(tut),lit=B.lit.map(k=>LIT[k]).filter(Boolean).join(','),show=B.show.map(k=>LIT[k]).filter(Boolean).join(',');
+  for(const el of [...app.children]){if(el.classList.contains('sil')){el.querySelectorAll('[data-a=ok],[data-a=real]').forEach(b=>b.classList.add('tgo'));continue;}
+    const bs=[...el.querySelectorAll('[data-a]')];if(el.dataset.a)bs.push(el);
+    const ok=bs.filter(b=>!b.disabled&&E.walk.can(tut,tapOf(b))),on=lit?[...el.querySelectorAll(lit)].concat(el.matches(lit)?[el]:[]):[];
+    on.forEach(x=>x.classList.add('tlit'));ok.forEach(b=>b.classList.add('tgo'));
+    if(!ok.length&&!on.length&&!(show&&el.matches(show)))el.classList.add('tdim');else bs.forEach(b=>{if(!ok.includes(b)&&!b.closest('.tlit'))b.classList.add('tdim');});}}
+/* the hint for the moment a normal run is in, if this save has not seen it. A hint whose moment has passed counts as seen */
+function hintNow(){const ms=E.moments(R);if(hint&&!ms.includes(E.lessonOf(hint).when)){E.lessonSeen(P,hint);hint=null;keepProfile();}
+  if(!hint){const L=E.lessonNow(P,R);hint=L?L.id:null;}return hint;}
+function hintPanel(){const id=hintNow();if(!id)return '';const T=E.lessonText(id,R);
+  return '<div class="sil hintp"><div class="in">'+silasSVG()+'<div class="tx">'+(T.silas?'<div class="q">"'+T.silas+'"</div>':'')+'<div class="pl">'+T.plain+'</div></div><button class="b" data-a="gotit">'+TS.gotIt()+'</button></div></div>';}
+/* keep the page clear of the panel: room under the last button, and in the walkthrough what to tap (or what is lit) is scrolled into view */
+function panelRoom(){const s=app.querySelector('.sil'),h=s?s.offsetHeight:0;if(s||!roll)app.style.paddingBottom=s?(h+28)+'px':'';if(!tut||!s)return;
+  const el=[...app.querySelectorAll('.tgo')].find(x=>!x.closest('.sil'))||app.querySelector('.tlit');if(!el)return;
+  const r=el.getBoundingClientRect(),low=window.innerHeight-h-12;if(r.bottom>low)window.scrollBy(0,r.bottom-low);else if(r.top<8)window.scrollBy(0,r.top-8);}
 /* ---------- screens ---------- */
 function startScreen(){
   const chars=Object.keys(E.CHARS).filter(c=>C.chars[c]),open=c=>E.openWith(P.unlocked,'char',c);
@@ -214,7 +267,7 @@ function startScreen(){
   let h='<h1>Roulette builder</h1>'+(oldSave?'<p class="hint bad">Your last run is from an older version of the game, so it can\'t be continued.</p>':'');
   h+='<div class="seat"><small>Who do you play as?</small>'+chars.map(c=>'<button class="b who'+(pickChar===c?' on':'')+'" data-a="char" data-v="'+c+'"'+(open(c)?'':' disabled')+'><b>'+C.chars[c].name+'</b><small>'+E.charText(c)+(open(c)?'':' Unlock: '+E.say.unlock(E.lockOf('char',c)).how+'.')+'</small></button>').join('')+'</div>';
   if(chals.length>1)h+='<div class="seat"><small>Challenge</small><div class="grid g'+Math.min(4,chals.length)+'">'+chals.map(k=>'<button class="b'+(pickChal===k?' on':'')+'" data-a="chal" data-v="'+k+'">'+C.challenges[k].name+(k?'<small>targets x'+C.challenges[k].targets+'</small>':'')+'</button>').join('')+'</div></div>';
-  h+='<button class="b big" data-a="new">Sit down</button>';
+  h+='<button class="b big" data-a="new">Sit down</button><div class="row"><button class="b" data-a="how">'+TS.how()+'</button></div>';
   h+='<p class="hint"><b>Betting:</b> '+E.say.betRule()+'</p><p class="hint"><b>Scoring:</b> '+E.say.scoreRule()+'</p><p class="hint"><b>Combos:</b> '+Object.keys(C.combos).map(k=>'<span class="m">'+C.combos[k].name+'.</span> '+E.say.comboRule(k)).join(' ')+'</p><p class="hint"><b>The chamber:</b> '+E.say.chamberRule()+'</p><p class="hint"><b>The posse:</b> '+E.say.posseRule()+'</p><p class="hint"><b>The zeros:</b> '+E.say.zeroRule()+'</p><p class="hint"><b>The run:</b> '+E.say.runRule()+'</p>';
   h+='<div class="seat"><small>Unlocks · '+P.unlocked.length+' of '+Object.keys(C.unlocks).length+' · reach goals to unlock more</small>'+(locked.length?goalRows(locked):'<p class="hint">Everything is unlocked.</p>')+'</div>';
   return h+'<p class="hint" style="font-size:11px;text-align:center">Build '+BUILD+'</p>';}
@@ -271,7 +324,7 @@ function placeScreen(){const k=R.placed.length,act=E.canAct(R),balls=E.ballsOf(R
   return h+'<p class="hint">Tap a chip you placed to take it back.</p><button class="b big" data-a="spin"'+(k||R.held.length?'':' disabled')+'>Spin</button>';}
 function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bossIn=nf*(C.house.rounds+1)-nextR,newFloor=nf!==E.floorOf(R.round);
   if(!buying&&E.opened(R)>=0)buying={i:E.opened(R),a:{}};
-  let h='<p class="msg good">'+(cl.boss?'Boss beaten':'Round '+cl.round+' cleared')+' with '+num(cl.score)+' (target '+num(cl.target)+'). '+E.say.clearedPay(cl)+(cl.off?' '+E.say.bossOff(cl.off):'')+'</p>';
+  let h='<p class="msg good payline">'+(cl.boss?'Boss beaten':'Round '+cl.round+' cleared')+' with '+num(cl.score)+' (target '+num(cl.target)+'). '+E.say.clearedPay(cl)+(cl.off?' '+E.say.bossOff(cl.off):'')+'</p>';
   h+='<p class="hint">Next target: <b style="color:#fff">'+num(newFloor?E.targetOf(nextR,R.challenge):E.targetFor(R,nextR))+'</b></p><p class="hint"><b class="bad">'+E.say.bossAhead(bossIn)+'</b> '+E.bossText(E.bossOf(R,nf))+'</p>';
   if(!buying)h+=posseSeat();
   h+=buying?pickerShop():shelfHTML();
@@ -283,22 +336,31 @@ function overScreen(){const won=R.over==='won',best=R.stats.max.bestSpin;
   h+='<button class="b big" data-a="again">Play again</button>'+(won?'<p class="msg" style="margin-top:14px">Your build</p>':'')+buildHTML();
   return h+'<div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Bets</th><th>Landed</th><th>Score</th><th>Mult</th><th>Total</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>x'+String(l.mult).replace(/ /g,', x')+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>';}
 function render(){keep();
-  if(!R){app.innerHTML=startScreen();return;}
-  const top='<div class="top"><span>'+(E.isBossRound(R.round)?'<b class="bad">Boss</b> · round':'Round')+' <b>'+R.round+'</b> of '+E.roundsInRun()+'</span>'+(R.phase==='shop'?'<span>The shop</span>':R.phase==='floor'||R.phase==='over'?'':'<span>Spins left <b>'+(roll?roll.spins:R.spinsLeft)+'</b></span>')+'<span>Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></div>';
-  if(roll){app.innerHTML=top+bar()+cylHTML(null,roll.slot)+posseRow({ids:roll.crew,bare:true})+wheelSVG({wheel:roll.wheel,land:roll.i,bets:roll.placed,fate:roll.fate,hub:'x'+roll.mult})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';return;}
-  app.innerHTML=top+(R.phase==='floor'?floorScreen():R.phase==='place'?placeScreen():R.phase==='result'?resultScreen():R.phase==='shop'?shopScreen():overScreen());tally=false;}
+  if(!R){app.innerHTML=P.tut.offered?startScreen():offerScreen();panelRoom();return;}
+  const top='<div class="top"><span>'+(E.isBossRound(R.round)?'<b class="bad">Boss</b> · round':'Round')+' <b>'+R.round+'</b> of '+E.roundsInRun()+'</span>'+(R.phase==='shop'?'<span>The shop</span>':R.phase==='floor'||R.phase==='over'?'':'<span>Spins left <b>'+(roll?roll.spins:R.spinsLeft)+'</b></span>')+'<span class="cashv">Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></div>';
+  if(roll){app.innerHTML=top+bar()+cylHTML(null,roll.slot)+posseRow({ids:roll.crew,bare:true})+wheelSVG({wheel:roll.wheel,land:roll.i,bets:roll.placed,fate:roll.fate,hub:'x'+roll.mult})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';panelRoom();return;}
+  app.innerHTML=top+(R.phase==='floor'?floorScreen():R.phase==='place'?placeScreen():R.phase==='result'?resultScreen():R.phase==='shop'?shopScreen():overScreen())+(tut?walkPanel():hintPanel());tally=false;if(tut)tutMark();panelRoom();}
 /* the ball runs round the wheel and settles on the pocket the engine chose (the last ball, when a slot fires several) */
 function animate(res,placed,was){const n=R.wheel.length,end=res.balls[res.balls.length-1].index;let steps=n+((end-0+n)%n)+n,i=0,k=0;roll={i:0,placed,score:was.score,spins:was.spins,slot:was.slot,cash:was.cash,wheel:was.wheel,mult:was.mult,crew:was.crew,fate:res.fate};render();
   const tick=()=>{k++;i=(i+1)%n;roll.i=i;const left=steps-k;if(left<=0){roll=null;lastPlaced=placed;tally=true;save();render();return;}render();timer=setTimeout(tick,left<8?120:left<16?60:22);};
   timer=setTimeout(tick,22);}
+/* the table as it stands before a spin, for the ball animation */
+const wasNow=()=>({score:R.score,spins:R.spinsLeft,slot:R.slot,cash:R.cash,mult:E.slotMult(R,R.slot,!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat)),wheel:JSON.parse(JSON.stringify(R.wheel)),crew:R.posse.map(m=>m.id)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||roll)return;const a=b.dataset.a;
+  /* the tutorial's own buttons, then the walkthrough: only the tap its beat asks for does anything, and the walkthrough does it (E.walk.tap) */
+  if(a==='gotit'){if(hint){E.lessonSeen(P,hint);hint=null;keepProfile();}render();return;}
+  if(a==='learn'||a==='how'){startTut(a==='how');window.scrollTo(0,0);render();return;}
+  if(a==='tutskip'){if(tut)endTut();else{P.tut.offered=true;keepProfile();}window.scrollTo(0,0);render();return;}
+  if(tut){const tap=tapOf(b);if(!E.walk.can(tut,tap))return;
+    if(a==='spin'){const placed=betsNow(),was=wasNow(),res=E.walk.tap(tut,tap);sel=null;animate(res,placed,was);return;}
+    E.walk.tap(tut,tap);sel=tut.sel;if(tut.done){endTut();window.scrollTo(0,0);}render();return;}
   if(a!=='cut')selling=null;
   if(a!=='possell')posSell=null;
   if(!/^pos/.test(a))posOpen=null;
   if(a!=='orow')orow=null;
   if(a==='char'){pickChar=b.dataset.v;}
   else if(a==='chal'){pickChal=+b.dataset.v;}
-  else if(a==='again'){R=null;buying=moving=sel=null;}
+  else if(a==='again'){R=null;buying=moving=sel=null;if(hint){E.lessonSeen(P,hint);hint=null;keepProfile();}}
   else if(a==='new'){R=E.newRun({char:pickChar,challenge:pickChal,profile:P});runId='run'+Date.now();started=new Date().toISOString();sel=buying=moving=null;buys=[];fresh=[];lastPlaced=[];save();}
   else if(!R)return;
   else if(a==='enter'){E.enter(R);}
@@ -309,7 +371,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='act'){E.act(R,{s:+b.dataset.v});}
   else if(a==='chip'){const id=+b.dataset.id;if(R.placed.some(p=>p.id===id)){E.unplace(R,id);sel=null;}else if(E.room(R)>0)sel=sel===id?null:id;}
   else if(a==='spot'){const c=R.hand.find(x=>x.id===sel),w=c&&E.spots(c.type).find(x=>String(x)===b.dataset.w);if(c&&E.place(R,sel,w))sel=null;}
-  else if(a==='spin'){const placed=betsNow(),flat=!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat),was={score:R.score,spins:R.spinsLeft,slot:R.slot,cash:R.cash,mult:E.slotMult(R,R.slot,flat),wheel:JSON.parse(JSON.stringify(R.wheel)),crew:R.posse.map(m=>m.id)};const res=E.spin(R);if(res){sel=null;save();animate(res,placed,was);return;}}
+  else if(a==='spin'){const placed=betsNow(),was=wasNow();const res=E.spin(R);if(res){sel=null;save();animate(res,placed,was);return;}}
   else if(a==='next'){E.next(R);buying=moving=null;if(R.over)bankRun();if(R.phase==='shop'||R.phase==='over')save();}
   else if(a==='offer'){moving=null;const i=+b.dataset.i,o=R.offers[i];if(E.OFFERS[o.cat].opens&&!o.open){if(!E.open(R,i)){render();return;}buys.push('R'+R.round+' opened '+E.offerText(o).name+': '+o.items.map(x=>E.offerText(x).name).join(', '));save();}buying={i,a:{}};tryBuy();}
   else if(a==='back'&&buying){buying.a={};}

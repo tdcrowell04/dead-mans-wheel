@@ -21,7 +21,7 @@ Write "open" for a question that is not settled yet and strike it when it is.
 - 2026-12-15 House pushback must be clever and sharp in the moment, never run-long punishment for playing. Fun is not designed by balancing numbers.
 - 2026-12-15 The story, Silas's lines and lore are Triston's to write. The game ships placeholders until then.
 - 2026-12-15 No AI art ships. The bar scene and Silas art stay. No real gambling or money elements.
-- 2026-12-15 Tutorial: Silas teaches it in his voice. The tutorial run is a scripted walkthrough that shows every case the game can produce, not easier numbers. See TUTORIAL.md.
+- 2026-12-15 Tutorial: Silas teaches it in lines of text written the way he talks (no voice acting, 2026-12-21). The tutorial run is a scripted walkthrough that shows every case the game can produce, not easier numbers. See TUTORIAL.md.
 - ~~open: zeros as the house's pockets.~~ Decided 2026-12-15, see below.
 - open: the two hostile Silas systems that replace Bingle's quests and darts.
 - open: bosses with one rule shown up front.
@@ -194,6 +194,47 @@ Structure
 - Save version 9. A run from an older build cannot be continued.
 - `newRun` takes `posse` (ids to start with). Only the tests and the probe use it.
 
+### Calls made in the tutorial build (2026-12-21)
+
+Built from `TUTORIAL.md`. Everything the plan left open, for Triston to approve. Build `wheel-808d952`.
+
+The walkthrough
+- It is offered to any profile that has never been asked, so a save from before the tutorial is offered it once too.
+- It plays as a real run with no character (`newRun({ char: null })`), through the same actions a tap uses. Its hand, landings and main shelf are set; nothing else about the rules is.
+- 13 beats for the 9 steps. Where a step has you place chips, Silas's line and the plain line show on the result, and while placing the panel shows a short green line saying what to tap. Those lines are new.
+- Step 6's line shows on the shop screen, after "Go to the shop" is tapped.
+- Landings: red 9, a number nothing covers (never a zero, so the zeros are not met yet), red 5, red 27.
+- Step 4 lets you place one chip, any chip, on any spot. Once a chip is picked up you finish placing it; chips cannot be taken back during the walkthrough.
+- The main shelf holds only Red Bandana, at his normal $4 (or all your cash if the numbers ever leave you short). The other shelves are stocked as usual and dimmed.
+- The round's target is the real round 1 target (60). The set spins score 10, 0 and 60. A test fails if a number change stops it reaching the target.
+- "Skip the rest" leaves at any step, and the panel shows "Step 3 of 9".
+- The walkthrough is not saved. Closing the page returns to the start screen. It writes nothing to the run save, the run log or the profile's counts.
+- Result screens stay bright (wheel, result rows, the sum); everything else that is not the target is dimmed to 30% and takes no taps.
+
+Hints
+- A hint is a bar fixed along the bottom of the screen: Silas's face, his line, the plain line, Got it. The page gets extra room at the bottom so nothing is ever stuck behind it. The walkthrough uses the same bar.
+- One at a time. A hint not closed counts as seen when its moment passes (you leave the screen), so it never shows twice.
+- Moments are worked out from the run as it stands (`moments(R)`), not sent as one-off events, so a reload or a queue of hints loses nothing.
+- Hint plain lines are short sentences of their own, built from the numbers; the long rule sentences on the start screen do not fit one line.
+- Removing a chip is hinted in the first shop, after the chamber shelf hint. A Posseman's card is hinted in the first shop where you have one. Rarity at the first offer above common. Bundles when the first one is opened.
+- Cross, Nest and Bullseye are taught with the chip that makes them (Column; Street and Straight; Line), the first time that chip is seen in a bundle or in your hand. No separate hint each.
+- Every bet type you do not start with has a hint, and the "every system has a lesson" test checks bet types too.
+- The character hint is one lesson whose plain line is that character's own text. The Sharpshooter and the Quick Hand each get a second hint the first time their ability shows at the table.
+- Each boss rule has its own hint at its boss round, plus one hint on the first floor menu.
+- No hint for what the walkthrough teaches. Someone who skips it does not get those.
+
+Silas
+- His lines are text only. All of them are in `SILAS` in `engine.js`, marked temporary. The 9 walkthrough lines are Triston's (2026-12-21); the 41 hint lines are placeholders written to his voice guide.
+- A test keeps hint lines free of numbers, so a number change can never make one wrong. Walkthrough line 3 says "Ten"; the walkthrough test pins the 10.
+- The portrait is the first game's `ART_HEAD`, shrunk from 360 to 168 pixels (33 KB), kept as `src/art/silas.png`. It is drawn 56 pixels wide in the walkthrough and 46 in a hint, with the first game's brown backdrop and gold ring.
+- The eyes are the first game's: two pupils that look left then right every 9 seconds and lids that blink every 5.5 seconds. With "reduce motion" on they do not move and stay open.
+- No face on the offer screen, since Silas says nothing there.
+
+Structure
+- The profile version did not change. A profile gains `tut: { v, offered, seen }`; `settle` adds it to an older profile, and a change of `LESSON_V` shows every hint again.
+- The save version did not change, and the golden run is identical.
+- The page check starts on a new save, so it plays the whole walkthrough, taps things that should be dead, uses How to play, Skip the rest and Skip, and closes every hint it meets. It also has a stand-in database and fails if the walkthrough writes a run to it.
+
 ## Process
 
 - 2026-12-15 Every new system updates TUTORIAL.md in the same change (its step, layer and lesson).
@@ -297,3 +338,5 @@ Structure
 - 2026-12-17 Wording pass on the Possemen build (WORDING.md reviewer). Taken: Undertaker "+10 after Mult for each chip that misses"; the per-number commons say "when the ball lands on"; Drifter, Banker and Doc share one pattern ("The next spin with a hit gets it all, then it starts over"); Squatter drops "free"; Gunsmith "bet 20, not 10"; Wrangler "pay 3 to 1, not 2 to 1"; Matchmaker/Cartographer "+3 Mult for each Pair/Cross"; Outlaw "Every spin's Score is at least 20, before Mult"; Preacher "if all your chips hit"; Twin Guns "has 2 balls" (fires is the slot word); Powder Monkey "Leaves when it gets to x1"; Rainmaker "Score pockets give double Score"; Stranger "lights up the third"; Gold Rush "x2 at $10"; Magnet "twice as likely to land on a pocket your chips cover"; Desperado "short of 12"; saved values start with +; Copycat's tally "Copying X", "Nobody to copy"; tally parts split by " · " and Undertaker's reads "+10 after Mult"; "You get $9: $6 for clearing, plus ..."; "Your losses ate up the bonus, so this spin scores 0."; "Hire some on the main shelf."; "Sell · +$3". Not taken: Copycat's longer line (you can't own two); numerals for "Two chips" (matches "Three chips are locked"); "When this slot fires" for Score (the chamber pattern is "on this slot's spins"); dropping "When this chip hits" from Wild (combos need hits); the bundle line and "Hits canceled out by misses" (reviewed before). Build `wheel-d9a195c`, artifact version 1797539965-e307.
 - 2026-12-21 Tutorial (Triston, after friends played: fun, but confused; they thought cash was what they bet and didn't know Score was the goal). Triston chose: a short scripted walkthrough of about 9 steps plus one-line hints the first time each other thing comes up (not the 20-step walkthrough); no change to the screen itself, the tutorial teaches it; Claude writes temporary Silas lines for Triston to rewrite; Silas's face is the dealer portrait from the first game; start now and fold in the friends' detailed notes when they arrive. Design in TUTORIAL.md.
 - 2026-12-21 (my calls, for Triston) The walkthrough plays with no character ability so the first spin is x1; it is not logged as a run and unlocks nothing; "How to play" on the start screen replays it and resets every hint; until a step is done only its target can be tapped.
+- 2026-12-21 Silas's lines (Triston): every line is in character, to the voice guide in TUTORIAL.md ("Silas teaches it"). He gave the 9 walkthrough lines. No voice acting: his lines are text only.
+- 2026-12-21 The tutorial build: build `wheel-808d952`, pushed to `main`. Calls are listed under "Calls made in the tutorial build". Not published to the artifact by the build session, and its player text has not been through the wording review yet; the main session does both.

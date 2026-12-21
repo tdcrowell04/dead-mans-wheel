@@ -4,7 +4,20 @@ Senior-engineer review of `wheel/src`, run read-only on 2026-12-15 at Triston's 
 Read this before any structural change. The "What must remain true" list is the contract every change keeps; the "Suggested order of work" is the plan, and Triston picks which steps run and when.
 Standing rule: when a step below ships, mark it done here with the date, and move any invariant it makes testable from "aspirational" to the test that now enforces it.
 
-## Status (updated 2026-12-17)
+## Status (updated 2026-12-21)
+
+**The tutorial build (2026-12-21).** Built from `TUTORIAL.md`. No rule of play changed: the golden run is identical and the save version is still 9. What was added:
+- The engine's last section, "the tutorial". `moments(R)` names the moments the game is in, worked out from the run (`'place'`, `'landed:zero'`, `'see:mod:bounce'`, `'hired:copycat'`...). It holds no tutorial text and the rules above it never call it.
+- `LESSONS` is one list: a lesson is an id, the moment that shows it, and a plain line built from `CFG` and the text functions. `SILAS` holds every Silas line by lesson id. `lessonNow(P, R)` is the one place that picks the hint to show.
+- `WALK` is the walkthrough as data (beats: the lesson, what is lit, the bets, the landing, the shelf) and `walk` plays it: `start`, `can(W, tap)`, `tap(W, tap)`, `beat(W)`. It acts only through `place`, `spin` (with a forced landing), `next`, `buy` and `nextRound`, on a run made with `newRun({ char: null })`. The page asks `walk.can` before every tap and calls `walk.tap`; the test plays it the same way.
+- A run can have no character (`R.char` null); `hero(R)` is the one place a character's hooks are read.
+- The profile is `{ v, sum, max, unlocked, banked, tut: { v, offered, seen } }`. `settle(P)` adds `tut` to an older profile and clears `seen` when `LESSON_V` changes, so `PROFILE_V` stayed 1.
+- The page keeps the walkthrough in `tut` and its run in `R` while it lasts. `keep`, `save` and `bankRun` do nothing while `tut` is set.
+- `build.js` inlines `art/silas.png` (the portrait) as well as the engine.
+
+The gate today: `node test.js` (104 checks), `node build.js`, `node pagecheck.js` (783 screens).
+
+### Status as of 2026-12-17
 
 **The Possemen build (2026-12-17).** Triston signed off `systems/POSSE.md`. Like the five systems build it is a declared play change that also moved structure, on his instruction. What changed in the model:
 - A run has `posse: [{ id, v, cost }]` (v: the number a Posseman has saved), `fate` (the part of the wheel each ball of the next spin will land in, when a Posseman reads the wheel) and `off` (score taken off this floor's boss target). Save version 9.
@@ -15,7 +28,7 @@ Standing rule: when a step below ships, mark it done here with the date, and mov
 - A chip is `{ id, type, ability }` and a modifier `{ id }`: the paid price and the strength count went with selling chips and the rare tier. Every item has one fixed rarity (`CFG.rarity`); `CFG.odds` holds the three odds tables and `rarityRoll` steps down when a rarity has nothing to give.
 - `settle(P)` brings a profile from an older build up to date (drops unlock ids that no longer exist, opens goals its counts already meet), so `PROFILE_V` stayed 1.
 
-The gate today: `node test.js` (98 checks), `node build.js`, `node pagecheck.js` (467 screens).
+The gate then: `node test.js` (98 checks), `node build.js`, `node pagecheck.js` (467 screens).
 
 ### Status as of 2026-12-16
 
@@ -182,6 +195,10 @@ The contract every change keeps, rewritten on 2026-12-16 for the five systems bu
 23. **No em dashes or en dashes in the source or in anything the game says.** Enforced: test.
 24. **A Posseman is read only through `actors`, and what is shown before a spin is what happens.** The part of the wheel the Stranger shows is where the ball lands, Bounce, Magnet and extra balls included; the odds on screen are the weights the spin rolls on. Enforced: the Stranger and Magnet tests, the order test.
 25. **A ball scores Score x Mult, then what is added after Mult.** Losses come off bonus Score too, and Score never goes below 0. Enforced: the Undertaker and score tests.
+26. **The tutorial listens; it never plays the game for itself.** The rules hold no tutorial text and never call the tutorial. Lessons are one list, their plain lines come from `CFG` and the text functions, and every Silas line is in `SILAS`. Enforced: the lesson text test.
+27. **Every system has a lesson.** Every offer type, modifier, ability, combo, boss, character and bet type you do not start with, and the four Possemen that change the screen. Enforced: the "every system has a lesson" test.
+28. **The walkthrough is a real run played through player actions, and it is never a logged run.** Only its beat's tap does anything. It is not saved, not written to the database, not banked, and it unlocks nothing. Enforced: the walkthrough test, and `pagecheck.js` (dead taps, the stand-in database, storage).
+29. **Seen lessons live in the profile and an older profile keeps working.** Enforced: the profile test.
 
 ## How upgrades and overhauls are handled
 
@@ -194,7 +211,7 @@ The contract every change keeps, rewritten on 2026-12-16 for the five systems bu
 6. `node build.js`, then `node pagecheck.js`. If the words on screen are meant to change, run `node pagecheck.js --save`, read the diff, and say why in the commit.
 7. If the run's shape changed: bump `SAVE_V`, add the field to `newRun`, and run `node saves/make.js`. If the profile's shape changed: bump `PROFILE_V`.
 8. Commit as Triston, with the source and the built page in the same commit. Push to `main`. Republish the artifact from the built page.
-9. In the same change, update `DECISIONS.md`, `HANDOFF.md`, `IDEAS.md` if an idea moved, and `TUTORIAL.md` for every new system.
+9. In the same change, update `DECISIONS.md`, `HANDOFF.md`, `IDEAS.md` if an idea moved, and `TUTORIAL.md` for every new system. A new system also adds its lesson to `LESSONS` and its line to `SILAS`.
 
 **(2) An overhaul: a module split, or a change to the run's shape.**
 1. Freeze features. No design or balance change rides along. Triston plays the last feature build first.

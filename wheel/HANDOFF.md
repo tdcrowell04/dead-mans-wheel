@@ -1,5 +1,7 @@
 # Turnover: the roulette builder
 
+**2026-12-21: the tutorial is built (`TUTORIAL.md`, build `wheel-808d952`).** Read "This session (2026-12-21): the tutorial build" below. It is pushed but not on the artifact, and its player text has not had the wording review.
+
 **2026-12-17: the Possemen build is in (`systems/POSSE.md`, build `wheel-283d908`).** Read "The game as built" and "This session (2026-12-17): the Possemen build" below. It is pushed but not on the artifact, and its player text has not had the wording review.
 
 **2026-12-16: read `CORE_SYSTEMS.md` first, then the five signed-off pages in `systems/`.** Triston set the game's direction to a few tight core systems. All five were built together on 2026-12-16 (see "The game as built" and "This session (2026-12-16)" below). Sections about earlier sessions are history.
@@ -30,9 +32,9 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 
 ```
 cd wheel/src
-node test.js              # all checks must pass before shipping (98 today, including the golden run and a stale-build check)
+node test.js              # all checks must pass before shipping (104 today, including the golden run and a stale-build check)
 node build.js             # writes ../index.html and stamps the build
-node pagecheck.js         # plays the built page at 390x844 on a fixed seed; every screen's text must match page_ref.txt
+node pagecheck.js         # plays the built page at 390x844 on a fixed seed, the walkthrough and hints included; every screen's text must match page_ref.txt
 node bots.js 300 --seed 1 # rough balance read only (about two minutes); never tune to bots alone
 node probe.js             # what each offer, modifier, character and Posseman is worth to a bot (about 20 minutes)
 ```
@@ -48,7 +50,7 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size (390x84
 
 **Shipping one change, in order.**
 1. Edit the source in `wheel/src`. Rules go in `engine.js`, screen in `page.html`.
-2. If it adds a new kind of thing (offer, chamber modifier, chip ability, Posseman, combo, boss, character, bet type, pocket kind, unlock), add its data entry and make sure the made-up-entry test still covers that table.
+2. If it adds a new kind of thing (offer, chamber modifier, chip ability, Posseman, combo, boss, character, bet type, pocket kind, unlock), add its data entry and make sure the made-up-entry test still covers that table. Add its lesson to `LESSONS` and its Silas line to `SILAS` in `engine.js`; a test fails until an offer type, modifier, ability, combo, boss, character or bet type has one.
 3. The build name is automatic: `build.js` stamps a short hash, shown on the start screen and logged with every run as `wheel-<hash>`. Note the hash of each build Triston plays in `DECISIONS.md`.
 4. If the run's shape changed, bump `SAVE_V`, add the field to `newRun`, and run `node saves/make.js`. If the profile's shape changed (progress between runs), bump `PROFILE_V`; an older profile is then started over.
 5. `node test.js` must print all checks passed. Add a check for the new rule first if none exists. A meant change to the golden run: `node bots.js --save-golden` and a line in `GOLDEN.md`.
@@ -79,7 +81,7 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size (390x84
 - Intuitive above all. He reads definitions closely: every text must say plainly what you get.
 - Show, don't tell: if the player can read it from the screen (wheel, chips, chamber), that beats a sentence. Words back up what is shown.
 - Every wording choice a player will see is run past an everyday-spoken-English reviewer before it ships (`WORDING.md`).
-- The story, Silas's lines and lore are his to write. Use placeholders.
+- The story, Silas's lines and lore are his to write. Use placeholders. Silas's lines are text only (no voice acting), in character; the voice guide is in `TUTORIAL.md`.
 - No AI art ships. His bar scene and Silas art stay.
 - No real gambling or money elements.
 - One AI agent at a time, if any.
@@ -183,14 +185,28 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
   - Possemen that need the shop or a chip the bot never buys (Cook, Trader, Prospector, Tax Man, Snake Oil Salesman, Copycat, Bandleader, the Line, Street, Quad and Straight ones) read as nobody in this probe. That says nothing about them.
   - By shelf: Possemen alone win 17%, modifiers alone 0%, everything 48%. Buying chips alone still makes the bot worse.
 
+## This session (2026-12-21): the tutorial build
+
+- Built from `TUTORIAL.md` in one change. Why: friends played, liked it, and were lost. They thought cash was what they bet and did not know Score was the goal. The one idea it must land: Score is what you play for, cash is only for the shop.
+- A new save is offered "Learn to play (about 2 minutes)" or "Skip". The walkthrough is 9 steps on a real run with set landings, a set hand and a set shelf. Only the lit target takes a tap. "How to play" on the start screen replays it and shows every hint again.
+- In a normal run, each other thing gets one hint the first time it comes up: a bar along the bottom with Silas's face, his line, the plain line and Got it.
+- Silas's face is the first game's portrait (`src/art/silas.png`, inlined by `build.js`) with its eye layer: pupils that look around and lids that blink, still under reduced motion.
+- All Silas lines are in `SILAS` in `engine.js`, marked temporary. The 9 walkthrough lines are Triston's; the 41 hint lines are placeholders for him to rewrite. Text only, no voice acting.
+- Code: the engine's last section ("the tutorial") has `moments`, `SILAS`, `LESSONS`, `WALK`, `walk`. The page's "the tutorial" section draws it. The profile gained `tut: { v, offered, seen }`; `PROFILE_V` and `SAVE_V` did not change, and the golden run is identical.
+- The walkthrough's run is never saved, logged to the database or banked: `keep`, `save` and `bankRun` in the page all stop while it plays, and `pagecheck.js` checks it with a stand-in database.
+- Every call is in `DECISIONS.md` under "Calls made in the tutorial build". Two questions for Triston are at the bottom of `TUTORIAL.md`.
+- Not done here, on purpose: publishing to the artifact and the wording review of the new text.
+
 ## Next, in order
+
+00. The main session reviews the tutorial build, runs the wording pass on its plain lines, publishes it, and Triston plays it. He rewrites Silas's hint lines when he likes. Fold in the friends' detailed notes when they arrive.
 
 0. The main session reviews the Possemen build, runs the wording pass, publishes it, and Triston plays it. Then tune: targets look low now, and the unlock list is a first pass.
 
 1. Triston plays the five systems build on the artifact (the main session publishes it after review). Read his run before suggesting changes.
 2. The wording review of all new player text (`WORDING.md`), then his approval of the calls listed in `DECISIONS.md`.
 3. Tune: targets, combo numbers (Stack looks strongest), prices, rarity odds, the unlock list. Playtest first, bots second.
-4. Tutorial: build it from `TUTORIAL.md` once he has played the systems.
+4. Tutorial: built 2026-12-21.
 5. `ARCHITECTURE.md` step 12, the module split, still waits.
 
 ## Open questions
@@ -203,6 +219,10 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 - Unlock progress is banked when a run ends. A run that is abandoned counts for nothing.
 
 ## Known rough edges
+
+- In the walkthrough, a lit thing and the button to tap can be more than a screen apart on a short phone; the page scrolls to the button.
+- A hint bar covers the bottom of the screen until Got it is tapped; the page scrolls past it.
+- The walkthrough is not saved, so closing the page mid-way starts it over.
 
 - A pocket carrying three bonuses stacks three labels outward on the wheel; can crowd near the edge.
 - The start screen's unlock list is long now (40 goals).

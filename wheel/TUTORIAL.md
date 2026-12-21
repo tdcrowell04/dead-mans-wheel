@@ -1,6 +1,6 @@
 # Roulette builder: tutorial plan
 
-Being built (2026-12-21). Updated 2026-12-21 for the short walkthrough plus hints.
+**Built 2026-12-21** (build `wheel-808d952`): the walkthrough, the hints, Silas's face with its eye layer, and the groundwork. What was built and where it differs from this plan is in "As built" at the bottom. Updated 2026-12-21 for the short walkthrough plus hints.
 
 **Standing rule (Triston, 2026-12-15):** every system or feature added to the game updates this plan in the same change: its walkthrough step, its layer, and its lesson.
 
@@ -50,7 +50,8 @@ Rewritten 2026-12-16 for the five core systems. Each layer: what it teaches, and
 
 ## Silas teaches it
 
-- Every lesson is spoken by Silas, in his voice. His lines are Triston's to write. Until he does, Claude writes temporary lines (Triston, 2026-12-21), each with the plain rule text underneath.
+- Every lesson is a line of text from Silas, written in his way of talking. There is no voice acting and no sound for his lines (Triston, 2026-12-21). His lines are Triston's to write. Until he does, Claude writes temporary lines (Triston, 2026-12-21), each with the plain rule text underneath. All of them are in one place: `SILAS` in `src/engine.js`.
+- How he talks (Triston, 2026-12-21, from the first game): a skeleton dealer who works for the House. Dry, short and wry, a little cold. He watches you. He calls the player "stranger", drops his g's, says "don't" for "doesn't" and "ain't". Never cheerful, never a mascot. A line is about 12 words at most, never carries a rule the player needs, and adds no lore.
 - The plain rule text (built from the game's numbers) always shows with his line, so a player never has to decode flavor to learn a rule.
 
 ## The walkthrough (chosen by the player)
@@ -63,17 +64,17 @@ Offered on a new save: "Learn to play (about 2 minutes)" or "Skip". Always on th
 
 It plays with no character ability (so the first spin really is x1 Mult), and its ball landings and its one shop shelf are set. The player still taps everything. Until a step is done, only the thing it asks for can be tapped; the rest of the screen is dimmed.
 
-| # | What the player does | What happens (set) | Silas (temporary, Triston rewrites) | Plain rule line under it |
+| # | What the player does | What happens (set) | Silas (Triston's lines, 2026-12-21) | Plain rule line under it |
 |---|---|---|---|---|
-| 1 | Nothing yet; the score bar is lit | | "Evenin'. Sit down. I'll show you how this table works." | Your Score is the bar up top. Reach the target before your spins run out and you clear the round. |
-| 2 | Tap the Even Money chip, then Red | The chip shows win 10 / lose 10 | "Chips are your bets. Pick one, then tell me where it goes." | A chip wins Score if it hits and loses Score if it misses. Chips bet Score, never cash. |
-| 3 | Spin | Lands on red: 10 Score x 1 Mult = 10. The bar fills a little; the cash number is lit and hasn't moved | "There it is. Ten in the bar." | A hit adds its win to your Score. Your cash didn't move: cash is only for the shop. |
-| 4 | Place any chip, spin | Lands where nothing hits: 0 | "Can't win 'em all." | A miss loses its bet, but a spin never takes Score out of your bar. |
-| 5 | Tap Even Money on Red and Dozen on 1 to 12, spin | Lands on a red number from 1 to 12: both hit, the Pair combo gives +1 Mult, Score x 2 Mult. The round's target is reached | "Two at once. That's a combo." | Mult multiplies your Score. Combos add Mult when certain chips hit together. |
-| 6 | Tap "Go to the shop" | Round cleared with spins left; the pay line shows | "Cleared it with spins to spare. Those pay." | Cash is what you spend in the shop. Clearing a round pays cash, plus more for each spin you didn't need. |
-| 7 | Hire Red Bandana on the main shelf | The shelf is set: Red Bandana, priced so the cash covers him | "Here's where your cash goes. Hire some help." | (`say.posseRule`) |
-| 8 | Start the next round, place a chip on Red, spin | Lands on red; Red Bandana lights up with +3 Mult | "See him light up? That's him earnin' his keep." | Each Posseman that does something shows what he gave. |
-| 9 | Tap "Play for real" | A normal run starts at the character pick | "That's the table. The rest I'll tell you when it comes up." | |
+| 1 | Nothing yet; the score bar is lit | | "Evenin', stranger. Sit. I'll show you how this table works." | Your Score is the bar up top. Reach the target, 60, before your 7 spins run out and you clear the round. |
+| 2 | Tap the Even Money chip, then Red | The chip shows win 10 / lose 10 | "Chips are your bets. Pick one. Tell me where it goes." | A chip wins Score if it hits and loses Score if it misses. Chips bet Score, never cash. |
+| 3 | Spin | Lands on red: 10 Score x 1 Mult = 10. The bar fills a little; the cash number is lit and hasn't moved | "Ten in the bar. That's what you're here for." | A hit adds its win to your Score. Your cash didn't move: cash is only for the shop. |
+| 4 | Place any chip, spin | Lands where nothing hits: 0 | "Wheel don't owe you nothin'." | A miss loses its bet, but a spin never takes Score out of your bar. |
+| 5 | Tap Even Money on Red and Dozen on 1 to 12, spin | Lands on a red number from 1 to 12: both hit, the Pair combo gives +1 Mult, Score x 2 Mult. The round's target is reached | "Two at once. Now you're thinkin' like a cheat." | Mult multiplies your Score. Combos add Mult when certain chips hit together. |
+| 6 | Tap "Go to the shop" | Round cleared with spins left; the pay line shows | "Spins to spare. The House pays for those. Don't get used to it." | Cash is what you spend in the shop. Clearing a round pays $6, plus $1 for each spin you didn't need. |
+| 7 | Hire Red Bandana on the main shelf | The shelf is set: Red Bandana, priced so the cash covers him | "That cash ain't for the table. It's for help. Go on, hire some." | (`say.posseRule`) |
+| 8 | Start the next round, place a chip on Red, spin | Lands on red; Red Bandana lights up with +3 Mult | "See him light up? Help ain't free, but it works." | Each Posseman that does something shows what he gave. |
+| 9 | Tap "Play for real" | A normal run starts at the character pick | "That's the table. The rest I'll tell you when it matters. I'm always watchin'." | |
 
 Every plain line is built from the game's numbers (target, spins, win and loss per chip, pay), like all game text, and goes past the wording reviewer.
 
@@ -105,7 +106,7 @@ The portrait is two layers, as in the first game, and both come over (Triston: "
 
 ## Decided
 
-- Silas teaches it, in his voice (2026-12-15).
+- Silas teaches it, in lines of text written the way he talks (2026-12-15; text only, no voice acting, 2026-12-21).
 - The tutorial run is gentler than a normal run (2026-12-15): gentler means a scripted walkthrough that shows every case the game can produce (a hit, a miss, the chamber, and so on), not easier numbers.
 - The five systems build (2026-12-16) replaced the split, the stake, the together bonus, the zero lock in normal rounds and ball finishes, so their lessons are gone. The layers and the walkthrough above were rewritten for bets, combos, chamber modifiers, chip abilities, bundles, floors and bosses, characters and unlocks.
 - Show, don't tell carries the first lessons (2026-12-16): each chip and each spot shows "win +10 / lose 10", and the placing box shows what the chips down can score and names the combo they can make. Lessons 1, 4 and 6 point at those instead of stating rules.
@@ -113,6 +114,40 @@ The portrait is two layers, as in the first game, and both come over (Triston: "
 - The Possemen build (2026-12-17) replaced the main shelf of chips and pockets, abilities put on a chip, rarity as strength and selling chips, so those lessons were rewritten: layers 9 to 16 and steps 9 to 15.
 - Unlocked content is taught when it first shows up, not in the first walkthrough, so the first run stays short.
 
+## As built (2026-12-21)
+
+Where it lives
+- `src/engine.js`, the section "the tutorial": `moments(R)` (the game names the moment it is in), `SILAS` (every Silas line, by lesson id), `LESSONS` (the one list), `WALK` (the walkthrough's beats) and `walk` (the driver that plays it).
+- `src/page.html`, the section "the tutorial": Silas's panel along the bottom of the screen, his face, the offer screen, the dimming.
+- `src/art/silas.png`: the portrait, taken from the first game's `ART_HEAD` and shrunk from 360 to 168 pixels (33 KB). `build.js` puts it in the page.
+- Adding a system: add its lesson to `LESSONS` and its line to `SILAS`. A test fails until every offer type, modifier, ability, combo, boss, character and bet type has one.
+
+The walkthrough as built
+- The 9 steps above, played as 13 beats. A beat is one screen state with one thing to tap. Steps 4, 5 and 8 each have a beat where you place chips and a beat where you see the result; Silas's line and the plain line show on the result.
+- While you are placing chips with no Silas line showing, the panel shows one green line that says what to tap ("Tap an Even Money chip, then Red."). These lines are new; the plan had none.
+- Step 6's line shows in the shop, after you tap "Go to the shop" on step 5's result, because the pay line it points at is on the shop screen.
+- The landings: red 9, then a number your chip does not cover (never a zero), then red 5, then red 27. The hand is always Even Money, Dozen, Even Money, Dozen, Even Money.
+- The shop's main shelf holds only Red Bandana. The chamber shelf and the bundles are stocked as usual and dimmed.
+- "Skip the rest" in the panel leaves at any step. The panel shows "Step 3 of 9".
+- It is not saved: closing the page mid-walkthrough brings you back to the start screen.
+- The plain lines are the table's, with the target, the spins and the pay written in from the numbers.
+
+Hints as built (lesson ids, in the order they are checked)
+- Floor menu: `char` (your character's ability), `boss`.
+- At the table: `chamber`, `box` (once a chip is down), one per boss rule at its boss round, `sharpshooter`, `quickhand`, `stack` (three chips of one bet type in hand).
+- After a spin: `zero`, `cancel` (a hit and a miss on one ball).
+- The shop: `modshelf`, `cut` (removing a chip), `card` (once you have a Posseman), `movemod` (once a slot has a modifier), `bundle` (when one is opened), `pocket`, `abilitychip`, `wild`, one per bet type you do not start with (Column with Cross, Line with Bullseye, Quad, Street with Nest, Duo, Straight with Nest), `rarity` (the first offer above common), `bounce`, `magnet`.
+- Hired: `copycat`, `twinguns`, `stranger`, `squatter`.
+- The end: `lost`, `unlocks`, `challenge` (a win).
+- One hint shows at a time, along the bottom, with Got it. When several are due the first in the list shows first. A hint you never close counts as seen once its moment has passed.
+
+Different from the plan above
+- The one-line hints are their own short sentences built from the numbers, not the long rule sentences (`say.chamberRule` and the rest are too long for one line). Where a short game sentence exists it is used as is: `say.zeroRule`, `say.cutRule`, `say.actSlot`, `say.posseRule`, `say.comboRule`, `modText`, `abilityText`, `posseText`, `bossText`, `charText`.
+- Layers 5 and 6 beyond Pair: there is no separate hint for Cross, Nest and Bullseye. Each is taught with the chip that makes it, the first time that chip is seen.
+- The Magnet hint shows when Magnet is first seen (shop or chamber), and says the % on each spot goes up.
+- A player who skips the walkthrough gets no hint for what it teaches (Score and cash, Pair, hiring).
+
 ## Open questions for Triston
 
-- None right now.
+- Should a player who taps Skip still get one hint that says Score is the goal and cash is only for the shop?
+- "Each Posseman that does something shows what he gave" says "he". The rest of the game says "it" for a Posseman.

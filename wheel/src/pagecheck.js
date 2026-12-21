@@ -1,4 +1,5 @@
-// Plays the built page (../index.html) in a phone-sized browser on a fixed seed and records the text of every screen.
+// Plays the built page (../index.html) in a phone-sized browser on a fixed seed and records the text of every screen:
+// the walkthrough a new save is offered, then normal runs with their hints, How to play, and Skip.
 // Needs Playwright (preinstalled in Claude Code cloud sessions). Run: node pagecheck.js   save a new reference: node pagecheck.js --save
 // Fails on any page error, on a screen wider than the phone, or (without --save) on any text that differs from page_ref.txt.
 // A change meant to change words or screens: run with --save, read the diff, and say why in the commit.
@@ -12,6 +13,8 @@ const W = 390, H = 844, STEPS = 1500;
   await page.addInitScript(() => {
     let s = 12345; Math.random = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const st = window.setTimeout; window.setTimeout = (f) => st(f, 0); // the ball animation runs instantly
+    // a stand-in for the artifact's database that only records what is written, so the check can tell a logged run from one that must not be
+    window.__db = []; window.claude = { use: () => Promise.resolve({ doc: (path) => ({ set: () => { window.__db.push(path); return Promise.resolve(); } }) }) };
   });
   await page.goto(PAGE);
   const shots = [], wide = [];
@@ -23,6 +26,7 @@ const W = 390, H = 844, STEPS = 1500;
   const play = async (tag) => {
     let buys = 0, stuck = false, sold = false, moved = false, card = false, tableCard = false, fired = false;
     for (let k = 0; k < STEPS; k++) {
+      if (await has('[data-a=gotit]')) { await snap(tag + 'hint'); await click('[data-a=gotit]'); continue; } // a hint: read it, then Got it
       if (await has('[data-a=again]')) { await snap(tag + 'over'); return; }
       if (await has('[data-a=enter]')) { await snap(tag + 'floor'); await click('[data-a=enter]'); continue; }
       if (await has('[data-a=next]')) { await snap(tag + 'result'); await click('[data-a=next]'); buys = 0; sold = moved = card = false; continue; }
@@ -49,15 +53,33 @@ const W = 390, H = 844, STEPS = 1500;
     }
     errors.push(tag + 'run did not finish in ' + STEPS + ' steps');
   };
+  // a new save is offered the walkthrough. Play all of it by tapping what each step lights up; nothing else on the screen may take a tap
+  const logged = () => page.evaluate(() => ({ db: window.__db.length, run: localStorage.getItem('rb-run'), profile: JSON.parse(localStorage.getItem('rb-profile') || 'null') }));
+  const walkthrough = async (tag) => {
+    for (let k = 0; k < 80 && (await page.locator('.sil [data-a=tutskip]').count()); k++) {
+      await snap(tag + 'walkthrough');
+      const dead = page.locator('#app [data-a]:not(.tgo):not([disabled]):not([data-a=tutskip])');
+      if (k % 3 === 0 && (await dead.count())) { const was = await page.evaluate(() => JSON.stringify(tut)); await dead.first().click({ force: true }); if (was !== (await page.evaluate(() => JSON.stringify(tut)))) errors.push(tag + 'walkthrough: a tap off the target did something'); }
+      if (!(await click('.tgo'))) { errors.push(tag + 'walkthrough: nothing to tap'); return; }
+    }
+    if (!(await has('[data-a=new]'))) errors.push(tag + 'walkthrough did not end at the start screen');
+  };
+  await snap('offer'); await click('[data-a=learn]'); await walkthrough('');
+  { const l = await logged(); if (l.db || l.run || !l.profile || !l.profile.tut.offered || Object.keys(l.profile.sum).length || l.profile.unlocked.length || l.profile.banked) errors.push('the walkthrough was logged, saved as a run or banked: ' + JSON.stringify(l)); }
   await snap('start'); await click('[data-a=char][data-v=desperado]'); await snap('start, Desperado picked'); await click('[data-a=new]');
   await play('');
   // a run on easy targets with spare cash, so every shop flow, all three floors and the win screen show up
   await page.evaluate(() => { RB.CFG.targets = RB.CFG.targets.map((f) => f.map(() => 1)); RB.CFG.cash.start = 25; });
-  await click('[data-a=again]'); await snap('long start'); await click('[data-a=char][data-v=sheriff]'); await click('[data-a=new]');
+  await click('[data-a=again]'); await snap('long start');
+  // How to play starts the walkthrough again and every hint with it; Skip the rest leaves it
+  { const before = await logged(); await click('[data-a=how]'); await snap('how to play'); await click('.tgo'); await snap('how to play, step 2'); await click('[data-a=tutskip]');
+    const l = await logged(); if (l.db !== before.db || l.run || l.profile.tut.seen.length) errors.push('How to play: logged something or kept old hints: ' + JSON.stringify(l)); }
+  await click('[data-a=char][data-v=sheriff]'); await click('[data-a=new]');
   await play('long ');
   // the same with everything unlocked, as the Sharpshooter on a harder challenge
   await page.evaluate(() => { P = RB.fullProfile(); RB.CFG.offers.bundle.rareChance = 0.6; }); // more rare bundles, so pick 2 of 5 shows up
-  await click('[data-a=again]'); await snap('full start'); await click('[data-a=char][data-v=sharpshooter]'); await click('[data-a=chal][data-v="1"]'); await snap('full start, picked'); await click('[data-a=new]');
+  await click('[data-a=again]'); await snap('offer, a profile that was never asked'); await click('[data-a=tutskip]'); // Skip goes straight to the start screen
+  await snap('full start'); await click('[data-a=char][data-v=sharpshooter]'); await click('[data-a=chal][data-v="1"]'); await snap('full start, picked'); await click('[data-a=new]');
   await play('full ');
   // and the Quick Hand, left sitting at the table for the reload below
   await click('[data-a=again]'); await click('[data-a=char][data-v=quickhand]'); await click('[data-a=new]'); await click('[data-a=enter]'); await snap('quick hand place');
@@ -73,6 +95,7 @@ const W = 390, H = 844, STEPS = 1500;
   }
   if (!(await page.evaluate(() => /Round \d+ of/.test(document.getElementById('app').innerText)))) errors.push('reload: the saved run did not come back');
   await snap('reloaded');
+  { const l = await logged(); if (!l.db) errors.push('the stand-in database saw no run: real runs should be logged'); }
   await browser.close();
   const out = shots.join('\n\n') + '\n';
   if (errors.length) { console.error('PAGE ERRORS:\n' + errors.join('\n')); process.exit(1); }

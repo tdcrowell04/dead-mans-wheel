@@ -8,7 +8,7 @@ Standing rule (Triston, 2026-12-15): if the player can read what is going on fro
 
 ## When
 
-Any new or changed text on screen: rule sentences (`say.*`, `offerText`, `finishText`, `kindLine`), labels, buttons, hints, result lines. Silas's lines are Triston's to write and are not reviewed for voice, only for clarity if he asks.
+Any new or changed text on screen: rule sentences (`say.*`, `offerText`, `finishText`, `kindLine`), labels, buttons, hints, result lines. Silas's lines are Triston's to write and are not reviewed for how he talks, only for clarity if he asks.
 
 ## How
 

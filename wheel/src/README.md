@@ -1,12 +1,14 @@
 # Roulette builder source
 
 - `engine.js` the rules, and the progress kept between runs. Every number lives in `CFG`. Each kind of thing is one entry in a table: shop offers (`OFFERS`), chamber modifiers (`MODS`), chip abilities (`ABILITIES`), Possemen (`POSSE`), bosses (`BOSSES`), characters (`CHARS`), and in `CFG` the bet types, combos, pocket bonuses, rarities and unlocks. Shared by the page, the tests and the bots.
-- `page.html` the UI template. `{{engine}}` is replaced with the engine at build time.
+- `page.html` the UI template. `{{engine}}` is replaced with the engine at build time, and `{{silas}}` with the portrait.
+- `art/silas.png` Silas's portrait from Triston's first game, shrunk. Drawn beside every Silas line, with the eye layer on top.
+- The tutorial is the last section of `engine.js` (`moments`, `SILAS`, `LESSONS`, `WALK`, `walk`) and the section of the same name in `page.html`. Every Silas line is in `SILAS`.
 - `build.js` run `node build.js` to write `../index.html`, the playable page.
 - `test.js` run `node test.js`. Rule checks; all must pass before shipping.
 - `bots.js` run `node bots.js 300` (add `--seed N` to repeat a read exactly). Simulated runs, for rough balance reads only.
 - `golden.txt` the bots on fixed seeds, one line per spin and shop. `node test.js` fails if it changes. Meant to change: `node bots.js --save-golden` and log why in `GOLDEN.md`.
-- `pagecheck.js` run `node pagecheck.js` after `node build.js`. Plays the built page at phone size (390x844) on a fixed seed: a first run, a full run to the win screen, a run with everything unlocked on a harder challenge, every shop flow. Compares each screen's text with `page_ref.txt`. Fails on page errors or a screen wider than the phone. Needs Playwright. Meant to change the words: `node pagecheck.js --save` and say why in the commit.
+- `pagecheck.js` run `node pagecheck.js` after `node build.js`. Plays the built page at phone size (390x844) on a fixed seed: the walkthrough a new save is offered, hints, How to play and Skip, then a first run, a full run to the win screen, a run with everything unlocked on a harder challenge, every shop flow. Compares each screen's text with `page_ref.txt`. Fails on page errors or a screen wider than the phone. Needs Playwright. Meant to change the words: `node pagecheck.js --save` and say why in the commit.
 - `saves/` one mid-run save per save version. `node saves/make.js` writes the current one; older ones must be refused.
 
 The gate before shipping: `node test.js`, `node build.js`, `node pagecheck.js`. All three must pass.
