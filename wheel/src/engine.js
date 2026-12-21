@@ -443,7 +443,7 @@ const RB = (() => {
   const PARTS = { 2: 'half', 3: 'third', 4: 'quarter' };
   const payShare = (id) => ({
     pays: (type) => (CFG.bosses[id].types.includes(type) ? CFG.bosses[id].pays : 1),
-    text: () => andJoin(typeNames(CFG.bosses[id].types)) + ' bets pay ' + (SHARES[CFG.bosses[id].pays] || 'x' + CFG.bosses[id].pays) + '.',
+    text: () => andJoin(typeNames(CFG.bosses[id].types)) + ' chips win ' + (SHARES[CFG.bosses[id].pays] || 'x' + CFG.bosses[id].pays) + ' when they hit.',
   });
   const BOSSES = {
     outside: payShare('outside'),
@@ -620,7 +620,7 @@ const RB = (() => {
       text: () => '+' + CFG.posse.moneylender.mult + ' Mult for every $' + CFG.posse.moneylender.per + ' you have.',
     },
     taxman: { pay: (x, a) => a.N.cash * Math.floor(x.over / a.N.per), text: () => 'When you clear a round, +$' + CFG.posse.taxman.cash + ' for every ' + CFG.posse.taxman.per + ' you scored over the target.' },
-    squatter: { stays: (a) => a.N.chips, text: () => { const n = CFG.posse.squatter.chips; return n === 1 ? 'Each spin, the first chip you placed that misses stays on the table next spin, as an extra chip.' : 'Each spin, the first ' + n + ' chips you placed that miss stay on the table next spin, as extra chips.'; } },
+    squatter: { stays: (a) => a.N.chips, text: () => { const n = CFG.posse.squatter.chips; return n === 1 ? 'Of your chips that miss, the one you placed first stays on the table next spin as an extra chip.' : 'Of your chips that miss, the first ' + n + ' you placed stay on the table next spin as extra chips.'; } },
     scout: { returns: true, text: () => 'Chips that hit come back to your hand next spin.' },
     gunsmith: { bet: (c, a) => (a.N.types.includes(c.type) ? a.N.times : 1), text: () => andJoin(CFG.posse.gunsmith.types.map((t) => CFG.types[t].name)) + ' chips bet ' + CFG.bet * CFG.posse.gunsmith.times + ', not ' + CFG.bet + '.' },
     marksman: { win: (c, a) => (a.N.types.includes(c.type) ? a.N.times : 1), text: () => andJoin(CFG.posse.marksman.types.map((t) => CFG.types[t].name)) + ' chips win ' + (TIMES[CFG.posse.marksman.times] || 'x' + CFG.posse.marksman.times) + '.' },
@@ -652,7 +652,7 @@ const RB = (() => {
     },
     pitboss: { allWin: (p) => isZero(p.num), text: () => 'If the ball lands on ' + ZEROS.join(' or ') + ', all your chips win.' },
     rainmaker: { kind: (k, a) => (k === a.N.kind ? a.N.times : 1), text: () => CFG.kinds[CFG.posse.rainmaker.kind].name + ' pockets give ' + (TIMES[CFG.posse.rainmaker.times] || 'x' + CFG.posse.rainmaker.times) + ' ' + CFG.kinds[CFG.posse.rainmaker.kind].name + '.' },
-    stranger: { sees: true, text: () => 'Before you bet, lights up the ' + (PARTS[CFG.posse.stranger.arcs] || 'part') + ' of the wheel the ball will land in.' },
+    stranger: { sees: true, text: () => 'Before you bet, lights up a ' + (PARTS[CFG.posse.stranger.arcs] || 'part') + ' of the wheel. The ball will land somewhere in it.' },
     judge: { noBoss: true, text: () => 'Boss rules don\'t apply to you.' },
     goldrush: {
       times: (x, a) => 1 + Math.floor(x.R.cash / a.N.per),
@@ -1383,6 +1383,7 @@ const RB = (() => {
     w6h: 'The House pays for clearin\'. Don\'t get used to it.',
     w9: 'That\'s the table. The rest I\'ll tell you when it matters. I\'m always watchin\'.',
     // hints in a normal run
+    hand: 'Not every chip makes the table.',
     char: 'Everybody\'s got one trick. That\'s yours.',
     boss: 'Every floor\'s got a boss. He don\'t play fair.',
     chamber: 'Every chamber gets its turn, stranger.',
@@ -1452,50 +1453,51 @@ const RB = (() => {
      When several are due at once the first in the list shows first. A new system adds its lesson here and its line to SILAS */
   const LESSONS = [
     // the walkthrough
-    { id: 'w1', when: 'walk:1', also: 'place', plain: (R) => 'The bar up top fills with Score. Get it to ' + target(R) + ' within ' + CFG.spins + ' spins to clear the round.' },
-    { id: 'w2', when: 'walk:2', also: 'place', plain: () => 'Each chip bets ' + CFG.bet + ' Score. A hit wins Score, a miss loses the ' + CFG.bet + '. Chips bet Score, never cash.' },
+    { id: 'w1', when: 'walk:1', also: 'place', plain: (R) => 'Your target this round is ' + target(R) + ' Score. Fill the bar to ' + target(R) + ' within ' + CFG.spins + ' spins to clear the round.' },
+    { id: 'w2', when: 'walk:2', also: 'place', plain: () => 'Each chip bets ' + CFG.bet + ' Score, never cash. A hit wins at the odds on the chip. A miss takes ' + CFG.bet + ' off this spin.' },
     { id: 'w3', when: 'walk:3', also: 'result:hit', plain: () => 'A hit adds its win to this spin\'s Score. Your cash didn\'t change. Cash is only for the shop.' },
-    { id: 'w4', when: 'walk:4', also: 'result:nohit', plain: () => 'A miss loses its bet, but your bar never goes down.' },
-    { id: 'w5', when: 'walk:5', also: 'result:combo', covers: ['combo:pair'], plain: () => 'Mult multiplies the spin\'s Score before it goes in your bar. Combos add Mult when certain chips hit together.' },
+    { id: 'w4', when: 'walk:4', also: 'result:nohit', plain: () => 'A miss takes ' + CFG.bet + ' off this spin\'s Score. A spin can add 0 to your bar, but it never takes any away.' },
+    { id: 'w5', when: 'walk:5', also: 'result:combo', covers: ['combo:pair'], plain: () => 'Combo! Those chips hit together, so this spin got extra Mult. The spin\'s Score x Mult goes in your bar.' },
     { id: 'w6', when: 'walk:6', also: 'shop', plain: () => 'Cash is what you spend in the shop. Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you have left.' },
-    { id: 'w7', when: 'walk:7', also: 'shop', covers: ['offer:posse'], plain: () => say.posseRule() },
-    { id: 'w8', when: 'walk:8', also: 'result:posse', plain: () => 'When a Posseman does something, it shows what it added.' },
+    { id: 'w7', when: 'walk:7', also: 'shop', covers: ['offer:posse'], plain: () => 'Possemen are characters you hire from the main shelf. You can have up to ' + CFG.posseMax + ' at once. They stay all run and change how your spins score.' },
+    { id: 'w8', when: 'walk:8', also: 'result:posse', plain: () => 'A Posseman just added to this spin. Its card above the wheel shows how much.' },
     { id: 'w9', when: 'walk:9', plain: () => '' },
+    { id: 'hand', when: 'place', plain: () => 'Each spin you draw ' + CFG.hand + ' chips from your pouch and can place up to ' + CFG.place + '.' },
     // the floor menu
     { id: 'char', when: 'floor', covers: () => Object.keys(CHARS).map((c) => 'char:' + c), plain: (R) => (CFG.chars[R.char] ? named(CFG.chars[R.char].name, charText(R.char)) : '') },
-    { id: 'boss', when: 'floor', plain: () => 'The last round of a floor is a boss round with its own rule. You can read the rule here before you start.' },
+    { id: 'boss', when: 'floor', plain: () => 'A floor is ' + CFG.targets[0].length + ' rounds. The last one is a boss round with its own rule, shown here.' },
     // at the table
-    { id: 'chamber', when: 'place', plain: () => 'The chamber has ' + CFG.chamber.slots + ' slots. The lit one fires this spin, then the next one is up.' },
-    { id: 'box', when: 'place:down', plain: () => 'This box shows each possible result, its chance, its Score and its Mult.' },
+    { id: 'chamber', when: 'place', plain: () => 'The ' + CFG.chamber.slots + ' circles above the wheel are your chamber\'s slots. Each spin, the lit slot fires and its modifiers apply. Then the next slot is up.' },
+    { id: 'box', when: 'place:down', plain: () => 'This box lists what could happen this spin: each result, its % chance, and the Score and Mult you\'d get.' },
     ...Object.keys(BOSSES).filter((b) => CFG.bosses[b]).map((b) => ({ id: 'boss-' + b, when: 'boss:' + b, line: 'bossRound', covers: ['boss:' + b], plain: () => named('Boss round', bossText(b)) })),
     { id: 'sharpshooter', when: 'act:slot', covers: ['char:sharpshooter'], plain: () => say.actSlot() },
-    { id: 'quickhand', when: 'hand:extra', covers: ['char:quickhand'], plain: (R) => 'You draw ' + handSize(R) + ' chips each spin, not ' + CFG.hand + '.' },
+    { id: 'quickhand', when: 'hand:extra', covers: ['char:quickhand'], plain: (R) => 'You draw ' + handSize(R) + ' chips from your pouch each spin, not ' + CFG.hand + '.' },
     { id: 'stack', when: 'combo:stack', covers: ['combo:stack'], plain: (R) => { const K = comboDef(R, 'stack'); return 'You\'ve got ' + K.same + ' of the same chip. Put all ' + K.same + ' on one spot. If it hits, that\'s a ' + named(CFG.combos.stack.name, '+' + K.mult + ' Mult.'); } },
     // after a spin
     { id: 'zero', when: 'landed:zero', plain: () => say.zeroRule() },
     { id: 'cancel', when: 'result:mixed', plain: () => 'Each miss loses ' + CFG.bet + ', and that comes off what your hits won.' },
     // the shop
     { id: 'modshelf', when: 'shop', covers: ['offer:mod', 'mod:mult', 'mod:chips', 'mod:cash'], plain: () => 'A chamber modifier goes on a slot you pick and works when that slot fires. A slot holds up to ' + CFG.chamber.maxMods + ' modifiers.' },
-    { id: 'cut', when: 'shop', plain: (R) => say.cutRule(R) },
+    { id: 'cut', when: 'shop', plain: (R) => 'Tap Remove 1 to take a chip out of your pouch' + (cutCost(R) ? ' for $' + cutCost(R) : ' for free') + '. Your pouch can\'t go below ' + CFG.shop.minPouch + ' chips.' },
     { id: 'card', when: 'shop:posse', plain: () => say.posseOrder() + ' In the shop you can sell it for ' + (SHARES[CFG.sell.share] || 'x' + CFG.sell.share) + ' what it cost.' },
     { id: 'movemod', when: 'shop:mods', plain: () => 'You can move a modifier to another slot for $' + CFG.shop.move + '.' },
-    { id: 'bundle', when: 'bundle:open', covers: ['offer:bundle', 'offer:chip'], plain: () => 'Once you open a bundle, you have to pick from it. Chips and pockets only come from bundles.' },
+    { id: 'bundle', when: 'bundle:open', covers: ['offer:bundle', 'offer:chip'], plain: () => 'Once you open a bundle, you have to pick from it. New chips and wheel pockets only come from bundles.' },
     { id: 'pocket', when: 'see:pocket', covers: ['offer:pocket'], plain: () => 'A pocket goes on your wheel in place of a number you pick. It can\'t replace a zero.' },
-    { id: 'abilitychip', when: 'see:ability', covers: ['ability:charm', 'ability:golden'], plain: () => 'A chip with an ability is a new chip, not an upgrade. It goes in your pouch with the rest.' },
+    { id: 'abilitychip', when: 'see:ability', covers: ['ability:charm', 'ability:golden'], plain: () => 'Picking this adds a new chip with an ability to your pouch. Your other chips stay the same.' },
     { id: 'wild', when: 'see:ability:wild', covers: ['ability:wild'], plain: () => named(CFG.abilities.wild.name, abilityText('wild')) },
-    ...Object.keys(CFG.types).filter((t) => !CFG.pouch.includes(t)).map((t) => { const k = comboFor(t); return { id: 'type-' + t, when: 'see:type:' + t, line: 'type', covers: ['type:' + t].concat(k ? ['combo:' + k] : []), plain: (R) => chipLine(t) + (k && CFG.combos[k] ? ' ' + named(CFG.combos[k].name, say.comboRule(k, R)) : '') }; }),
+    ...Object.keys(CFG.types).filter((t) => !CFG.pouch.includes(t)).map((t) => { const k = comboFor(t); return { id: 'type-' + t, when: 'see:type:' + t, line: 'type', covers: ['type:' + t].concat(k ? ['combo:' + k] : []), plain: (R) => chipLine(t) + (k && CFG.combos[k] ? ' If it hits along with ' + andJoin(comboDef(R, k).needs.filter((x) => x !== t).map((x) => an(CFG.types[x].name) + ' chip')) + ', that\'s a ' + CFG.combos[k].name + ': +' + comboDef(R, k).mult + ' Mult.' : '') }; }),
     { id: 'rarity', when: 'see:rarer', plain: () => 'Rarity goes ' + RARITIES().map((r) => CFG.rarity[r].name).join(', ') + '. Rarer things show up less often, and rarer Possemen cost more.' },
-    { id: 'bounce', when: 'see:mod:bounce', covers: ['mod:bounce'], plain: () => named(CFG.mods.bounce.name, modText('bounce')) },
-    { id: 'magnet', when: 'see:mod:magnet', covers: ['mod:magnet'], plain: () => named(CFG.mods.magnet.name, firstSentence(modText('magnet'))) + ' The % on each spot goes up to match.' },
+    { id: 'bounce', when: 'see:mod:bounce', covers: ['mod:bounce'], plain: () => CFG.mods.bounce.name + ': When its slot fires and ' + modText('bounce').replace(/^If /, '') },
+    { id: 'magnet', when: 'see:mod:magnet', covers: ['mod:magnet'], plain: () => { const k = 1 + CFG.mods.magnet.pull; return CFG.mods.magnet.name + ': When its slot fires, the ball is ' + ({ 2: 'twice', 3: 'three times' }[k] || k + ' times') + ' as likely to land on a number your chips cover. The % on each spot goes up to match.'; } },
     // Possemen that change the screen
     posseLesson('copycat', () => 'Open its card to move it left or right.'),
     posseLesson('twinguns'),
     posseLesson('stranger'),
     posseLesson('squatter'),
     // the end of a run
-    { id: 'lost', when: 'over:lost', plain: () => 'Fall short of a target and the run ends. Your next run starts over from round 1.' },
+    { id: 'lost', when: 'over:lost', plain: () => 'You didn\'t reach the round\'s target, so this run is over. Your next run starts over from round 1.' },
     { id: 'unlocks', when: 'over', plain: () => 'What you do in a run counts toward goals. Each goal you reach unlocks something new for later runs.' },
-    { id: 'challenge', when: 'over:won', plain: () => 'Win a run on your hardest challenge to unlock a harder one with higher targets.' },
+    { id: 'challenge', when: 'over:won', plain: () => 'Win on the hardest challenge you\'ve unlocked to unlock a harder one with higher targets.' },
   ];
   const lessonOf = (id) => LESSONS.find((L) => L.id === id) || null;
   /* a lesson as shown: Silas's line and the plain line under it */

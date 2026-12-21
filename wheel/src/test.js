@@ -203,8 +203,8 @@ t('boss 6: a zero you have no chip on locks your chips for one spin: they take a
 t('every boss has a rule in the table and text built from its numbers', () => {
   assert.equal(Object.keys(E.BOSSES).length, 6);
   for (const b in E.BOSSES) { assert(C.bosses[b]); assert(E.bossText(b).length > 10); }
-  assert.equal(E.bossText('outside'), 'Red, Black, Odd and Even bets pay half.');
-  assert.equal(E.bossText('dozens'), 'Dozen and Column bets pay half.'); assert.equal(E.bossText('flat'), 'This round, chamber Mult modifiers do nothing.');
+  assert.equal(E.bossText('outside'), 'Red, Black, Odd and Even chips win half when they hit.');
+  assert.equal(E.bossText('dozens'), 'Dozen and Column chips win half when they hit.'); assert.equal(E.bossText('flat'), 'This round, chamber Mult modifiers do nothing.');
   const was = [C.bosses.crowd.cap, C.bosses.crowd.bets, C.bosses.hungry.loses];
   try { C.bosses.crowd.cap = 4; C.bosses.crowd.bets = 2; C.bosses.hungry.loses = 3; assert.match(E.bossText('crowd'), /2 or more different bets.*over 4/); assert.match(E.bossText('hungry'), /triple/); } finally { [C.bosses.crowd.cap, C.bosses.crowd.bets, C.bosses.hungry.loses] = was; }
 });
@@ -752,7 +752,7 @@ t('Stranger: the third of the wheel each ball lands in is decided and shown befo
   T.wheel.forEach((p, i) => assert.equal(w[i], E.arcOf(T, i) !== T.fate[0] ? 0 : E.covers('evens', 'red', p.num) ? 1 + C.mods.magnet.pull : 1));
   // without the Stranger nothing is decided ahead, and selling him clears it
   T.phase = 'shop'; E.sell(T, 0); E.nextRound(T); assert.deepEqual(T.fate, []);
-  assert.match(E.posseText('stranger'), /lights up the third/);
+  assert.match(E.posseText('stranger'), /lights up a third/);
 });
 t('Twin Guns with Possemen: each ball is settled in full before the next, so what a Posseman saves from ball 1 is there for ball 2', () => {
   const R = posse(['twinguns', 'drifter', 'banker'], BLACK); const r = E.spin(R, [idx(R, 16), idx(R, 17)]);
@@ -1025,7 +1025,7 @@ t('every Posseman\'s words come from its numbers: change any number in its entry
       } finally { N[k] = was; }
     }
   }
-  const was = C.posse.stranger.arcs; try { C.posse.stranger.arcs = 2; assert.match(E.posseText('stranger'), /lights up the half/); } finally { C.posse.stranger.arcs = was; }
+  const was = C.posse.stranger.arcs; try { C.posse.stranger.arcs = 2; assert.match(E.posseText('stranger'), /lights up a half/); } finally { C.posse.stranger.arcs = was; }
   const h = C.posse.hermit.chips; try { C.posse.hermit.chips = 2; assert.match(E.posseText('hermit'), /only 2 chips down/); } finally { C.posse.hermit.chips = h; }
   assert.equal(E.posseText('prospector'), 'When you clear a round, each spin left pays $2, not $1.');
   assert.equal(E.posseText('gunsmith'), 'Straight, Duo, Street and Quad chips bet 20, not 10.');
@@ -1091,7 +1091,7 @@ t('the walkthrough: nine steps played with scripted taps, and each step shows it
     const main = R.offers.filter((o) => o.shelf === 'main'); assert.equal(main.length, 1); assert.equal(main[0].posse, 'redbandana'); assert(main[0].cost <= R.cash, 'priced so the cash covers him'); assert.equal(E.offerText(main[0]).name, 'Red Bandana');
     refused({ a: 'offer', i: 0 }); refused({ a: 'round' }); tap({ a: 'ok' });
     // step 7: hire Red Bandana, and nothing else
-    b = beat(); assert.equal(b.step, 7); assert.equal(b.lesson, 'w7'); assert.equal(b.plain, E.say.posseRule()); assert.equal(b.cue, 'Tap $' + main[0].cost + ' to hire Red Bandana.');
+    b = beat(); assert.equal(b.step, 7); assert.equal(b.lesson, 'w7'); assert.match(b.plain, /hire from the main shelf. You can have up to 5 at once/); assert.equal(b.cue, 'Tap $' + main[0].cost + ' to hire Red Bandana.');
     refused({ a: 'offer', i: 1 }); refused({ a: 'round' }); const cashWas = R.cash; tap({ a: 'offer', i: 0 }); assert.deepEqual(R.posse.map((m) => m.id), ['redbandana']); assert.equal(R.cash, cashWas - main[0].cost);
     // step 8: the next round, a chip on Red, and Red Bandana gives his +3 Mult
     b = beat(); assert.equal(b.step, 8); assert.equal(b.cue, 'Tap Start round 2.'); refused({ a: 'offer', i: 1 }); tap({ a: 'round' }); assert.equal(R.round, 2); assert.equal(R.phase, 'place');
@@ -1131,7 +1131,7 @@ const walked = (P) => { for (const L of E.LESSONS) if (/^w\d$/.test(L.id)) E.les
 t('skipped the walkthrough: its lessons show as hints at the same moments in a normal run, once, before the other hints', () => {
   const P = E.newProfile(), due = (R) => { const L = E.lessonNow(P, R); return L ? L.id : null; }, got = (R) => { const id = due(R); E.lessonSeen(P, id); return id; };
   const R = E.newRun({ profile: P }); E.enter(R);
-  assert.equal(got(R), 'w1'); assert(/fills with Score/.test(E.lessonText('w1', R, true).plain)); assert.equal(got(R), 'w2'); assert.equal(due(R), 'chamber');
+  assert.equal(got(R), 'w1'); assert(/Fill the bar/.test(E.lessonText('w1', R, true).plain)); assert.equal(got(R), 'w2'); assert.equal(due(R), 'hand');
   const H = withHand(['evens', 'evens'], { profile: E.newProfile() }); E.place(H, 900, 'red'); E.spin(H, idx(H, 9)); assert(E.moments(H).includes('result:hit'));
   assert.equal(due(H), 'w3'); assert.equal(E.lessonText('w3', H, true).silas, E.SILAS.w3h); assert.equal(E.lessonText('w3', H).silas, E.SILAS.w3);
   const N = withHand(['evens', 'evens'], { profile: E.newProfile() }); E.place(N, 900, 'red'); E.spin(N, idx(N, 2)); assert(E.moments(N).includes('result:nohit')); assert.equal(due(N), 'w4');
@@ -1141,7 +1141,7 @@ t('skipped the walkthrough: its lessons show as hints at the same moments in a n
   const B = withHand(['evens'], { profile: E.newProfile(), posse: ['redbandana'] }); E.place(B, 900, 'red'); E.spin(B, idx(B, 9)); assert(E.moments(B).includes('result:posse'));
   for (const id of ['w4', 'w5', 'cancel']) E.lessonSeen(P, id); assert.equal(due(B), 'w8');
   // a save that played the walkthrough gets none of them
-  const W = walked(E.newProfile()); assert.equal(E.lessonNow(W, R).id, 'chamber'); assert.equal(E.lessonNow(W, H), null);
+  const W = walked(E.newProfile()); assert.equal(E.lessonNow(W, R).id, 'hand'); assert.equal(E.lessonNow(W, H), null);
   // no hint text has a dash or a hole in it
   for (const k of ['w3h', 'w5h', 'w6h']) assert(!/\d|\$|[\u2013\u2014]/.test(E.SILAS[k]), k);
 });
@@ -1151,12 +1151,12 @@ t('moments: the game names the moment it is in, and a hint shows once, in order,
   const due = () => { const L = E.lessonNow(P, R); return L ? L.id : null; }, got = () => { const id = due(); E.lessonSeen(P, id); return id; };
   assert.equal(got(), 'char'); assert.equal(E.lessonText('char', R).plain, 'The Sheriff: ' + E.charText('sheriff')); assert.equal(got(), 'boss'); assert.equal(due(), null, 'nothing else on the floor menu');
   E.enter(R); assert(E.moments(R).includes('place') && !E.moments(R).includes('place:down'));
-  assert.equal(got(), 'chamber'); assert.equal(got(), 'stack', 'a hand of 5 from two bet types always holds three alike'); assert.equal(due(), null);
+  assert.equal(got(), 'hand'); assert.equal(got(), 'chamber'); assert.equal(got(), 'stack', 'a hand of 5 from two bet types always holds three alike'); assert.equal(due(), null);
   E.place(R, R.hand[0].id, E.spots(R.hand[0].type)[0]); assert(E.moments(R).includes('place:down')); assert.equal(got(), 'box'); assert.equal(due(), null);
   // seen lessons never come back, and they are kept in the profile
-  const P2 = JSON.parse(JSON.stringify(P)); assert.deepEqual(P2.tut.seen.filter((id) => !/^w\d$/.test(id)), ['char', 'boss', 'chamber', 'stack', 'box']); assert.equal(E.lessonNow(P2, R), null);
+  const P2 = JSON.parse(JSON.stringify(P)); assert.deepEqual(P2.tut.seen.filter((id) => !/^w\d$/.test(id)), ['char', 'boss', 'hand', 'chamber', 'stack', 'box']); assert.equal(E.lessonNow(P2, R), null);
   // How to play: every hint shows again
-  E.lessonsReset(P2); walked(P2); assert.equal(E.lessonNow(P2, R).id, 'chamber');
+  E.lessonsReset(P2); walked(P2); assert.equal(E.lessonNow(P2, R).id, 'hand');
   // a zero, and a spin with a hit and a miss
   const Z = withHand(['evens', 'evens'], { profile: E.newProfile() }); E.place(Z, 900, 'red'); E.spin(Z, idx(Z, '0')); assert(E.moments(Z).includes('landed:zero')); assert.equal(E.lessonNow(P, Z).id, 'zero'); assert.equal(E.lessonText('zero', Z).plain, E.say.zeroRule());
   const M = withHand(['evens', 'evens']); E.place(M, 900, 'red'); E.place(M, 901, 'black'); E.spin(M, idx(M, 9)); assert(E.moments(M).includes('result:mixed') && !E.moments(M).includes('landed:zero')); assert.equal(E.lessonNow(P, M).id, 'cancel');
@@ -1173,7 +1173,7 @@ t('moments: the game names the moment it is in, and a hint shows once, in order,
   // the end of a run
   const O = E.newRun(); O.phase = 'over'; O.over = 'lost'; assert.equal(E.lessonNow(E.newProfile(), O).id, 'lost'); O.over = 'won'; assert.deepEqual(E.moments(O), ['over', 'over:won']);
   // unlocked characters and a boss round
-  const Q = E.newRun({ profile: FULL(), char: 'quickhand' }); E.enter(Q); assert(E.moments(Q).includes('hand:extra')); assert.equal(E.lessonText('quickhand', Q).plain, 'You draw 6 chips each spin, not 5.');
+  const Q = E.newRun({ profile: FULL(), char: 'quickhand' }); E.enter(Q); assert(E.moments(Q).includes('hand:extra')); assert.equal(E.lessonText('quickhand', Q).plain, 'You draw 6 chips from your pouch each spin, not 5.');
   const H = E.newRun({ profile: FULL(), char: 'sharpshooter' }); E.enter(H); assert(E.moments(H).includes('act:slot')); H.round = 4; assert(E.moments(H).includes('boss:' + H.bosses[0])); assert.equal(E.lessonText('boss-' + H.bosses[0], H).plain, 'Boss round: ' + E.bossText(H.bosses[0]));
 });
 t('seen lessons live in the profile: a profile from before the tutorial keeps working, and another lesson version shows every hint again', () => {
@@ -1192,13 +1192,13 @@ t('lesson text comes from the numbers and the game\'s own text, with no dashes: 
   const R = E.newRun({ profile: FULL(), posse: ['copycat'] }); E.enter(R);
   const plain = (id) => E.lessonText(id, R).plain;
   const follows = (id, obj, key, val, re) => { const was = obj[key]; try { obj[key] = val; assert(re.test(plain(id)), id + ': ' + plain(id)); } finally { obj[key] = was; } };
-  follows('w1', C, 'spins', 9, /within 9 spins/); follows('w6', C.cash, 'perRound', 8, /pays \$8,/); follows('w6', C.cash, 'perSpare', 2, /plus \$2 for each/); follows('w7', C, 'posseMax', 4, /up to 4 Possemen/);
-  follows('chamber', C.chamber, 'slots', 8, /has 8 slots/); follows('modshelf', C.chamber, 'maxMods', 4, /holds up to 4 modifiers\./); follows('movemod', C.shop, 'move', 5, /for \$5\./); follows('cut', C.shop, 'cut', 3, /costs \$3\./);
+  follows('w1', C, 'spins', 9, /within 9 spins/); follows('w6', C.cash, 'perRound', 8, /pays \$8,/); follows('w6', C.cash, 'perSpare', 2, /plus \$2 for each/); follows('w7', C, 'posseMax', 4, /up to 4 at once/);
+  follows('chamber', C.chamber, 'slots', 8, /The 8 circles/); follows('modshelf', C.chamber, 'maxMods', 4, /holds up to 4 modifiers\./); follows('movemod', C.shop, 'move', 5, /for \$5\./); follows('cut', C.shop, 'cut', 3, /for \$3\./);
   follows('stack', C.combos.stack, 'mult', 5, /Stack: \+5 Mult/); follows('type-street', C.types.street, 'odds', 12, /pays 12 to 1\./); follows('type-street', C.combos.nest, 'mult', 4, /Nest: \+4 Mult/); follows('type-column', C.combos.cross, 'mult', 4, /Cross: \+4 Mult/);
   follows('type-line', C.combos.bullseye, 'mult', 7, /Bullseye: \+7 Mult/); follows('bounce', C.mods.bounce, 'rolls', 2, /up to 2 more times/); follows('magnet', C.mods.magnet, 'pull', 2, /three times as likely/); follows('twinguns', C.posse.twinguns, 'balls', 2, /has 3 balls/);
   follows('card', C.sell, 'share', 0.25, /for a quarter what it cost/); follows('rarity', C.rarity.rare, 'name', 'Scarce', /Scarce/); follows('boss-crowd', C.bosses.crowd, 'cap', 3, /go over 3\./);
   assert.equal(plain('copycat'), 'Copycat: ' + E.posseText('copycat') + ' Open its card to move it left or right.'); assert.equal(plain('stranger'), 'Stranger: ' + E.posseText('stranger')); assert.equal(plain('squatter'), 'Squatter: ' + E.posseText('squatter'));
-  assert.equal(plain('wild'), 'Wild: ' + E.abilityText('wild')); assert.equal(plain('sharpshooter'), E.say.actSlot()); assert.equal(plain('type-quad'), 'Quad chip: covers 4 numbers, pays 8 to 1.'); assert.equal(plain('type-straight'), 'Straight chip: covers 1 number, pays 35 to 1. Nest: ' + E.say.comboRule('nest'));
+  assert.equal(plain('wild'), 'Wild: ' + E.abilityText('wild')); assert.equal(plain('sharpshooter'), E.say.actSlot()); assert.equal(plain('type-quad'), 'Quad chip: covers 4 numbers, pays 8 to 1.'); assert.equal(plain('type-straight'), 'Straight chip: covers 1 number, pays 35 to 1. If it hits along with a Street chip, that\'s a Nest: +' + C.combos.nest.mult + ' Mult.');
   const all = Object.values(E.SILAS).concat(Object.keys(E.teach).map((k) => E.teach[k](2, 9)));
   for (const ch of Object.keys(E.CHARS)) { const X = E.newRun({ profile: FULL(), char: ch }); for (const L of E.LESSONS) all.push(E.lessonText(L.id, X).plain); assert.equal(E.lessonText('char', X).plain, C.chars[ch].name + ': ' + E.charText(ch)); }
   const W = E.walk.start(); for (let g = 0; g < 60 && !W.done; g++) { const b = E.walk.beat(W); all.push(b.cue, b.button, b.plain); const taps = [{ a: 'ok' }, { a: 'real' }, { a: 'next' }, { a: 'round' }, { a: 'spin' }].concat(W.R.hand.map((c) => ({ a: 'chip', id: c.id })), ['red', '1'].map((w) => ({ a: 'spot', w })), (W.R.offers || []).map((o, i) => ({ a: 'offer', i }))); assert(taps.some((x) => E.walk.tap(W, x)), 'stuck at beat ' + W.at); }
