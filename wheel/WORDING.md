@@ -30,7 +30,7 @@ Then add: what the game is (a short paragraph), the rule facts the lines must ke
 - **Posseman**, **Possemen**, **your posse**: who you hire. You **hire** and **sell** one. A Posseman that builds up a number **saves** it; its card shows it ("+3 Mult saved").
 - **After Mult**: an amount added once Mult has been applied (the Undertaker).
 - **Remove** a chip: what you pay $1 for in the shop. Not "sell" (that is for Possemen) and not "cut".
-- **Bet**: where a chip sits (Red, Dozen 1 to 12). A chip **bets** 10, **wins** or **loses**, and a bet type **pays** 2 to 1.
+- **Bet**: where a chip sits (Red, Dozen 1 to 12). A chip **bets** 10, **wins** or **loses**, and a bet type **pays** 2:1 (always written N:1, never "N to 1").
 - **Spot**: one of the places a chip can go this spin (3 a spin). Not "place", which is the verb for putting a chip down.
 - **Hit** and **miss**: what a chip does when the ball stops. "If any of your chips hit" is the pattern for bonuses.
 - **Slot** and **modifier**: the chamber has slots; a slot holds modifiers. A slot **fires**.

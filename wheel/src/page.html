@@ -149,7 +149,7 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .under{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cyl note" "own own";align-items:end;gap:5px 7px}.under .chb{grid-area:cyl}.under .note{grid-area:note}.under .ownb{grid-area:own}.shp.wp .under{visibility:hidden}.shp.pick .under{filter:brightness(.45) saturate(.6);pointer-events:none}
 .chb{flex:none;border:0;background:none;padding:10px 0 0;margin:0;cursor:pointer;display:block}.chb .cyl{width:96px;height:96px;margin:0 auto}.chb .slot{font-size:14px;gap:2px}
 .chb .cap{display:block;margin:5px auto 0;font:12px/1 var(--disp);letter-spacing:.2px;color:var(--bone);background:linear-gradient(#70472b,#4a2c19 60%,#3a2012);border-radius:5px;padding:4px 2px;box-shadow:inset 0 1px 0 #e6ac6c66,inset 0 -2px 0 #0005,0 0 0 1px var(--ink),0 2px 0 #000b}.chb.on .cap{background:linear-gradient(#f6d688,#cf9a36);color:#2a1505}
-.under .note{flex:1;min-width:0;padding:6px 7px;font-size:11px;line-height:1.2;transform:rotate(-1deg)}.under .note p{margin:0 0 3px}
+.under .note{flex:1;min-width:0;padding:6px 7px;font-size:11px;line-height:1.2;transform:rotate(-1deg)}.under .note p{margin:0}.under .note .bh{display:block;margin:0 0 3px;padding-bottom:2px;border-bottom:1px solid #8a1f1855;font:800 10px/1.15 var(--txt);letter-spacing:.5px;text-transform:uppercase;color:#8a1f18}.under .note .bh i{display:block;font:italic 600 10px/1.15 var(--txt);letter-spacing:0;text-transform:none}.wide .under .note .bh{font-size:12px}.wide .under .note .bh i{font-size:12px}
 /* the shelves and the counter. Each offer is a tile standing on its shelf with its price on a tag; tapping a tile lays its card on the counter.
    On most stages the shelves are a strip across the top and the counter is the space under them. Where the right side is 740 or wider (a wide, short phone), they sit side by side and the tiles stand taller */
 .zr{container-type:inline-size}.shp .zr .scr{padding:7px 8px 1px 2px}.shp .foot{padding:2px 8px 5px 2px}
@@ -166,7 +166,7 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .tile .tag{position:absolute;right:2px;top:-7px;z-index:1;padding:3px 6px 3px 10px;font:13px/1 var(--disp);white-space:nowrap;color:#2a1505;background:linear-gradient(#ffe394,#e0aa3e);border-radius:3px;box-shadow:inset 0 1px 0 #fff9,0 0 0 1px #1a0f08,0 2px 0 #0007;transform:rotate(2deg)}
 .tile .tag::before{content:'';position:absolute;left:3.5px;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:#1a0f08}
 .tile:active{transform:translateY(1px)}.tile.cant .tag{background:#ab9c7e;color:#4d3a26;box-shadow:0 0 0 1px #1a0f08}
-.tile.sold{background:#a99b7c}.tile.sold b{opacity:.75}.tile.sold .tag{background:#e9d8b0;box-shadow:none;border:2px solid #8a1f18;color:#8a1f18;padding:1px 5px;font-size:12px;transform:rotate(-5deg)}.tile.sold .tag::before{display:none}
+.tile.tmod{background:linear-gradient(172deg,#6d7682,#474e59 65%,#2f343c);color:#f2e6cb;text-shadow:0 1px 0 #000;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 1px #1a0f08,0 3px 0 #0007}.tile.sold{background:#a99b7c}.tile.tmod.sold{background:#565b63;color:#c9c2b2}.tile.sold b{opacity:.75}.tile.sold .tag{background:#e9d8b0;box-shadow:none;border:2px solid #8a1f18;color:#8a1f18;padding:1px 5px;font-size:12px;transform:rotate(-5deg)}.tile.sold .tag::before{display:none}
 .tile.sel{z-index:2;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink),0 3px 0 4px #0007;transform:translateY(-2px)}
 .tiles .rr{flex:0 0 82px;min-width:0;min-height:40px;padding:2px;font-size:11.5px;line-height:1.08}
 .counter{min-height:0;overflow:hidden auto;display:flex;padding:1px 2px 5px;scrollbar-width:thin;scrollbar-color:#0007 transparent}
@@ -203,7 +203,7 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .band{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,136px);grid-template-areas:"pos go";gap:5px 6px;align-items:stretch}
 .pz{grid-area:pos;min-width:0;position:relative}
 /* a full posse has no empty place to carry its title, so the title is a tag on the row's top edge. It takes no height (a strip under the posters made one card in five scroll inside itself) and sits to the right of the chamber shelf's label, which is always clear */
-.ptab{position:absolute;left:4px;top:-11px;z-index:3;background:linear-gradient(#ffe394,#d9a23a);color:#2a1505;font:800 11px/1 var(--txt);padding:2px 8px;border-radius:8px;box-shadow:0 0 0 1px var(--ink),0 2px 0 #0008;white-space:nowrap;pointer-events:none}.wide .ptab{font-size:13px;top:-13px}.ownb{display:flex;gap:4px}
+.ptab{position:absolute;left:4px;top:-11px;z-index:3;background:linear-gradient(#ffe394,#d9a23a);color:#2a1505;font:800 11px/1 var(--txt);padding:2px 8px;border-radius:8px;box-shadow:0 0 0 1px var(--ink),0 2px 0 #0008;white-space:nowrap;pointer-events:none}.wide .ptab{font-size:12px;padding:2px 6px;top:-13px;left:auto;right:2px}.ownb{display:flex;gap:4px}
 .shp .posse.wrap{grid-template-columns:repeat(var(--pn,5),minmax(0,1fr));gap:4px;padding:0}.shp .pm{min-height:44px;padding:9px 1px 3px}.shp .pm b{letter-spacing:-.2px}.band .pm b{overflow-wrap:normal;-webkit-hyphens:none;hyphens:none}.pm.lg b{font-size:10px;letter-spacing:-.3px;white-space:nowrap;transform:scaleX(.9)} /* a name that is one very long word (Cartographer) is set a touch smaller and narrower, so it stays whole */
 .pcap{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;overflow:hidden;padding:2px 6px;border:1.5px dashed #ffffff3d;border-radius:3px;background:#0000002e}
 .pcap small{font:12px/1.05 var(--disp);color:var(--brass);letter-spacing:.3px;text-shadow:0 1px 0 #000}.pcap .hint{margin:0;font-size:11px;line-height:1.1;color:var(--bone);text-shadow:0 1px 2px #000}
@@ -424,7 +424,7 @@ function picker(){const c=R.hand.find(x=>x.id===sel);if(!c)return '';const sp=E.
 /* a chip in your hand: the chip on its card, what it is, and once it is down, where it sits and what it wins or loses. More chips than fit on one row take two */
 function handHTML(){const n=R.hand.length,one=SW>=760?7:5,cols=n>one?Math.ceil(n/2):Math.max(n,C.hand);
   return '<div class="hand u" style="grid-template-columns:repeat('+cols+',1fr)">'+R.hand.map(c=>{const pl=R.placed.find(p=>p.id===c.id),full=E.room(R)<=0&&!pl,s=E.stakes(R,c);
-  return '<button class="chipc'+(pl?' on':'')+(sel===c.id?' sel':'')+(full?' dim':'')+'" data-a="chip" data-id="'+c.id+'" style="'+chipVar(c.type)+'"><i class="tok"></i><b>'+C.types[c.type].name+'</b>'+(c.ability?'<em>'+C.abilities[c.ability].name+'</em>':'')+(pl?'<span class="w">'+E.spotName(c.type,pl.where)+'</span><small class="win">win '+s.win+'</small><small class="lose">lose '+s.lose+'</small>':'<small>pays</small><span class="w">'+C.types[c.type].odds+' to 1</span><small>bets '+s.bet+'</small>')+'</button>';}).join('')+'</div>';}
+  return '<button class="chipc'+(pl?' on':'')+(sel===c.id?' sel':'')+(full?' dim':'')+'" data-a="chip" data-id="'+c.id+'" style="'+chipVar(c.type)+'"><i class="tok"></i><b>'+C.types[c.type].name+'</b>'+(c.ability?'<em>'+C.abilities[c.ability].name+'</em>':'')+(pl?'<span class="w">'+E.spotName(c.type,pl.where)+'</span><small class="win">win '+s.win+'</small><small class="lose">lose '+s.lose+'</small>':'<small>pays</small><span class="w">'+E.say.odds(C.types[c.type].odds)+'</span><small>bets '+s.bet+'</small>')+'</button>';}).join('')+'</div>';}
 /* chips kept on the table from the last spin: locked by the boss's zero, or kept there by a Posseman */
 function heldHTML(){const lock=R.held.filter(h=>h.locked),kept=R.held.filter(h=>!h.locked),names=a=>a.map(h=>E.betName(h.chip.type,h.where)).join(', ');
   return (lock.length?'<p class="hint bad">'+E.say.lockedNow(lock.length)+' '+names(lock)+'.</p>':'')+(kept.length?'<p class="hint gold">'+E.say.keptNow(kept.length)+' '+kept.map(h=>E.betName(h.chip.type,h.where)+' ('+E.say.winLose(E.stakes(R,h.chip))+')').join(', ')+'.</p>':'');}
@@ -447,10 +447,10 @@ function posCard(){const me=posOpen==null?null:R.posse[posOpen];if(!me)return ''
     +(can?'<div class="row"><button class="b" data-a="posl"'+(posOpen>0?'':' disabled')+'>◀ Move left</button><button class="b" data-a="posr"'+(posOpen<R.posse.length-1?'':' disabled')+'>Move right ▶</button>'+(R.phase==='shop'?'<button class="b'+(posSell===posOpen?' on':'')+'" data-a="possell">'+(posSell===posOpen?'Sure? · +$':'Sell · +$')+E.sellPrice(me)+'</button>':'')+'</div>':'')+'</div>';}
 /* the pouch, like chips together: [{ c: one chip of the group, n: how many }], widest bets first */
 const pouchGroups=()=>{const g={};R.pouch.forEach(c=>{const k=c.type+'|'+(c.ability||'');(g[k]=g[k]||{c,n:0}).n++;});return Object.values(g).sort((a,b)=>C.types[b.c.type].covers-C.types[a.c.type].covers||(a.c.ability||'').localeCompare(b.c.ability||''));};
-const chipRow=(c,n,btn)=>'<div class="it"><i class="ic chip" style="'+chipVar(c.type)+';width:20px;height:20px"></i><div style="flex:1"><b>'+C.types[c.type].name+'</b>'+(n>1?' <b class="gold">x'+n+'</b>':'')+' <small>pays '+C.types[c.type].odds+' to 1</small>'+(c.ability?'<br><small><span class="gold">'+C.abilities[c.ability].name+':</span> '+E.abilityText(c.ability)+'</small>':'')+'</div>'+(btn||'')+'</div>';
+const chipRow=(c,n,btn)=>'<div class="it"><i class="ic chip" style="'+chipVar(c.type)+';width:20px;height:20px"></i><div style="flex:1"><b>'+C.types[c.type].name+'</b>'+(n>1?' <b class="gold">x'+n+'</b>':'')+' <small>pays '+E.say.odds(C.types[c.type].odds)+'</small>'+(c.ability?'<br><small><span class="gold">'+C.abilities[c.ability].name+':</span> '+E.abilityText(c.ability)+'</small>':'')+'</div>'+(btn||'')+'</div>';
 /* would the offer being bought take this pick? Asked of the engine, so the page never decides what fits */
 const pickOk=more=>{const o=R.offers[buying.i];return E.OFFERS[o.cat].ok(R,o,Object.assign({},buying.a,more));};
-const SHELF={main:'Main shelf',chamber:'Chamber shelf',bundles:'Bundles'};
+const SHELF={main:'Main shelf: Possemen to hire',chamber:'Chamber shelf: modifiers',bundles:'Bundles: pay to open'};
 /* an offer as a card: its rarity (a bundle shows none: what's inside is hidden), its name and its own text from the engine */
 const cardIn=(o,t,bare,tag)=>'<span class="rb'+(bare?' bare':'')+'"><span class="tag">'+tag+'</span>'+(bare?'':'<span class="rw">'+C.rarity[o.tier].name+'</span>')+'</span><span class="tx"><b>'+t.name+'</b>'+(t.kind?'<small class="kd k-'+o.kind+'">'+t.kind+'</small>':'')+'<small>'+t.line+'</small></span>';
 const LONG=140; /* an offer with more letters than this has its card set a size smaller */
@@ -459,11 +459,11 @@ const BUNDLE='#8a6a3c'; /* the band on a bundle: plain wrapping, since it has no
 const tileW=t=>Math.max(Math.ceil(t.name.length/2),...t.name.split(' ').map(w=>w.length))+2;
 /* an offer on its shelf is a tile: its rarity's color, its name, its price on a tag. Tapping it lays its card on the counter (card). One that can't be taken right now gets a dull tag */
 function offerTile(o,i){const t=E.offerText(o),opens=E.OFFERS[o.cat].opens,cant=!o.sold&&!E.buyLine(R,o).ok;
-  return '<button class="tile'+(opens?' bun':'')+(o.sold?' sold':'')+(cant?' cant':'')+(card===i?' sel':'')+'" style="--w:'+tileW(t)+';--rc:'+(opens?BUNDLE:RC(o.tier))+'" data-a="offer" data-i="'+i+'" aria-expanded="'+(card===i)+'"><span class="tag">'+(o.sold?'Bought':(opens?'Open · $':'$')+o.cost)+'</span><b>'+t.name+'</b></button>';}
+  return '<button class="tile'+(opens?' bun':o.cat==='mod'?' tmod':'')+(o.sold?' sold':'')+(cant?' cant':'')+(card===i?' sel':'')+'" style="--w:'+tileW(t)+';--rc:'+(opens?BUNDLE:RC(o.tier))+'" data-a="offer" data-i="'+i+'" aria-expanded="'+(card===i)+'"><span class="tag">'+(o.sold?'Bought':(opens?'Open · $':'$')+o.cost)+'</span><b>'+t.name+'</b></button>';}
 /* the shelves: one per section, its tiles side by side on a plank that carries the shelf's name. New offers refreshes the main shelf */
-function shelfHTML(){const full=R.posse.length>=C.posseMax,shs=Object.keys(C.shelves),of=sh=>R.offers.filter(o=>o.shelf===sh),wOf=sh=>of(sh).reduce((a,o)=>a+tileW(E.offerText(o)),0)||1;
+function shelfHTML(){const shs=Object.keys(C.shelves),of=sh=>R.offers.filter(o=>o.shelf===sh),wOf=sh=>of(sh).reduce((a,o)=>a+tileW(E.offerText(o)),0)||1;
   return '<div class="shelves" style="--cols:'+shs.slice(1).map(sh=>'minmax(0,'+wOf(sh)+'fr)').join(' ')+'">'+shs.map((sh,k)=>'<div class="shelf'+(k?'':' s-main')+' u"><div class="tiles">'+R.offers.map((o,i)=>o.shelf===sh?offerTile(o,i):'').join('')
-  +(sh==='main'?'<button class="b rr" data-a="reroll"'+(R.cash<C.shop.reroll?' disabled':'')+'>New offers on this shelf · $'+C.shop.reroll+'</button>':'')+'</div><div class="sl"><small>'+SHELF[sh]+'</small>'+(sh==='main'&&full?'<span class="hint">'+E.say.posseFull()+'</span>':'')+'</div></div>').join('')+'</div>';}
+  +(sh==='main'?'<button class="b rr" data-a="reroll"'+(R.cash<C.shop.reroll?' disabled':'')+'>New offers on this shelf · $'+C.shop.reroll+'</button>':'')+'</div><div class="sl"><small>'+SHELF[sh]+'</small></div></div>').join('')+'</div>';}
 /* the counter, beside or under the shelves: the card of the tile that was tapped, or a line saying tiles open.
    The card is the offer's rarity, name and own text from the engine, and one button that takes it; when it can't be taken the button is off and the engine's reason shows above it. A bought offer shows its stamp */
 let cardWas=null;
@@ -770,7 +770,7 @@ function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bos
   const open=moving||own==='chamber';
   const under='<div class="under"><button class="chb u" data-a="own" data-v="chamber" aria-label="Your chamber">'+cylHTML()+'</button>'
     +'<div class="ownb u">'+['chamber','pouch','wheel'].map(v=>'<button class="b'+((v==='chamber'?open:own===v)?' on':'')+'" data-a="own" data-v="'+v+'"><span>Your '+v+'</span></button>').join('')+'</div>'
-    +'<div class="note paper u"><p><b class="bad">'+E.say.bossAhead(bossIn)+'</b> '+E.bossText(E.bossOf(R,nf))+'</p></div></div>';
+    +'<div class="note paper u"><small class="bh">'+E.say.bossAhead(bossIn).split(' · ').map((x,j)=>j?'<i>'+x+'</i>':x).join(' ')+'</small><p>'+E.bossText(E.bossOf(R,nf))+'</p></div></div>';
   if(buying)return {k:'scn',cls:'shp pick',l:under,r:pickerShop()};
   if(open)return {k:'scn',cls:'shp',l:under,r:chamberPanel()};
   if(own)return {k:'scn',cls:'shp',l:under,r:own==='pouch'?pouchPanel():wheelPanel()};

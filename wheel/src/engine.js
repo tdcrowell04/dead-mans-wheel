@@ -629,7 +629,7 @@ const RB = (() => {
     scout: { returns: true, text: () => 'Chips that hit come back to your hand next spin.' },
     gunsmith: { bet: (c, a) => (a.N.types.includes(c.type) ? a.N.times : 1), text: () => andJoin(CFG.posse.gunsmith.types.map((t) => CFG.types[t].name)) + ' chips bet ' + CFG.bet * CFG.posse.gunsmith.times + ', not ' + CFG.bet + '.' },
     marksman: { win: (c, a) => (a.N.types.includes(c.type) ? a.N.times : 1), text: () => andJoin(CFG.posse.marksman.types.map((t) => CFG.types[t].name)) + ' chips win ' + (TIMES[CFG.posse.marksman.times] || 'x' + CFG.posse.marksman.times) + '.' },
-    wrangler: { odds: (type, a) => (a.N.types.includes(type) ? a.N.odds : null), text: () => andJoin(CFG.posse.wrangler.types.map((t) => CFG.types[t].name)) + ' chips pay ' + CFG.posse.wrangler.odds + ' to 1, not ' + CFG.types[CFG.posse.wrangler.types[0]].odds + ' to 1.' },
+    wrangler: { odds: (type, a) => (a.N.types.includes(type) ? a.N.odds : null), text: () => andJoin(CFG.posse.wrangler.types.map((t) => CFG.types[t].name)) + ' chips pay ' + say.odds(CFG.posse.wrangler.odds) + ', not ' + say.odds(CFG.types[CFG.posse.wrangler.types[0]].odds) + '.' },
     matchmaker: perCombo('matchmaker'),
     cartographer: perCombo('cartographer'),
     hoarder: { combo: (id, a) => (id === a.N.combo ? { same: a.N.same } : null), text: () => an(CFG.combos[CFG.posse.hoarder.combo].name).replace(/^a/, 'A') + ' (normally ' + comboWhat(CFG.posse.hoarder.combo) + ') needs only ' + CFG.posse.hoarder.same + ' chips.' },
@@ -1250,8 +1250,10 @@ const RB = (() => {
   function andJoin(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function an(name) { return (/^[AEIOU]/.test(name) ? 'an ' : 'a ') + name; }
   const say = {
-    // a bet type in one line, for chip offers: "Covers 12 numbers. Pays 2 to 1: bet 10, win 20."
-    typeLine: (t) => { const T = CFG.types[t]; return 'Covers ' + T.covers + (T.covers > 1 ? ' numbers.' : ' number.') + ' Pays ' + T.odds + ' to 1: bet ' + CFG.bet + ', win ' + CFG.bet * T.odds + '.'; },
+    // what a bet pays, as it is written everywhere: "2:1"
+    odds: (n) => n + ':1',
+    // a bet type in one line, for chip offers: "Covers 12 numbers. Pays 2:1."
+    typeLine: (t) => { const T = CFG.types[t]; return 'Covers ' + T.covers + (T.covers > 1 ? ' numbers.' : ' number.') + ' Pays ' + say.odds(T.odds) + '.'; },
     // on a chip and on a spot: what the bet does
     winLose: (s) => 'win ' + s.win + ' / lose ' + s.lose,
     // the start screen
@@ -1305,7 +1307,7 @@ const RB = (() => {
     // the character's once-a-round action, when it asks for a slot
     actSlot: () => 'Once a round: tap a slot to make it fire next.',
     // the shop: how far off the boss is. n: plain rounds still to play before it
-    bossAhead: (n) => (n === 0 ? 'Next round is the boss.' : n === 1 ? 'The boss comes after 1 more round.' : 'The boss comes after ' + n + ' more rounds.'),
+    bossAhead: (n) => 'Boss rule · ' + (n === 0 ? 'next round' : n === 1 ? 'after 1 more round' : 'after ' + n + ' more rounds'),
     // the floor menu
     floorRule: () => 'You get ' + CFG.spins + ' spins a round to reach its target. Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you didn\'t need.',
     // the shop: what clearing the round paid, with what each Posseman added
@@ -1465,8 +1467,8 @@ const RB = (() => {
   };
   const firstSentence = (s) => s.split('. ')[0].replace(/\.?$/, '.');
   const named = (name, text) => name + ': ' + text;
-  /* a bet type in a few words: "Street chip: covers 3 numbers, pays 11 to 1." */
-  const chipLine = (t) => { const T = CFG.types[t]; return T.name + ' chip: covers ' + T.covers + (T.covers > 1 ? ' numbers' : ' number') + ', pays ' + T.odds + ' to 1.'; };
+  /* a bet type in a few words: "Street chip: covers 3 numbers, pays 11:1." */
+  const chipLine = (t) => { const T = CFG.types[t]; return T.name + ' chip: covers ' + T.covers + (T.covers > 1 ? ' numbers' : ' number') + ', pays ' + say.odds(T.odds) + '.'; };
   /* the combo a bet type is taught with: the smallest one that needs it */
   const comboFor = (t) => Object.keys(CFG.combos).filter((k) => (CFG.combos[k].needs || []).includes(t)).sort((a, b) => CFG.combos[a].mult - CFG.combos[b].mult)[0] || null;
   const posseLesson = (id, more) => ({ id, when: 'hired:' + id, covers: ['posse:' + id], plain: () => named(CFG.posse[id].name, posseText(id)) + (more ? ' ' + more() : '') });

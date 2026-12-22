@@ -102,7 +102,7 @@ Scoring stays as is (Triston): losses on a spin still come off bonus Score befor
 | Scout | G | Chips that hit come back to your hand next spin. (was Homing) |
 | Gunsmith | S | Straight, Duo, Street and Quad chips bet double. (was Heavy) |
 | Marksman | S | Straight chips win double. |
-| Wrangler | S | Dozen and Column bets pay 3 to 1. |
+| Wrangler | S | Dozen and Column bets pay 3:1. |
 | Matchmaker | S | Pairs give +3 extra Mult. |
 | Cartographer | S | Crosses give +3 extra Mult. |
 | Hoarder | S | A Stack (normally 3 chips on a bet that hits) needs only 2 chips. |

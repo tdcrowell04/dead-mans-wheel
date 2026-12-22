@@ -899,7 +899,7 @@ t('one place: a made-up bet type added as one CFG entry can be placed, named, sc
   try {
     assert.equal(E.spots('sixer').length, 9); assert.equal(E.spotName('sixer', 2), '5 to 8'); assert(E.covers('sixer', 2, 7)); assert(!E.covers('sixer', 2, 9));
     const R = withHand(['sixer']); assert(E.place(R, 900, 2)); assert.equal(E.scoreAt(R, idx(R, 7)).total, 80); assert.equal(E.odds(R, 'sixer', 2).n, 4);
-    assert.match(E.say.typeLine('sixer'), /Covers 4 numbers. Pays 8 to 1: bet 10, win 80\./);
+    assert.match(E.say.typeLine('sixer'), /Covers 4 numbers. Pays 8:1\.$/);
     const o = { cat: 'chip', type: 'sixer', ability: null, cost: 4, sold: false, tier: 'common' }; assert.equal(E.offerText(o).name, 'Sixer chip');
   } finally { delete C.types.sixer; }
 });
@@ -983,7 +983,7 @@ t('the outcome box: every pocket counted once, rows match scoreAt, rows say what
 t('text comes from the numbers: change a number and the words change with it', () => {
   const follows = (obj, key, val, text, re) => { const was = obj[key]; try { obj[key] = val; assert.match(text(), re); } finally { obj[key] = was; } };
   follows(C, 'bet', 25, () => E.say.betRule(), /bets 25.*lose the 25/);
-  follows(C, 'bet', 25, () => E.say.typeLine('dozen'), /bet 25, win 50/);
+  follows(C.types.dozen, 'odds', 3, () => E.say.typeLine('dozen'), /Pays 3:1\./);
   follows(C, 'place', 4, () => E.say.betRule(), /place up to 4/);
   follows(C.chamber, 'slots', 8, () => E.say.chamberRule(), /has 8 slots/);
   follows(C.chamber, 'maxMods', 4, () => E.say.chamberRule(), /up to 4 modifiers/);
@@ -1210,11 +1210,11 @@ t('lesson text comes from the numbers and the game\'s own text, with no dashes: 
   const follows = (id, obj, key, val, re) => { const was = obj[key]; try { obj[key] = val; assert(re.test(plain(id)), id + ': ' + plain(id)); } finally { obj[key] = was; } };
   follows('w1', C, 'spins', 9, /within 9 spins/); follows('w6', C.cash, 'perRound', 8, /pays \$8,/); follows('w6', C.cash, 'perSpare', 2, /plus \$2 for each/); follows('w7', C, 'posseMax', 4, /up to 4 at once/);
   follows('chamber', C.chamber, 'slots', 8, /The 8 circles numbered 1 to 8/); follows('modshelf', C.chamber, 'maxMods', 4, /holds up to 4 modifiers\./); follows('movemod', C.shop, 'move', 5, /for \$5\./); follows('cut', C.shop, 'cut', 3, /for \$3,/);
-  follows('stack', C.combos.stack, 'mult', 5, /Stack: \+5 Mult/); follows('type-street', C.types.street, 'odds', 12, /pays 12 to 1\./); follows('type-street', C.combos.nest, 'mult', 4, /Nest: \+4 Mult/); follows('type-column', C.combos.cross, 'mult', 4, /Cross: \+4 Mult/);
+  follows('stack', C.combos.stack, 'mult', 5, /Stack: \+5 Mult/); follows('type-street', C.types.street, 'odds', 12, /pays 12:1\./); follows('type-street', C.combos.nest, 'mult', 4, /Nest: \+4 Mult/); follows('type-column', C.combos.cross, 'mult', 4, /Cross: \+4 Mult/);
   follows('type-line', C.combos.bullseye, 'mult', 7, /Bullseye: \+7 Mult/); follows('bounce', C.mods.bounce, 'rolls', 2, /up to 2 more times/); follows('magnet', C.mods.magnet, 'pull', 2, /three times as likely/); follows('twinguns', C.posse.twinguns, 'balls', 2, /has 3 balls/);
   follows('card', C.sell, 'share', 0.25, /for a quarter what it cost/); follows('rarity', C.rarity.rare, 'name', 'Scarce', /Scarce/); follows('boss-crowd', C.bosses.crowd, 'cap', 3, /go over 3\./);
   assert.equal(plain('copycat'), 'Copycat: ' + E.posseText('copycat') + ' Open its card to move it left or right.'); assert.equal(plain('stranger'), 'Stranger: ' + E.posseText('stranger')); assert.equal(plain('squatter'), 'Squatter: ' + E.posseText('squatter'));
-  assert.equal(plain('wild'), 'Wild: ' + E.abilityText('wild')); assert.equal(plain('sharpshooter'), E.say.actSlot()); assert.equal(plain('type-quad'), 'Quad chip: covers 4 numbers, pays 8 to 1.'); assert.equal(plain('type-straight'), 'Straight chip: covers 1 number, pays 35 to 1. If it hits along with a Street chip, that\'s a Nest: +' + C.combos.nest.mult + ' Mult.');
+  assert.equal(plain('wild'), 'Wild: ' + E.abilityText('wild')); assert.equal(plain('sharpshooter'), E.say.actSlot()); assert.equal(plain('type-quad'), 'Quad chip: covers 4 numbers, pays 8:1.'); assert.equal(plain('type-straight'), 'Straight chip: covers 1 number, pays 35:1. If it hits along with a Street chip, that\'s a Nest: +' + C.combos.nest.mult + ' Mult.');
   const all = Object.values(E.SILAS).concat(Object.keys(E.teach).map((k) => E.teach[k](2, 9)));
   for (const ch of Object.keys(E.CHARS)) { const X = E.newRun({ profile: FULL(), char: ch }); for (const L of E.LESSONS) all.push(E.lessonText(L.id, X).plain); assert.equal(E.lessonText('char', X).plain, C.chars[ch].name + ': ' + E.charText(ch)); }
   const W = E.walk.start(); for (let g = 0; g < 60 && !W.done; g++) { const b = E.walk.beat(W); all.push(b.cue, b.button, b.plain); const taps = [{ a: 'ok' }, { a: 'real' }, { a: 'next' }, { a: 'round' }, { a: 'spin' }].concat(W.R.hand.map((c) => ({ a: 'chip', id: c.id })), ['red', '1'].map((w) => ({ a: 'spot', w })), (W.R.offers || []).map((o, i) => ({ a: 'offer', i })), (W.R.offers || []).map((o, i) => ({ a: 'buy', i }))); assert(taps.some((x) => E.walk.tap(W, x)), 'stuck at beat ' + W.at); }
