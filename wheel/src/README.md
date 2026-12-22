@@ -3,7 +3,7 @@
 - `engine.js` the rules, and the progress kept between runs. Every number lives in `CFG`. Each kind of thing is one entry in a table: shop offers (`OFFERS`), chamber modifiers (`MODS`), chip abilities (`ABILITIES`), Possemen (`POSSE`), bosses (`BOSSES`), characters (`CHARS`), and in `CFG` the bet types, combos, pocket bonuses, rarities and unlocks. Shared by the page, the tests and the bots.
 - `page.html` the UI template. `{{engine}}` is replaced with the engine at build time, and `{{silas}}` with the portrait.
 - `art/silas.png` Silas's portrait, Triston's drawing, shrunk. Shown in the saloon scene and beside his lines at the table, with the eye layer on top. It is the only picture; everything else is drawn in SVG and CSS in `page.html`.
-- `art/*.woff2` the three typefaces (Alfa Slab One, Besley, IM Fell English italic; open-licensed), inlined by `build.js` as `{{alfa}}`, `{{besley}}`, `{{fell}}`.
+- `art/*.woff2` the four typefaces (Alfa Slab One, Besley, IM Fell English italic, Rye; open-licensed), inlined by `build.js` as `{{alfa}}`, `{{besley}}`, `{{fell}}`, `{{rye}}`.
 - The tutorial is the last section of `engine.js` (`moments`, `SILAS`, `LESSONS`, `WALK`, `walk`) and the section of the same name in `page.html`. Every Silas line is in `SILAS`.
 - `build.js` run `node build.js` to write `../index.html`, the playable page.
 - `test.js` run `node test.js`. Rule checks; all must pass before shipping.

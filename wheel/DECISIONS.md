@@ -396,5 +396,6 @@ Structure
   - On a wide stage the four characters on the start screen sit two by two, so all show without scrolling (the larger type had pushed two of them off the screen on Triston's phone size).
   - What the walkthrough dims, and the area under Silas while you buy, is now darkened and not made see-through. See-through cards let the bottles behind show through the words.
   - Typefaces: tried eight western faces on the real screens. Set everywhere, the ornate ones (Sancreek, Rye, Smokum) are hard to read at 12 to 15px. Set only on titles, big gold buttons, character names and card names they read fine. Not changed; sent Triston a side-by-side (current, Sancreek, Rye) to choose from. Rye is the face the first game used.
+- 2026-12-22 Typeface: Triston picked option C. Rye is set on titles, the big gold buttons, character names and card names only (`--sign`). Numbers, labels and other buttons stay in Alfa Slab One.
 - open (round two review, for Triston): in the shop the chamber sits over Silas's chest; Your wheel and a Posseman's card leave half their panel empty; a full posse shows no "Your posse" title.
 - open (round two, for Triston): the wide layout was tuned in Chromium at 1100x360 and 1200x360, not yet on his phone. Posseman names longer than about 11 letters (Cartographer, Moneylender) break across two lines on the shop's posters at 844 wide.

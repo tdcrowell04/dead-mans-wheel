@@ -9,10 +9,11 @@
    Type: Alfa Slab One for titles, numbers and buttons; Besley for reading; IM Fell English Italic for what Silas says.
    Score, Mult and cash take their colors from CFG.kinds (set as --sc, --mu, --ca when the page starts). */
 :root{--ink:#120a10;--night:#190f17;--w1:#6f4529;--w2:#4b2d1b;--w3:#2e1b11;--brass:#dcaa48;--brass2:#a07628;--bone:#f2e6cb;--dim:#c2b193;--pen:#2c1a10;--house:#a874d6;--good:#8ad482;--bad:#f07a68;--sc:#6fb7e9;--mu:#9be15d;--ca:#e6b450;
-  --disp:'Alfa Slab One',Rockwell,'Arial Black',serif;--txt:'Besley',Georgia,serif;--voice:'IM Fell English',Georgia,serif}
+  --disp:'Alfa Slab One',Rockwell,'Arial Black',serif;--txt:'Besley',Georgia,serif;--voice:'IM Fell English',Georgia,serif;--sign:'Rye','Alfa Slab One',Rockwell,serif}
 @font-face{font-family:'Alfa Slab One';src:url({{alfa}}) format('woff2');font-display:block}
 @font-face{font-family:'Besley';src:url({{besley}}) format('woff2');font-weight:400 900;font-display:block}
 @font-face{font-family:'IM Fell English';src:url({{fell}}) format('woff2');font-style:italic;font-display:block}
+@font-face{font-family:'Rye';src:url({{rye}}) format('woff2');font-display:block}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;color:var(--bone);font:500 13px/1.3 var(--txt);-webkit-text-size-adjust:100%}
 body{background:#0b0609}button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 /* the game is one landscape stage, 640 by 360 at scale 1, scaled to fill the screen (fit()). #fit is the screen less a phone's notch; the stage may grow wider or taller to fill it */
@@ -125,6 +126,8 @@ button.slot{cursor:pointer}button.slot:disabled{opacity:.4;cursor:default}button
 .top .nxt{background:linear-gradient(#2b2f33,#17191c);color:var(--bone);border-radius:3px;padding:3px 8px;font-weight:700;box-shadow:inset 0 1px 0 #fff3,0 0 0 1px var(--ink),0 2px 0 #0008}.top .payline{flex:1;min-width:0;align-self:flex-start;display:flex;align-items:center;min-height:31px;margin:3px 0 0;padding:2px 9px;font:700 11px/1.14 var(--txt);white-space:normal;transform:rotate(-.4deg)}.note{padding:7px 9px;font-size:12px;transform:rotate(-1.5deg)}.note p{margin:0 0 4px}.note p:last-child{margin:0}
 table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px solid #0005;padding:3px 4px;text-align:left}th{color:var(--brass);font-weight:800}
 .who{display:block;width:100%;text-align:left;margin:6px 0 0;padding:7px 10px}.who b{display:block;font:15px var(--disp);font-weight:400}.who small{color:var(--dim)!important;font-size:12px!important;font-weight:500!important}.who.on small{color:#3a2208!important}
+/* the sign face (Rye) is for the few big names only: titles, the big gold buttons, character names and card names. Numbers and small labels stay in the display face, which reads better small */
+#app h1,#app .big,#app .ttl,#app .who b,#app .shp .oc .tx>b{font-family:var(--sign);letter-spacing:.3px}
 /* on a wide stage the four characters sit two by two, so all of them show without scrolling */
 .wide .whos{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.wide .whos>small:first-child{grid-column:1/-1}
 .rules{padding:8px 11px;margin:0 0 8px}.rules p{margin:0 0 6px;font-size:12px;color:var(--pen)}.rules p:last-child{margin:0}.rules .m{color:#1f5a2a;font-weight:800}
