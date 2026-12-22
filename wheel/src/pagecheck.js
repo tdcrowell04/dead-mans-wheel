@@ -20,16 +20,19 @@ const W = 844, H = 390, STEPS = 1500;
   const shots = [], wide = [];
   const snap = async (label) => { const t = (await page.evaluate(() => document.getElementById('app').innerText.replace(/\s+\n/g, '\n').trim())).replace(/Build [0-9a-f]{7}/, 'Build (stamp)'); const sw = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.scr')].map((x) => x.scrollWidth - x.clientWidth))); if (sw > 1) wide.push(label + ' scrolls sideways by ' + sw + 'px'); if (shots[shots.length - 1] !== t) shots.push('### ' + label + '\n' + t); };
   const click = async (sel) => { const b = page.locator(sel + ':not([disabled])').first(); if (!(await b.count())) return false; await b.click(); await page.waitForFunction(() => (!document.querySelector('.wheel') || !/The ball is rolling/.test(document.body.innerText)) && !document.querySelector('#app[data-playing]')); return true; }; // the roll has ended and the tally has finished playing
-  // one run, tapping through every screen. In the shop it buys what it can (every pick flow), asks for new offers once, opens your wheel, opens your pouch and removes a chip, and opens your chamber and moves a modifier.
+  // one run, tapping through every screen. In the shop it opens every tile's card and buys what it can with the card's button (every pick flow), opens a bought tile's card once a run, asks for new offers once, opens your wheel, opens your pouch and removes a chip, and opens your chamber and moves a modifier.
   // Once a run it opens a Posseman's card at the table and moves him; in each shop it opens a card, and once a run it sells one
   const has = async (sel) => (await page.locator(sel + ':not([disabled])').count()) > 0;
   const play = async (tag) => {
-    let buys = 0, stuck = false, sold = false, moved = false, card = false, tableCard = false, fired = false;
+    let buys = 0, stuck = false, sold = false, moved = false, card = false, tableCard = false, fired = false, bought = false, tried = new Set();
+    // tiles by their place in the offers: the first that can be bought (a bundle, when asked), and the first whose card this shop has not shown yet
+    const tiles = (sel) => page.$$eval('[data-a=offer]' + sel, (xs) => xs.map((x) => x.dataset.i));
+    const open = async (i) => { tried.add(i); if (!(await page.locator('.tile.sel[data-i="' + i + '"]').count())) await click('[data-a=offer][data-i="' + i + '"]'); }; // (a second tap on a tile whose card is up would put the card away)
     for (let k = 0; k < STEPS; k++) {
       if (await has('[data-a=gotit]')) { await snap(tag + 'hint'); await click('[data-a=gotit]'); continue; } // a hint: read it, then Got it
       if (await has('[data-a=again]')) { await snap(tag + 'over'); return; }
       if (await has('[data-a=enter]')) { await snap(tag + 'floor'); await click('[data-a=enter]'); continue; }
-      if (await has('[data-a=next]')) { await snap(tag + 'result'); await click('[data-a=next]'); buys = 0; sold = moved = card = false; continue; }
+      if (await has('[data-a=next]')) { await snap(tag + 'result'); await click('[data-a=next]'); buys = 0; sold = moved = card = false; tried = new Set(); continue; }
       if (await page.locator('[data-a=spin]').count()) {
         await snap(tag + 'place');
         if (await has('[data-a=act]')) { await click('[data-a=act]'); await snap(tag + 'acted'); continue; } // the character's once-a-round action
@@ -42,9 +45,12 @@ const W = 844, H = 390, STEPS = 1500;
         await snap(tag + 'shop');
         if (await page.locator('[data-a=cancel], [data-a=pick], [data-a=back]').count()) { if (!(await click('[data-a=pick]'))) if (!(await click('[data-a=cancel]'))) await click('[data-a=back]'); continue; } // a picking step (an opened bundle has no Cancel)
         if (await page.locator('[data-a=movecancel]').count()) { if (!(await click('[data-a=movefrom]'))) if (!(await click('[data-a=moveto]'))) await click('[data-a=movecancel]'); continue; } // moving a modifier: which one, then where
-        if (buys === 0 && (await click('[data-a=offer]:has-text("Open")'))) { buys++; continue; } // a bundle first, while there is cash for it
-        if (buys < 5 && (await click('[data-a=offer]'))) { buys++; continue; }
-        if (buys < 6 && (await click('[data-a=reroll]'))) { buys = 6; continue; }
+        // buying is two taps: a tile lays its card on the counter, then the card's button takes it. It buys what the old one-tap shop bought, in the same order: a bundle first while there is cash for it, then the first tile that can be bought, up to 5
+        if (buys < 5) { const can = ':not(.sold):not(.cant)', i = (buys === 0 && (await tiles('.bun' + can))[0]) || (await tiles(can))[0]; if (i != null) { await open(i); await snap(tag + 'shop, a card'); await click('[data-a=buy]'); buys++; continue; } }
+        // then every card this shop has not shown yet is opened, so its words (and why it can't be bought) are read by the snap at the top of the next pass
+        { const i = (await tiles(':not(.sold)')).find((x) => !tried.has(x)); if (i != null) { await open(i); continue; } } // (New offers empties the list, so the new tiles are read too)
+        if (!bought && (await page.locator('.tile.sold').count())) { bought = true; await click('.tile.sold'); await snap(tag + 'shop, a bought card'); await click('[data-a=cardx]'); continue; } // once a run: a bought tile still opens, and the close control puts it away
+        if (buys < 6 && (await click('[data-a=reroll]'))) { buys = 6; tried = new Set(); continue; }
         if (await has('[data-a=shopback]') && !(await has('[data-a=pos]'))) { await click('[data-a=shopback]'); continue; } // something of yours is still open: back to the shelves
         if (!sold) { sold = true; if (await click('[data-a=own][data-v=wheel]')) { await snap(tag + 'shop, your wheel'); await click('[data-a=shopback]'); } if (await click('[data-a=own][data-v=pouch]')) { await snap(tag + 'shop, your pouch'); if (await click('[data-a=cut]')) { await snap(tag + 'removing a chip'); await click('[data-a=cut].on'); } continue; } }
         if (!card && (await has('[data-a=pos]'))) { card = true; await click('[data-a=pos]'); await snap(tag + 'shop, Posseman card'); if (!fired && (await page.locator('[data-a=pos]').count()) >= 3 && (await click('[data-a=possell]'))) { fired = true; await snap(tag + 'selling a Posseman'); await click('[data-a=possell].on'); } else await click('.pm.sel'); continue; }

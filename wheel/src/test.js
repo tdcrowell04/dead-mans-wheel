@@ -1035,12 +1035,26 @@ t('the text check can fail: a typed number does not follow a change in CFG', () 
   const follows = (text, re) => { const was = C.mods.mult.add; try { C.mods.mult.add = 5; return re.test(text()); } finally { C.mods.mult.add = was; } };
   assert(follows(() => E.modText('mult'), /\+5 Mult/)); assert(!follows(() => '+2 Mult on this slot\'s spins.', /\+5 Mult/), 'a typed sentence must fail the check');
 });
+t('the button on an offer\'s card says what it does, and why the offer can\'t be taken', () => {
+  const R = E.newRun({ profile: FULL() }); R.phase = 'shop'; R.cash = 3;
+  const hire = { cat: 'posse', shelf: 'main', tier: 'common', sold: false, posse: 'redbandana', cost: 4 };
+  assert.deepEqual(E.buyLine(R, hire), { label: 'Hire · $4', word: 'Hire', why: 'You need $1 more.', ok: false }); R.cash = 4; assert.deepEqual(E.buyLine(R, hire), { label: 'Hire · $4', word: 'Hire', why: '', ok: true });
+  R.posse = Object.keys(C.posse).slice(0, C.posseMax).map((id) => ({ id, v: 0, cost: 4 })); assert.equal(E.buyLine(R, hire).why, E.say.posseFull()); R.cash = 0; assert.equal(E.buyLine(R, hire).why, E.say.posseFull(), 'no room is said before no cash');
+  const mod = { cat: 'mod', shelf: 'chamber', tier: 'common', sold: false, mod: 'mult', cost: C.mods.mult.cost }; R.cash = 99; assert.deepEqual(E.buyLine(R, mod), { label: 'Buy · $' + C.mods.mult.cost, word: 'Buy', why: '', ok: true });
+  const bun = { cat: 'bundle', shelf: 'bundles', tier: 'rare', of: 'mod', cost: 8, picks: 2, taken: [], items: [], sold: false }; assert.deepEqual(E.buyLine(R, bun), { label: 'Open · $8', word: 'Open', why: '', ok: true });
+  R.chamber.forEach((s, i) => { while (s.mods.length < C.chamber.maxMods - (i ? 0 : 1)) s.mods.push({ id: 'mult' }); }); assert.equal(E.buyLine(R, mod).why, ''); assert.equal(E.buyLine(R, bun).why, 'You pick 2 from this bundle, but your chamber only has room for 1 more.');
+  R.chamber[0].mods.push({ id: 'mult' }); assert.equal(E.buyLine(R, mod).why, 'Every slot in your chamber is full.'); assert.equal(E.buyLine(R, bun).why, 'Every slot in your chamber is full.');
+  const chips = { cat: 'bundle', shelf: 'bundles', tier: 'common', of: 'chip', cost: 4, picks: 1, taken: [], items: [], sold: false }; assert.equal(E.buyLine(R, chips).why, '', 'chips always have room');
+  assert.equal(E.buyLine(R, mod).ok, false); assert.equal(E.buyLine(R, bun).ok, false); assert.equal(E.buyLine(R, chips).ok, true);
+  hire.sold = true; assert.equal(E.buyLine(R, hire).why, ''); assert.equal(E.buyLine(R, hire).ok, false);
+});
 t('no em dashes or en dashes in anything the game says', () => {
   const R = E.newRun({ profile: FULL(), posse: ['copycat', 'drifter', 'copycat'] }), all = [];
   const ARG = { cutRule: [R], posseTitle: [R], comboRule: ['pair', R], unlock: ['street'], typeLine: ['dozen'], winLose: [{ win: 1, lose: 1 }], clearedPay: [{ pay: 7, spare: 1, extra: [{ id: 'cook', cash: 3 }] }],
     outcome: [{ hits: ['Red'], kinds: ['mult'], combos: ['pair'], sets: [] }], comboHint: [{ id: 'pair', type: 'dozen', where: null }, R], comboTag: ['cross'], comboShape: ['cross', R],
-    left: [['powder', 'cook']], copying: ['drifter'], copied: ['drifter'], gave: [{ score: 5, mult: 2, times: 1.5, after: 10 }], afterMult: [[10, 30]] };
+    left: [['powder', 'cook']], copying: ['drifter'], copied: ['drifter'], gave: [{ score: 5, mult: 2, times: 1.5, after: 10 }], afterMult: [[10, 30]], chamberFull: [1, 2] };
   for (const k in E.say) { try { const v = E.say[k](...(ARG[k] || [2])); all.push(typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { throw new Error('say.' + k + ': ' + e.message); } }
+  all.push(E.say.chamberFull(0, 1)); for (const o of R.offers || []) all.push(E.buyLine(R, o).label, E.buyLine(R, o).why);
   all.push(E.say.noNet(false), E.say.copying(null), E.say.outcome({ hits: [], kinds: [], combos: [], sets: [], zero: true }), E.say.left(['powder']), E.say.fate(1), E.say.kept(1), E.say.back(1));
   for (const m in E.MODS) all.push(E.modText(m), E.modText(m, 2)); for (const a in E.ABILITIES) all.push(E.abilityText(a)); for (const b in E.BOSSES) all.push(E.bossText(b)); for (const c in E.CHARS) all.push(E.charText(c)); for (const u in C.unlocks) all.push(JSON.stringify(E.say.unlock(u))); for (const k in C.combos) all.push(E.say.comboRule(k));
   for (const id in E.POSSE) all.push(E.posseText(id), C.posse[id].name); R.posse.forEach((me, k) => all.push(E.posseValue(R, k)));
@@ -1091,8 +1105,10 @@ t('the walkthrough: nine steps played with scripted taps, and each step shows it
     const main = R.offers.filter((o) => o.shelf === 'main'); assert.equal(main.length, 1); assert.equal(main[0].posse, 'redbandana'); assert(main[0].cost <= R.cash, 'priced so the cash covers him'); assert.equal(E.offerText(main[0]).name, 'Red Bandana');
     refused({ a: 'offer', i: 0 }); refused({ a: 'round' }); tap({ a: 'ok' });
     // step 7: hire Red Bandana, and nothing else
-    b = beat(); assert.equal(b.step, 7); assert.equal(b.lesson, 'w7'); assert.match(b.plain, /hire from the main shelf. You can have up to 5 at once/); assert.equal(b.cue, 'Tap $' + main[0].cost + ' to hire Red Bandana.');
-    refused({ a: 'offer', i: 1 }); refused({ a: 'round' }); const cashWas = R.cash; tap({ a: 'offer', i: 0 }); assert.deepEqual(R.posse.map((m) => m.id), ['redbandana']); assert.equal(R.cash, cashWas - main[0].cost);
+    b = beat(); assert.equal(b.step, 7); assert.equal(b.lesson, 'w7'); assert.match(b.plain, /hire from the main shelf. You can have up to 5 at once/); assert.equal(b.cue, 'Tap Red Bandana on the main shelf.');
+    refused({ a: 'offer', i: 1 }); refused({ a: 'round' }); refused({ a: 'buy', i: 0 }); const cashWas = R.cash; tap({ a: 'offer', i: 0 }); assert.equal(R.cash, cashWas, 'opening his card buys nothing'); assert.equal(R.posse.length, 0);
+    b = beat(); assert.equal(b.step, 7); assert.equal(b.cue, 'Now tap Hire.'); assert(b.lit.includes('card')); assert.equal(E.buyLine(R, main[0]).label, 'Hire · $' + main[0].cost); assert.equal(E.buyLine(R, main[0]).why, '');
+    refused({ a: 'offer', i: 0 }); refused({ a: 'buy', i: 1 }); refused({ a: 'round' }); tap({ a: 'buy', i: 0 }); assert.deepEqual(R.posse.map((m) => m.id), ['redbandana']); assert.equal(R.cash, cashWas - main[0].cost); assert.equal(W.card, null);
     // step 8: the next round, a chip on Red, and Red Bandana gives his +3 Mult
     b = beat(); assert.equal(b.step, 8); assert.equal(b.cue, 'Tap Start round 2.'); refused({ a: 'offer', i: 1 }); tap({ a: 'round' }); assert.equal(R.round, 2); assert.equal(R.phase, 'place');
     bet('evens', 'red'); res = tap({ a: 'spin' }); b = beat(); assert.equal(b.lesson, 'w8'); assert(b.lit.includes('posse'));
@@ -1201,7 +1217,7 @@ t('lesson text comes from the numbers and the game\'s own text, with no dashes: 
   assert.equal(plain('wild'), 'Wild: ' + E.abilityText('wild')); assert.equal(plain('sharpshooter'), E.say.actSlot()); assert.equal(plain('type-quad'), 'Quad chip: covers 4 numbers, pays 8 to 1.'); assert.equal(plain('type-straight'), 'Straight chip: covers 1 number, pays 35 to 1. If it hits along with a Street chip, that\'s a Nest: +' + C.combos.nest.mult + ' Mult.');
   const all = Object.values(E.SILAS).concat(Object.keys(E.teach).map((k) => E.teach[k](2, 9)));
   for (const ch of Object.keys(E.CHARS)) { const X = E.newRun({ profile: FULL(), char: ch }); for (const L of E.LESSONS) all.push(E.lessonText(L.id, X).plain); assert.equal(E.lessonText('char', X).plain, C.chars[ch].name + ': ' + E.charText(ch)); }
-  const W = E.walk.start(); for (let g = 0; g < 60 && !W.done; g++) { const b = E.walk.beat(W); all.push(b.cue, b.button, b.plain); const taps = [{ a: 'ok' }, { a: 'real' }, { a: 'next' }, { a: 'round' }, { a: 'spin' }].concat(W.R.hand.map((c) => ({ a: 'chip', id: c.id })), ['red', '1'].map((w) => ({ a: 'spot', w })), (W.R.offers || []).map((o, i) => ({ a: 'offer', i }))); assert(taps.some((x) => E.walk.tap(W, x)), 'stuck at beat ' + W.at); }
+  const W = E.walk.start(); for (let g = 0; g < 60 && !W.done; g++) { const b = E.walk.beat(W); all.push(b.cue, b.button, b.plain); const taps = [{ a: 'ok' }, { a: 'real' }, { a: 'next' }, { a: 'round' }, { a: 'spin' }].concat(W.R.hand.map((c) => ({ a: 'chip', id: c.id })), ['red', '1'].map((w) => ({ a: 'spot', w })), (W.R.offers || []).map((o, i) => ({ a: 'offer', i })), (W.R.offers || []).map((o, i) => ({ a: 'buy', i }))); assert(taps.some((x) => E.walk.tap(W, x)), 'stuck at beat ' + W.at); }
   assert(W.done);
   for (const s of all) assert(typeof s === 'string' && !/[\u2013\u2014]|undefined|NaN/.test(s), s);
   // Silas's lines are short, and are text only: none carries a number a rule could change (the walkthrough's "Ten" is pinned by its test)

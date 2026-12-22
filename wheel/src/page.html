@@ -140,7 +140,7 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .wide .view.scn:not(.shp) .zl{width:330px}.wide .view.scn:not(.shp) .zr{zoom:1.25}.wide .view.scn.flr .zr{zoom:1.12}
 .wide .tbl .rc{zoom:1.2}.wide .slate .cap{margin-bottom:-15px}.wide .ob .or>div{display:flex;align-items:baseline;gap:12px;white-space:nowrap}.wide .ob .or>div small{font-size:12px;white-space:normal} /* an outcome on one line, so more of them show */
 .wide .chb .cyl{width:100px;height:100px;margin:0 auto}.wide .chb .slot{font-size:16px}.wide .chb .cap{font-size:14px;padding:5px 2px}.wide .under .note{font-size:13.5px;padding:8px 10px}
-.wide .sl{height:15px}.wide .sl small,.wide .sl .hint{font-size:12.5px}.wide .shelves .cards .rr{flex-basis:96px;font-size:14.5px}
+.wide .sl{height:15px}.wide .sl small,.wide .sl .hint{font-size:12.5px}
 .wide .shp .pm{min-height:54px;font-size:13px}.wide .shp .pm b,.wide .shp .pm small{font-size:13px}.wide .pcap small{font-size:15px}.wide .pcap .hint{font-size:13.5px}
 .wide .band{grid-template-columns:minmax(0,1fr) minmax(190px,240px);gap:5px 8px}.wide .band .big{font-size:21px;min-height:54px}
 .wide .ownb .b{font-size:13px;min-height:44px;flex:1 1 auto;white-space:nowrap}
@@ -150,16 +150,47 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .chb{flex:none;border:0;background:none;padding:10px 0 0;margin:0;cursor:pointer;display:block}.chb .cyl{width:96px;height:96px;margin:0 auto}.chb .slot{font-size:14px;gap:2px}
 .chb .cap{display:block;margin:5px auto 0;font:12px/1 var(--disp);letter-spacing:.2px;color:var(--bone);background:linear-gradient(#70472b,#4a2c19 60%,#3a2012);border-radius:5px;padding:4px 2px;box-shadow:inset 0 1px 0 #e6ac6c66,inset 0 -2px 0 #0005,0 0 0 1px var(--ink),0 2px 0 #000b}.chb.on .cap{background:linear-gradient(#f6d688,#cf9a36);color:#2a1505}
 .under .note{flex:1;min-width:0;padding:6px 7px;font-size:11px;line-height:1.2;transform:rotate(-1deg)}.under .note p{margin:0 0 3px}
-/* the shelves: each offer is a card standing on its shelf, with its price on a tag. The whole card is the button */
+/* the shelves and the counter. Each offer is a tile standing on its shelf with its price on a tag; tapping a tile lays its card on the counter.
+   On most stages the shelves are a strip across the top and the counter is the space under them. Where the right side is 740 or wider (a wide, short phone), they sit side by side and the tiles stand taller */
 .zr{container-type:inline-size}.shp .zr .scr{padding:7px 8px 1px 2px}.shp .foot{padding:2px 8px 5px 2px}
-.shelves{display:flex;flex-wrap:wrap;gap:8px 6px;align-content:flex-start}
-.shelf{flex:var(--w,1) 1 0;min-width:min(100%,calc(var(--n,2)*106px + 8px));display:flex;flex-direction:column}.shelf.s-main{flex-basis:100%}
+.shop2{display:grid;height:100%;grid-template-rows:auto minmax(84px,1fr);gap:4px}
+.shelves{display:grid;grid-template-columns:var(--cols);gap:3px 6px;--lines:2}
+.shelf{min-width:0;display:flex;flex-direction:column}.shelf.s-main{grid-column:1/-1}
 .sl{flex:none;display:flex;gap:10px;align-items:center;height:12px;padding:0 6px;border-radius:1px 1px 3px 3px;background:linear-gradient(#8a5632,#5d3820 60%,#3c2314);box-shadow:inset 0 1px 0 #f0c08877,0 0 0 1px var(--ink),0 3px 4px #0009;white-space:nowrap;overflow:hidden}
 .sl small,.oh small{font:11px/1 var(--disp);color:#ffe0a0;letter-spacing:.4px;text-shadow:0 1px 0 #000}.sl .hint{margin:0;font-size:11px;line-height:1;color:var(--bone);text-shadow:0 1px 0 #000}
+.tiles{flex:1;min-height:0;display:flex;gap:5px;padding:9px 4px 3px;border-radius:4px 4px 0 0;background:linear-gradient(#170c09f2,#2b1910f2);box-shadow:inset 0 3px 6px #000,0 0 0 1px var(--ink)}
+.tile{position:relative;flex:var(--w,14) 1 0;min-width:0;max-width:calc(var(--w,14)*1em + 40px);font-size:14px;min-height:44px;display:flex;flex-direction:column;justify-content:center;border:0;border-radius:2px;padding:14px 3px 3px;background:linear-gradient(172deg,#f4e8c8,#dfcb9c 70%,#cbb480);color:var(--pen);cursor:pointer;text-align:center;box-shadow:0 0 0 1px #1a0f08,0 3px 0 #0007}
+.tile::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:var(--rc);border-bottom:1px solid #1a0f08;border-radius:2px 2px 0 0}
+.tile b{display:block;font:800 11.5px/1.1 var(--txt)}
+.tile.bun{background:repeating-linear-gradient(135deg,#0000 0 8px,#6b471c26 8px 9.5px),linear-gradient(172deg,#e6cd9f,#cfad78 70%,#b58f59)} /* a bundle is a parcel in wrapping paper */
+.tile .tag{position:absolute;right:2px;top:-7px;z-index:1;padding:3px 6px 3px 10px;font:13px/1 var(--disp);white-space:nowrap;color:#2a1505;background:linear-gradient(#ffe394,#e0aa3e);border-radius:3px;box-shadow:inset 0 1px 0 #fff9,0 0 0 1px #1a0f08,0 2px 0 #0007;transform:rotate(2deg)}
+.tile .tag::before{content:'';position:absolute;left:3.5px;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:#1a0f08}
+.tile:active{transform:translateY(1px)}.tile.cant .tag{background:#ab9c7e;color:#4d3a26;box-shadow:0 0 0 1px #1a0f08}
+.tile.sold{background:#a99b7c}.tile.sold b{opacity:.75}.tile.sold .tag{background:#e9d8b0;box-shadow:none;border:2px solid #8a1f18;color:#8a1f18;padding:1px 5px;font-size:12px;transform:rotate(-5deg)}.tile.sold .tag::before{display:none}
+.tile.sel{z-index:2;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink),0 3px 0 4px #0007;transform:translateY(-2px)}
+.tiles .rr{flex:0 0 82px;min-width:0;min-height:40px;padding:2px;font-size:11.5px;line-height:1.08}
+.counter{min-height:0;overflow:hidden auto;display:flex;padding:1px 2px 5px;scrollbar-width:thin;scrollbar-color:#0007 transparent}
+.shop2.full .counter{padding-bottom:10px} /* a full posse hangs its title tag over the counter's bottom edge: the card stops above it */
+.cempty{margin:auto;padding:9px 16px;border:1.5px dashed #ffffff4d;border-radius:4px;background:#0d0806a8;color:var(--bone);font:500 13px/1.25 var(--txt);text-align:center;text-shadow:0 1px 2px #000}
+/* the card: a strip where the counter is short (words on the left, the button on the right), a poster where it has the height */
+.ocard{position:relative;margin:auto;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 8px 7px 12px;font:500 13px/1.2 var(--txt);box-shadow:0 0 0 1px #1a0f08,0 5px 0 #0007,0 10px 18px #000a}
+.ocard.in{animation:lay .18s ease-out}@keyframes lay{from{opacity:0;transform:translateY(8px)}}
+.ocard::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--rc);border-bottom:1px solid #1a0f08;border-radius:2px 2px 0 0}
+.ocard .ct{min-width:0;align-self:center}.ocard .rar{display:inline-block;vertical-align:.2em;margin-right:3px;font-size:max(11px,.8em)}.ocard .ct>b{font:1.32em/1.08 var(--sign);letter-spacing:.3px}
+.ocard .ct>small:not(.rar){display:block;font-size:1em;color:#39230f;margin-top:2px}.ocard.long .ln{font-size:max(11px,.92em)}.ocard small.kd{display:table;background:#1a0f08;padding:1px 5px;border-radius:2px;font-weight:700}
+.ocard .ct>small.why{color:#a0241c;font-weight:800;margin-top:3px}
+.ocard .ca{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:96px;padding-top:26px}
+.ocard .buy{width:100%;margin:0;min-height:44px;font-size:16px;padding:4px 10px;white-space:nowrap}
+.ocard .cx{position:absolute;right:0;top:4px;z-index:1;width:42px;height:40px;border:0;background:none;color:#5a3d22;font:700 24px/1 var(--txt);cursor:pointer}
+.ocard .stamp{font:15px/1 var(--disp);color:#8a1f18;border:2px solid #8a1f18;border-radius:3px;padding:4px 10px;margin:auto;transform:rotate(-5deg)}
+@container (min-width:520px){.tile b{font:400 13.5px/1.12 var(--sign);letter-spacing:.2px}.tile .tag{font-size:14px}.tiles .rr{flex-basis:76px;font-size:12px}.ocard{font-size:14.5px}.ocard .ct>b{font-size:1.45em}.ocard .ca{min-width:112px}}
+.tall .shelves{--lines:3}.tall .tile{min-height:58px}.tall .tile b{font-size:15px}.tall .tile .tag{font-size:15px}.tall .ocard{font-size:16px;padding:14px 10px 10px 14px}.tall .cempty{font-size:15px} /* a stage with height to spare (a laptop, a tablet): taller tiles and a roomier card */
+@container (min-width:740px){.ocard{grid-template-columns:minmax(0,1fr);width:min(100%,440px);padding:17px 16px 12px;font-size:17px;line-height:1.25}.ocard .ct>b{display:block;font-size:1.5em;margin:5px 34px 3px 0}.ocard .ca{padding-top:8px;min-width:0}.ocard .buy{min-height:50px;font-size:20px}.ocard .rar{vertical-align:0}}
+@container (min-width:740px){.shop2{grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:9px}.shop2.full .counter{padding-bottom:5px}.shelves{height:100%;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:4px 7px;--lines:3}
+ .tiles{gap:6px;padding:11px 5px 4px}.tile{padding-top:17px}.tile b{font-size:18px}.tile .tag{font-size:17px;top:-9px}.tile.sold .tag{font-size:14px}.tiles .rr{flex-basis:84px;font-size:14px}.counter{padding:2px 2px 6px}.cempty{font-size:16px;padding:16px 18px}}
 .cards{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:6px;padding:9px 4px 3px;border-radius:4px 4px 0 0;background:linear-gradient(#170c09f2,#2b1910f2);box-shadow:inset 0 3px 6px #000,0 0 0 1px var(--ink)}
 .oc{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex:var(--w,8) 1 0;min-width:112px;min-height:0;text-align:left;border:0;border-radius:2px;padding:0 0 3px;background:linear-gradient(172deg,#f4e8c8,#dfcb9c 70%,#cbb480);color:var(--pen);font:500 calc(clamp(12px,1.66cqw,15.5px) + var(--up,0px))/1.17 var(--txt);cursor:pointer;box-shadow:0 0 0 1px #1a0f08,0 3px 0 #0007}
 .oc .tx{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 6px 0 7px;scrollbar-width:thin;scrollbar-color:#0006 transparent}
-.oc.more::after{content:'';position:absolute;left:0;right:0;bottom:0;height:15px;border-radius:0 0 2px 2px;background:linear-gradient(#cbb48000,#8f7a4e);pointer-events:none}.oc.more::before{content:'';position:absolute;left:50%;bottom:3px;z-index:1;margin-left:-5px;border:5px solid #0000;border-top:6px solid #2a1505;border-bottom:0;pointer-events:none}
 .oc .rb{flex:none;display:flex;flex-flow:row-reverse wrap;align-items:center;gap:0 4px;min-height:15px;margin:0 0 2px;padding:0 0 0 7px;border-top:2px solid var(--rc);border-radius:2px 2px 0 0;background:#1a0f08;color:var(--rc);font:800 max(11px,.84em)/1.2 var(--txt);text-transform:uppercase;letter-spacing:.5px}
 .oc .rb.bare{border-top:0;background:var(--rc) linear-gradient(90deg,#0000 0 16px,#e9d8b0 16px 18px,#0000 18px)}.oc .rw{margin-right:auto}
 .oc b{display:block;font:800 1.05em/1.12 var(--txt);margin:0 0 1px}.oc small{display:block;font-size:1em;color:#39230f}
@@ -168,24 +199,19 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .oc .tag::before{content:'';position:absolute;left:3.5px;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:#1a0f08}
 .oc:active:not(:disabled){transform:translateY(1px)}.oc:disabled{cursor:default}.oc:disabled .tag{background:#ab9c7e;color:#4d3a26;box-shadow:0 0 0 1px #1a0f08}
 .oc.sold{background:#a99b7c}.oc.sold .rw{opacity:.6}.oc.sold .tag{background:#e9d8b0;box-shadow:none;border:2px solid #8a1f18;color:#8a1f18;padding:1px 5px;margin-bottom:-4px;font-size:13px;transform:rotate(-5deg)}.oc.sold .tag::before{display:none}
-.cards .rr{flex:1 1 70px;min-width:0;min-height:40px;padding:4px 2px;font-size:12px}
-/* where the shelves have the width, they fit the space they have: the main shelf on top, the others side by side under it, each as wide as its words need.
-   A card with more to say than its row has room for scrolls inside itself */
-@container (min-width:520px){.shelves{display:grid;height:100%;grid-template-rows:minmax(0,auto) minmax(0,auto);grid-template-columns:var(--cols);align-content:start;gap:2px 6px}.shelf{min-width:0;min-height:0}.shelf.s-main{grid-column:1/-1}
- .shelf .cards{flex-wrap:nowrap;padding-top:2px}.shelves.full .shelf:not(.s-main) .cards{padding-top:9px}.shelf .oc{min-width:0}.cards .rr{flex:0 0 70px}}
 /* along the bottom: your posse, the way in to your pouch and your wheel, and the way on */
 .band{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,136px);grid-template-areas:"pos go";gap:5px 6px;align-items:stretch}
 .pz{grid-area:pos;min-width:0;position:relative}
 /* a full posse has no empty place to carry its title, so the title is a tag on the row's top edge. It takes no height (a strip under the posters made one card in five scroll inside itself) and sits to the right of the chamber shelf's label, which is always clear */
-.ptab{position:absolute;left:106px;top:-11px;z-index:3;background:linear-gradient(#ffe394,#d9a23a);color:#2a1505;font:800 11px/1 var(--txt);padding:2px 8px;border-radius:8px;box-shadow:0 0 0 1px var(--ink),0 2px 0 #0008;white-space:nowrap;pointer-events:none}.wide .ptab{font-size:13px;top:-13px;left:124px}.ownb{display:flex;gap:4px}
-.shp .posse.wrap{grid-template-columns:repeat(var(--pn,5),minmax(0,1fr));gap:4px;padding:0}.shp .pm{min-height:44px;padding:9px 1px 3px}.shp .pm b{letter-spacing:-.2px}.pm.lg b{font-size:10px;letter-spacing:-.3px;white-space:nowrap;transform:scaleX(.9)} /* a name that is one very long word (Cartographer) is set a touch smaller and narrower, so it stays whole */
+.ptab{position:absolute;left:4px;top:-11px;z-index:3;background:linear-gradient(#ffe394,#d9a23a);color:#2a1505;font:800 11px/1 var(--txt);padding:2px 8px;border-radius:8px;box-shadow:0 0 0 1px var(--ink),0 2px 0 #0008;white-space:nowrap;pointer-events:none}.wide .ptab{font-size:13px;top:-13px}.ownb{display:flex;gap:4px}
+.shp .posse.wrap{grid-template-columns:repeat(var(--pn,5),minmax(0,1fr));gap:4px;padding:0}.shp .pm{min-height:44px;padding:9px 1px 3px}.shp .pm b{letter-spacing:-.2px}.band .pm b{overflow-wrap:normal;-webkit-hyphens:none;hyphens:none}.pm.lg b{font-size:10px;letter-spacing:-.3px;white-space:nowrap;transform:scaleX(.9)} /* a name that is one very long word (Cartographer) is set a touch smaller and narrower, so it stays whole */
 .pcap{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;overflow:hidden;padding:2px 6px;border:1.5px dashed #ffffff3d;border-radius:3px;background:#0000002e}
 .pcap small{font:12px/1.05 var(--disp);color:var(--brass);letter-spacing:.3px;text-shadow:0 1px 0 #000}.pcap .hint{margin:0;font-size:11px;line-height:1.1;color:var(--bone);text-shadow:0 1px 2px #000}
 .ownb .b{flex:1 1 0;min-width:0;width:auto;min-height:40px;margin:0;padding:2px 1px 1px;font:12px/1.05 var(--disp);letter-spacing:.2px}.ownb .b span{display:inline-block;width:min-content}.wide .ownb .b span{width:auto}.ownb .b.on{background:linear-gradient(#f6d688,#cf9a36);color:#2a1505}
 .band .big{grid-area:go;margin:0;width:auto;min-height:44px;font-size:15px;padding:3px 5px}
 @container (min-width:520px){.wv.bare{position:relative;justify-content:center}.wv.bare .wc{position:absolute;left:9px;right:9px;top:5px;pointer-events:none}.wv.bare .oh{flex-wrap:nowrap;justify-content:space-between}.wv.bare .bk{pointer-events:auto}}
 @container (max-width:130px){.pcap .hint{display:none}.pcap small{text-align:center}} /* one empty place left: just the count */
-@container (max-width:500px){.band{grid-template-columns:minmax(0,1fr);grid-template-areas:"pos" "go"}.ptab{position:static;display:table;margin:4px auto 0}} /* where the shelves scroll anyway, the tag sits under the posters */
+@container (max-width:500px){.ocard.long{padding:10px 8px 4px 12px;line-height:1.14}.band{grid-template-columns:minmax(0,1fr) 78px;gap:5px}.band .big{font-size:13px;padding:3px 2px;letter-spacing:0}.shp .posse.wrap{gap:3px}} /* a narrow stage: Start round is a narrow button, so the posters keep what width there is */
 /* what opens over the shelves: a buying step, your chamber, your pouch, your wheel, a Posseman's card. Each has its way back at the top */
 .own{margin:0;min-height:100%;display:flex;flex-direction:column}.oh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-1px 0 5px;min-height:40px}.oh small{font-size:13px}.oh small b{font-weight:400}
 .oh .bk{flex:none;min-height:40px;padding:4px 14px}.own>.hint{margin:0 0 4px}.own>.msg{margin:2px 0 6px}.own .cards{flex:none;flex-wrap:wrap;padding-top:9px;border-radius:4px}.own .cards .oc{flex:1 1 150px;min-width:150px}.own .cards .rb{flex-wrap:nowrap}
@@ -255,6 +281,7 @@ let pickChar=null,pickChal=0; /* the start screen's choices */
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer, picks) */
 let buying=null;
 let own=null; /* in the shop, what of yours is open over the shelves: null, 'chamber', 'pouch' or 'wheel' */
+let card=null; /* in the shop, the offer whose card is on the counter (its place in R.offers), or null */
 let moving=null; /* moving a chamber modifier: null, {} while picking which one, { from, k } while picking where to */
 let selling=null; /* the chip whose Remove button was tapped once */
 let posOpen=null,posSell=null; /* the Posseman whose card is open (its place in the posse), and the one whose Sell button was tapped once */
@@ -426,45 +453,35 @@ const pickOk=more=>{const o=R.offers[buying.i];return E.OFFERS[o.cat].ok(R,o,Obj
 const SHELF={main:'Main shelf',chamber:'Chamber shelf',bundles:'Bundles'};
 /* an offer as a card: its rarity (a bundle shows none: what's inside is hidden), its name and its own text from the engine */
 const cardIn=(o,t,bare,tag)=>'<span class="rb'+(bare?' bare':'')+'"><span class="tag">'+tag+'</span>'+(bare?'':'<span class="rw">'+C.rarity[o.tier].name+'</span>')+'</span><span class="tx"><b>'+t.name+'</b>'+(t.kind?'<small class="kd k-'+o.kind+'">'+t.kind+'</small>':'')+'<small>'+t.line+'</small></span>';
-/* how wide a card wants to be next to the others on its shelf: more words, more room */
-const cardW=t=>Math.max(72,Math.min(104,t.line.length+(t.kind?14:0)))+18;
-const LONG=140; /* a card with more letters than this is set a size smaller, so it fits like the rest */
-const BUNDLE='#8a6a3c'; /* the band on a bundle's card: plain wrapping, since it has no rarity to show */
-/* a card on the shelf. The whole card is the button, with the price on its tag. One you can't buy keeps its words and gets a dull tag */
-function offerCard(o,i){const t=E.offerText(o),opens=E.OFFERS[o.cat].opens;
-  return '<button class="oc'+(o.sold?' sold':'')+(t.line.length>LONG?' long':'')+'" style="--w:'+cardW(t)+';--rc:'+(opens?BUNDLE:RC(o.tier))+'" data-a="offer" data-i="'+i+'"'+(o.sold||R.cash<o.cost||!E.usable(R,o)?' disabled':'')+'>'+cardIn(o,t,opens,o.sold?'Bought':(opens?'Open · $':'$')+o.cost)+'</button>';}
-/* the shelves: one per section, its offers side by side on a plank that carries the shelf's name. New offers refreshes the main shelf */
-function shelfHTML(){const full=R.posse.length>=C.posseMax,shs=Object.keys(C.shelves),of=sh=>R.offers.filter(o=>o.shelf===sh),wOf=sh=>of(sh).reduce((a,o)=>a+cardW(E.offerText(o)),0)||1;
-  return '<div class="shelves'+(full?' full':'')+'" style="--cols:'+shs.slice(1).map(sh=>'minmax(0,'+wOf(sh)+'fr)').join(' ')+'">'+shs.map((sh,k)=>'<div class="shelf'+(k?'':' s-main')+' u" style="--w:'+wOf(sh)+';--n:'+of(sh).length+'"><div class="cards">'+R.offers.map((o,i)=>o.shelf===sh?offerCard(o,i):'').join('')
+const LONG=140; /* an offer with more letters than this has its card set a size smaller */
+const BUNDLE='#8a6a3c'; /* the band on a bundle: plain wrapping, since it has no rarity to show */
+/* how wide a tile wants to be next to the others on its row: room for its longest word, and for its name on two lines */
+const tileW=t=>Math.max(Math.ceil(t.name.length/2),...t.name.split(' ').map(w=>w.length))+2;
+/* an offer on its shelf is a tile: its rarity's color, its name, its price on a tag. Tapping it lays its card on the counter (card). One that can't be taken right now gets a dull tag */
+function offerTile(o,i){const t=E.offerText(o),opens=E.OFFERS[o.cat].opens,cant=!o.sold&&!E.buyLine(R,o).ok;
+  return '<button class="tile'+(opens?' bun':'')+(o.sold?' sold':'')+(cant?' cant':'')+(card===i?' sel':'')+'" style="--w:'+tileW(t)+';--rc:'+(opens?BUNDLE:RC(o.tier))+'" data-a="offer" data-i="'+i+'" aria-expanded="'+(card===i)+'"><span class="tag">'+(o.sold?'Bought':(opens?'Open · $':'$')+o.cost)+'</span><b>'+t.name+'</b></button>';}
+/* the shelves: one per section, its tiles side by side on a plank that carries the shelf's name. New offers refreshes the main shelf */
+function shelfHTML(){const full=R.posse.length>=C.posseMax,shs=Object.keys(C.shelves),of=sh=>R.offers.filter(o=>o.shelf===sh),wOf=sh=>of(sh).reduce((a,o)=>a+tileW(E.offerText(o)),0)||1;
+  return '<div class="shelves" style="--cols:'+shs.slice(1).map(sh=>'minmax(0,'+wOf(sh)+'fr)').join(' ')+'">'+shs.map((sh,k)=>'<div class="shelf'+(k?'':' s-main')+' u"><div class="tiles">'+R.offers.map((o,i)=>o.shelf===sh?offerTile(o,i):'').join('')
   +(sh==='main'?'<button class="b rr" data-a="reroll"'+(R.cash<C.shop.reroll?' disabled':'')+'>New offers on this shelf · $'+C.shop.reroll+'</button>':'')+'</div><div class="sl"><small>'+SHELF[sh]+'</small>'+(sh==='main'&&full?'<span class="hint">'+E.say.posseFull()+'</span>':'')+'</div></div>').join('')+'</div>';}
-/* where the shelves are fitted to the space (not on a narrow screen, where they wrap and scroll), the cards on a row trade width.
-   First each card gets room for its band. Then, only if some card has more words than room: on the main shelf, room moves from the card with the most to spare
-   to the card that needs the most, and the best split seen is kept; on the row under it, a card that does not fit takes room only from cards that still fit after giving it.
-   This is tried at two sizes of type above the base, and the biggest at which every card shows all its words is kept.
-   A card that cannot be made to fit at the base size is marked: it scrolls inside itself */
-function evenCards(){const sh=app.querySelector('.shelves');if(!sh)return;
-  const txs=[...sh.querySelectorAll('.oc .tx')],nat=x=>{const l=x.lastElementChild;return l.offsetTop+l.offsetHeight-x.firstElementChild.offsetTop;},over=x=>nat(x)>x.clientHeight+1; /* nat: how tall a card's words are, whatever room it was given */
-  if(getComputedStyle(sh).display==='grid'){const shelves=[...sh.querySelectorAll('.shelf')],MIN=app.classList.contains('wide')?150:96;
-    const rows=[shelves.slice(0,1),shelves.slice(1)].map(row=>{const per=row.map(x=>[...x.querySelectorAll('.oc')]),cs=per.flat();return {many:row.length>1,per,cs,tx:cs.map(c=>c.querySelector('.tx')),w0:cs.map(c=>c.style.getPropertyValue('--w'))};}).filter(r=>r.cs.length>1),cols0=sh.style.getPropertyValue('--cols');
-    const set=(r,v)=>{r.cs.forEach((c,i)=>c.style.setProperty('--w',v[i]));if(r.many){let i=0;sh.style.setProperty('--cols',r.per.map(p=>{let t=8+6*Math.max(0,p.length-1);p.forEach(()=>{t+=v[i++];});return 'minmax(0,'+t+'fr)';}).join(' '));}};
-    const fit=up=>{sh.style.setProperty('--up',up+'px');sh.style.setProperty('--cols',cols0);rows.forEach(r=>r.cs.forEach((c,i)=>c.style.setProperty('--w',r.w0[i])));
-      for(const r of rows){const w=r.cs.map(c=>c.offsetWidth),m=r.cs.map(c=>Math.max(MIN,[...c.querySelector('.rb').children].reduce((a,x)=>a+x.offsetWidth+5,10)));r.w=w;r.min=m;let ch=false;
-        /* a card narrower than its band (the tag beside the rarity) takes what it lacks from the cards with the most to spare */
-        w.forEach((x,i)=>{let need=m[i]-w[i];while(need>0){let b=-1;w.forEach((y,j)=>{if(j!==i&&y>m[j]&&(b<0||y-m[j]>w[b]-m[b]))b=j;});if(b<0)break;const d=Math.min(need,w[b]-m[b]);w[b]-=d;w[i]+=d;need-=d;ch=true;}});if(ch)set(r,w);}
-      if(txs.some(over))for(const r of rows){const w=r.w,m=r.min;
-        if(!r.many){let best=null,top=1e9;
-          for(let n=0;n<14;n++){const h=r.tx.map(nat),mx=Math.max(...h);if(mx<top){top=mx;best=w.slice();}
-            let a=0,b=-1;h.forEach((x,i)=>{if(x>h[a])a=i;});h.forEach((x,i)=>{if(i!==a&&w[i]>m[i]&&(b<0||x<h[b]||(x===h[b]&&w[i]>w[b])))b=i;});
-            if(b<0||h[a]-h[b]<12)break;const d=Math.min(n<5?10:5,w[b]-m[b]);w[a]+=d;w[b]-=d;set(r,w);}
-          if(best){best.forEach((x,i)=>{w[i]=x;});set(r,w);}}
-        else{const out=[];
-          for(let n=0;n<24&&r.tx.some(over);n++){const room=r.tx[0].clientHeight+1,h=r.tx.map(nat);
-            let a=0,b=-1;h.forEach((x,i)=>{if(x>h[a])a=i;});h.forEach((x,i)=>{if(i!==a&&!out.includes(i)&&w[i]>m[i]&&x<=room&&(b<0||x<h[b]||(x===h[b]&&w[i]>w[b])))b=i;});
-            if(b<0)break;const d=Math.min(8,w[b]-m[b]);w[a]+=d;w[b]-=d;set(r,w);
-            if(over(r.tx[b])){w[a]-=d;w[b]+=d;set(r,w);out.push(b);}}}}
-      return !txs.some(over);};
-    [2,1,0].some(fit);} /* the biggest type at which every card still shows all its words; the base size if none does */
-  txs.forEach(x=>{if(over(x))x.parentNode.classList.add('more');});}
+/* the counter, beside or under the shelves: the card of the tile that was tapped, or a line saying tiles open.
+   The card is the offer's rarity, name and own text from the engine, and one button that takes it; when it can't be taken the button is off and the engine's reason shows above it. A bought offer shows its stamp */
+let cardWas=null;
+function counterHTML(){const o=card!=null&&R.offers[card],isNew=card!==cardWas;cardWas=card;if(!o)return '<div class="counter u"><p class="cempty">'+E.say.shelfEmpty()+'</p></div>';
+  const t=E.offerText(o),opens=E.OFFERS[o.cat].opens,B=E.buyLine(R,o);
+  return '<div class="counter u"><div class="ocard paper'+(t.line.length>LONG?' long':'')+(isNew?' in':'')+'" style="--rc:'+(opens?BUNDLE:RC(o.tier))+'"><button class="cx" data-a="cardx" aria-label="Close">×</button>'
+    +'<div class="ct">'+(opens?'':rtag(o.tier)+' ')+'<b>'+t.name+'</b>'+(t.kind?'<small class="kd k-'+o.kind+'">'+t.kind+'</small>':'')+'<small class="ln">'+t.line+'</small>'+(B.why?'<small class="why">'+B.why+'</small>':'')+'</div>'
+    +'<div class="ca">'+(o.sold?'<span class="stamp">Bought</span>':'<button class="b big buy" data-a="buy" data-i="'+card+'"'+(B.ok?'':' disabled')+'>'+B.label+'</button>')+'</div></div></div>';}
+/* after the shop is drawn, words that don't fit are set smaller, a step at a time and never under 11px:
+   a tile's name, until its longest word fits across and it takes no more lines than its shelf allows (--lines);
+   then the open card, until it fits the counter. A card that still doesn't fit scrolls inside the counter. A Posseman's name too wide for its poster is squeezed */
+function fitSil(){const s=app.querySelector('.sil');if(!s)return;let z=parseFloat(getComputedStyle(s).zoom)||1;while(z>1&&s.scrollHeight>s.clientHeight+1){z=Math.max(1,z-.05);s.style.zoom=z;}} /* Silas's panel is set larger on a wide stage; when its words would not fit it steps back down until they do, so the last line (what to tap) is never cut off */
+function fitShop(){const sh=app.querySelector('.shelves');if(!sh)return;const lines=+getComputedStyle(sh).getPropertyValue('--lines')||2;
+  for(const b of sh.querySelectorAll('.tile>b')){const cs=getComputedStyle(b);let f=parseFloat(cs.fontSize);const r=parseFloat(cs.lineHeight)/f;
+    while(f>11&&(b.scrollWidth>b.clientWidth+1||b.offsetHeight>lines*f*r+2)){f=Math.max(11,f-1);b.style.fontSize=f+'px';if(f<13)b.style.fontFamily='var(--txt)';}}
+  for(const b of app.querySelectorAll('.band .pm>b')){const w=b.clientWidth,over=b.scrollWidth-w;if(over>1){b.style.transform='scaleX('+Math.max(.72,w/(w+over))+')';b.style.margin='0 '+(-over/2)+'px';}} /* a poster's name with a word wider than the poster is squeezed to fit, never broken */
+  const c=app.querySelector('.counter'),k=c&&c.querySelector('.ocard');
+  if(k){let f=parseFloat(getComputedStyle(k).fontSize);while(f>11&&c.scrollHeight>c.clientHeight+1){f=Math.max(11,f-.5);k.style.fontSize=f+'px';}}}
 /* what opens over the shelves, with its way back at the top */
 const backBtn=()=>'<button class="b bk" data-a="shopback">Back to the shelves</button>';
 const ownPanel=(title,body,cls)=>'<div class="seat own'+(cls?' '+cls:'')+' u"><div class="oh"><small>'+title+'</small>'+backBtn()+'</div>'+body+'</div>';
@@ -577,7 +594,7 @@ const tapOf=b=>({a:b.dataset.a,id:+b.dataset.id,w:b.dataset.w,i:+b.dataset.i});
 function walkPanel(){const B=E.walk.beat(tut),L=E.WALK[tut.at].lesson;if(L&&!P.tut.seen.includes(L)){E.lessonSeen(P,L);keepProfile();}
   return '<div class="sil"><div class="in">'+silasSVG()+'<div class="tx"><div class="st0"><span>'+TS.stepOf(B.step,B.steps)+'</span><button class="lk" data-a="tutskip">'+TS.leave()+'</button></div>'+(B.silas?'<div class="q">"'+B.silas+'"</div>':'')+(B.plain?'<div class="pl">'+B.plain+'</div>':'')+(B.cue?'<div class="cue">'+B.cue+'</div>':'')+(B.button?'<button class="b big" data-a="'+(tut.at===E.WALK.length-1?'real':'ok')+'">'+B.button+'</button>':'')+'</div></div></div>';}
 /* what the walkthrough lights up, by the names its beats use */
-const LIT={bar:'.bar',cash:'.cashv',down:'.chipc.on',calc:'.calc',pay:'.payline',posse:'.posse',wheel:'.wheel',result:'.ledger'};
+const LIT={bar:'.bar',cash:'.cashv',down:'.chipc.on',calc:'.calc',pay:'.payline',posse:'.posse',wheel:'.wheel',result:'.ledger',card:'.tile.sel'};
 /* after a walkthrough screen is drawn: the buttons this beat allows are marked, what it points at is lit, and everything else is dimmed.
    The screen's parts are the elements marked u */
 function tutMark(){const B=E.walk.beat(tut),lit=B.lit.map(k=>LIT[k]).filter(Boolean).join(','),show=B.show.map(k=>LIT[k]).filter(Boolean).join(',');
@@ -599,7 +616,7 @@ function panelRoom(){if(!tut)return;const el=[...app.querySelectorAll('.tgo')].f
 /* the stage fills the screen: 640 by 360 scaled up or down to fit, wider or taller where the screen is (up to 1200 by 480: a phone inside an app can be over three times as wide as it is tall).
    A screen big enough to show it at over one and a half times its size (a laptop, a tablet on its side) gets a bigger stage up to that limit, not bigger words */
 function fit(){const f=document.getElementById('fit'),w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;const k0=Math.min(h/360,w/640),k=Math.min(k0,Math.max(1.5,h/480,w/1200));SW=Math.min(w/k,1200);SH=Math.min(h/k,480);
-  app.style.setProperty('--k',k);app.style.setProperty('--sw',SW);app.style.setProperty('--sh',SH);app.classList.toggle('wide',SW>=1000);} /* wide: a stage with width to spare sets its words larger */
+  app.style.setProperty('--k',k);app.style.setProperty('--sw',SW);app.style.setProperty('--sh',SH);app.classList.toggle('wide',SW>=1000);app.classList.toggle('tall',SH>=440);} /* wide: a stage with width to spare sets its words larger. tall: one with height to spare gives the shop's tiles and card more room */
 addEventListener('resize',fit);fit();
 /* ---------- screens ---------- */
 function startScreen(){
@@ -730,6 +747,7 @@ function placeScreen(){const k=R.placed.length,act=E.canAct(R),balls=E.ballsOf(R
 function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bossIn=nf*(C.house.rounds+1)-nextR,newFloor=nf!==E.floorOf(R.round);
   if(!buying&&E.opened(R)>=0)buying={i:E.opened(R),a:{}};
   if(buying)own=null;
+  if(buying||card!=null&&!R.offers[card])card=null;
   const open=moving||own==='chamber';
   const under='<div class="under"><button class="chb u" data-a="own" data-v="chamber" aria-label="Your chamber">'+cylHTML()+'</button>'
     +'<div class="ownb u">'+['chamber','pouch','wheel'].map(v=>'<button class="b'+((v==='chamber'?open:own===v)?' on':'')+'" data-a="own" data-v="'+v+'"><span>Your '+v+'</span></button>').join('')+'</div>'
@@ -740,7 +758,7 @@ function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bos
   const me=posOpen!=null&&R.posse[posOpen];
   const band='<div class="band"><div class="pz u">'+posseRow({slots:true,cap:'<small>'+E.say.posseTitle(R)+'</small><span class="hint">'+(R.posse.length?E.say.posseOrder():E.say.posseEmpty())+'</span>'})+(R.posse.length>=C.posseMax?'<small class="ptab">'+E.say.posseTitle(R)+'</small>':'')+'</div>'
     +'<button class="b big u" data-a="round">'+(newFloor?'On to floor '+nf:'Start round '+nextR)+'</button></div>';
-  return {k:'scn',cls:'shp',l:under,r:me?'<div class="seat own cardp u"><div class="oh">'+backBtn()+'</div>'+posCard()+'</div>':shelfHTML(),foot:band};}
+  return {k:'scn',cls:'shp',l:under,r:me?'<div class="seat own cardp u"><div class="oh">'+backBtn()+'</div>'+posCard()+'</div>':'<div class="shop2'+(R.posse.length>=C.posseMax?' full':'')+'">'+shelfHTML()+counterHTML()+'</div>',foot:band};}
 function overScreen(){const won=R.over==='won',best=R.stats.max.bestSpin;
   let h=won?'<div class="paper bill"><h1 style="text-align:center">You beat the house</h1><p class="msg good" style="text-align:center">You cleared all '+C.house.floors+' floors as '+C.chars[R.char].name+(R.challenge?', on '+C.challenges[R.challenge].name:'')+'.</p></div>':'<div class="paper bill"><p class="msg bad" style="margin:0">Out of spins on '+(E.isBossRound(R.round)?'the boss of floor '+E.floorOf(R.round):'round '+R.round)+'. You scored '+num(R.score)+' (target '+num(E.target(R))+').</p></div>';
   h+='<div class="seat'+(won?' gold':'')+'" style="text-align:center"><small>Biggest spin</small><div class="calc"><span class="t">'+num(best)+'</span></div></div>'+freshHTML();
@@ -771,7 +789,7 @@ function render(){keep();const key=(R?R.phase:'')+(tut?'t':'')+(buying?'b':'')+(
   else{app.innerHTML=topStrip()+view(R.phase==='floor'?floorScreen():R.phase==='place'?placeScreen():R.phase==='result'?resultScreen():R.phase==='shop'?shopScreen():overScreen(),tut?walkPanel():hintPanel());
     const play=tally&&R.phase==='result'&&!calm();tally=false;turned=false;if(tut)tutMark();if(play)playTally();}
   app.querySelectorAll('[data-sk]').forEach(x=>{if(was[x.dataset.sk])x.scrollTop=was[x.dataset.sk];});
-  evenCards();
+  fitShop();fitSil();
   const pc=app.querySelector('.scr .pcard'),ps=pc&&pc.closest('.scr');if(ps){const b=pc.offsetTop+pc.offsetHeight+8;if(b>ps.scrollTop+ps.clientHeight)ps.scrollTop=b-ps.clientHeight;} /* an open Posseman's card is scrolled into view */
   panelRoom();}
 /* The spin, shown: the wheel turns one way and slows; the ball runs the track the other way, loses speed, spirals in, hops once and settles in the pocket the engine chose, then rides the wheel as it coasts to rest.
@@ -822,12 +840,13 @@ document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a
   if(a==='tutskip'){if(tut)endTut();else{P.tut.offered=true;keepProfile();}window.scrollTo(0,0);render();return;}
   if(tut){const tap=tapOf(b);if(!E.walk.can(tut,tap))return;
     if(a==='spin'){const placed=betsNow(),was=wasNow(),res=E.walk.tap(tut,tap);sel=null;animate(res,placed,was);return;}
-    E.walk.tap(tut,tap);sel=tut.sel;if(tut.done){endTut();window.scrollTo(0,0);}turned=ph==='result'&&!!R&&R.phase==='place';render();return;}
+    E.walk.tap(tut,tap);sel=tut.sel;card=tut.card;if(tut.done){endTut();window.scrollTo(0,0);}turned=ph==='result'&&!!R&&R.phase==='place';render();return;}
   if(a!=='cut')selling=null;
   if(a!=='possell')posSell=null;
   if(!/^pos/.test(a))posOpen=null;
   if(!/^(own|cut|move|movefrom|moveto|movecancel)$/.test(a))own=null; /* what is open over the shelves closes on any tap but its own */
   if(a!=='orow')orow=null;
+  if(a!=='offer')card=null; /* a card on the counter is put away by any tap but one on a tile */
   if(a==='char'){pickChar=b.dataset.v;}
   else if(a==='chal'){pickChal=+b.dataset.v;}
   else if(a==='again'){R=null;buying=moving=sel=null;if(hint){E.lessonSeen(P,hint);hint=null;keepProfile();}}
@@ -845,10 +864,11 @@ document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a
   else if(a==='spot'){const c=R.hand.find(x=>x.id===sel),w=c&&E.spots(c.type).find(x=>String(x)===b.dataset.w);if(c&&E.place(R,sel,w))sel=null;}
   else if(a==='spin'){const placed=betsNow(),was=wasNow();const res=E.spin(R);if(res){sel=null;save();animate(res,placed,was);return;}}
   else if(a==='next'){E.next(R);buying=moving=null;if(R.over)bankRun();if(R.phase==='shop'||R.phase==='over')save();}
-  else if(a==='offer'){moving=null;const i=+b.dataset.i,o=R.offers[i];if(E.OFFERS[o.cat].opens&&!o.open){if(!E.open(R,i)){render();return;}buys.push('R'+R.round+' opened '+E.offerText(o).name+': '+o.items.map(x=>E.offerText(x).name).join(', '));save();}buying={i,a:{}};tryBuy();}
+  else if(a==='offer'){const i=+b.dataset.i;card=card===i?null:i;moving=null;} /* a tile: its card goes on the counter, or comes off it */
+  else if(a==='buy'){moving=null;const i=+b.dataset.i,o=R.offers[i];if(E.OFFERS[o.cat].opens&&!o.open){if(!E.open(R,i)){render();return;}buys.push('R'+R.round+' opened '+E.offerText(o).name+': '+o.items.map(x=>E.offerText(x).name).join(', '));save();}buying={i,a:{}};tryBuy();}
   else if(a==='back'&&buying){buying.a={};}
   else if(a==='pick'&&buying){buying.a[b.dataset.k]=+b.dataset.v;tryBuy();}
-  else if(a==='cancel')buying=null;
+  else if(a==='cancel'){if(buying)card=buying.i;buying=null;} /* back to the shelves, with the card you were buying from still on the counter */
   else if(a==='move'){moving={};own='chamber';}
   else if(a==='movefrom')moving={from:+b.dataset.s,k:+b.dataset.k};
   else if(a==='moveto'&&moving){const m=R.chamber[moving.from].mods[moving.k];if(E.moveMod(R,moving.from,moving.k,+b.dataset.v)){buys.push('R'+R.round+' moved '+C.mods[m.id].name+' from slot '+(moving.from+1)+' to '+(+b.dataset.v+1));save();}moving=null;}

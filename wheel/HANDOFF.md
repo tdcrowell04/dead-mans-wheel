@@ -194,12 +194,20 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 - `pagecheck.js` now also waits for the tally to finish (`#app[data-playing]`). `page_ref.txt` was saved again.
 - Not done: no sound, and the tally and the spin have only been looked at in Chromium (screenshots and frame captures), not on Triston's iPhone.
 
+## This session (2026-12-22): round four, shop tiles and the counter
+
+- Triston asked for the descriptions to be behind a tap. Each offer on a shelf is now a small tile (rarity color, name, price tag). Tapping a tile lays its card on the counter under the shelves (beside them on a wide, short phone): what it does, and one button that hires, buys or opens it. Buying is two taps. The calls are in `DECISIONS.md` (2026-12-22, "Round four"); how it is built is in `ARCHITECTURE.md` ("The shop").
+- The shelves do not scroll on any stage now, 640 by 360 included, and no card scrolls inside itself (48 shops a size with a full posse, every tile opened, and every Posseman and modifier text with a full posse and chamber).
+- Engine, words only: `buyLine(R, o)`, `OFFERS.posse.verb` and `.full`, `OFFERS.mod.full`, `say.shelfEmpty`, `buyWord`, `openWord`, `needCash`, `chamberFull`. The walkthrough's hire step takes two taps (`W.card`). No rule, number or save format changed; `golden.txt` is identical.
+- `pagecheck.js` buys through the two taps (the same things in the same order as before, so the runs it plays did not change), opens every other tile's card so its words stay in `page_ref.txt`, and once a run opens a bought tile's card and closes it. `test.js` has one new check (the card's button and its reasons) and the walkthrough checks cover both taps.
+- Not done: the new strings have not been past the wording reviewer (`WORDING.md`). Only looked at in Chromium.
+
 ## This session (2026-12-22): round two, the shop and the wide screen
 
 - Triston saw the redesign on his iPhone inside the Claude app, where the game gets a frame about three times as wide as it is tall. The stage now goes up to 1200 wide and sets larger type there (`.wide`), and the shop was laid out again as shelves of cards. The calls are in `DECISIONS.md` (2026-12-22, "Round two of the redesign"); how it is built is in `ARCHITECTURE.md` ("The shop").
 - Remove 1 and the wheel are behind the Your pouch and Your wheel buttons under Silas; the chamber opens by tapping it. `pagecheck.js` opens each of them (it finds the shop by `.view.shp`, since Start round is not on every shop view now).
 - No rule, number or save format changed; `golden.txt` is identical. Wording: "Back to the shelves" added, "The shop" title removed, the removing-a-chip hint now reads "To remove a chip for $1, tap Your pouch, then Remove 1.". `page_ref.txt` was saved again.
-- Not done: the wide layout has only been looked at in Chromium. At 640x360 the shop still scrolls.
+- Not done: the wide layout has only been looked at in Chromium. (At 640x360 the shop scrolled then; round four fixed that.)
 
 ## This session (2026-12-21): the tutorial build
 

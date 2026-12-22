@@ -1083,6 +1083,7 @@ const RB = (() => {
      roll(R, o, row): fill in offer o, with rarity odds from row (a row of CFG.odds). Returns false when there is nothing to offer.
      asks(o, a): the picks needed, in order, given the picks made so far. 'at' a pocket on the wheel, 'slot' a chamber slot, 'item' one of a bundle's items.
      room(R): how many of this kind the run can still take (missing: any number). An offer with `opens` is paid for when opened and only then shows what's inside.
+     verb: the word on the button that takes it (missing: Buy). full(R, n): the sentence shown when there is no room for n of them.
      Shop code, the page and the bots never name an offer type: a new offer is one entry here plus its numbers in CFG.offers. */
   const OFFERS = {
     posse: {
@@ -1096,6 +1097,8 @@ const RB = (() => {
         o.cost = CFG.rarity[o.tier].cost;
       },
       room: (R) => CFG.posseMax - R.posse.length,
+      verb: 'Hire',
+      full: () => say.posseFull(),
       asks: () => [],
       ok: (R) => R.posse.length < CFG.posseMax,
       apply(R, o) { R.posse.push(hired(o.posse, o.cost)); },
@@ -1139,6 +1142,7 @@ const RB = (() => {
         o.cost = CFG.mods[o.mod].cost;
       },
       room: (R) => sum(R.chamber.map((s, i) => i), (i) => slotRoom(R, i)),
+      full: (R, n) => say.chamberFull(OFFERS.mod.room(R), n),
       asks: () => ['slot'],
       ok: (R, o, a) => a.s >= 0 && a.s < R.chamber.length && slotRoom(R, a.s) > 0,
       apply(R, o, a) { R.chamber[a.s].mods.push({ id: o.mod }); },
@@ -1194,6 +1198,13 @@ const RB = (() => {
   const offerText = (o) => OFFERS[o.cat].text(o);
   /* can this offer be taken at all right now: is there room for it (a free slot, a place in the posse), and for a bundle, room for every pick */
   const usable = (R, o) => (OFFERS[o.cat].opens ? o.open || OFFERS[o.cat].canOpen(R, o) : !OFFERS[o.cat].room || OFFERS[o.cat].room(R) > 0);
+  /* the button on an offer's card: what it says, and why the offer can't be taken right now ('' when it can). No room comes before no cash: selling makes both */
+  const buyLine = (R, o) => {
+    const O = OFFERS[o.cat], K = O.opens ? OFFERS[o.of] : O;
+    const word = O.opens ? say.openWord() : O.verb || say.buyWord(), label = word + ' · $' + o.cost;
+    const why = o.sold ? '' : !usable(R, o) ? (K.full ? K.full(R, O.opens ? o.picks : 1) : '') : R.cash < o.cost ? say.needCash(o.cost - R.cash) : '';
+    return { label, word, why, ok: !o.sold && usable(R, o) && R.cash >= o.cost };
+  };
   /* an offer that opens (a bundle) is paid for when it is opened, and only then shows what's inside.
      Once open it stays on the shelf, paid, until every pick is made; the round can't start before that. */
   function open(R, i) {
@@ -1303,6 +1314,12 @@ const RB = (() => {
     posseEmpty: () => 'No Possemen yet. Hire some on the main shelf.',
     posseFull: () => 'Your posse is full. Sell a Posseman to hire another.',
     posseOrder: () => 'Tap a Posseman to see what it does.',
+    // the shop's shelves: nothing picked yet, the words on a card's button, and why an offer can't be taken
+    shelfEmpty: () => 'Tap anything on a shelf to see what it does.',
+    buyWord: () => 'Buy',
+    openWord: () => 'Open',
+    needCash: (n) => 'You need $' + n + ' more.',
+    chamberFull: (room, n) => (room > 0 ? 'You pick ' + n + ' from this bundle, but your chamber only has room for ' + room + ' more.' : 'Every slot in your chamber is full.'),
     // on a Posseman that copies: who it is copying
     copying: (id) => (id ? 'Copying ' + CFG.posse[id].name : 'Nobody to copy'),
     // what a Posseman added to a spin, short, for its card. e: { score, mult, times, after, cash }
@@ -1550,11 +1567,11 @@ const RB = (() => {
     deal(R);
   }
   const walk = {
-    /* a walkthrough: { R (its run), at (the beat), sel (the chip picked up), done } */
-    start() { const R = newRun({ char: null }); enter(R); stackHand(R, WALK_HAND); return { R, at: 0, sel: null, done: false }; },
+    /* a walkthrough: { R (its run), at (the beat), sel (the chip picked up), card (the offer whose card is open), done } */
+    start() { const R = newRun({ char: null }); enter(R); stackHand(R, WALK_HAND); return { R, at: 0, sel: null, card: null, done: false }; },
     /* the bets of this beat still to put down */
     needs(W) { const B = WALK[W.at], bets = table(W.R); return B.bets === 'any' ? (bets.length ? [] : null) : (B.bets || []).filter(([t, w]) => !bets.some((b) => b.chip.type === t && b.where === w)); },
-    /* may this tap happen now? tap: { a, id, w, i } as the page's buttons carry them (a: 'ok', 'chip', 'spot', 'spin', 'next', 'offer', 'round', 'real') */
+    /* may this tap happen now? tap: { a, id, w, i } as the page's buttons carry them (a: 'ok', 'chip', 'spot', 'spin', 'next', 'offer', 'buy', 'round', 'real') */
     can(W, tap) {
       const B = WALK[W.at], R = W.R;
       if (W.done || !B || !tap) return false;
@@ -1562,7 +1579,7 @@ const RB = (() => {
       if (B.real) return tap.a === 'real';
       if (B.next) return tap.a === 'next';
       if (B.round) return tap.a === 'round';
-      if (B.hire) return tap.a === 'offer' && !!R.offers[tap.i] && R.offers[tap.i].posse === B.hire && !R.offers[tap.i].sold;
+      if (B.hire) { const o = R.offers[tap.i], him = !!o && o.posse === B.hire && !o.sold; return W.card == null ? tap.a === 'offer' && him : tap.a === 'buy' && him && tap.i === W.card; } // his place on the shelf opens his card, then the card's button hires him
       const need = walk.needs(W), down = need !== null && !need.length;
       if (down) return tap.a === 'spin';
       if (tap.a === 'chip') { const c = R.hand.find((x) => x.id === tap.id); return !!c && W.sel == null && !R.placed.some((p) => p.id === c.id) && (need === null || need.some(([t]) => t === c.type)); }
@@ -1582,6 +1599,7 @@ const RB = (() => {
       let out = true;
       if (tap.a === 'chip') { W.sel = tap.id; return true; }
       if (tap.a === 'spot') { const c = R.hand.find((x) => x.id === W.sel); place(R, c.id, spots(c.type).find((x) => String(x) === String(tap.w))); W.sel = null; return true; }
+      if (tap.a === 'offer') { W.card = tap.i; return true; }
       if (tap.a === 'spin') out = spin(R, walk.land(W));
       else if (tap.a === 'next') {
         next(R);
@@ -1590,7 +1608,7 @@ const RB = (() => {
           const shelf = Object.keys(CFG.offers.posse.on)[0];
           R.offers = B.shelf.map((id) => ({ cat: 'posse', shelf, tier: CFG.posse[id].rarity, sold: false, posse: id, cost: Math.min(CFG.rarity[CFG.posse[id].rarity].cost, R.cash) })).concat(R.offers.filter((o) => o.shelf !== shelf));
         }
-      } else if (tap.a === 'offer') buy(R, tap.i);
+      } else if (tap.a === 'buy') { buy(R, tap.i); W.card = null; }
       else if (tap.a === 'round') { nextRound(R); stackHand(R, WALK_HAND); }
       else if (tap.a === 'real') W.done = true;
       W.sel = null;
@@ -1608,9 +1626,9 @@ const RB = (() => {
         else if (c && need.some(([t]) => t === c.type)) cue = 'Now tap ' + spotName(c.type, need.find(([t]) => t === c.type)[1]) + '.';
         else cue = need.map(([t, w], k) => (k ? 'Then tap ' : 'Tap ') + an(CFG.types[t].name) + ' chip, then ' + spotName(t, w) + '.').join(' ');
       } else if (B.next) cue = R.score >= target(R) ? 'Tap Go to the shop.' : 'Tap Next spin.';
-      else if (B.hire) { const o = (R.offers || []).find((x) => x.posse === B.hire); cue = 'Tap $' + (o ? o.cost : 0) + ' to hire ' + CFG.posse[B.hire].name + '.'; }
+      else if (B.hire) { const o = (R.offers || []).find((x) => x.posse === B.hire); cue = W.card == null || !o ? 'Tap ' + CFG.posse[B.hire].name + ' on the main shelf.' : 'Now tap ' + buyLine(R, o).word + '.'; }
       else if (B.round) cue = 'Tap Start round ' + (R.round + 1) + '.';
-      return { step: B.step, steps: WALK[WALK.length - 1].step, lesson: B.lesson || null, silas: T.silas, plain: T.plain, cue, button: B.ok ? teach.walkNext() : B.real ? teach.real() : '', lit: B.lit || [], show: B.show || [] };
+      return { step: B.step, steps: WALK[WALK.length - 1].step, lesson: B.lesson || null, silas: T.silas, plain: T.plain, cue, button: B.ok ? teach.walkNext() : B.real ? teach.real() : '', lit: (B.lit || []).concat(B.hire && W.card != null ? ['card'] : []), show: B.show || [] };
     },
   };
   return {
@@ -1624,7 +1642,7 @@ const RB = (() => {
     abilityText, covers, spots, spotName, betName, covered, odds, bonus, arcOf, weights, chances, foresee,
     room, place, unplace, table, stakes, comboDef, combosOf, combosAt, combosCan, combosOwned, comboGain, comboHints, scoreAt, outcomes, expect, bestCombo,
     spin, next, nextRound, enter,
-    open, opened, buy, asks, usable, offerText, reroll, cutCost, canCut, cut,
+    open, opened, buy, asks, usable, buyLine, offerText, reroll, cutCost, canCut, cut,
     kindSay, kindLine, say, andJoin,
     moments, LESSONS, SILAS, WALK, teach, lessonOf, lessonText, lessonCovers, lessonDue, lessonNow, lessonSeen, lessonsReset, walk,
   };
