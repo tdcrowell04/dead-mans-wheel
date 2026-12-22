@@ -34,7 +34,7 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 cd wheel/src
 node test.js              # all checks must pass before shipping (104 today, including the golden run and a stale-build check)
 node build.js             # writes ../index.html and stamps the build
-node pagecheck.js         # plays the built page at 390x844 on a fixed seed, the walkthrough and hints included; every screen's text must match page_ref.txt
+node pagecheck.js         # plays the built page at 844x390 (a phone held sideways) on a fixed seed, the walkthrough and hints included; every screen's text must match page_ref.txt
 node bots.js 300 --seed 1 # rough balance read only (about two minutes); never tune to bots alone
 node probe.js             # what each offer, modifier, character and Posseman is worth to a bot (about 20 minutes)
 ```
@@ -42,7 +42,7 @@ node probe.js             # what each offer, modifier, character and Posseman is
 What each file is: `wheel/src/README.md`. When the golden run or page text should change, see `GOLDEN.md` and the top of `pagecheck.js`.
 
 Commit as Triston: `git -c user.name="Triston" -c user.email="tdcrowell04@users.noreply.github.com" commit ...` and push.
-Every change goes to GitHub. `pagecheck.js` plays the page at phone size (390x844) on every change. For a change to how something looks, also look at a screenshot; Triston plays on his iPhone.
+Every change goes to GitHub. `pagecheck.js` plays the page at phone size, held sideways (844x390), on every change. For a change to how something looks, also look at a screenshot; Triston plays on his iPhone.
 
 ## Procedures
 
@@ -189,7 +189,7 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 
 - Built from `TUTORIAL.md` in one change. Why: friends played, liked it, and were lost. They thought cash was what they bet and did not know Score was the goal. The one idea it must land: Score is what you play for, cash is only for the shop.
 - A new save is offered "Learn to play (about 2 minutes)" or "Skip". The walkthrough is 9 steps on a real run with set landings, a set hand and a set shelf. Only the lit target takes a tap. "How to play" on the start screen replays it and shows every hint again.
-- In a normal run, each other thing gets one hint the first time it comes up: a bar along the bottom with Silas's face, his line, the plain line and Got it.
+- In a normal run, each other thing gets one hint the first time it comes up: a panel under the wheel with Silas's face, his line, the plain line and Got it.
 - Silas's face is the first game's portrait (`src/art/silas.png`, inlined by `build.js`) with its eye layer: pupils that look around and lids that blink, still under reduced motion.
 - All Silas lines are in `SILAS` in `engine.js`, marked temporary. The 9 walkthrough lines are Triston's; the 41 hint lines are placeholders for him to rewrite. Text only, no voice acting.
 - Code: the engine's last section ("the tutorial") has `moments`, `SILAS`, `LESSONS`, `WALK`, `walk`. The page's "the tutorial" section draws it. The profile gained `tut: { v, offered, seen }`; `PROFILE_V` and `SAVE_V` did not change, and the golden run is identical.
@@ -221,7 +221,7 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 ## Known rough edges
 
 - In the walkthrough, a lit thing and the button to tap can be more than a screen apart on a short phone; the page scrolls to the button.
-- A hint bar covers the bottom of the screen until Got it is tapped; the page scrolls past it.
+- A hint panel sits under the wheel until Got it is tapped; the wheel shrinks while it shows.
 - The walkthrough is not saved, so closing the page mid-way starts it over.
 
 - A pocket carrying three bonuses stacks three labels outward on the wheel; can crowd near the edge.

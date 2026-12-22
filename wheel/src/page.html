@@ -3,33 +3,54 @@
 <title>Roulette builder</title>
 <meta name="claude:search" content="A roulette roguelike builder played one spin at a time. Each spin you bet chips on a 38-pocket wheel with a 0 and a 00 at real roulette odds, then spend winnings in a shop on a posse of up to five hired hands, chamber modifiers and bundles of chips and pockets, to beat three floors of rising targets and their bosses. Dark saloon colors with a red and black wheel and gold accents. A score-attack deckbuilder in the style of Balatro, with a roulette wheel.">
 <style>
-:root{--bg:#120c07;--card:#1d140b;--line:#5a4426;--gold:#e6b450;--dim:#a8977c;--good:#7fc97f;--bad:#e06c5a;--red:#a8262b;--blk:#1b1b1f;--chip:#6fb7e9;--mult:#9be15d}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:#f1e8d6;font:16px/1.35 Georgia,serif}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)} /* the page draws edge to edge (viewport-fit=cover); keep it clear of a phone's notch and an app's top bar */
-#app{max-width:560px;margin:0 auto;padding:10px 12px 28px}
-h1{font-size:20px;color:var(--gold);margin:6px 0}.hint{color:var(--dim);font-size:14px;margin:6px 0}
-.top{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);gap:8px}.top b{color:#fff}
-.bar{position:relative;height:28px;border:1px solid var(--line);border-radius:6px;background:#0b0704;margin:8px 0;overflow:hidden}
-.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8a6a1f,var(--gold));transition:width .3s}.bar.done i{background:linear-gradient(90deg,#3f8a4a,var(--good))}
-.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;text-shadow:0 1px 2px #000}
+:root{--bg:#20140b;--card:#2e1d0e;--line:#6b4423;--gold:#e6b450;--brass:#d9a441;--dim:#b3a185;--good:#7fc97f;--bad:#e06c5a;--red:#a8262b;--blk:#1b1b1f;--chip:#6fb7e9;--mult:#9be15d;--felt:#24503a;--disp:'Rye',Rockwell,Georgia,serif}
+/* the first game's lettering: Rye for titles, numbers and the big buttons; Special Elite for what Silas says */
+@font-face{font-family:'Rye';src:url({{rye}}) format('woff');font-display:block}
+@font-face{font-family:'Special Elite';src:url({{elite}}) format('woff');font-display:block}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;color:#f1e8d6;font:15px/1.35 Georgia,serif;-webkit-text-size-adjust:100%}
+body{background:#140c06 repeating-linear-gradient(90deg,#1a0f07 0 3px,#150c05 3px 9px,#1d1208 9px 14px)}
+/* the game is one landscape stage, 640 by 360 at scale 1, scaled to fill the screen (fit()). #fit is the screen less a phone's notch; the stage may grow wider or taller to fill it */
+#fit{position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}
+#app{position:absolute;left:50%;top:50%;width:calc(var(--sw,640)*1px);height:calc(var(--sh,360)*1px);transform:translate(-50%,-50%) scale(var(--k,1));display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#2b1a0d,#1d1209);box-shadow:0 0 0 2px #0008,0 0 40px #000}
+/* held upright on a phone: the stage is hidden and Silas asks for the phone to be turned */
+#rot{display:none;position:fixed;inset:0;z-index:9;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 40%,#2f6a4a,var(--felt) 45%,#13301f)}
+#rot p{font:22px/1.3 var(--disp);color:var(--gold);margin:0;text-shadow:0 2px 0 #000}#rot .silf{width:150px;height:150px}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}#fit{display:none}}
+/* across the top: the round, the Score bar, spins and cash. Under it two columns: the left one holds the wheel on the felt (or the screen's first part) and Silas's panel, the right one the rest, with its buttons pinned at the bottom */
+.top{flex:none;display:flex;align-items:center;gap:12px;padding:5px 12px;font-size:13px;color:var(--dim);white-space:nowrap;background:linear-gradient(#41291a,#28180b);border-bottom:2px solid var(--brass);box-shadow:0 2px 6px #0009}
+.top b{color:#fff;font:15px var(--disp)}.top .sp{flex:1}
+.cols{flex:1;display:flex;min-height:0}.lc,.rc{display:flex;flex-direction:column;min-height:0;min-width:0}
+.lc{flex:0 0 46%}.rc{flex:1;border-left:2px solid #0e0804}
+.lc.wh{flex-basis:min(52%,calc(var(--sh,360)*1px - 30px))}
+.lc.felt{background:radial-gradient(circle at 50% 45%,#2f6a4a,var(--felt) 50%,#163424);box-shadow:inset 0 0 30px #000a}
+.scr{flex:1;min-height:0;overflow-y:auto;padding:8px 10px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.lc.wh .scr{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:4px}
+.lc.wh svg.wheel{flex:1;min-height:0;width:100%;height:100%;margin:0}.lc.wh .scr>p{flex:none;margin:2px 0 0}
+.rc.mid .scr{display:flex;flex-direction:column;justify-content:center}.lc.title .scr{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}.lc.title .silf{width:120px;height:120px}
+.foot .hand{margin:0}.foot{container-type:inline-size}.fh{display:grid;gap:6px}@container (min-width:420px){.fh{grid-template-columns:1fr 96px}.fh .big{margin:0;height:auto}}
+.foot{flex:none;padding:6px 10px 8px;background:linear-gradient(#24160a,#1a1007);border-top:1px solid var(--line)}.foot>*:last-child{margin-bottom:0}.foot>*:first-child{margin-top:0}
+h1{font:30px/1.05 var(--disp);color:var(--gold);margin:4px 0 8px;text-shadow:0 2px 0 #000}.hint{color:var(--dim);font-size:13px;margin:6px 0}
+.bar{position:relative;flex:1;min-width:120px;height:22px;border:1px solid var(--brass);border-radius:11px;background:#0b0704;overflow:hidden;box-shadow:inset 0 2px 4px #000}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#f2cd72,#b8862c);transition:width .3s}.bar.done i{background:linear-gradient(#9fdc8f,#3f8a4a)}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:13px var(--disp);color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
 svg.wheel{display:block;width:100%;max-width:380px;margin:4px auto}
 .hand{display:grid;gap:5px;margin:8px 0}
-.chipc{border-radius:8px;border:2px solid var(--line);background:#2a1d10;color:#f1e8d6;font:inherit;padding:6px 2px;min-height:92px;cursor:pointer;font-size:13px;line-height:1.2;min-width:0}
-.chipc b{display:block;font-size:13px}.chipc .w{display:block;color:var(--chip);font-weight:bold;font-size:14px}.chipc small{display:block;color:var(--dim);font-size:11px}.chipc em{display:block;font-style:normal;font-size:11px;color:var(--gold)}
-.chipc.sel{border-color:#fff;background:#3a2a16}.chipc.on{border-color:var(--gold);background:#3b2c10}.chipc.dim{opacity:.45}.chipc .win{color:var(--good)}.chipc .lose{color:var(--bad)}
+.chipc{border-radius:10px;border:2px solid #7a5a2c;background:radial-gradient(circle at 50% 25%,#432c16,#24160a);color:#f1e8d6;font:inherit;padding:4px 2px;min-height:66px;cursor:pointer;font-size:12px;line-height:1.15;min-width:0;box-shadow:0 2px 0 #000a}
+.chipc b{display:block;font-size:12px}.chipc .w{display:block;color:var(--chip);font:14px var(--disp)}.chipc small{display:block;color:var(--dim);font-size:11px}.chipc em{display:block;font-style:normal;font-size:11px;color:var(--gold)}
+.chipc.sel{border-color:#fff;background:#4a3419}.chipc.on{border-color:var(--gold);background:radial-gradient(circle at 50% 25%,#5a4114,#3a2709);box-shadow:0 0 8px #e6b45066}.chipc.dim{opacity:.45}.chipc .win{color:var(--good)}.chipc .lose{color:var(--bad)}
 .row{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.row button{flex:1}
-button.b{font:inherit;min-height:48px;border-radius:8px;border:1px solid var(--line);background:#2a1d10;color:#f1e8d6;cursor:pointer;padding:4px 8px}
+button.b{font:inherit;min-height:42px;border-radius:8px;border:1px solid var(--line);background:linear-gradient(#3e2815,#2a1a0c);color:#f1e8d6;cursor:pointer;padding:4px 8px;box-shadow:inset 0 1px 0 #ffffff14,0 2px 0 #0009}
 button.b small{display:block;font-size:11px;color:var(--mult)}button.b small.od{color:#f1e8d6;font-size:12px}button.b small.win{color:var(--good)}button.b.dead{opacity:.4}button.b.rd{background:#5a1a1d}button.b.bk{background:#1d1d22}
-button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}button.b:disabled{opacity:.35}button.b.on{background:var(--gold);color:#1a1208;font-weight:bold}button.b.on small{color:#1a1208}
+button.big{background:linear-gradient(#f6d27a,#d39a35 60%,#b07a22);color:#2a1505;border:1px solid #f6dc95;font:18px var(--disp);text-shadow:0 1px 0 #ffe9b0;box-shadow:inset 0 -3px 0 #8a5a16,0 3px 6px #000a;width:100%;margin:6px 0 0}button.b:disabled{opacity:.35}button.b.on{background:var(--gold);color:#1a1208;font-weight:bold}button.b.on small{color:#1a1208}
 .grid{display:grid;gap:5px;margin:6px 0}.g6{grid-template-columns:repeat(6,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g1{grid-template-columns:1fr}
 .g6 button.b{padding:4px 1px;min-width:0}
-.seat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}.seat small{color:var(--dim)}.seat.gold{border:2px solid var(--gold)}.seat.boss{border-color:var(--bad)}
+.seat{background:linear-gradient(#36230f,#291a0b);border:1px solid var(--line);border-radius:10px;padding:7px 9px;margin:0 0 8px;font-size:14px;box-shadow:inset 0 1px 0 #ffffff12,0 2px 4px #0007}.seat small{color:var(--dim)}.seat>small:first-child{color:var(--brass)}.seat.gold{border:2px solid var(--gold)}.seat.boss{border-color:var(--bad)}
 .it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #33271a;padding:6px 0}.it:first-of-type{border-top:0}.it small{color:var(--dim)}.it button{min-width:80px;min-height:44px;flex:none}
 .ob{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;align-items:center;margin-top:4px}.cb{color:var(--mult);font-weight:bold}.cstrip{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px;justify-content:center}.cpill{border:1.5px solid var(--cc);border-radius:12px;padding:3px 9px;font-size:11px;color:var(--dim);opacity:.6;text-align:center}.cpill b{display:block;color:var(--cc);font-size:12px}.cpill.on{opacity:1;box-shadow:0 0 8px var(--cc)}.ob .or{display:contents;cursor:pointer}.ob .or>div small{display:block;color:var(--dim);font-size:12px}.ob .or.on>div{color:#fff}.ob .or.on>div small{color:#e6b450}.ob>small{color:var(--dim);text-align:right}.ob>b{text-align:right;font-size:17px}.ob .c{color:var(--chip)}.ob .m{color:var(--mult)}.ob .none{color:var(--dim);font-weight:normal;font-size:14px;grid-column:2/4}
-.calc{text-align:center;font-size:22px;font-weight:bold;margin:8px 0}.calc .c{color:var(--chip)}.calc .m{color:var(--mult)}.calc .t{color:var(--gold);font-size:28px}
-.msg{font-weight:bold;margin:8px 0;font-size:17px}.good{color:var(--good)}.bad{color:var(--bad)}.c{color:var(--chip)}.m{color:var(--mult)}.gold{color:var(--gold)}
+.calc{text-align:center;font-size:19px;font-weight:bold;margin:2px 0 4px}.calc .c{color:var(--chip)}.calc .m{color:var(--mult)}.calc .t{color:var(--gold);font:28px var(--disp)}
+.msg{font-weight:bold;margin:6px 0 8px;font-size:16px}.good{color:var(--good)}.bad{color:var(--bad)}.c{color:var(--chip)}.m{color:var(--mult)}.gold{color:var(--gold)}
 .nb{position:relative;min-height:50px;border-radius:6px;border:0;font:bold 16px Georgia,serif;color:#fff;cursor:pointer;min-width:0}.nb.rd{background:var(--red)}.nb.bk{background:#2a2a30}.nb small{display:block;font-size:10px;font-weight:normal;color:#ddd}.nb:disabled{opacity:.6}
-.cyl{display:grid;gap:5px;margin:8px 0}.slot{border:2px solid var(--line);border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0704;font-weight:bold;color:var(--mult);font-size:16px;min-width:0}.slot small{font-size:10px;color:var(--dim);font-weight:normal}
+.cyl{display:grid;gap:6px;margin:6px auto;max-width:270px}.slot{border:2px solid var(--line);border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2a1a0c,#0b0704);font:14px var(--disp);color:var(--mult);min-width:0;box-shadow:inset 0 2px 4px #000}.slot small{font-family:Georgia,serif}.slot small{font-size:10px;color:var(--dim);font-weight:normal}
 .fin{display:flex;gap:2px;justify-content:center;min-height:9px;margin-top:1px}.fin i,.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.fin i.r,.dot.r{box-shadow:0 0 0 2px #fff}
 .slot.up{border-color:#fff;background:#3b2c10;box-shadow:0 0 10px #e6b45088}.slot.up small{color:#fff}.slot{position:relative}.slot .nx{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--gold);color:#1a1208;font-size:9px;font-weight:bold;line-height:1;padding:2px 6px;border-radius:8px;letter-spacing:.5px;white-space:nowrap;font-style:normal}button.slot{font:inherit;font-weight:bold;cursor:pointer;padding:0}button.slot:disabled{opacity:.35}
 .who{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px}.who b{display:block}.who small{color:var(--dim)!important;font-size:13px!important}.who.on small{color:#1a1208!important}
@@ -38,13 +59,13 @@ button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}butt
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.16);box-shadow:0 0 12px var(--rc)}100%{transform:scale(1)}}@keyframes rise{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pm.pop,.pm.pop .gv{animation:none}}
 /* the tutorial: Silas's panel along the bottom (the walkthrough's steps, and hints in a normal run), and the walkthrough's dimming */
-.sil{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#1d140bf5;border-top:2px solid var(--gold);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-.sil .in{max-width:536px;margin:0 auto;display:flex;gap:10px;align-items:flex-start}.sil .tx{flex:1;min-width:0;font-size:14px;line-height:1.3}
-.silf{width:56px;height:56px;flex:none;display:block}.sil.hintp .silf{width:46px;height:46px}
-.sil .q{font-style:italic;color:var(--gold)}.sil .pl{margin-top:3px}.sil .cue{margin-top:4px;font-weight:bold;color:var(--good)}
+.sil{flex:none;max-height:72%;overflow-y:auto;background:linear-gradient(#2e1d0e,#1d1209);border-top:2px solid var(--gold);padding:7px 9px;box-shadow:0 -3px 8px #0009}
+.sil .in{display:flex;gap:8px;align-items:flex-start}.sil .tx{flex:1;min-width:0;font-size:13px;line-height:1.3}
+.silf{width:50px;height:50px;flex:none;display:block}.sil.hintp .silf{width:42px;height:42px}
+.sil .q{font-family:'Special Elite','Courier New',monospace;color:var(--gold)}.sil .pl{margin-top:3px}.sil .cue{margin-top:4px;font-weight:bold;color:var(--good)}
 .sil .st{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--dim);margin-bottom:2px}
 .sil .lk{font:inherit;font-size:12px;color:var(--dim);background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px 0 6px 12px;margin:-6px 0}
-.sil button.b{min-height:44px;margin-top:6px;padding:4px 18px}.sil.hintp button.b{margin-top:0;flex:none;align-self:center}
+.sil button.b{min-height:40px;margin-top:6px;padding:4px 18px}.sil.hintp button.b{display:block;margin:6px 0 0 auto}
 .tdim{opacity:.3;pointer-events:none}.top .tlit{outline-offset:0;padding:0 3px;margin-right:-3px}.tlit{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px;box-shadow:0 0 12px #e6b450aa}
 .tgo{outline:3px solid #fff;outline-offset:2px;animation:tgo 1.2s ease-in-out infinite}@keyframes tgo{50%{outline-color:var(--gold);box-shadow:0 0 14px var(--gold)}}
 /* Silas's eyes: the pupils look left, then right, and the lids blink (from the first game) */
@@ -53,7 +74,7 @@ button.big{background:var(--gold);color:#1a1208;font-weight:bold;width:100%}butt
 @keyframes scBlink{0%,96%{opacity:0}97%,100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pup,.lids,.tgo{animation:none}}
 table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid #33271a;padding:3px 4px;text-align:left}th{color:var(--gold)}
-</style></head><body><div id="app"></div>
+</style></head><body><div id="rot"><p>Turn your phone sideways to play.</p></div><div id="fit"><div id="app"></div></div>
 <script>
 {{engine}}
 const E=RB,C=E.CFG,app=document.getElementById('app');
@@ -125,7 +146,7 @@ function modLegend(){const seen={},rows=[];R.chamber.forEach(s=>s.mods.forEach(m
 function wheelSVG(o){o=o||{};const W=o.wheel||R.wheel,n=W.length,cx=200,cy=200,r1=118,r2=168,a=360/n,land=o.land==null?[]:[].concat(o.land),cmb=o.combos||[],fate=[...new Set(o.fate||[])];
   const pt=(r,d)=>{const t=(d-90)*Math.PI/180;return [cx+r*Math.cos(t),cy+r*Math.sin(t)];};
   const bets=o.bets||[];
-  let s='<svg class="wheel" viewBox="-18 -18 436 436"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="200" cy="200" r="196" fill="#0b0704" stroke="#5a4426" stroke-width="2"/>';
+  let s='<svg class="wheel" viewBox="-18 -18 436 436"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><radialGradient id="wood" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#7a4b22"/><stop offset="1" stop-color="#3a2010"/></radialGradient><radialGradient id="hub" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#4a3018"/><stop offset="1" stop-color="#1d1209"/></radialGradient></defs><circle cx="200" cy="206" r="214" fill="#0006"/><circle cx="200" cy="200" r="214" fill="url(#wood)" stroke="#2a170a" stroke-width="2"/><circle cx="200" cy="200" r="199" fill="#0b0704" stroke="#d9a441" stroke-width="3"/>';
   const dimOff=bets.length>0,band=[];
   W.forEach((p,i)=>{const d0=i*a,d1=(i+1)*a,[x0,y0]=pt(r2,d0),[x1,y1]=pt(r2,d1),[x2,y2]=pt(r1,d1),[x3,y3]=pt(r1,d0),hot=land.includes(i);
     s+='<path d="M'+x0+' '+y0+'A'+r2+' '+r2+' 0 0 1 '+x1+' '+y1+'L'+x2+' '+y2+'A'+r1+' '+r1+' 0 0 0 '+x3+' '+y3+'Z" fill="'+(p.red?'#a8262b':E.isZero(p.num)?C.zeros.color:'#232329')+'" stroke="'+(hot?'#fff':pks(p).length?KC(pks(p)[0]):'#0b0704')+'" stroke-width="'+(hot?4:pks(p).length?2.5:1)+'"'+(hot?' filter="brightness(1.7)"':'')+(((dimOff&&!bets.some(b=>E.covers(b.type,b.where,p.num)))||(fate.length&&!fate.includes(E.arcOf(R,i))))&&!hot?' opacity=".35"':'')+'/>';
@@ -136,7 +157,7 @@ function wheelSVG(o){o=o||{};const W=o.wheel||R.wheel,n=W.length,cx=200,cy=200,r
     for(let k=0;k<cov;k++){const [dx,dy]=pt(110-k*9,d0+a/2);s+='<circle cx="'+dx+'" cy="'+dy+'" r="3.4" fill="#6fb7e9"/>';}});
   s+=band.join('');
   fate.forEach(f=>{const ix=W.map((p,i)=>i).filter(i=>E.arcOf(R,i)===f),[fx0,fy0]=pt(193,ix[0]*a+1),[fx1,fy1]=pt(193,(ix[ix.length-1]+1)*a-1);s+='<path d="M'+fx0+' '+fy0+'A193 193 0 0 1 '+fx1+' '+fy1+'" fill="none" stroke="#e6b450" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>';});
-  return s+'<circle cx="200" cy="200" r="76" fill="#1d140b" stroke="#5a4426"/><text x="200" y="'+(o.hub2?192:200)+'" fill="#e6b450" font-size="'+(o.hubBig?40:15)+'" font-weight="bold" text-anchor="middle" dominant-baseline="central">'+(o.hub||'')+'</text>'+(o.hub2?'<text x="200" y="222" fill="#9be15d" font-size="16" font-weight="bold" text-anchor="middle">'+o.hub2+'</text>':'')+'</svg>';}
+  return s+'<circle cx="200" cy="200" r="78" fill="url(#hub)" stroke="#d9a441" stroke-width="3"/><circle cx="200" cy="200" r="70" fill="none" stroke="#d9a44155"/><text x="200" y="'+(o.hub2?192:200)+'" fill="#e6b450" font-family="Rye,Georgia,serif" font-size="'+(o.hubBig?40:16)+'" text-anchor="middle" dominant-baseline="central">'+(o.hub||'')+'</text>'+(o.hub2?'<text x="200" y="222" fill="#9be15d" font-size="16" font-weight="bold" text-anchor="middle">'+o.hub2+'</text>':'')+'</svg>';}
 /* the bets on the table right now, as { type, where }, for the wheel's dots */
 const betsNow=()=>E.table(R).map(b=>({type:b.chip.type,where:b.where}));
 function bar(){const t=E.target(R),sc=roll?roll.score:R.score;return '<div class="bar'+(sc>=t?' done':'')+'"><i style="width:'+Math.min(100,100*sc/t)+'%"></i><span>'+num(sc)+' of '+num(t)+'</span></div>';}
@@ -225,11 +246,12 @@ function goalRows(locked){const g={};locked.forEach(u=>{const x=E.say.unlock(u);
 function freshHTML(){return fresh.length?'<div class="seat gold"><b class="gold">New unlocks</b>'+fresh.map(u=>unlockRow(u)).join('')+'</div>':'';}
 /* ---------- the tutorial ---------- */
 /* Silas's face: the portrait from the first game inside a gold ring, with the eye layer on top (two pupils that look around, and lids that blink) */
-function silasSVG(){const eyes=[[84.8,67.1],[118.3,67.1]];
-  return '<svg class="silf" viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="silc"><circle cx="100" cy="100" r="96"/></clipPath></defs><g clip-path="url(#silc)"><rect width="200" height="200" fill="#6b4423"/><image href="'+SILAS_ART+'" x="4" y="4" width="192" height="192"/>'
+let silN=0; /* each face has its own clip id: an id inside the hidden turn-your-phone notice would not clip */
+function silasSVG(){const eyes=[[84.8,67.1],[118.3,67.1]],id='silc'+(silN++);
+  return '<svg class="silf" viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="'+id+'"><circle cx="100" cy="100" r="96"/></clipPath></defs><g clip-path="url(#'+id+')"><rect width="200" height="200" fill="#6b4423"/><image href="'+SILAS_ART+'" x="4" y="4" width="192" height="192"/>'
     +'<g class="pup">'+eyes.map(q=>'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.8" fill="#fff" stroke="#000" stroke-width="1.1"/>').join('')+'</g><g class="lids">'+eyes.map(q=>'<ellipse cx="'+q[0]+'" cy="'+q[1]+'" rx="4.5" ry="3" fill="#c9a78f"/>').join('')+'</g></g><circle cx="100" cy="100" r="96" fill="none" stroke="#d9a441" stroke-width="4"/></svg>';}
 /* a new save is offered the walkthrough before the start screen */
-function offerScreen(){return '<h1>Roulette builder</h1><div class="seat"><p class="msg">'+TS.offer()+'</p><button class="b big" data-a="learn">'+TS.learn()+'</button><div class="row"><button class="b" data-a="tutskip">'+TS.skip()+'</button></div><p class="hint">'+TS.offerNote()+'</p></div><p class="hint" style="font-size:11px;text-align:center">Build '+BUILD+'</p>';}
+function offerScreen(){return {title:1,mid:1,l:'<h1>Roulette builder</h1>'+silasSVG()+'<p class="hint" style="font-size:11px">Build '+BUILD+'</p>',r:'<div class="seat"><p class="msg">'+TS.offer()+'</p><button class="b big" data-a="learn">'+TS.learn()+'</button><div class="row"><button class="b" data-a="tutskip">'+TS.skip()+'</button></div><p class="hint">'+TS.offerNote()+'</p></div>'};}
 /* start the walkthrough. again: from How to play, so every hint shows again too */
 function startTut(again){if(again)E.lessonsReset(P);P.tut.offered=true;keepProfile();tut=E.walk.start();R=tut.R;runId=null;sel=buying=moving=hint=null;lastPlaced=[];}
 /* leave the walkthrough for the start screen. Nothing of its run is kept */
@@ -243,7 +265,8 @@ function walkPanel(){const B=E.walk.beat(tut),L=E.WALK[tut.at].lesson;if(L&&!P.t
 const LIT={bar:'.bar',cash:'.cashv',down:'.chipc.on',calc:'.calc',pay:'.payline',posse:'.posse',wheel:'svg.wheel',result:'.seat'};
 /* after a walkthrough screen is drawn: the buttons this beat allows are marked, what it points at is lit, and everything else is dimmed */
 function tutMark(){const B=E.walk.beat(tut),lit=B.lit.map(k=>LIT[k]).filter(Boolean).join(','),show=B.show.map(k=>LIT[k]).filter(Boolean).join(',');
-  for(const el of [...app.children]){if(el.classList.contains('sil')){el.querySelectorAll('[data-a=ok],[data-a=real]').forEach(b=>b.classList.add('tgo'));continue;}
+  app.querySelectorAll('.sil [data-a=ok],.sil [data-a=real]').forEach(b=>b.classList.add('tgo'));
+  for(const el of [app.querySelector('.top'),...app.querySelectorAll('.scr>*,.foot>*:not(.fh),.fh>*')].filter(Boolean)){
     const bs=[...el.querySelectorAll('[data-a]')];if(el.dataset.a)bs.push(el);
     const ok=bs.filter(b=>!b.disabled&&E.walk.can(tut,tapOf(b))),on=lit?[...el.querySelectorAll(lit)].concat(el.matches(lit)?[el]:[]):[];
     on.forEach(x=>x.classList.add('tlit'));ok.forEach(b=>b.classList.add('tgo'));
@@ -252,11 +275,15 @@ function tutMark(){const B=E.walk.beat(tut),lit=B.lit.map(k=>LIT[k]).filter(Bool
 function hintNow(){const ms=E.moments(R);if(hint&&!E.lessonDue(E.lessonOf(hint),ms)){E.lessonSeen(P,hint);hint=null;keepProfile();}
   if(!hint){const L=E.lessonNow(P,R);hint=L?L.id:null;}return hint;}
 function hintPanel(){const id=hintNow();if(!id)return '';const T=E.lessonText(id,R,true);
-  return '<div class="sil hintp"><div class="in">'+silasSVG()+'<div class="tx">'+(T.silas?'<div class="q">"'+T.silas+'"</div>':'')+'<div class="pl">'+T.plain+'</div></div><button class="b" data-a="gotit">'+TS.gotIt()+'</button></div></div>';}
-/* keep the page clear of the panel: room under the last button, and in the walkthrough what to tap (or what is lit) is scrolled into view */
-function panelRoom(){const s=app.querySelector('.sil'),h=s?s.offsetHeight:0;if(s||!roll)app.style.paddingBottom=s?(h+28)+'px':'';if(!tut||!s)return;
-  const el=[...app.querySelectorAll('.tgo')].find(x=>!x.closest('.sil'))||app.querySelector('.tlit');if(!el)return;
-  const r=el.getBoundingClientRect(),low=window.innerHeight-h-12;if(r.bottom>low)window.scrollBy(0,r.bottom-low);else if(r.top<8)window.scrollBy(0,r.top-8);}
+  return '<div class="sil hintp"><div class="in">'+silasSVG()+'<div class="tx">'+(T.silas?'<div class="q">"'+T.silas+'"</div>':'')+'<div class="pl">'+T.plain+'</div><button class="b" data-a="gotit">'+TS.gotIt()+'</button></div></div></div>';}
+/* in the walkthrough, what to tap (or what is lit) is scrolled into view in its column. The stage is scaled, so screen pixels are divided by its scale */
+function panelRoom(){if(!tut)return;const el=[...app.querySelectorAll('.tgo')].find(x=>!x.closest('.sil'))||app.querySelector('.tlit'),sc=el&&el.closest('.scr');if(!sc)return;
+  const k=+app.style.getPropertyValue('--k')||1,r=el.getBoundingClientRect(),s=sc.getBoundingClientRect(),t=(r.top-s.top)/k,b=(r.bottom-s.top)/k;
+  if(b>sc.clientHeight)sc.scrollTop+=b-sc.clientHeight+8;else if(t<0)sc.scrollTop+=t-8;}
+/* the stage fills the screen: 640 by 360 scaled up or down to fit, wider or taller where the screen is (up to 960 by 480) */
+function fit(){const f=document.getElementById('fit'),w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;const k=Math.min(h/360,w/640);
+  app.style.setProperty('--k',k);app.style.setProperty('--sw',Math.min(w/k,960));app.style.setProperty('--sh',Math.min(h/k,480));}
+addEventListener('resize',fit);fit();
 /* ---------- screens ---------- */
 function startScreen(){
   const chars=Object.keys(E.CHARS).filter(c=>C.chars[c]),open=c=>E.openWith(P.unlocked,'char',c);
@@ -264,16 +291,15 @@ function startScreen(){
   const chals=C.challenges.map((x,k)=>k).filter(k=>E.openWith(P.unlocked,'challenge',k));
   if(!chals.includes(pickChal))pickChal=0;
   const locked=Object.keys(C.unlocks).filter(u=>!P.unlocked.includes(u));
-  let h='<h1>Roulette builder</h1>'+(oldSave?'<p class="hint bad">Your last run is from an older version of the game, so it can\'t be continued.</p>':'');
+  let h=(oldSave?'<p class="hint bad">Your last run is from an older version of the game, so it can\'t be continued.</p>':'');
   h+='<div class="seat"><small>Who do you play as?</small>'+chars.map(c=>'<button class="b who'+(pickChar===c?' on':'')+'" data-a="char" data-v="'+c+'"'+(open(c)?'':' disabled')+'><b>'+C.chars[c].name+'</b><small>'+E.charText(c)+(open(c)?'':' Unlock: '+E.say.unlock(E.lockOf('char',c)).how+'.')+'</small></button>').join('')+'</div>';
   if(chals.length>1)h+='<div class="seat"><small>Challenge</small><div class="grid g'+Math.min(4,chals.length)+'">'+chals.map(k=>'<button class="b'+(pickChal===k?' on':'')+'" data-a="chal" data-v="'+k+'">'+C.challenges[k].name+(k?'<small>targets x'+C.challenges[k].targets+'</small>':'')+'</button>').join('')+'</div></div>';
-  h+='<button class="b big" data-a="new">Sit down</button><div class="row"><button class="b" data-a="how">'+TS.how()+'</button></div>';
   h+='<p class="hint"><b>Betting:</b> '+E.say.betRule()+'</p><p class="hint"><b>Scoring:</b> '+E.say.scoreRule()+'</p><p class="hint"><b>Combos:</b> '+Object.keys(C.combos).map(k=>'<span class="m">'+C.combos[k].name+'.</span> '+E.say.comboRule(k)).join(' ')+'</p><p class="hint"><b>The chamber:</b> '+E.say.chamberRule()+'</p><p class="hint"><b>The posse:</b> '+E.say.posseRule()+'</p><p class="hint"><b>The zeros:</b> '+E.say.zeroRule()+'</p><p class="hint"><b>The run:</b> '+E.say.runRule()+'</p>';
   h+='<div class="seat"><small>Unlocks · '+P.unlocked.length+' of '+Object.keys(C.unlocks).length+' · reach goals to unlock more</small>'+(locked.length?goalRows(locked):'<p class="hint">Everything is unlocked.</p>')+'</div>';
-  return h+'<p class="hint" style="font-size:11px;text-align:center">Build '+BUILD+'</p>';}
+  return {title:1,l:'<h1>Roulette builder</h1>'+silasSVG()+'<button class="b" data-a="how">'+TS.how()+'</button><p class="hint" style="font-size:11px">Build '+BUILD+'</p>',r:h,foot:'<button class="b big" data-a="new">Sit down</button>'};}
 function floorScreen(){const f=E.floorOf(R.round),plan=E.floorPlan(R);
-  return '<h1>'+E.say.floorTitle(f)+'</h1><div class="seat">'+plan.map(p=>'<div class="it"><div>'+(p.boss?'<b class="bad">Boss</b><br><small style="color:#f1e8d6">'+E.bossText(p.boss)+'</small>':'Round '+p.round)+'</div><b>'+num(p.target)+'</b></div>').join('')+'</div>'
-    +'<p class="hint">'+E.say.floorRule()+'</p><p class="hint"><b>'+C.chars[R.char].name+':</b> '+E.charText(R.char)+'</p><button class="b big" data-a="enter">Start floor '+f+'</button>';}
+  return {felt:1,l:'<h1>'+E.say.floorTitle(f)+'</h1><div class="seat">'+plan.map(p=>'<div class="it"><div>'+(p.boss?'<b class="bad">Boss</b><br><small style="color:#f1e8d6">'+E.bossText(p.boss)+'</small>':'Round '+p.round)+'</div><b>'+num(p.target)+'</b></div>').join('')+'</div>',
+    r:'<p class="hint">'+E.say.floorRule()+'</p><p class="hint"><b>'+C.chars[R.char].name+':</b> '+E.charText(R.char)+'</p>',foot:'<button class="b big" data-a="enter">Start floor '+f+'</button>'};}
 /* one ball of a spin: where it stopped, each chip's win or loss, each bonus Score, each thing that changed the Mult, what was added after Mult, and the sum.
    A Posseman's row carries its name; one done a second time by a copier says so */
 function ballHTML(L,k,n){const col=L.pocket.red?'red':E.isZero(L.pocket.num)?'green':'black',hit=L.hits.length>0;
@@ -306,40 +332,49 @@ const calcLine=L=>'<span class="c">'+L.chips+' Score</span> x <span class="m">'+
 function gaveNow(L){const sumBy={};L.balls.forEach(b=>b.posseBy.forEach(e=>{const s=sumBy[e.k]=sumBy[e.k]||{score:0,mult:0,times:1,after:0};s.score+=e.score;s.mult+=e.mult;s.after+=e.after;s.times=Math.max(s.times,e.times);}));
   const out={};Object.keys(sumBy).forEach(k=>{if(L.left.some(x=>x.k===+k))return;out[+k-L.left.filter(x=>x.k<+k).length]=E.say.gave(sumBy[k]);});return out;}
 function resultScreen(){const L=R.last,done=R.score>=E.target(R),n=L.balls.length,one=L.balls[0];
-  let h=bar()+posseRow({gave:gaveNow(L),pop:tally})+posCard()+wheelSVG({land:L.balls.map(b=>b.index),bets:lastPlaced,fate:L.fate,hub:L.balls.map(b=>b.pocket.num).join(' '),hubBig:n===1,hub2:L.cash?'+$'+L.cash:''});
+  const w=wheelSVG({land:L.balls.map(b=>b.index),bets:lastPlaced,fate:L.fate,hub:L.balls.map(b=>b.pocket.num).join(' '),hubBig:n===1,hub2:L.cash?'+$'+L.cash:''});
+  let h=posseRow({gave:gaveNow(L),pop:tally})+posCard();
   h+=L.balls.map((b,k)=>ballHTML(b,k,n)).join('');
   if(L.locked)h+='<p class="hint bad">'+E.say.lockedBy(L.locked)+'</p>';
   if(L.kept)h+='<p class="hint gold">'+E.say.kept(L.kept)+'</p>';
   if(L.back)h+='<p class="hint gold">'+E.say.back(L.back)+'</p>';
   if(L.left.length)h+='<p class="hint bad">'+E.say.left(L.left.map(x=>x.id))+'</p>';
-  h+=n===1?'<div class="calc">'+calcLine(one)+' = <span class="t">'+num(L.total)+'</span></div>':'<div class="calc">This spin: <span class="t">'+num(L.total)+'</span></div>';
-  return h+'<button class="b big" data-a="next">'+(done?(R.round>=E.roundsInRun()?'Target reached. See your win':'Target reached. Go to the shop'):R.spinsLeft?'Next spin':'Out of spins. See results')+'</button>';}
+  const sum=n===1?'<div class="calc">'+calcLine(one)+' = <span class="t">'+num(L.total)+'</span></div>':'<div class="calc">This spin: <span class="t">'+num(L.total)+'</span></div>';
+  return {wheel:1,l:w,r:h,foot:sum+'<button class="b big" data-a="next">'+(done?(R.round>=E.roundsInRun()?'Target reached. See your win':'Target reached. Go to the shop'):R.spinsLeft?'Next spin':'Out of spins. See results')+'</button>'};}
 function placeScreen(){const k=R.placed.length,act=E.canAct(R),balls=E.ballsOf(R,R.slot),fate=R.fate.slice(0,balls);
-  let h=bar()+bossLine()+(act==='slot'?'<p class="hint gold">'+E.say.actSlot()+'</p>':'')+cylHTML(act==='slot'?'act':null)+modLegend()+posseRow()+posCard();
+  let h=picker()+bossLine();const build=(act==='slot'?'<p class="hint gold">'+E.say.actSlot()+'</p>':'')+cylHTML(act==='slot'?'act':null)+modLegend()+posseRow()+posCard();
   const ow=orow==null||!(k||R.held.some(x=>!x.locked))?null:orow.split(':'),lit=ow?(E.outcomes(R,R.placed,4,+ow[0])[+ow[1]]||{}).pockets:null;
-  h+=wheelSVG({bets:betsNow(),combos:E.combosAt(R),fate,land:lit||undefined,hub:'Next slot: x'+E.slotMult(R,R.slot,!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat))+' Mult',hub2:(balls>1?balls+' balls':k?k+' chip'+(k>1?'s':'')+' down':'')});
-  if(fate.length)h+='<p class="hint gold" style="text-align:center">'+E.say.fate(fate.length)+'</p>';
-  h+=comboStrip();
-  h+=(k||R.held.some(x=>!x.locked)?outBox():'<p class="msg">'+E.say.tapChip()+'</p>')+heldHTML()+handHTML()+picker();
-  return h+'<p class="hint">Tap a chip you placed to take it back.</p><button class="b big" data-a="spin"'+(k||R.held.length?'':' disabled')+'>Spin</button>';}
+  const w=wheelSVG({bets:betsNow(),combos:E.combosAt(R),fate,land:lit||undefined,hub:'Next slot: x'+E.slotMult(R,R.slot,!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat))+' Mult',hub2:(balls>1?balls+' balls':k?k+' chip'+(k>1?'s':'')+' down':'')})
+    +(fate.length?'<p class="hint gold" style="text-align:center">'+E.say.fate(fate.length)+'</p>':'');
+  h+=(k||R.held.some(x=>!x.locked)?outBox():'<p class="msg">'+E.say.tapChip()+'</p>')+heldHTML()+comboStrip()+build;
+  return {wheel:1,l:w,r:h+'<p class="hint">Tap a chip you placed to take it back.</p>',foot:'<div class="fh">'+handHTML()+'<button class="b big" data-a="spin"'+(k||R.held.length?'':' disabled')+'>Spin</button></div>'};}
 function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bossIn=nf*(C.house.rounds+1)-nextR,newFloor=nf!==E.floorOf(R.round);
   if(!buying&&E.opened(R)>=0)buying={i:E.opened(R),a:{}};
   let h='<p class="msg good payline">'+(cl.boss?'Boss beaten':'Round '+cl.round+' cleared')+' with '+num(cl.score)+' (target '+num(cl.target)+'). '+E.say.clearedPay(cl)+(cl.off?' '+E.say.bossOff(cl.off):'')+'</p>';
   h+='<p class="hint">Next target: <b style="color:#fff">'+num(newFloor?E.targetOf(nextR,R.challenge):E.targetFor(R,nextR))+'</b></p><p class="hint"><b class="bad">'+E.say.bossAhead(bossIn)+'</b> '+E.bossText(E.bossOf(R,nf))+'</p>';
-  if(!buying)h+=posseSeat();
   h+=buying?pickerShop():shelfHTML();
-  if(!buying)h+=chamberSeat()+'<div class="seat"><small>Your wheel</small>'+wheelSVG({hub:'Your wheel'})+'</div>'+pouchSeat();
-  return h+'<button class="b big" data-a="round"'+(buying||moving?' disabled':'')+'>'+(newFloor?'On to floor '+nf:'Start round '+nextR)+'</button>';}
+  const r=buying?'<div class="seat"><small>Your wheel</small>'+wheelSVG({hub:'Your wheel'})+'</div>':posseSeat()+chamberSeat()+'<div class="seat"><small>Your wheel</small>'+wheelSVG({hub:'Your wheel'})+'</div>'+pouchSeat();
+  return {l:h,r,foot:'<button class="b big" data-a="round"'+(buying||moving?' disabled':'')+'>'+(newFloor?'On to floor '+nf:'Start round '+nextR)+'</button>'};}
 function overScreen(){const won=R.over==='won',best=R.stats.max.bestSpin;
-  let h=won?'<h1 style="font-size:28px;text-align:center">You beat the house</h1><p class="msg good" style="text-align:center">You cleared all '+C.house.floors+' floors as '+C.chars[R.char].name+(R.challenge?', on '+C.challenges[R.challenge].name:'')+'.</p>':bar()+'<p class="msg bad">Out of spins on '+(E.isBossRound(R.round)?'the boss of floor '+E.floorOf(R.round):'round '+R.round)+'. You scored '+num(R.score)+' (target '+num(E.target(R))+').</p>';
+  let h=won?'<h1 style="font-size:28px;text-align:center">You beat the house</h1><p class="msg good" style="text-align:center">You cleared all '+C.house.floors+' floors as '+C.chars[R.char].name+(R.challenge?', on '+C.challenges[R.challenge].name:'')+'.</p>':'<p class="msg bad">Out of spins on '+(E.isBossRound(R.round)?'the boss of floor '+E.floorOf(R.round):'round '+R.round)+'. You scored '+num(R.score)+' (target '+num(E.target(R))+').</p>';
   h+='<div class="seat'+(won?' gold':'')+'" style="text-align:center"><small>Biggest spin</small><div class="calc"><span class="t">'+num(best)+'</span></div></div>'+freshHTML();
-  h+='<button class="b big" data-a="again">Play again</button>'+(won?'<p class="msg" style="margin-top:14px">Your build</p>':'')+buildHTML();
-  return h+'<div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Bets</th><th>Landed</th><th>Score</th><th>Mult</th><th>Total</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>x'+String(l.mult).replace(/ /g,', x')+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>';}
-function render(){keep();
-  if(!R){app.innerHTML=P.tut.offered?startScreen():offerScreen();panelRoom();return;}
-  const top='<div class="top"><span>'+(E.isBossRound(R.round)?'<b class="bad">Boss</b> · round':'Round')+' <b>'+R.round+'</b> of '+E.roundsInRun()+'</span>'+(R.phase==='shop'?'<span>The shop</span>':R.phase==='floor'||R.phase==='over'?'':'<span>Spins left <b>'+(roll?roll.spins:R.spinsLeft)+'</b></span>')+'<span class="cashv">Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></div>';
-  if(roll){app.innerHTML=top+bar()+cylHTML(null,roll.slot)+posseRow({ids:roll.crew,bare:true})+wheelSVG({wheel:roll.wheel,land:roll.i,bets:roll.placed,fate:roll.fate,hub:'x'+roll.mult})+'<p class="hint" style="text-align:center">The ball is rolling.</p>';panelRoom();return;}
-  app.innerHTML=top+(R.phase==='floor'?floorScreen():R.phase==='place'?placeScreen():R.phase==='result'?resultScreen():R.phase==='shop'?shopScreen():overScreen())+(tut?walkPanel():hintPanel());tally=false;if(tut)tutMark();panelRoom();}
+  const r=(won?'<p class="msg" style="margin-top:0">Your build</p>':'')+buildHTML();
+  return {l:h,foot:'<button class="b big" data-a="again">Play again</button>',r:r+'<div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Bets</th><th>Landed</th><th>Score</th><th>Mult</th><th>Total</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>x'+String(l.mult).replace(/ /g,', x')+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>'};}
+/* the strip across the top: the round, the Score bar while there is a target to fill, spins left and cash */
+function topStrip(){const b=roll||R.phase==='place'||R.phase==='result'||(R.phase==='over'&&R.over!=='won');
+  return '<div class="top"><span>'+(E.isBossRound(R.round)?'<b class="bad">Boss</b> · round':'Round')+' <b>'+R.round+'</b> of '+E.roundsInRun()+'</span>'+(b?bar():'<span class="sp"></span>')+(R.phase==='shop'?'<span>The shop</span>':R.phase==='floor'||R.phase==='over'?'':'<span>Spins left <b>'+(roll?roll.spins:R.spinsLeft)+'</b></span>')+'<span class="cashv">Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></div>';}
+/* a screen's two columns. o.l: the left one (o.wheel: it is the wheel on the felt; o.felt: on the felt; o.title: centered on the felt). o.r: the right one, o.foot: pinned under it */
+function lay(o,panel){return '<div class="cols"><div class="lc'+(o.wheel?' wh felt':o.title?' title felt':o.felt?' felt':'')+'"><div class="scr">'+o.l+'</div>'+(panel||'')+'</div><div class="rc'+(o.mid?' mid':'')+'"><div class="scr">'+(o.r||'')+'</div>'+(o.foot?'<div class="foot">'+o.foot+'</div>':'')+'</div></div>';}
+/* the ball rolling: the wheel, and the chamber and posse as they were */
+const rollScreen=()=>({wheel:1,l:wheelSVG({wheel:roll.wheel,land:roll.i,bets:roll.placed,fate:roll.fate,hub:'x'+roll.mult}),r:cylHTML(null,roll.slot)+posseRow({ids:roll.crew,bare:true})+'<p class="hint" style="text-align:center">The ball is rolling.</p>'});
+/* each column keeps its scroll from one draw to the next while the screen stays the same; a chip just picked scrolls the right column to its spots */
+let scrKey=null,selWas=null;
+function render(){keep();const key=(R?R.phase:'')+(tut?'t':'')+(buying?'b':'')+(moving?'m':'')+(roll?'r':''),was=key===scrKey?[...app.querySelectorAll('.scr')].map(x=>x.scrollTop):[];
+  if(sel!=null&&sel!==selWas)was[1]=0;selWas=sel;scrKey=key;
+  if(!R)app.innerHTML=lay(P.tut.offered?startScreen():offerScreen());
+  else if(roll)app.innerHTML=topStrip()+lay(rollScreen());
+  else{app.innerHTML=topStrip()+lay(R.phase==='floor'?floorScreen():R.phase==='place'?placeScreen():R.phase==='result'?resultScreen():R.phase==='shop'?shopScreen():overScreen(),tut?walkPanel():hintPanel());tally=false;if(tut)tutMark();}
+  app.querySelectorAll('.scr').forEach((x,i)=>{if(was[i])x.scrollTop=was[i];});panelRoom();}
 /* the ball runs round the wheel and settles on the pocket the engine chose (the last ball, when a slot fires several) */
 function animate(res,placed,was){const n=R.wheel.length,end=res.balls[res.balls.length-1].index;let steps=n+((end-0+n)%n)+n,i=0,k=0;roll={i:0,placed,score:was.score,spins:was.spins,slot:was.slot,cash:was.cash,wheel:was.wheel,mult:was.mult,crew:was.crew,fate:res.fate};render();
   const tick=()=>{k++;i=(i+1)%n;roll.i=i;const left=steps-k;if(left<=0){roll=null;lastPlaced=placed;tally=true;save();render();return;}render();timer=setTimeout(tick,left<8?120:left<16?60:22);};
@@ -389,5 +424,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 let oldSave=false;
 try{const raw=localStorage.getItem('rb-profile');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(E.canLoadProfile(k)){P=k;E.settle(P);}}}catch(e){} /* settle: a profile from an older build gets everything its counts already earn */
 try{const raw=localStorage.getItem('rb-run');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(k&&E.canLoad(k.R)){R=k.R;runId=k.runId;started=k.started;buys=k.buys||[];fresh=k.fresh||[];lastPlaced=k.lp||[];bankRun();}else{localStorage.setItem('rb-run-old',raw);oldSave=true;}}}catch(e){}
+document.getElementById('rot').insertAdjacentHTML('afterbegin',silasSVG());
 render();
 </script></body></html>

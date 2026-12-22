@@ -118,7 +118,7 @@ The portrait is two layers, as in the first game, and both come over (Triston: "
 
 Where it lives
 - `src/engine.js`, the section "the tutorial": `moments(R)` (the game names the moment it is in), `SILAS` (every Silas line, by lesson id), `LESSONS` (the one list), `WALK` (the walkthrough's beats) and `walk` (the driver that plays it).
-- `src/page.html`, the section "the tutorial": Silas's panel along the bottom of the screen, his face, the offer screen, the dimming.
+- `src/page.html`, the section "the tutorial": Silas's panel at the bottom of the left column, under the wheel (the game is landscape; the wheel shrinks to make room), his face, the offer screen, the dimming.
 - `src/art/silas.png`: the portrait, taken from the first game's `ART_HEAD` and shrunk from 360 to 168 pixels (33 KB). `build.js` puts it in the page.
 - Adding a system: add its lesson to `LESSONS` and its line to `SILAS`. A test fails until every offer type, modifier, ability, combo, boss, character and bet type has one.
 
@@ -139,7 +139,7 @@ Hints as built (lesson ids, in the order they are checked)
 - The shop: `modshelf`, `cut` (removing a chip), `card` (once you have a Posseman), `movemod` (once a slot has a modifier), `bundle` (when one is opened), `pocket`, `abilitychip`, `wild`, one per bet type you do not start with (Column with Cross, Line with Bullseye, Quad, Street with Nest, Duo, Straight with Nest), `rarity` (the first offer above common), `bounce`, `magnet`.
 - Hired: `copycat`, `twinguns`, `stranger`, `squatter`.
 - The end: `lost`, `unlocks`, `challenge` (a win).
-- One hint shows at a time, along the bottom, with Got it. When several are due the first in the list shows first. A hint you never close counts as seen once its moment has passed.
+- One hint shows at a time, under the wheel, with Got it. When several are due the first in the list shows first. A hint you never close counts as seen once its moment has passed.
 
 Different from the plan above
 - The one-line hints are their own short sentences built from the numbers, not the long rule sentences (`say.chamberRule` and the rest are too long for one line). Where a short game sentence exists it is used as is: `say.zeroRule`, `say.cutRule`, `say.actSlot`, `say.posseRule`, `say.comboRule`, `modText`, `abilityText`, `posseText`, `bossText`, `charText`.

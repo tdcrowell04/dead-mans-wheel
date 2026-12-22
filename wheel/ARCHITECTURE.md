@@ -13,7 +13,8 @@ Standing rule: when a step below ships, mark it done here with the date, and mov
 - A run can have no character (`R.char` null); `hero(R)` is the one place a character's hooks are read.
 - The profile is `{ v, sum, max, unlocked, banked, tut: { v, offered, seen } }`. `settle(P)` adds `tut` to an older profile and clears `seen` when `LESSON_V` changes, so `PROFILE_V` stayed 1.
 - The page keeps the walkthrough in `tut` and its run in `R` while it lasts. `keep`, `save` and `bankRun` do nothing while `tut` is set.
-- `build.js` inlines `art/silas.png` (the portrait) as well as the engine.
+- `build.js` inlines `art/silas.png` (the portrait) and the first game's two typefaces (`art/rye.woff`, `art/special-elite.woff`) as well as the engine.
+- The page is landscape only: one stage, 640 by 360 at scale 1, scaled to fill the screen by `fit()` (wider up to 960, taller up to 480). A strip across the top (round, Score bar, spins, cash), then two columns: the wheel on the felt (or a screen's first part) with Silas's panel under it on the left, the rest on the right with its buttons pinned at the bottom. Each column scrolls on its own. On a touch screen held upright, a notice asks to turn the phone.
 
 The gate today: `node test.js` (104 checks), `node build.js`, `node pagecheck.js` (783 screens).
 

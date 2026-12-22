@@ -1,11 +1,11 @@
-// Plays the built page (../index.html) in a phone-sized browser on a fixed seed and records the text of every screen:
+// Plays the built page (../index.html) in a phone-sized browser held sideways (the game is landscape only) on a fixed seed and records the text of every screen:
 // the walkthrough a new save is offered, then normal runs with their hints, How to play, and Skip.
 // Needs Playwright (preinstalled in Claude Code cloud sessions). Run: node pagecheck.js   save a new reference: node pagecheck.js --save
-// Fails on any page error, on a screen wider than the phone, or (without --save) on any text that differs from page_ref.txt.
+// Fails on any page error, on a screen whose columns are wider than the phone's (sideways scrolling), or (without --save) on any text that differs from page_ref.txt.
 // A change meant to change words or screens: run with --save, read the diff, and say why in the commit.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const REF = path.join(__dirname, 'page_ref.txt'), PAGE = 'file://' + path.resolve(__dirname, '../index.html');
-const W = 390, H = 844, STEPS = 1500;
+const W = 844, H = 390, STEPS = 1500;
 (async () => {
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: W, height: H } });
   const errors = [];
@@ -18,7 +18,7 @@ const W = 390, H = 844, STEPS = 1500;
   });
   await page.goto(PAGE);
   const shots = [], wide = [];
-  const snap = async (label) => { const t = (await page.evaluate(() => document.getElementById('app').innerText.replace(/\s+\n/g, '\n').trim())).replace(/Build [0-9a-f]{7}/, 'Build (stamp)'); const sw = await page.evaluate(() => document.documentElement.scrollWidth); if (sw > W) wide.push(label + ' is ' + sw + 'px wide'); if (shots[shots.length - 1] !== t) shots.push('### ' + label + '\n' + t); };
+  const snap = async (label) => { const t = (await page.evaluate(() => document.getElementById('app').innerText.replace(/\s+\n/g, '\n').trim())).replace(/Build [0-9a-f]{7}/, 'Build (stamp)'); const sw = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.scr')].map((x) => x.scrollWidth - x.clientWidth))); if (sw > 1) wide.push(label + ' scrolls sideways by ' + sw + 'px'); if (shots[shots.length - 1] !== t) shots.push('### ' + label + '\n' + t); };
   const click = async (sel) => { const b = page.locator(sel + ':not([disabled])').first(); if (!(await b.count())) return false; await b.click(); await page.waitForFunction(() => !document.querySelector('.wheel') || !/The ball is rolling/.test(document.body.innerText)); return true; };
   // one run, tapping through every screen. In the shop it buys what it can (every pick flow), asks for new offers once, removes a chip and moves a modifier.
   // Once a run it opens a Posseman's card at the table and moves him; in each shop it opens a card, and once a run it sells one

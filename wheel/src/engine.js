@@ -1460,14 +1460,14 @@ const RB = (() => {
     { id: 'w5', when: 'walk:5', also: 'result:combo', covers: ['combo:pair'], plain: () => 'Combo! Those chips hit together, so this spin got extra Mult. The spin\'s Score x Mult goes in your bar.' },
     { id: 'w6', when: 'walk:6', also: 'shop', plain: () => 'Cash is what you spend in the shop. Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you have left.' },
     { id: 'w7', when: 'walk:7', also: 'shop', covers: ['offer:posse'], plain: () => 'Possemen are characters you hire from the main shelf. You can have up to ' + CFG.posseMax + ' at once. They stay all run and change how your spins score.' },
-    { id: 'w8', when: 'walk:8', also: 'result:posse', plain: () => 'A Posseman just added to this spin. Its card above the wheel shows how much.' },
+    { id: 'w8', when: 'walk:8', also: 'result:posse', plain: () => 'A Posseman just added to this spin. Its card shows how much.' },
     { id: 'w9', when: 'walk:9', plain: () => '' },
     { id: 'hand', when: 'place', plain: () => 'Each spin you draw ' + CFG.hand + ' chips from your pouch and can place up to ' + CFG.place + '.' },
     // the floor menu
     { id: 'char', when: 'floor', covers: () => Object.keys(CHARS).map((c) => 'char:' + c), plain: (R) => (CFG.chars[R.char] ? named(CFG.chars[R.char].name, charText(R.char)) : '') },
     { id: 'boss', when: 'floor', plain: () => 'A floor is ' + CFG.targets[0].length + ' rounds. The last one is a boss round with its own rule, shown here.' },
     // at the table
-    { id: 'chamber', when: 'place', plain: () => 'The ' + CFG.chamber.slots + ' circles above the wheel are your chamber\'s slots. Each spin, the lit slot fires and its modifiers apply. Then the next slot is up.' },
+    { id: 'chamber', when: 'place', plain: () => 'The ' + CFG.chamber.slots + ' circles labeled slot 1 to slot ' + CFG.chamber.slots + ' are your chamber\'s slots. Each spin, the slot tagged "next" fires and its modifiers apply. Then the tag moves to the one after it.' },
     { id: 'box', when: 'place:down', plain: () => 'This box lists what could happen this spin: each result, its % chance, and the Score and Mult you\'d get.' },
     ...Object.keys(BOSSES).filter((b) => CFG.bosses[b]).map((b) => ({ id: 'boss-' + b, when: 'boss:' + b, line: 'bossRound', covers: ['boss:' + b], plain: () => named('Boss round', bossText(b)) })),
     { id: 'sharpshooter', when: 'act:slot', covers: ['char:sharpshooter'], plain: () => say.actSlot() },
