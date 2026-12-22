@@ -139,14 +139,14 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .wide .top{zoom:1.18}.wide .sil{zoom:1.2}
 .wide .view.scn:not(.shp) .zl{width:330px}.wide .view.scn:not(.shp) .zr{zoom:1.25}.wide .view.scn.flr .zr{zoom:1.12}
 .wide .tbl .rc{zoom:1.2}.wide .slate .cap{margin-bottom:-15px}.wide .ob .or>div{display:flex;align-items:baseline;gap:12px;white-space:nowrap}.wide .ob .or>div small{font-size:12px;white-space:normal} /* an outcome on one line, so more of them show */
-.wide .chb .cyl{width:112px;height:112px;margin:0 auto}.wide .chb .slot{font-size:16px}.wide .chb .cap{font-size:14px;padding:5px 2px}.wide .under .note{font-size:13.5px;padding:8px 10px}
+.wide .chb .cyl{width:100px;height:100px;margin:0 auto}.wide .chb .slot{font-size:16px}.wide .chb .cap{font-size:14px;padding:5px 2px}.wide .under .note{font-size:13.5px;padding:8px 10px}
 .wide .sl{height:15px}.wide .sl small,.wide .sl .hint{font-size:12.5px}.wide .shelves .cards .rr{flex-basis:96px;font-size:14.5px}
 .wide .shp .pm{min-height:54px;font-size:13px}.wide .shp .pm b,.wide .shp .pm small{font-size:13px}.wide .pcap small{font-size:15px}.wide .pcap .hint{font-size:13.5px}
 .wide .band{grid-template-columns:minmax(0,1fr) minmax(190px,240px);gap:5px 8px}.wide .band .big{font-size:21px;min-height:54px}
-.wide .mine{width:124px}.wide .ownb .b{font-size:14px;min-height:44px}
+.wide .ownb .b{font-size:13px;min-height:44px;flex:1 1 auto;white-space:nowrap}
 .wide .shp .own:not(.wv):not(.cardp){zoom:1.1;min-height:calc(100%/1.1)}.wide .shp .own.roomy{zoom:1.3;min-height:calc(100%/1.3)}.wide .two .hint{font-size:15px}.wide .two>.cyl{margin-right:16px}.wide .cardp .pcard{font-size:15px;padding:12px 14px 8px}.wide .cardp .pcard small{font-size:15px}.wide .cardp .oh{position:absolute;right:6px;top:8px;z-index:2;margin:0}.wide .cardp{position:relative}.wide .wv .oh small{font-size:17px}.wide .wv .oh .bk{font-size:15px;min-height:46px}.wide .wv .ww{width:min(296px,50%)}
 /* the shop. Under Silas, on the felt: your chamber (tap it to open it) and the note about what comes next. His panel sits over them when he speaks, so they step out */
-.under{display:flex;align-items:flex-end;gap:7px}.mine{flex:none;width:98px;display:flex;flex-direction:column;gap:5px}.shp.wp .under{visibility:hidden}.shp.pick .under{filter:brightness(.45) saturate(.6);pointer-events:none}
+.under{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cyl note" "own own";align-items:end;gap:5px 7px}.under .chb{grid-area:cyl}.under .note{grid-area:note}.under .ownb{grid-area:own}.shp.wp .under{visibility:hidden}.shp.pick .under{filter:brightness(.45) saturate(.6);pointer-events:none}
 .chb{flex:none;border:0;background:none;padding:10px 0 0;margin:0;cursor:pointer;display:block}.chb .cyl{width:96px;height:96px;margin:0 auto}.chb .slot{font-size:14px;gap:2px}
 .chb .cap{display:block;margin:5px auto 0;font:12px/1 var(--disp);letter-spacing:.2px;color:var(--bone);background:linear-gradient(#70472b,#4a2c19 60%,#3a2012);border-radius:5px;padding:4px 2px;box-shadow:inset 0 1px 0 #e6ac6c66,inset 0 -2px 0 #0005,0 0 0 1px var(--ink),0 2px 0 #000b}.chb.on .cap{background:linear-gradient(#f6d688,#cf9a36);color:#2a1505}
 .under .note{flex:1;min-width:0;padding:6px 7px;font-size:11px;line-height:1.2;transform:rotate(-1deg)}.under .note p{margin:0 0 3px}
@@ -176,11 +176,12 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 /* along the bottom: your posse, the way in to your pouch and your wheel, and the way on */
 .band{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,136px);grid-template-areas:"pos go";gap:5px 6px;align-items:stretch}
 .pz{grid-area:pos;min-width:0}.ownb{display:flex;gap:4px}
-.shp .posse.wrap{grid-template-columns:repeat(var(--pn,5),minmax(0,1fr));gap:4px;padding:0}.shp .pm{min-height:44px;padding:9px 1px 3px}.shp .pm b{letter-spacing:-.2px}
+.shp .posse.wrap{grid-template-columns:repeat(var(--pn,5),minmax(0,1fr));gap:4px;padding:0}.shp .pm{min-height:44px;padding:9px 1px 3px}.shp .pm b{letter-spacing:-.2px}.pm.lg b{font-size:10px;letter-spacing:-.3px;white-space:nowrap;transform:scaleX(.9)} /* a name that is one very long word (Cartographer) is set a touch smaller and narrower, so it stays whole */
 .pcap{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;overflow:hidden;padding:2px 6px;border:1.5px dashed #ffffff3d;border-radius:3px;background:#0000002e}
 .pcap small{font:12px/1.05 var(--disp);color:var(--brass);letter-spacing:.3px;text-shadow:0 1px 0 #000}.pcap .hint{margin:0;font-size:11px;line-height:1.1;color:var(--bone);text-shadow:0 1px 2px #000}
-.ownb .b{flex:1 1 0;min-width:0;width:auto;min-height:40px;margin:0;padding:2px 1px 1px;font:12px/1.05 var(--disp);letter-spacing:.2px}.ownb .b.on{background:linear-gradient(#f6d688,#cf9a36);color:#2a1505}
+.ownb .b{flex:1 1 0;min-width:0;width:auto;min-height:40px;margin:0;padding:2px 1px 1px;font:12px/1.05 var(--disp);letter-spacing:.2px}.ownb .b span{display:inline-block;width:min-content}.wide .ownb .b span{width:auto}.ownb .b.on{background:linear-gradient(#f6d688,#cf9a36);color:#2a1505}
 .band .big{grid-area:go;margin:0;width:auto;min-height:44px;font-size:15px;padding:3px 5px}
+@container (min-width:520px){.wv.bare{position:relative;justify-content:center}.wv.bare .wc{position:absolute;left:9px;right:9px;top:5px;pointer-events:none}.wv.bare .oh{flex-wrap:nowrap;justify-content:space-between}.wv.bare .bk{pointer-events:auto}}
 @container (max-width:130px){.pcap .hint{display:none}.pcap small{text-align:center}} /* one empty place left: just the count */
 @container (max-width:500px){.band{grid-template-columns:minmax(0,1fr);grid-template-areas:"pos" "go"}}
 /* what opens over the shelves: a buying step, your chamber, your pouch, your wheel, a Posseman's card. Each has its way back at the top */
@@ -190,7 +191,7 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:0 14px}.pg .it{border-top:1px solid #0005;box-shadow:inset 0 1px 0 #ffffff0d}
 .gw{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}.gw .nb{line-height:1.05;min-height:46px;padding:1px 0}.gw .nb small{font-size:11px;line-height:1}
 .own.wv{flex-direction:row;gap:14px;align-items:flex-start;padding:5px 9px}.wv .ww{flex:none;width:min(286px,56%)}.wv .ww .wheel{max-width:none}.wv .wc{flex:1;min-width:0}.wv .oh{flex-wrap:wrap-reverse;justify-content:flex-end}.wv .oh small{margin-right:auto}.wv .ptiles .ptile{font-size:17px;padding:4px 8px}.wv .ptile small{font-size:13px}
-.cardp{background:none;border:0;box-shadow:none;padding:0}.cardp .oh{justify-content:flex-end}.cardp .pcard{flex:1;margin:0}
+.cardp{background:none;border:0;box-shadow:none;padding:0}.cardp .oh{justify-content:flex-end}.cardp .pcard{flex:none;width:min(100%,440px);margin:auto;padding:16px 16px 12px;font-size:14px;box-shadow:0 0 0 1px #1a0f08,0 6px 0 #0007,0 14px 24px #000a}.cardp .pcard>b{font-size:24px}.cardp .pcard small{font-size:14px}.cardp .pcard .row{margin-top:10px}
 .view.scn{background:#190f17}.scene{position:absolute;left:0;bottom:0;display:block;pointer-events:none}
 .zl{flex:none;width:40%;position:relative;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:8px}.shp .zl{width:clamp(230px,30%,300px);padding:6px}
 .zm,.zr{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}.zm{flex:1.2}.zm .scr,.zr .scr{padding:8px 8px 2px 2px}.zr .scr{padding-right:8px}.zr>.posse{flex:none;margin:9px 8px 2px 2px}.main>.posse{flex:none;margin:2px 0 0}
@@ -1873,7 +1874,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='f6ba2cc'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='5bb7739'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 let P=E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
 let fresh=[]; /* what the run that just ended unlocked */
@@ -2038,7 +2039,7 @@ const RC=t=>(C.rarity[t]||C.rarity.common).color,rtag=t=>'<small class="rar" sty
    o.slots: also show the empty places. o.cap: the empty places as one cell holding this (the shop's title and hint). o.ids: show these instead (the posse as it was). o.bare: names only, no taps. o.gave: what each added to the spin, by place */
 function posseRow(o){o=o||{};const ids=o.ids||R.posse.map(m=>m.id),n=o.cap?ids.length:o.slots?C.posseMax:ids.length;if(!n&&!o.cap)return '';let h='<div class="posse'+(o.slots?' wrap':o.in?'':' u')+'" style="--pn:'+C.posseMax+'">';
   for(let k=0;k<n;k++){const id=ids[k];if(!id){h+='<div class="pm empty"></div>';continue;}const g=o.gave&&o.gave[k],v=o.bare?'':E.posseValue(R,k);
-    h+='<button class="pm'+(posOpen===k&&!o.bare?' sel':'')+'" style="--rc:'+RC(C.posse[id].rarity)+'" data-a="pos" data-k="'+k+'"'+(o.bare?' disabled':'')+'><b>'+C.posse[id].name+'</b>'+(v?'<small>'+v+'</small>':'')+(g?'<span class="gv">'+g+'</span>':'')+'</button>';}
+    h+='<button class="pm'+(posOpen===k&&!o.bare?' sel':'')+(/^\S{11,}$/.test(C.posse[id].name)?' lg':'')+'" style="--rc:'+RC(C.posse[id].rarity)+'" data-a="pos" data-k="'+k+'"'+(o.bare?' disabled':'')+'><b>'+C.posse[id].name+'</b>'+(v?'<small>'+v+'</small>':'')+(g?'<span class="gv">'+g+'</span>':'')+'</button>';}
   return h+(o.cap&&n<C.posseMax?'<div class="pcap" style="grid-column:'+(n+1)+'/-1">'+o.cap+'</div>':'')+'</div>';}
 /* the open Posseman's card, a poster: rarity, name, what it does, what it stands at. In the shop and while placing it can be moved; in the shop it can be sold (two taps) */
 function posCard(){const me=posOpen==null?null:R.posse[posOpen];if(!me)return '';const N=C.posse[me.id],v=E.posseValue(R,posOpen),can=R.phase==='shop'||R.phase==='place';
@@ -2117,7 +2118,7 @@ function chamberPanel(){let body;const stop='<div class="row"><button class="b" 
 /* your wheel at the end of a run, with its bonus pockets listed under it */
 const wheelSeat=()=>'<div class="seat u"><small>Your wheel</small>'+wheelSVG()+pocketTiles()+'</div>';
 /* your wheel, opened in the shop: as big as the screen lets it be, its bonus pockets listed beside it */
-const wheelPanel=()=>'<div class="seat own wv u"><div class="ww">'+wheelSVG()+'</div><div class="wc"><div class="oh"><small>Your wheel</small>'+backBtn()+'</div>'+pocketTiles()+'</div></div>';
+const wheelPanel=()=>'<div class="seat own wv'+(R.wheel.some(p=>pks(p).length)?'':' bare')+' u"><div class="ww">'+wheelSVG()+'</div><div class="wc"><div class="oh"><small>Your wheel</small>'+backBtn()+'</div>'+pocketTiles()+'</div></div>';
 /* your pouch, opened in the shop: like chips on one row, with a Remove button that asks once more before it takes one out for good */
 function pouchPanel(){const can=E.canCut(R),cost=E.cutCost(R),tag=cost?' · $'+cost:' · free';
   return ownPanel('Your pouch · '+R.pouch.length+' chips · you draw '+E.handSize(R)+' each spin','<div class="pg">'+pouchGroups().map(g=>chipRow(g.c,g.n,'<button class="b'+(selling===g.c.id?' on':'')+'" data-a="cut" data-id="'+g.c.id+'"'+(can?'':' disabled')+'>'+(selling===g.c.id?'Sure?':'Remove 1')+tag+'</button>')).join('')+'</div><p class="hint">'+E.say.cutRule(R)+'</p>','roomy');}
@@ -2222,8 +2223,9 @@ function hintPanel(){const id=hintNow();if(!id)return '';const T=E.lessonText(id
 function panelRoom(){if(!tut)return;const el=[...app.querySelectorAll('.tgo')].find(x=>!x.closest('.sil'))||app.querySelector('.tlit'),sc=el&&el.closest('.scr');if(!sc)return;
   const k=(+app.style.getPropertyValue('--k')||1)*(+getComputedStyle(sc.closest('.zr,.rc')||sc).zoom||1),r=el.getBoundingClientRect(),s=sc.getBoundingClientRect(),t=(r.top-s.top)/k,b=(r.bottom-s.top)/k;
   if(b>sc.clientHeight)sc.scrollTop+=b-sc.clientHeight+8;else if(t<0)sc.scrollTop+=t-8;}
-/* the stage fills the screen: 640 by 360 scaled up or down to fit, wider or taller where the screen is (up to 1200 by 480: a phone inside an app can be over three times as wide as it is tall) */
-function fit(){const f=document.getElementById('fit'),w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;const k=Math.min(h/360,w/640);SW=Math.min(w/k,1200);SH=Math.min(h/k,480);
+/* the stage fills the screen: 640 by 360 scaled up or down to fit, wider or taller where the screen is (up to 1200 by 480: a phone inside an app can be over three times as wide as it is tall).
+   A screen big enough to show it at over one and a half times its size (a laptop, a tablet on its side) gets a bigger stage up to that limit, not bigger words */
+function fit(){const f=document.getElementById('fit'),w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;const k0=Math.min(h/360,w/640),k=Math.min(k0,Math.max(1.5,h/480,w/1200));SW=Math.min(w/k,1200);SH=Math.min(h/k,480);
   app.style.setProperty('--k',k);app.style.setProperty('--sw',SW);app.style.setProperty('--sh',SH);app.classList.toggle('wide',SW>=1000);} /* wide: a stage with width to spare sets its words larger */
 addEventListener('resize',fit);fit();
 /* ---------- screens ---------- */
@@ -2356,8 +2358,8 @@ function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bos
   if(!buying&&E.opened(R)>=0)buying={i:E.opened(R),a:{}};
   if(buying)own=null;
   const open=moving||own==='chamber';
-  const under='<div class="under"><div class="mine"><button class="chb u'+(open?' on':'')+'" data-a="own" data-v="chamber">'+cylHTML()+'<span class="cap">Your chamber</span></button>'
-    +'<div class="ownb u">'+['pouch','wheel'].map(v=>'<button class="b'+(own===v?' on':'')+'" data-a="own" data-v="'+v+'">Your '+v+'</button>').join('')+'</div></div>'
+  const under='<div class="under"><button class="chb u" data-a="own" data-v="chamber" aria-label="Your chamber">'+cylHTML()+'</button>'
+    +'<div class="ownb u">'+['chamber','pouch','wheel'].map(v=>'<button class="b'+((v==='chamber'?open:own===v)?' on':'')+'" data-a="own" data-v="'+v+'"><span>Your '+v+'</span></button>').join('')+'</div>'
     +'<div class="note paper u"><p><b class="bad">'+E.say.bossAhead(bossIn)+'</b> '+E.bossText(E.bossOf(R,nf))+'</p></div></div>';
   if(buying)return {k:'scn',cls:'shp pick',l:under,r:pickerShop()};
   if(open)return {k:'scn',cls:'shp',l:under,r:chamberPanel()};
