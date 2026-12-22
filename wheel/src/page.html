@@ -175,7 +175,9 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
  .shelf .cards{flex-wrap:nowrap;padding-top:2px}.shelves.full .shelf:not(.s-main) .cards{padding-top:9px}.shelf .oc{min-width:0}.cards .rr{flex:0 0 70px}}
 /* along the bottom: your posse, the way in to your pouch and your wheel, and the way on */
 .band{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,136px);grid-template-areas:"pos go";gap:5px 6px;align-items:stretch}
-.pz{grid-area:pos;min-width:0}.ownb{display:flex;gap:4px}
+.pz{grid-area:pos;min-width:0;position:relative}
+/* a full posse has no empty place to carry its title, so the title is a tag on the row's top edge. It takes no height (a strip under the posters made one card in five scroll inside itself) and sits to the right of the chamber shelf's label, which is always clear */
+.ptab{position:absolute;left:106px;top:-11px;z-index:3;background:linear-gradient(#ffe394,#d9a23a);color:#2a1505;font:800 11px/1 var(--txt);padding:2px 8px;border-radius:8px;box-shadow:0 0 0 1px var(--ink),0 2px 0 #0008;white-space:nowrap;pointer-events:none}.wide .ptab{font-size:13px;top:-13px;left:124px}.ownb{display:flex;gap:4px}
 .shp .posse.wrap{grid-template-columns:repeat(var(--pn,5),minmax(0,1fr));gap:4px;padding:0}.shp .pm{min-height:44px;padding:9px 1px 3px}.shp .pm b{letter-spacing:-.2px}.pm.lg b{font-size:10px;letter-spacing:-.3px;white-space:nowrap;transform:scaleX(.9)} /* a name that is one very long word (Cartographer) is set a touch smaller and narrower, so it stays whole */
 .pcap{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;overflow:hidden;padding:2px 6px;border:1.5px dashed #ffffff3d;border-radius:3px;background:#0000002e}
 .pcap small{font:12px/1.05 var(--disp);color:var(--brass);letter-spacing:.3px;text-shadow:0 1px 0 #000}.pcap .hint{margin:0;font-size:11px;line-height:1.1;color:var(--bone);text-shadow:0 1px 2px #000}
@@ -183,7 +185,7 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .band .big{grid-area:go;margin:0;width:auto;min-height:44px;font-size:15px;padding:3px 5px}
 @container (min-width:520px){.wv.bare{position:relative;justify-content:center}.wv.bare .wc{position:absolute;left:9px;right:9px;top:5px;pointer-events:none}.wv.bare .oh{flex-wrap:nowrap;justify-content:space-between}.wv.bare .bk{pointer-events:auto}}
 @container (max-width:130px){.pcap .hint{display:none}.pcap small{text-align:center}} /* one empty place left: just the count */
-@container (max-width:500px){.band{grid-template-columns:minmax(0,1fr);grid-template-areas:"pos" "go"}}
+@container (max-width:500px){.band{grid-template-columns:minmax(0,1fr);grid-template-areas:"pos" "go"}.ptab{position:static;display:table;margin:4px auto 0}} /* where the shelves scroll anyway, the tag sits under the posters */
 /* what opens over the shelves: a buying step, your chamber, your pouch, your wheel, a Posseman's card. Each has its way back at the top */
 .own{margin:0;min-height:100%;display:flex;flex-direction:column}.oh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-1px 0 5px;min-height:40px}.oh small{font-size:13px}.oh small b{font-weight:400}
 .oh .bk{flex:none;min-height:40px;padding:4px 14px}.own>.hint{margin:0 0 4px}.own>.msg{margin:2px 0 6px}.own .cards{flex:none;flex-wrap:wrap;padding-top:9px;border-radius:4px}.own .cards .oc{flex:1 1 150px;min-width:150px}.own .cards .rb{flex-wrap:nowrap}
@@ -736,7 +738,7 @@ function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bos
   if(open)return {k:'scn',cls:'shp',l:under,r:chamberPanel()};
   if(own)return {k:'scn',cls:'shp',l:under,r:own==='pouch'?pouchPanel():wheelPanel()};
   const me=posOpen!=null&&R.posse[posOpen];
-  const band='<div class="band"><div class="pz u">'+posseRow({slots:true,cap:'<small>'+E.say.posseTitle(R)+'</small><span class="hint">'+(R.posse.length?E.say.posseOrder():E.say.posseEmpty())+'</span>'})+'</div>'
+  const band='<div class="band"><div class="pz u">'+posseRow({slots:true,cap:'<small>'+E.say.posseTitle(R)+'</small><span class="hint">'+(R.posse.length?E.say.posseOrder():E.say.posseEmpty())+'</span>'})+(R.posse.length>=C.posseMax?'<small class="ptab">'+E.say.posseTitle(R)+'</small>':'')+'</div>'
     +'<button class="b big u" data-a="round">'+(newFloor?'On to floor '+nf:'Start round '+nextR)+'</button></div>';
   return {k:'scn',cls:'shp',l:under,r:me?'<div class="seat own cardp u"><div class="oh">'+backBtn()+'</div>'+posCard()+'</div>':shelfHTML(),foot:band};}
 function overScreen(){const won=R.over==='won',best=R.stats.max.bestSpin;
