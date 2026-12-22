@@ -20,7 +20,7 @@ const W = 844, H = 390, STEPS = 1500;
   const shots = [], wide = [];
   const snap = async (label) => { const t = (await page.evaluate(() => document.getElementById('app').innerText.replace(/\s+\n/g, '\n').trim())).replace(/Build [0-9a-f]{7}/, 'Build (stamp)'); const sw = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.scr')].map((x) => x.scrollWidth - x.clientWidth))); if (sw > 1) wide.push(label + ' scrolls sideways by ' + sw + 'px'); if (shots[shots.length - 1] !== t) shots.push('### ' + label + '\n' + t); };
   const click = async (sel) => { const b = page.locator(sel + ':not([disabled])').first(); if (!(await b.count())) return false; await b.click(); await page.waitForFunction(() => (!document.querySelector('.wheel') || !/The ball is rolling/.test(document.body.innerText)) && !document.querySelector('#app[data-playing]')); return true; }; // the roll has ended and the tally has finished playing
-  // one run, tapping through every screen. In the shop it buys what it can (every pick flow), asks for new offers once, removes a chip and moves a modifier.
+  // one run, tapping through every screen. In the shop it buys what it can (every pick flow), asks for new offers once, opens your wheel, opens your pouch and removes a chip, and opens your chamber and moves a modifier.
   // Once a run it opens a Posseman's card at the table and moves him; in each shop it opens a card, and once a run it sells one
   const has = async (sel) => (await page.locator(sel + ':not([disabled])').count()) > 0;
   const play = async (tag) => {
@@ -38,16 +38,17 @@ const W = 844, H = 390, STEPS = 1500;
         if (!stuck && (await page.locator('.chipc.on').count()) < 3 && (await page.locator('.chipc:not(.on):not(.dim)').count())) { await click('.chipc:not(.on):not(.dim)'); await snap(tag + 'picker'); if (!(await click('[data-a=spot]:not(.dead)'))) { await click('.chipc.sel'); stuck = true; } continue; }
         stuck = false; await click('[data-a=spin]'); continue;
       }
-      if (await page.locator('[data-a=round]').count()) {
+      if (await page.locator('.view.shp').count()) { // the shop. Your pouch, your wheel and your chamber open over the shelves from their own buttons, each with a Back button
         await snap(tag + 'shop');
         if (await page.locator('[data-a=cancel], [data-a=pick], [data-a=back]').count()) { if (!(await click('[data-a=pick]'))) if (!(await click('[data-a=cancel]'))) await click('[data-a=back]'); continue; } // a picking step (an opened bundle has no Cancel)
         if (await page.locator('[data-a=movecancel]').count()) { if (!(await click('[data-a=movefrom]'))) if (!(await click('[data-a=moveto]'))) await click('[data-a=movecancel]'); continue; } // moving a modifier: which one, then where
         if (buys === 0 && (await click('[data-a=offer]:has-text("Open")'))) { buys++; continue; } // a bundle first, while there is cash for it
         if (buys < 5 && (await click('[data-a=offer]'))) { buys++; continue; }
         if (buys < 6 && (await click('[data-a=reroll]'))) { buys = 6; continue; }
-        if (!sold) { sold = true; if (await click('[data-a=cut]')) { await snap(tag + 'removing a chip'); await click('[data-a=cut].on'); continue; } }
+        if (await has('[data-a=shopback]') && !(await has('[data-a=pos]'))) { await click('[data-a=shopback]'); continue; } // something of yours is still open: back to the shelves
+        if (!sold) { sold = true; if (await click('[data-a=own][data-v=wheel]')) { await snap(tag + 'shop, your wheel'); await click('[data-a=shopback]'); } if (await click('[data-a=own][data-v=pouch]')) { await snap(tag + 'shop, your pouch'); if (await click('[data-a=cut]')) { await snap(tag + 'removing a chip'); await click('[data-a=cut].on'); } continue; } }
         if (!card && (await has('[data-a=pos]'))) { card = true; await click('[data-a=pos]'); await snap(tag + 'shop, Posseman card'); if (!fired && (await page.locator('[data-a=pos]').count()) >= 3 && (await click('[data-a=possell]'))) { fired = true; await snap(tag + 'selling a Posseman'); await click('[data-a=possell].on'); } else await click('.pm.sel'); continue; }
-        if (!moved) { moved = true; if (await click('[data-a=move]')) continue; }
+        if (!moved) { moved = true; if (await click('[data-a=own][data-v=chamber]')) { await snap(tag + 'shop, your chamber'); await click('[data-a=move]'); continue; } }
         await click('[data-a=round]'); continue;
       }
     }

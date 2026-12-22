@@ -194,6 +194,13 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 - `pagecheck.js` now also waits for the tally to finish (`#app[data-playing]`). `page_ref.txt` was saved again.
 - Not done: no sound, and the tally and the spin have only been looked at in Chromium (screenshots and frame captures), not on Triston's iPhone.
 
+## This session (2026-12-22): round two, the shop and the wide screen
+
+- Triston saw the redesign on his iPhone inside the Claude app, where the game gets a frame about three times as wide as it is tall. The stage now goes up to 1200 wide and sets larger type there (`.wide`), and the shop was laid out again as shelves of cards. The calls are in `DECISIONS.md` (2026-12-22, "Round two of the redesign"); how it is built is in `ARCHITECTURE.md` ("The shop").
+- Remove 1 and the wheel are behind the Your pouch and Your wheel buttons under Silas; the chamber opens by tapping it. `pagecheck.js` opens each of them (it finds the shop by `.view.shp`, since Start round is not on every shop view now).
+- No rule, number or save format changed; `golden.txt` is identical. Wording: "Back to the shelves" added, "The shop" title removed, the removing-a-chip hint now reads "To remove a chip for $1, tap Your pouch, then Remove 1.". `page_ref.txt` was saved again.
+- Not done: the wide layout has only been looked at in Chromium. At 640x360 the shop still scrolls.
+
 ## This session (2026-12-21): the tutorial build
 
 - Built from `TUTORIAL.md` in one change. Why: friends played, liked it, and were lost. They thought cash was what they bet and did not know Score was the goal. The one idea it must land: Score is what you play for, cash is only for the shop.

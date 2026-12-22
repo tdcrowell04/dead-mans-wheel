@@ -1478,7 +1478,7 @@ const RB = (() => {
     { id: 'cancel', when: 'result:mixed', plain: () => 'Each miss loses ' + CFG.bet + ', and that comes off what your hits won.' },
     // the shop
     { id: 'modshelf', when: 'shop', covers: ['offer:mod', 'mod:mult', 'mod:chips', 'mod:cash'], plain: () => 'A chamber modifier goes on a slot you pick and works when that slot fires. A slot holds up to ' + CFG.chamber.maxMods + ' modifiers.' },
-    { id: 'cut', when: 'shop', plain: (R) => 'Tap Remove 1 to take a chip out of your pouch' + (cutCost(R) ? ' for $' + cutCost(R) : ' for free') + '. Your pouch can\'t go below ' + CFG.shop.minPouch + ' chips.' },
+    { id: 'cut', when: 'shop', plain: (R) => 'To remove a chip' + (cutCost(R) ? ' for $' + cutCost(R) : ' for free') + ', tap Your pouch, then Remove 1. Your pouch can\'t go below ' + CFG.shop.minPouch + ' chips.' },
     { id: 'card', when: 'shop:posse', plain: () => say.posseOrder() + ' In the shop you can sell it for ' + (SHARES[CFG.sell.share] || 'x' + CFG.sell.share) + ' what it cost.' },
     { id: 'movemod', when: 'shop:mods', plain: () => 'You can move a modifier to another slot for $' + CFG.shop.move + '.' },
     { id: 'bundle', when: 'bundle:open', covers: ['offer:bundle', 'offer:chip'], plain: () => 'Once you open a bundle, you have to pick from it. New chips and wheel pockets only come from bundles.' },

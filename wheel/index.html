@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Roulette builder</title>
 <meta name="claude:search" content="A roulette roguelike builder played one spin at a time. Each spin you bet chips on a 38-pocket wheel with a 0 and a 00 at real roulette odds, then spend winnings in a shop on a posse of up to five hired hands, chamber modifiers and bundles of chips and pockets, to beat three floors of rising targets and their bosses. Played in landscape at a lamplit saloon table across from a skeleton dealer: green felt, dark wood and brass, a revolver cylinder for the chamber, wanted-poster cards for the posse and a chalk slate that tallies each spin step by step. A score-attack deckbuilder in the style of Balatro, with a roulette wheel.">
 <style>
@@ -110,9 +110,9 @@ button.slot{cursor:pointer}button.slot:disabled{opacity:.4;cursor:default}button
 /* paper: the posse's posters, a Posseman's card, the floor's bill, the round's receipt */
 .paper{background:#e9d8b0 linear-gradient(170deg,#f4e8c8,#dfcb9c 70%,#cbb480);color:var(--pen);border-radius:2px;box-shadow:0 0 0 1px #1a0f08,0 4px 8px #000a}
 .paper small{color:#5a3d22}.paper .hint{color:#5a3d22}.paper .bad{color:#a0241c}.paper .good{color:#1f6a2c}.paper b.gold,.paper .gold{color:#7a4a08}
-.rar{text-transform:uppercase;letter-spacing:1px;font-size:11px;font-weight:800;color:var(--rc)}.paper .rar{background:#1a0f08;padding:1px 6px;border-radius:2px}
+.rar{text-transform:uppercase;letter-spacing:1px;font-size:11px;font-weight:800;color:var(--rc)}.paper .rar{background:#1a0f08;padding:1px 6px;border-radius:2px;color:var(--rc)}
 .posse{display:grid;grid-template-columns:repeat(var(--pn,5),1fr);gap:6px;margin:0;padding-top:2px}.zr .posse.wrap{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
-.pm{position:relative;border:0;border-radius:2px;background:linear-gradient(172deg,#f4e8c8,#dfcb9c 70%,#cbb480);color:var(--pen);font:600 11px/1.1 var(--txt);min-height:44px;padding:9px 2px 3px;cursor:pointer;min-width:0;overflow-wrap:anywhere;box-shadow:0 0 0 1px #1a0f08,0 3px 0 #0007}
+.pm{position:relative;border:0;border-radius:2px;background:linear-gradient(172deg,#f4e8c8,#dfcb9c 70%,#cbb480);color:var(--pen);font:600 11px/1.1 var(--txt);min-height:44px;padding:9px 2px 3px;cursor:pointer;min-width:0;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;box-shadow:0 0 0 1px #1a0f08,0 3px 0 #0007}
 .pm:nth-child(odd){transform:rotate(-1.2deg)}.pm:nth-child(even){transform:rotate(1deg)}
 .pm::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--rc);border-bottom:1px solid #1a0f08;border-radius:2px 2px 0 0}.pm::after{content:'';position:absolute;left:50%;top:1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#3a2414;box-shadow:inset 1px 1px 0 #fff6}
 .pm b{display:block;font-size:11px;font-weight:800}.pm small{display:block;font-size:11px;color:#6b3a12;margin-top:2px}.pm .gv{display:block;font:11px/1.1 var(--disp);color:#fff;background:#1a0f08;border-radius:3px;padding:2px 2px;margin:3px 1px 0}
@@ -122,16 +122,74 @@ button.slot{cursor:pointer}button.slot:disabled{opacity:.4;cursor:default}button
 .pcard>b{font:18px/1.1 var(--disp);display:inline-block;margin-top:3px}.pcard small{font-size:13px;color:var(--pen)}.pcard small.sv{color:#7a3b08;font-weight:800}.plan>.pcard,.main>.pcard{flex:1;margin:0;overflow-y:auto}.pcard .row button{flex:1 1 40%;min-width:0}
 /* shelves and lists */
 .it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #0005;box-shadow:inset 0 1px 0 #ffffff0d;padding:6px 0}.it:first-of-type{border-top:0;box-shadow:none}.it small{color:var(--dim);font-size:12px}.it button{min-width:76px;min-height:44px;flex:none}.it>div{min-width:0}
-.shelf{padding-bottom:0;border-bottom:7px solid #2a180e;box-shadow:inset 0 1px 0 #dda26255,inset 0 -1px 0 #0008,0 3px 0 #120a10,0 6px 8px #0009}.shelf .it button.b:not(:disabled){background:linear-gradient(#f4e8c8,#d8c28e);color:var(--pen);box-shadow:inset 0 1px 0 #fff9,inset 0 -2px 0 #0003,0 2px 0 #000b;font:15px var(--disp)}
-.payline{padding:8px 10px;margin:0 0 8px;font-size:13px;font-weight:700;transform:rotate(-.4deg)}.note{padding:7px 9px;font-size:12px;transform:rotate(-1.5deg)}.note p{margin:0 0 4px}.note p:last-child{margin:0}
+.top .nxt{background:linear-gradient(#2b2f33,#17191c);color:var(--bone);border-radius:3px;padding:3px 8px;font-weight:700;box-shadow:inset 0 1px 0 #fff3,0 0 0 1px var(--ink),0 2px 0 #0008}.top .payline{flex:1;min-width:0;align-self:flex-start;display:flex;align-items:center;min-height:31px;margin:3px 0 0;padding:2px 9px;font:700 11px/1.14 var(--txt);white-space:normal;transform:rotate(-.4deg)}.note{padding:7px 9px;font-size:12px;transform:rotate(-1.5deg)}.note p{margin:0 0 4px}.note p:last-child{margin:0}
 table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px solid #0005;padding:3px 4px;text-align:left}th{color:var(--brass);font-weight:800}
 .who{display:block;width:100%;text-align:left;margin:6px 0 0;padding:7px 10px}.who b{display:block;font:15px var(--disp);font-weight:400}.who small{color:var(--dim)!important;font-size:12px!important;font-weight:500!important}.who.on small{color:#3a2208!important}
+/* on a wide stage the four characters sit two by two, so all of them show without scrolling */
+.wide .whos{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.wide .whos>small:first-child{grid-column:1/-1}
 .rules{padding:8px 11px;margin:0 0 8px}.rules p{margin:0 0 6px;font-size:12px;color:var(--pen)}.rules p:last-child{margin:0}.rules .m{color:#1f5a2a;font-weight:800}
 .ptiles{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.ptile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:30px;border-radius:3px;border:1.5px solid #f2e6cb88;padding:1px 4px;font:15px/1.1 var(--disp);color:#fff;background:#1b181d;box-shadow:0 2px 0 #0008}.ptile.rd{background:#ab262c}.ptile small{font:700 11px/1.1 var(--txt)}.ptiles .ptile{flex-direction:row;gap:5px;padding:2px 6px}
 .bill{padding:10px 14px 10px;margin:0 0 8px}.bill h1{color:var(--pen);text-shadow:none;font-size:25px;margin-bottom:4px}.bill .it{border-top:1.5px dashed #2c1a1066;box-shadow:none;padding:5px 0}.bill .it>b{font:21px var(--disp);font-weight:400}.bill .it small{color:var(--pen);font-size:12px}.bill .it.bossr{background:#3a1c47;color:var(--bone);margin:2px -8px 6px;padding:6px 8px;border:1px solid #1a0f08;border-radius:3px}.bill .it.bossr small{color:var(--bone)}.bill .it.bossr .bad{color:#ffa797;font:15px var(--disp);font-weight:400}.bill .hint{margin:4px 0 0}.bill .msg{font-size:14px}
 /* ---------- the saloon: Silas at his table, drawn once (sceneSVG) and shown behind the tally, the shop, the floor's bill, the start and the end ---------- */
+/* a wide stage (a phone inside an app can be over three times as wide as it is tall): the height is what limits it, so the page is small on the screen.
+   Where a screen has width to spare, its words and buttons are set larger instead of leaving panels empty */
+.wide .top{zoom:1.18}.wide .sil{zoom:1.2}
+.wide .view.scn:not(.shp) .zl{width:330px}.wide .view.scn:not(.shp) .zr{zoom:1.25}.wide .view.scn.flr .zr{zoom:1.12}
+.wide .tbl .rc{zoom:1.2}.wide .slate .cap{margin-bottom:-15px}.wide .ob .or>div{display:flex;align-items:baseline;gap:12px;white-space:nowrap}.wide .ob .or>div small{font-size:12px;white-space:normal} /* an outcome on one line, so more of them show */
+.wide .chb .cyl{width:112px;height:112px;margin:0 auto}.wide .chb .slot{font-size:16px}.wide .chb .cap{font-size:14px;padding:5px 2px}.wide .under .note{font-size:13.5px;padding:8px 10px}
+.wide .sl{height:15px}.wide .sl small,.wide .sl .hint{font-size:12.5px}.wide .shelves .cards .rr{flex-basis:96px;font-size:14.5px}
+.wide .shp .pm{min-height:54px;font-size:13px}.wide .shp .pm b,.wide .shp .pm small{font-size:13px}.wide .pcap small{font-size:15px}.wide .pcap .hint{font-size:13.5px}
+.wide .band{grid-template-columns:minmax(0,1fr) minmax(190px,240px);gap:5px 8px}.wide .band .big{font-size:21px;min-height:54px}
+.wide .mine{width:124px}.wide .ownb .b{font-size:14px;min-height:44px}
+.wide .shp .own:not(.wv):not(.cardp){zoom:1.1;min-height:calc(100%/1.1)}.wide .shp .own.roomy{zoom:1.3;min-height:calc(100%/1.3)}.wide .two .hint{font-size:15px}.wide .two>.cyl{margin-right:16px}.wide .cardp .pcard{font-size:15px;padding:12px 14px 8px}.wide .cardp .pcard small{font-size:15px}.wide .cardp .oh{position:absolute;right:6px;top:8px;z-index:2;margin:0}.wide .cardp{position:relative}.wide .wv .oh small{font-size:17px}.wide .wv .oh .bk{font-size:15px;min-height:46px}.wide .wv .ww{width:min(296px,50%)}
+/* the shop. Under Silas, on the felt: your chamber (tap it to open it) and the note about what comes next. His panel sits over them when he speaks, so they step out */
+.under{display:flex;align-items:flex-end;gap:7px}.mine{flex:none;width:98px;display:flex;flex-direction:column;gap:5px}.shp.wp .under{visibility:hidden}.shp.pick .under{filter:brightness(.45) saturate(.6);pointer-events:none}
+.chb{flex:none;border:0;background:none;padding:10px 0 0;margin:0;cursor:pointer;display:block}.chb .cyl{width:96px;height:96px;margin:0 auto}.chb .slot{font-size:14px;gap:2px}
+.chb .cap{display:block;margin:5px auto 0;font:12px/1 var(--disp);letter-spacing:.2px;color:var(--bone);background:linear-gradient(#70472b,#4a2c19 60%,#3a2012);border-radius:5px;padding:4px 2px;box-shadow:inset 0 1px 0 #e6ac6c66,inset 0 -2px 0 #0005,0 0 0 1px var(--ink),0 2px 0 #000b}.chb.on .cap{background:linear-gradient(#f6d688,#cf9a36);color:#2a1505}
+.under .note{flex:1;min-width:0;padding:6px 7px;font-size:11px;line-height:1.2;transform:rotate(-1deg)}.under .note p{margin:0 0 3px}
+/* the shelves: each offer is a card standing on its shelf, with its price on a tag. The whole card is the button */
+.zr{container-type:inline-size}.shp .zr .scr{padding:7px 8px 1px 2px}.shp .foot{padding:2px 8px 5px 2px}
+.shelves{display:flex;flex-wrap:wrap;gap:8px 6px;align-content:flex-start}
+.shelf{flex:var(--w,1) 1 0;min-width:min(100%,calc(var(--n,2)*106px + 8px));display:flex;flex-direction:column}.shelf.s-main{flex-basis:100%}
+.sl{flex:none;display:flex;gap:10px;align-items:center;height:12px;padding:0 6px;border-radius:1px 1px 3px 3px;background:linear-gradient(#8a5632,#5d3820 60%,#3c2314);box-shadow:inset 0 1px 0 #f0c08877,0 0 0 1px var(--ink),0 3px 4px #0009;white-space:nowrap;overflow:hidden}
+.sl small,.oh small{font:11px/1 var(--disp);color:#ffe0a0;letter-spacing:.4px;text-shadow:0 1px 0 #000}.sl .hint{margin:0;font-size:11px;line-height:1;color:var(--bone);text-shadow:0 1px 0 #000}
+.cards{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:6px;padding:9px 4px 3px;border-radius:4px 4px 0 0;background:linear-gradient(#170c09f2,#2b1910f2);box-shadow:inset 0 3px 6px #000,0 0 0 1px var(--ink)}
+.oc{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex:var(--w,8) 1 0;min-width:112px;min-height:0;text-align:left;border:0;border-radius:2px;padding:0 0 3px;background:linear-gradient(172deg,#f4e8c8,#dfcb9c 70%,#cbb480);color:var(--pen);font:500 calc(clamp(12px,1.66cqw,15.5px) + var(--up,0px))/1.17 var(--txt);cursor:pointer;box-shadow:0 0 0 1px #1a0f08,0 3px 0 #0007}
+.oc .tx{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 6px 0 7px;scrollbar-width:thin;scrollbar-color:#0006 transparent}
+.oc.more::after{content:'';position:absolute;left:0;right:0;bottom:0;height:15px;border-radius:0 0 2px 2px;background:linear-gradient(#cbb48000,#8f7a4e);pointer-events:none}.oc.more::before{content:'';position:absolute;left:50%;bottom:3px;z-index:1;margin-left:-5px;border:5px solid #0000;border-top:6px solid #2a1505;border-bottom:0;pointer-events:none}
+.oc .rb{flex:none;display:flex;flex-flow:row-reverse wrap;align-items:center;gap:0 4px;min-height:15px;margin:0 0 2px;padding:0 0 0 7px;border-top:2px solid var(--rc);border-radius:2px 2px 0 0;background:#1a0f08;color:var(--rc);font:800 max(11px,.84em)/1.2 var(--txt);text-transform:uppercase;letter-spacing:.5px}
+.oc .rb.bare{border-top:0;background:var(--rc) linear-gradient(90deg,#0000 0 16px,#e9d8b0 16px 18px,#0000 18px)}.oc .rw{margin-right:auto}
+.oc b{display:block;font:800 1.05em/1.12 var(--txt);margin:0 0 1px}.oc small{display:block;font-size:1em;color:#39230f}
+.oc.long small{font-size:max(11px,.85em);line-height:1.14}.oc small.kd{align-self:flex-start;background:#1a0f08;padding:1px 5px;border-radius:2px;margin:0 0 2px;font-weight:700}
+.oc .tag{flex:none;position:relative;z-index:1;margin:-7px 3px -2px 0;padding:3px 6px 3px 10px;font:max(14px,1.12em)/1 var(--disp);letter-spacing:0;text-transform:none;white-space:nowrap;color:#2a1505;background:linear-gradient(#ffe394,#e0aa3e);border-radius:3px;box-shadow:inset 0 1px 0 #fff9,0 0 0 1px #1a0f08,0 2px 0 #0007;transform:rotate(2deg)}
+.oc .tag::before{content:'';position:absolute;left:3.5px;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:#1a0f08}
+.oc:active:not(:disabled){transform:translateY(1px)}.oc:disabled{cursor:default}.oc:disabled .tag{background:#ab9c7e;color:#4d3a26;box-shadow:0 0 0 1px #1a0f08}
+.oc.sold{background:#a99b7c}.oc.sold .rw{opacity:.6}.oc.sold .tag{background:#e9d8b0;box-shadow:none;border:2px solid #8a1f18;color:#8a1f18;padding:1px 5px;margin-bottom:-4px;font-size:13px;transform:rotate(-5deg)}.oc.sold .tag::before{display:none}
+.cards .rr{flex:1 1 70px;min-width:0;min-height:40px;padding:4px 2px;font-size:12px}
+/* where the shelves have the width, they fit the space they have: the main shelf on top, the others side by side under it, each as wide as its words need.
+   A card with more to say than its row has room for scrolls inside itself */
+@container (min-width:520px){.shelves{display:grid;height:100%;grid-template-rows:minmax(0,auto) minmax(0,auto);grid-template-columns:var(--cols);align-content:start;gap:2px 6px}.shelf{min-width:0;min-height:0}.shelf.s-main{grid-column:1/-1}
+ .shelf .cards{flex-wrap:nowrap;padding-top:2px}.shelves.full .shelf:not(.s-main) .cards{padding-top:9px}.shelf .oc{min-width:0}.cards .rr{flex:0 0 70px}}
+/* along the bottom: your posse, the way in to your pouch and your wheel, and the way on */
+.band{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,136px);grid-template-areas:"pos go";gap:5px 6px;align-items:stretch}
+.pz{grid-area:pos;min-width:0}.ownb{display:flex;gap:4px}
+.shp .posse.wrap{grid-template-columns:repeat(var(--pn,5),minmax(0,1fr));gap:4px;padding:0}.shp .pm{min-height:44px;padding:9px 1px 3px}.shp .pm b{letter-spacing:-.2px}
+.pcap{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;overflow:hidden;padding:2px 6px;border:1.5px dashed #ffffff3d;border-radius:3px;background:#0000002e}
+.pcap small{font:12px/1.05 var(--disp);color:var(--brass);letter-spacing:.3px;text-shadow:0 1px 0 #000}.pcap .hint{margin:0;font-size:11px;line-height:1.1;color:var(--bone);text-shadow:0 1px 2px #000}
+.ownb .b{flex:1 1 0;min-width:0;width:auto;min-height:40px;margin:0;padding:2px 1px 1px;font:12px/1.05 var(--disp);letter-spacing:.2px}.ownb .b.on{background:linear-gradient(#f6d688,#cf9a36);color:#2a1505}
+.band .big{grid-area:go;margin:0;width:auto;min-height:44px;font-size:15px;padding:3px 5px}
+@container (max-width:130px){.pcap .hint{display:none}.pcap small{text-align:center}} /* one empty place left: just the count */
+@container (max-width:500px){.band{grid-template-columns:minmax(0,1fr);grid-template-areas:"pos" "go"}}
+/* what opens over the shelves: a buying step, your chamber, your pouch, your wheel, a Posseman's card. Each has its way back at the top */
+.own{margin:0;min-height:100%;display:flex;flex-direction:column}.oh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-1px 0 5px;min-height:40px}.oh small{font-size:13px}.oh small b{font-weight:400}
+.oh .bk{flex:none;min-height:40px;padding:4px 14px}.own>.hint{margin:0 0 4px}.own>.msg{margin:2px 0 6px}.own .cards{flex:none;flex-wrap:wrap;padding-top:9px;border-radius:4px}.own .cards .oc{flex:1 1 150px;min-width:150px}.own .cards .rb{flex-wrap:nowrap}
+.two{display:flex;gap:18px;align-items:center}.two>.cyl{margin:10px 8px 4px;width:172px;height:172px}.two .slot{font-size:18px}.two>div:last-child{flex:1;min-width:0}.two .hint{font-size:13px;line-height:1.35}.two .what{color:var(--bone);margin:0 0 8px}.two .row button{flex:0 1 auto;padding:4px 16px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:0 14px}.pg .it{border-top:1px solid #0005;box-shadow:inset 0 1px 0 #ffffff0d}
+.gw{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}.gw .nb{line-height:1.05;min-height:46px;padding:1px 0}.gw .nb small{font-size:11px;line-height:1}
+.own.wv{flex-direction:row;gap:14px;align-items:flex-start;padding:5px 9px}.wv .ww{flex:none;width:min(286px,56%)}.wv .ww .wheel{max-width:none}.wv .wc{flex:1;min-width:0}.wv .oh{flex-wrap:wrap-reverse;justify-content:flex-end}.wv .oh small{margin-right:auto}.wv .ptiles .ptile{font-size:17px;padding:4px 8px}.wv .ptile small{font-size:13px}
+.cardp{background:none;border:0;box-shadow:none;padding:0}.cardp .oh{justify-content:flex-end}.cardp .pcard{flex:1;margin:0}
 .view.scn{background:#190f17}.scene{position:absolute;left:0;bottom:0;display:block;pointer-events:none}
-.zl{flex:none;width:40%;position:relative;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:8px}.shp .zl{width:clamp(172px,26%,230px)}.shp.wp .zl{width:36%}
+.zl{flex:none;width:40%;position:relative;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:8px}.shp .zl{width:clamp(230px,30%,300px);padding:6px}
 .zm,.zr{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}.zm{flex:1.2}.zm .scr,.zr .scr{padding:8px 8px 2px 2px}.zr .scr{padding-right:8px}.zr>.posse{flex:none;margin:9px 8px 2px 2px}.main>.posse{flex:none;margin:2px 0 0}
 .ttlw{position:absolute;left:10px;top:8px;right:0}.ttlw h1{font-size:25px;margin:0}.ttlw .hint{margin:2px 0 0;font-size:11px;color:#d9c9ab;text-shadow:0 1px 2px #000}
 .zl .b.how{align-self:flex-start;min-width:150px}
@@ -164,7 +222,7 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .sil .st0{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#c9b3dd;margin-bottom:2px}
 .sil .lk{font:inherit;font-size:11px;color:#c9b3dd;background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px 0 6px 12px;margin:-6px 0}
 .sil button.b{min-height:40px;margin-top:6px;padding:4px 18px}.sil button.big{font-size:16px}.sil.hintp button.b{display:block;margin:6px 0 0 auto}
-.tdim{opacity:.3;pointer-events:none}.top .tlit{outline-offset:1px}.tlit{outline:2px solid #ffe394;outline-offset:2px;border-radius:6px;box-shadow:0 0 12px #ffe394aa}
+.tdim{filter:brightness(.36) saturate(.55);pointer-events:none}.top .tlit{outline-offset:1px}.tlit{outline:2px solid #ffe394;outline-offset:2px;border-radius:6px;box-shadow:0 0 12px #ffe394aa}
 .tgo{outline:3px solid #fff;outline-offset:2px;animation:tgo 1.2s ease-in-out infinite}@keyframes tgo{50%{outline-color:#ffe394}}
 /* Silas's eyes: the pupils look left, then right, and the lids blink */
 .pup{animation:scLook 9s ease-in-out infinite}.lids{opacity:0;animation:scBlink 5.5s steps(1) infinite}
@@ -1661,7 +1719,7 @@ const RB = (() => {
     { id: 'cancel', when: 'result:mixed', plain: () => 'Each miss loses ' + CFG.bet + ', and that comes off what your hits won.' },
     // the shop
     { id: 'modshelf', when: 'shop', covers: ['offer:mod', 'mod:mult', 'mod:chips', 'mod:cash'], plain: () => 'A chamber modifier goes on a slot you pick and works when that slot fires. A slot holds up to ' + CFG.chamber.maxMods + ' modifiers.' },
-    { id: 'cut', when: 'shop', plain: (R) => 'Tap Remove 1 to take a chip out of your pouch' + (cutCost(R) ? ' for $' + cutCost(R) : ' for free') + '. Your pouch can\'t go below ' + CFG.shop.minPouch + ' chips.' },
+    { id: 'cut', when: 'shop', plain: (R) => 'To remove a chip' + (cutCost(R) ? ' for $' + cutCost(R) : ' for free') + ', tap Your pouch, then Remove 1. Your pouch can\'t go below ' + CFG.shop.minPouch + ' chips.' },
     { id: 'card', when: 'shop:posse', plain: () => say.posseOrder() + ' In the shop you can sell it for ' + (SHARES[CFG.sell.share] || 'x' + CFG.sell.share) + ' what it cost.' },
     { id: 'movemod', when: 'shop:mods', plain: () => 'You can move a modifier to another slot for $' + CFG.shop.move + '.' },
     { id: 'bundle', when: 'bundle:open', covers: ['offer:bundle', 'offer:chip'], plain: () => 'Once you open a bundle, you have to pick from it. New chips and wheel pockets only come from bundles.' },
@@ -1812,13 +1870,14 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='73d7d3a'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='60f0461'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 let P=E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
 let fresh=[]; /* what the run that just ended unlocked */
 let pickChar=null,pickChal=0; /* the start screen's choices */
 /* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer, picks) */
 let buying=null;
+let own=null; /* in the shop, what of yours is open over the shelves: null, 'chamber', 'pouch' or 'wheel' */
 let moving=null; /* moving a chamber modifier: null, {} while picking which one, { from, k } while picking where to */
 let selling=null; /* the chip whose Remove button was tapped once */
 let posOpen=null,posSell=null; /* the Posseman whose card is open (its place in the posse), and the one whose Sell button was tapped once */
@@ -1970,57 +2029,95 @@ function bossLine(){if(!E.isBossRound(R.round))return '';const b=E.bossOf(R,E.fl
   return '<div class="boss u"><small class="bad" style="color:#ffa797">Boss rule</small><br>'+E.bossText(b)+(safe?'<br><small class="good" style="color:var(--good)">'+E.say.shielded()+'</small>':'')+'</div>';}
 /* ---------- shop ---------- */
 /* rarity shows by color: the label above an item's name, and the band across a Posseman's poster */
-const RC=t=>(C.rarity[t]||C.rarity.common).color,rlab=t=>'<small class="rar" style="--rc:'+RC(t)+'">'+C.rarity[t].name+'</small><br>';
+const RC=t=>(C.rarity[t]||C.rarity.common).color,rtag=t=>'<small class="rar" style="--rc:'+RC(t)+'">'+C.rarity[t].name+'</small>',rlab=t=>rtag(t)+'<br>';
 /* ---------- the posse ---------- */
 /* your Possemen as posters in a row, left to right, each banded in its rarity's color with what it stands at. Tap one to open its card.
-   o.slots: also show the empty places. o.ids: show these instead (the posse as it was). o.bare: names only, no taps. o.gave: what each added to the spin, by place */
-function posseRow(o){o=o||{};const ids=o.ids||R.posse.map(m=>m.id),n=o.slots?C.posseMax:ids.length;if(!n)return '';let h='<div class="posse'+(o.slots?' wrap':o.in?'':' u')+'" style="--pn:'+C.posseMax+'">';
+   o.slots: also show the empty places. o.cap: the empty places as one cell holding this (the shop's title and hint). o.ids: show these instead (the posse as it was). o.bare: names only, no taps. o.gave: what each added to the spin, by place */
+function posseRow(o){o=o||{};const ids=o.ids||R.posse.map(m=>m.id),n=o.cap?ids.length:o.slots?C.posseMax:ids.length;if(!n&&!o.cap)return '';let h='<div class="posse'+(o.slots?' wrap':o.in?'':' u')+'" style="--pn:'+C.posseMax+'">';
   for(let k=0;k<n;k++){const id=ids[k];if(!id){h+='<div class="pm empty"></div>';continue;}const g=o.gave&&o.gave[k],v=o.bare?'':E.posseValue(R,k);
     h+='<button class="pm'+(posOpen===k&&!o.bare?' sel':'')+'" style="--rc:'+RC(C.posse[id].rarity)+'" data-a="pos" data-k="'+k+'"'+(o.bare?' disabled':'')+'><b>'+C.posse[id].name+'</b>'+(v?'<small>'+v+'</small>':'')+(g?'<span class="gv">'+g+'</span>':'')+'</button>';}
-  return h+'</div>';}
+  return h+(o.cap&&n<C.posseMax?'<div class="pcap" style="grid-column:'+(n+1)+'/-1">'+o.cap+'</div>':'')+'</div>';}
 /* the open Posseman's card, a poster: rarity, name, what it does, what it stands at. In the shop and while placing it can be moved; in the shop it can be sold (two taps) */
 function posCard(){const me=posOpen==null?null:R.posse[posOpen];if(!me)return '';const N=C.posse[me.id],v=E.posseValue(R,posOpen),can=R.phase==='shop'||R.phase==='place';
   return '<div class="pcard paper'+(R.phase==='shop'?'':' u')+'" style="--rc:'+RC(N.rarity)+'">'+rlab(N.rarity)+'<b>'+N.name+'</b><br><small>'+E.posseText(me.id)+'</small>'+(v?'<br><small class="sv">'+v+'</small>':'')
     +(can?'<div class="row"><button class="b" data-a="posl"'+(posOpen>0?'':' disabled')+'>◀ Move left</button><button class="b" data-a="posr"'+(posOpen<R.posse.length-1?'':' disabled')+'>Move right ▶</button>'+(R.phase==='shop'?'<button class="b'+(posSell===posOpen?' on':'')+'" data-a="possell">'+(posSell===posOpen?'Sure? · +$':'Sell · +$')+E.sellPrice(me)+'</button>':'')+'</div>':'')+'</div>';}
-/* your posse in the shop: every place, filled or empty */
-function posseSeat(){return '<div class="seat u"><small>'+E.say.posseTitle(R)+'</small>'+posseRow({slots:true})+(R.posse.length?posCard()||'<p class="hint">'+E.say.posseOrder()+'</p>':'<p class="hint">'+E.say.posseEmpty()+'</p>')+'</div>';}
 /* the pouch, like chips together: [{ c: one chip of the group, n: how many }], widest bets first */
 const pouchGroups=()=>{const g={};R.pouch.forEach(c=>{const k=c.type+'|'+(c.ability||'');(g[k]=g[k]||{c,n:0}).n++;});return Object.values(g).sort((a,b)=>C.types[b.c.type].covers-C.types[a.c.type].covers||(a.c.ability||'').localeCompare(b.c.ability||''));};
 const chipRow=(c,n,btn)=>'<div class="it"><i class="ic chip" style="'+chipVar(c.type)+';width:20px;height:20px"></i><div style="flex:1"><b>'+C.types[c.type].name+'</b>'+(n>1?' <b class="gold">x'+n+'</b>':'')+' <small>pays '+C.types[c.type].odds+' to 1</small>'+(c.ability?'<br><small><span class="gold">'+C.abilities[c.ability].name+':</span> '+E.abilityText(c.ability)+'</small>':'')+'</div>'+(btn||'')+'</div>';
 /* would the offer being bought take this pick? Asked of the engine, so the page never decides what fits */
 const pickOk=more=>{const o=R.offers[buying.i];return E.OFFERS[o.cat].ok(R,o,Object.assign({},buying.a,more));};
-/* the shelf: each offer with its rarity (a bundle shows none: what's inside is hidden), its own text from the engine, and its price on a tag */
 const SHELF={main:'Main shelf',chamber:'Chamber shelf',bundles:'Bundles'};
-function offerRow(o,i){const t=E.offerText(o),opens=E.OFFERS[o.cat].opens;
-  return '<div class="it"><div>'+(opens?'':rlab(o.tier))+'<b>'+t.name+'</b>'+(t.kind?'<br><small class="k-'+o.kind+'">'+t.kind+'</small>':'')+'<br><small>'+t.line+'</small></div><button class="b" data-a="offer" data-i="'+i+'"'+(o.sold||R.cash<o.cost||!E.usable(R,o)?' disabled':'')+'>'+(o.sold?'Bought':(opens?'Open · $':'$')+o.cost)+'</button></div>';}
-/* the shop: one shelf per section, each with its own offers. New offers refreshes the main shelf */
-function shelfHTML(){return Object.keys(C.shelves).map(sh=>'<div class="seat shelf u"><small>'+SHELF[sh]+'</small>'+R.offers.map((o,i)=>o.shelf===sh?offerRow(o,i):'').join('')
-  +(sh==='main'?(R.posse.length>=C.posseMax?'<p class="hint">'+E.say.posseFull()+'</p>':'')+'<div class="row" style="margin:2px 0 8px"><button class="b" data-a="reroll"'+(R.cash<C.shop.reroll?' disabled':'')+'>New offers on this shelf · $'+C.shop.reroll+'</button></div>':'')+'</div>').join('');}
+/* an offer as a card: its rarity (a bundle shows none: what's inside is hidden), its name and its own text from the engine */
+const cardIn=(o,t,bare,tag)=>'<span class="rb'+(bare?' bare':'')+'"><span class="tag">'+tag+'</span>'+(bare?'':'<span class="rw">'+C.rarity[o.tier].name+'</span>')+'</span><span class="tx"><b>'+t.name+'</b>'+(t.kind?'<small class="kd k-'+o.kind+'">'+t.kind+'</small>':'')+'<small>'+t.line+'</small></span>';
+/* how wide a card wants to be next to the others on its shelf: more words, more room */
+const cardW=t=>Math.max(72,Math.min(104,t.line.length+(t.kind?14:0)))+18;
+const LONG=140; /* a card with more letters than this is set a size smaller, so it fits like the rest */
+const BUNDLE='#8a6a3c'; /* the band on a bundle's card: plain wrapping, since it has no rarity to show */
+/* a card on the shelf. The whole card is the button, with the price on its tag. One you can't buy keeps its words and gets a dull tag */
+function offerCard(o,i){const t=E.offerText(o),opens=E.OFFERS[o.cat].opens;
+  return '<button class="oc'+(o.sold?' sold':'')+(t.line.length>LONG?' long':'')+'" style="--w:'+cardW(t)+';--rc:'+(opens?BUNDLE:RC(o.tier))+'" data-a="offer" data-i="'+i+'"'+(o.sold||R.cash<o.cost||!E.usable(R,o)?' disabled':'')+'>'+cardIn(o,t,opens,o.sold?'Bought':(opens?'Open · $':'$')+o.cost)+'</button>';}
+/* the shelves: one per section, its offers side by side on a plank that carries the shelf's name. New offers refreshes the main shelf */
+function shelfHTML(){const full=R.posse.length>=C.posseMax,shs=Object.keys(C.shelves),of=sh=>R.offers.filter(o=>o.shelf===sh),wOf=sh=>of(sh).reduce((a,o)=>a+cardW(E.offerText(o)),0)||1;
+  return '<div class="shelves'+(full?' full':'')+'" style="--cols:'+shs.slice(1).map(sh=>'minmax(0,'+wOf(sh)+'fr)').join(' ')+'">'+shs.map((sh,k)=>'<div class="shelf'+(k?'':' s-main')+' u" style="--w:'+wOf(sh)+';--n:'+of(sh).length+'"><div class="cards">'+R.offers.map((o,i)=>o.shelf===sh?offerCard(o,i):'').join('')
+  +(sh==='main'?'<button class="b rr" data-a="reroll"'+(R.cash<C.shop.reroll?' disabled':'')+'>New offers on this shelf · $'+C.shop.reroll+'</button>':'')+'</div><div class="sl"><small>'+SHELF[sh]+'</small>'+(sh==='main'&&full?'<span class="hint">'+E.say.posseFull()+'</span>':'')+'</div></div>').join('')+'</div>';}
+/* where the shelves are fitted to the space (not on a narrow screen, where they wrap and scroll), the cards on a row trade width.
+   First each card gets room for its band. Then, only if some card has more words than room: on the main shelf, room moves from the card with the most to spare
+   to the card that needs the most, and the best split seen is kept; on the row under it, a card that does not fit takes room only from cards that still fit after giving it.
+   This is tried at two sizes of type above the base, and the biggest at which every card shows all its words is kept.
+   A card that cannot be made to fit at the base size is marked: it scrolls inside itself */
+function evenCards(){const sh=app.querySelector('.shelves');if(!sh)return;
+  const txs=[...sh.querySelectorAll('.oc .tx')],nat=x=>{const l=x.lastElementChild;return l.offsetTop+l.offsetHeight-x.firstElementChild.offsetTop;},over=x=>nat(x)>x.clientHeight+1; /* nat: how tall a card's words are, whatever room it was given */
+  if(getComputedStyle(sh).display==='grid'){const shelves=[...sh.querySelectorAll('.shelf')],MIN=app.classList.contains('wide')?150:96;
+    const rows=[shelves.slice(0,1),shelves.slice(1)].map(row=>{const per=row.map(x=>[...x.querySelectorAll('.oc')]),cs=per.flat();return {many:row.length>1,per,cs,tx:cs.map(c=>c.querySelector('.tx')),w0:cs.map(c=>c.style.getPropertyValue('--w'))};}).filter(r=>r.cs.length>1),cols0=sh.style.getPropertyValue('--cols');
+    const set=(r,v)=>{r.cs.forEach((c,i)=>c.style.setProperty('--w',v[i]));if(r.many){let i=0;sh.style.setProperty('--cols',r.per.map(p=>{let t=8+6*Math.max(0,p.length-1);p.forEach(()=>{t+=v[i++];});return 'minmax(0,'+t+'fr)';}).join(' '));}};
+    const fit=up=>{sh.style.setProperty('--up',up+'px');sh.style.setProperty('--cols',cols0);rows.forEach(r=>r.cs.forEach((c,i)=>c.style.setProperty('--w',r.w0[i])));
+      for(const r of rows){const w=r.cs.map(c=>c.offsetWidth),m=r.cs.map(c=>Math.max(MIN,[...c.querySelector('.rb').children].reduce((a,x)=>a+x.offsetWidth+5,10)));r.w=w;r.min=m;let ch=false;
+        /* a card narrower than its band (the tag beside the rarity) takes what it lacks from the cards with the most to spare */
+        w.forEach((x,i)=>{let need=m[i]-w[i];while(need>0){let b=-1;w.forEach((y,j)=>{if(j!==i&&y>m[j]&&(b<0||y-m[j]>w[b]-m[b]))b=j;});if(b<0)break;const d=Math.min(need,w[b]-m[b]);w[b]-=d;w[i]+=d;need-=d;ch=true;}});if(ch)set(r,w);}
+      if(txs.some(over))for(const r of rows){const w=r.w,m=r.min;
+        if(!r.many){let best=null,top=1e9;
+          for(let n=0;n<14;n++){const h=r.tx.map(nat),mx=Math.max(...h);if(mx<top){top=mx;best=w.slice();}
+            let a=0,b=-1;h.forEach((x,i)=>{if(x>h[a])a=i;});h.forEach((x,i)=>{if(i!==a&&w[i]>m[i]&&(b<0||x<h[b]||(x===h[b]&&w[i]>w[b])))b=i;});
+            if(b<0||h[a]-h[b]<12)break;const d=Math.min(n<5?10:5,w[b]-m[b]);w[a]+=d;w[b]-=d;set(r,w);}
+          if(best){best.forEach((x,i)=>{w[i]=x;});set(r,w);}}
+        else{const out=[];
+          for(let n=0;n<24&&r.tx.some(over);n++){const room=r.tx[0].clientHeight+1,h=r.tx.map(nat);
+            let a=0,b=-1;h.forEach((x,i)=>{if(x>h[a])a=i;});h.forEach((x,i)=>{if(i!==a&&!out.includes(i)&&w[i]>m[i]&&x<=room&&(b<0||x<h[b]||(x===h[b]&&w[i]>w[b])))b=i;});
+            if(b<0)break;const d=Math.min(8,w[b]-m[b]);w[a]+=d;w[b]-=d;set(r,w);
+            if(over(r.tx[b])){w[a]-=d;w[b]+=d;set(r,w);out.push(b);}}}}
+      return !txs.some(over);};
+    [2,1,0].some(fit);} /* the biggest type at which every card still shows all its words; the base size if none does */
+  txs.forEach(x=>{if(over(x))x.parentNode.classList.add('more');});}
+/* what opens over the shelves, with its way back at the top */
+const backBtn=()=>'<button class="b bk" data-a="shopback">Back to the shelves</button>';
+const ownPanel=(title,body,cls)=>'<div class="seat own'+(cls?' '+cls:'')+' u"><div class="oh"><small>'+title+'</small>'+backBtn()+'</div>'+body+'</div>';
 /* the next pick an offer still needs, or null when it has them all */
 const ASKKEY={at:'at',slot:'s',item:'item'};
 const nextAsk=()=>E.asks(R.offers[buying.i],buying.a).find(q=>!(ASKKEY[q] in buying.a));
-/* one step of buying: show only what this step needs. A bundle first asks which item, then whatever that item asks */
+/* one step of buying, in the shelves' place: show only what this step needs. A bundle first asks which item, then whatever that item asks */
 function pickerShop(){const o=R.offers[buying.i],t=E.offerText(o),q=nextAsk(),a=buying.a,it=o.items&&a.item!=null?o.items[a.item]:o,itT=E.offerText(it);let body='',say='';
   if(q==='item'){const left=o.picks-o.taken.length;say=o.picks>1?'Pick '+left+(left<o.picks?' more':''):'Pick 1';
-    body=o.items.map((x,k)=>{const xt=E.offerText(x),took=o.taken.includes(k);return '<div class="it"><div>'+rlab(x.tier)+'<b>'+xt.name+'</b>'+(xt.kind?'<br><small class="k-'+x.kind+'">'+xt.kind+'</small>':'')+'<br><small>'+xt.line+'</small></div><button class="b" data-a="pick" data-k="item" data-v="'+k+'"'+(took?' disabled':'')+'>'+(took?'Taken':'Pick')+'</button></div>';}).join('');}
+    body='<div class="cards">'+o.items.map((x,k)=>{const xt=E.offerText(x),took=o.taken.includes(k);return '<button class="oc'+(took?' sold':'')+'" style="--rc:'+RC(x.tier)+'" data-a="pick" data-k="item" data-v="'+k+'"'+(took?' disabled':'')+'>'+cardIn(x,xt,false,took?'Taken':'Pick')+'</button>';}).join('')+'</div>';}
   else if(q==='at'){say='Which pocket should your '+it.num+(it.kind?' ('+E.kindSay(it.kind,it.amount)+')':'')+' replace? Shown in wheel order.';
-    body='<div class="grid g6">'+R.wheel.map((p,i)=>E.isZero(p.num)?'<button class="'+nbc(p.num)+'" disabled>'+p.num+'<small>can\'t replace</small></button>':'<button class="nb '+(p.red?'rd':'bk')+'" data-a="pick" data-k="at" data-v="'+i+'"'+(pks(p).length?' style="box-shadow:inset 0 0 0 3px '+KC(pks(p)[0])+'"':'')+'>'+p.num+'<small>'+klab(p)+'</small></button>').join('')+'</div>';}
-  else if(q==='slot'){say='Pick a slot';body=cylHTML('pick')+modLegend();}
+    body='<div class="grid gw">'+R.wheel.map((p,i)=>E.isZero(p.num)?'<button class="'+nbc(p.num)+'" disabled>'+p.num+'<small>can\'t replace</small></button>':'<button class="nb '+(p.red?'rd':'bk')+'" data-a="pick" data-k="at" data-v="'+i+'"'+(pks(p).length?' style="box-shadow:inset 0 0 0 3px '+KC(pks(p)[0])+'"':'')+'>'+p.num+'<small>'+klab(p)+'</small></button>').join('')+'</div>';}
+  else if(q==='slot'){say='Pick a slot';body='<div class="two">'+cylHTML('pick')+'<div>'+(it===o?'<p class="hint what">'+itT.line+'</p>':'')+modLegend()+'</div></div>';}
   const head=o.open?'<b style="color:#fff">'+t.name+'</b>'+(it!==o?' · '+itT.name:''):'Buying: <b style="color:#fff">'+t.name+'</b> for $'+o.cost;
-  return '<div class="seat u"><small>'+head+'</small>'+(itT.kind&&q!=='item'?'<p class="hint k-'+it.kind+'" style="margin:4px 0">'+itT.kind+'</p>':'')+(it!==o&&q!=='item'?'<p class="hint" style="margin:4px 0">'+itT.line+'</p>':'')+'<p class="msg">'+say+'</p>'+body+(!o.open?'<div class="row"><button class="b" data-a="cancel">Cancel</button></div>':a.item!=null?'<div class="row"><button class="b" data-a="back">Change pick</button></div>':'')+'</div>';}
+  return '<div class="seat own'+(q==='item'?' roomy':'')+' u"><div class="oh"><small>'+head+'</small>'+(!o.open?'<button class="b bk" data-a="cancel">Cancel</button>':a.item!=null?'<button class="b bk" data-a="back">Change pick</button>':'')+'</div>'+(itT.kind&&q!=='item'?'<p class="hint k-'+it.kind+'">'+itT.kind+'</p>':'')+(it!==o&&q!=='item'?'<p class="hint">'+itT.line+'</p>':'')+'<p class="msg">'+say+'</p>'+body+'</div>';}
 /* buy once every pick is in */
 function tryBuy(){if(nextAsk())return;const o=R.offers[buying.i],t=E.offerText(o),it=o.items?o.items[buying.a.item]:null;if(E.buy(R,buying.i,buying.a)){buys.push('R'+R.round+' '+t.name+(it?' took '+E.offerText(it).name:'')+(buying.a.s!=null?' on slot '+(buying.a.s+1):''));save();}buying=null;}
-/* your chamber in the shop: the cylinder, and moving a modifier from one slot to another */
-function chamberSeat(){let body;
-  if(moving&&moving.from!=null){const m=R.chamber[moving.from].mods[moving.k];body='<p class="msg">Which slot gets the '+C.mods[m.id].name+' modifier?</p>'+cylHTML('to')+'<div class="row"><button class="b" data-a="movecancel">Cancel</button></div>';}
-  else if(moving){body='<p class="msg">Pick a modifier to move</p>'+R.chamber.map((s,i)=>s.mods.map((m,k)=>'<div class="it"><div>'+dot(m)+' <b>'+C.mods[m.id].name+'</b> <small>slot '+(i+1)+'</small><br><small>'+E.modText(m.id)+'</small></div><button class="b" data-a="movefrom" data-s="'+i+'" data-k="'+k+'">Pick</button></div>').join('')).join('')+'<div class="row"><button class="b" data-a="movecancel">Cancel</button></div>';}
-  else{const any=R.chamber.some(s=>s.mods.length);body=cylHTML()+modLegend()+(any?'<div class="row"><button class="b" data-a="move"'+(R.cash<C.shop.move?' disabled':'')+'>Move a modifier · $'+C.shop.move+'</button></div>':'');}
-  return '<div class="seat u"><small>Your chamber · slot '+(R.slot+1)+' fires first next round</small>'+body+'</div>';}
-/* your wheel in the shop and at the end of a run, with its bonus pockets listed under it */
+/* your chamber, opened: the cylinder, what its modifiers do, and moving a modifier from one slot to another */
+function chamberPanel(){let body;const stop='<div class="row"><button class="b" data-a="movecancel">Cancel</button></div>';
+  if(moving&&moving.from!=null){const m=R.chamber[moving.from].mods[moving.k];body='<p class="msg">Which slot gets the '+C.mods[m.id].name+' modifier?</p><div class="two">'+cylHTML('to')+'<div>'+stop+'</div></div>';}
+  else if(moving){body='<p class="msg">Pick a modifier to move</p><div class="pg">'+R.chamber.map((s,i)=>s.mods.map((m,k)=>'<div class="it"><div>'+dot(m)+' <b>'+C.mods[m.id].name+'</b> <small>slot '+(i+1)+'</small><br><small>'+E.modText(m.id)+'</small></div><button class="b" data-a="movefrom" data-s="'+i+'" data-k="'+k+'">Pick</button></div>').join('')).join('')+'</div>'+stop;}
+  else{const any=R.chamber.some(s=>s.mods.length);body='<div class="two">'+cylHTML()+'<div>'+modLegend()+(any?'<div class="row"><button class="b" data-a="move"'+(R.cash<C.shop.move?' disabled':'')+'>Move a modifier · $'+C.shop.move+'</button></div>':'')+'</div></div>';}
+  return ownPanel('Your chamber · slot '+(R.slot+1)+' fires first next round',body);}
+/* your wheel at the end of a run, with its bonus pockets listed under it */
 const wheelSeat=()=>'<div class="seat u"><small>Your wheel</small>'+wheelSVG()+pocketTiles()+'</div>';
-/* your pouch in the shop: like chips on one row, with a Remove button that asks once more before it takes one out for good */
-function pouchSeat(){const can=E.canCut(R),cost=E.cutCost(R),tag=cost?' · $'+cost:' · free';
-  return '<div class="seat u"><small>Your pouch · '+R.pouch.length+' chips · you draw '+E.handSize(R)+' each spin</small>'+pouchGroups().map(g=>chipRow(g.c,g.n,'<button class="b'+(selling===g.c.id?' on':'')+'" data-a="cut" data-id="'+g.c.id+'"'+(can?'':' disabled')+'>'+(selling===g.c.id?'Sure?':'Remove 1')+tag+'</button>')).join('')+'<p class="hint">'+E.say.cutRule(R)+'</p></div>';}
+/* your wheel, opened in the shop: as big as the screen lets it be, its bonus pockets listed beside it */
+const wheelPanel=()=>'<div class="seat own wv u"><div class="ww">'+wheelSVG()+'</div><div class="wc"><div class="oh"><small>Your wheel</small>'+backBtn()+'</div>'+pocketTiles()+'</div></div>';
+/* your pouch, opened in the shop: like chips on one row, with a Remove button that asks once more before it takes one out for good */
+function pouchPanel(){const can=E.canCut(R),cost=E.cutCost(R),tag=cost?' · $'+cost:' · free';
+  return ownPanel('Your pouch · '+R.pouch.length+' chips · you draw '+E.handSize(R)+' each spin','<div class="pg">'+pouchGroups().map(g=>chipRow(g.c,g.n,'<button class="b'+(selling===g.c.id?' on':'')+'" data-a="cut" data-id="'+g.c.id+'"'+(can?'':' disabled')+'>'+(selling===g.c.id?'Sure?':'Remove 1')+tag+'</button>')).join('')+'</div><p class="hint">'+E.say.cutRule(R)+'</p>','roomy');}
 /* the build, for the end of a run: posse, chamber, pouch and wheel */
 function buildHTML(){return (R.posse.length?'<div class="seat"><small>'+E.say.posseTitle(R)+'</small>'+posseRow({in:1})+posCard()+'</div>':'')+'<div class="seat"><small>Your chamber</small>'+cylHTML()+modLegend()+'</div><div class="seat"><small>Your pouch · '+R.pouch.length+' chips</small>'+pouchGroups().map(g=>chipRow(g.c,g.n)).join('')+'</div>'+wheelSeat();}
 /* one unlock that was just opened: its rarity if it has one, its name and what it does */
@@ -2041,9 +2138,9 @@ function silasSVG(){const id='silc'+(silN++);
 /* The saloon, drawn once: Silas across the table from you, by the light of the one lamp that hangs over it.
    Back to front: the wall (paper above, boards below) and the back bar's shelves; Silas and the shadow he throws on the wall; the table's far rail and its felt, with what stands on it;
    the lamp and its light; the dark at the edges. The lamp is up and to his left as you look, so everything is lit from there.
-   It is 960 by 480, pinned to the stage's bottom left corner and never scaled: a wider or taller stage shows more wall, and Silas stays where he is. No sign, no words */
+   It is 1200 by 480, pinned to the stage's bottom left corner and never scaled: a wider or taller stage shows more wall, and Silas stays where he is. No sign, no words */
 let SCENE=null;
-function sceneSVG(){if(SCENE)return SCENE;const W=960,H=480,TY=318,LX=182,ink='#120a10';let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function sceneSVG(){if(SCENE)return SCENE;const W=1200,H=480,TY=318,LX=182,ink='#120a10';let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const bottle=(x,by,h,w,col,lab)=>{const nw=w*.38,top=by-h,sy=by-h*.6;
     return '<path d="M'+(x-w/2)+' '+by+'V'+(sy+4)+'Q'+(x-w/2)+' '+sy+' '+(x-nw/2)+' '+(sy-h*.1)+'V'+top+'H'+(x+nw/2)+'V'+(sy-h*.1)+'Q'+(x+w/2)+' '+sy+' '+(x+w/2)+' '+(sy+4)+'V'+by+'Z" fill="'+col+'" stroke="'+ink+'" stroke-width="1.5"/>'
       +'<rect x="'+(x-w/2+1.6)+'" y="'+(sy+6)+'" width="'+(w*.2)+'" height="'+(by-sy-9)+'" fill="#fff" fill-opacity=".3"/>'
@@ -2055,7 +2152,7 @@ function sceneSVG(){if(SCENE)return SCENE;const W=960,H=480,TY=318,LX=182,ink='#
     +'<linearGradient id="sWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1629"/><stop offset="1" stop-color="#432338"/></linearGradient>'
     +'<pattern id="sPap" width="30" height="44" patternUnits="userSpaceOnUse"><path d="M15 3L24 22L15 41L6 22Z" fill="#7a467e" fill-opacity=".1" stroke="#8a548e" stroke-opacity=".32" stroke-width="1.2"/><circle cx="15" cy="22" r="2.4" fill="#a874d6" fill-opacity=".3"/><circle cx="0" cy="0" r="1.8" fill="#a874d6" fill-opacity=".24"/><circle cx="30" cy="0" r="1.8" fill="#a874d6" fill-opacity=".24"/><circle cx="0" cy="44" r="1.8" fill="#a874d6" fill-opacity=".24"/><circle cx="30" cy="44" r="1.8" fill="#a874d6" fill-opacity=".24"/></pattern>'
     +'<radialGradient id="sGlow" cx="'+LX+'" cy="176" r="340" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffc85e" stop-opacity=".6"/><stop offset=".3" stop-color="#f59f3c" stop-opacity=".3"/><stop offset="1" stop-color="#f59f3c" stop-opacity="0"/></radialGradient>'
-    +'<radialGradient id="sVig" cx="'+LX+'" cy="250" r="600" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#090407" stop-opacity="0"/><stop offset="1" stop-color="#090407" stop-opacity=".9"/></radialGradient>'
+    +'<radialGradient id="sVig" cx="'+LX+'" cy="250" r="600" gradientUnits="userSpaceOnUse" gradientTransform="translate('+LX+' 0) scale(1.34 1) translate(-'+LX+' 0)"><stop offset=".3" stop-color="#090407" stop-opacity="0"/><stop offset="1" stop-color="#090407" stop-opacity=".9"/></radialGradient>'
     +'<linearGradient id="sRail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a36a3a"/><stop offset=".45" stop-color="#6a4126"/><stop offset="1" stop-color="#2e1b10"/></linearGradient>'
     +'<linearGradient id="sFelt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c5440"/><stop offset="1" stop-color="#0f3329"/></linearGradient>'
     +'<radialGradient id="sPool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5fb98d" stop-opacity=".5"/><stop offset="1" stop-color="#5fb98d" stop-opacity="0"/></radialGradient>'
@@ -2068,14 +2165,15 @@ function sceneSVG(){if(SCENE)return SCENE;const W=960,H=480,TY=318,LX=182,ink='#
   /* the back bar: a cabinet of two shelves and a mirror, along the wall to Silas's left as you look */
   s+='<rect x="262" y="96" width="'+(W-250)+'" height="'+(TY-90)+'" fill="#2c1810" stroke="'+ink+'" stroke-width="2"/><rect x="254" y="86" width="'+(W-240)+'" height="13" fill="#6a4026" stroke="'+ink+'" stroke-width="1.6"/><rect x="254" y="87.5" width="'+(W-240)+'" height="2.5" fill="#f0c088" fill-opacity=".45"/>';
   s+='<rect x="272" y="106" width="'+(W-272)+'" height="'+(TY-112)+'" fill="#3a2016"/><rect x="540" y="112" width="250" height="62" fill="url(#sMir)" stroke="#dcaa48" stroke-width="3"/><rect x="538" y="110" width="254" height="66" fill="none" stroke="'+ink+'" stroke-width="1.5"/><path d="M560 172L610 114M580 172L620 126" stroke="#fff" stroke-opacity=".16" stroke-width="7"/>';
-  [182,244,300].forEach((y,r)=>{let x=286;while(x<W-8){if(r===0&&x>524&&x<800){x=806;continue;}const w=12+Math.floor(rnd()*8),h=30+Math.floor(rnd()*18);if(rnd()<.14){x+=w;continue;}s+=bottle(x+w/2,y,h,w,glass[Math.floor(rnd()*glass.length)],rnd()<.6);x+=w+5+Math.floor(rnd()*7);}
+  s+='<rect x="930" y="112" width="190" height="62" fill="url(#sMir)" stroke="#dcaa48" stroke-width="3"/><rect x="928" y="110" width="194" height="66" fill="none" stroke="'+ink+'" stroke-width="1.5"/><path d="M950 172L996 114M968 172L1004 128" stroke="#fff" stroke-opacity=".16" stroke-width="7"/>';
+  [182,244,300].forEach((y,r)=>{let x=286;while(x<W-8){if(r===0&&x>524&&x<800){x=806;continue;}if(r===0&&x>914&&x<1130){x=1136;continue;}const w=12+Math.floor(rnd()*8),h=30+Math.floor(rnd()*18);if(rnd()<.14){x+=w;continue;}s+=bottle(x+w/2,y,h,w,glass[Math.floor(rnd()*glass.length)],rnd()<.6);x+=w+5+Math.floor(rnd()*7);}
     s+='<rect x="262" y="'+y+'" width="'+(W-250)+'" height="7" fill="#6a4026" stroke="'+ink+'" stroke-width="1.5"/><rect x="263" y="'+(y+1)+'" width="'+(W-252)+'" height="2" fill="#f0c088" fill-opacity=".4"/>';});
   /* Silas, and the shadow he throws on the wall behind him, away from the lamp */
   s+='<ellipse cx="74" cy="232" rx="82" ry="15" fill="#090407" fill-opacity=".36"/><path d="M-8 '+TY+'Q-6 244 40 238L112 236Q150 250 158 '+TY+'Z" fill="#090407" fill-opacity=".36"/>';
   s+='<svg x="34" y="180" width="144" height="144" viewBox="4 4 192 192">'+silasIn()+'</svg>';
   /* the table: its far rail, then the felt running toward you */
   s+='<rect y="'+(TY+14)+'" width="'+W+'" height="'+(H-TY-14)+'" fill="url(#sFelt)"/><ellipse cx="'+(LX+10)+'" cy="'+(TY+64)+'" rx="360" ry="120" fill="url(#sPool)"/>';
-  s+='<path d="M-30 '+(TY+70)+'Q260 '+(TY+38)+' 560 '+(TY+62)+'M-30 '+(TY+118)+'Q280 '+(TY+78)+' 620 '+(TY+110)+'M70 '+(TY+57)+'L20 '+H+'M190 '+(TY+50)+'L176 '+H+'M310 '+(TY+50)+'L340 '+H+'M430 '+(TY+54)+'L510 '+H+'" fill="none" stroke="#f2e6cb" stroke-opacity=".12" stroke-width="2"/>';
+  s+='<path d="M-30 '+(TY+70)+'Q260 '+(TY+38)+' 560 '+(TY+62)+'M-30 '+(TY+118)+'Q280 '+(TY+78)+' 620 '+(TY+110)+'M70 '+(TY+57)+'L20 '+H+'M190 '+(TY+50)+'L176 '+H+'M310 '+(TY+50)+'L340 '+H+'M430 '+(TY+54)+'L510 '+H+'M560 '+(TY+62)+'Q860 '+(TY+86)+' '+(W+30)+' '+(TY+58)+'M620 '+(TY+110)+'Q900 '+(TY+140)+' '+(W+30)+' '+(TY+104)+'M560 '+(TY+60)+'L680 '+H+'M700 '+(TY+70)+'L860 '+H+'M850 '+(TY+78)+'L1050 '+H+'M1010 '+(TY+74)+'L1240 '+H+'" fill="none" stroke="#f2e6cb" stroke-opacity=".12" stroke-width="2"/>';
   s+='<rect x="-2" y="'+TY+'" width="'+(W+4)+'" height="17" rx="5" fill="url(#sRail)" stroke="'+ink+'" stroke-width="2"/><rect y="'+(TY+2)+'" width="'+W+'" height="2.5" fill="#ffd9a0" fill-opacity=".6"/><rect y="'+(TY+17)+'" width="'+W+'" height="7" fill="#000" fill-opacity=".3"/>';
   /* on the table: his bottle and glass, and the House's chips */
   s+='<ellipse cx="226" cy="'+(TY+13)+'" rx="30" ry="5" fill="#000" fill-opacity=".35"/>'+bottle(212,TY+12,66,18,'#7a4a1e',true)+'<path d="M229 '+(TY-8)+'H245L243 '+(TY+13)+'H231Z" fill="#fff" fill-opacity=".16" stroke="#f2e6cb" stroke-opacity=".7" stroke-width="1.3"/><path d="M230.4 '+(TY+3)+'H243.6L243 '+(TY+12)+'H231.2Z" fill="#c9862e" fill-opacity=".85"/>';
@@ -2117,13 +2215,13 @@ function hintNow(){const ms=E.moments(R);if(hint&&!E.lessonDue(E.lessonOf(hint),
   if(!hint){const L=E.lessonNow(P,R);hint=L?L.id:null;}return hint;}
 function hintPanel(){const id=hintNow();if(!id)return '';const T=E.lessonText(id,R,true);
   return '<div class="sil hintp"><div class="in">'+silasSVG()+'<div class="tx">'+(T.silas?'<div class="q">"'+T.silas+'"</div>':'')+'<div class="pl">'+T.plain+'</div><button class="b" data-a="gotit">'+TS.gotIt()+'</button></div></div></div>';}
-/* in the walkthrough, what to tap (or what is lit) is scrolled into view in its own scrolling part. The stage is scaled, so screen pixels are divided by its scale */
+/* in the walkthrough, what to tap (or what is lit) is scrolled into view in its own scrolling part. The stage is scaled, and on a wide stage so is the column, so screen pixels are divided by both */
 function panelRoom(){if(!tut)return;const el=[...app.querySelectorAll('.tgo')].find(x=>!x.closest('.sil'))||app.querySelector('.tlit'),sc=el&&el.closest('.scr');if(!sc)return;
-  const k=+app.style.getPropertyValue('--k')||1,r=el.getBoundingClientRect(),s=sc.getBoundingClientRect(),t=(r.top-s.top)/k,b=(r.bottom-s.top)/k;
+  const k=(+app.style.getPropertyValue('--k')||1)*(+getComputedStyle(sc.closest('.zr,.rc')||sc).zoom||1),r=el.getBoundingClientRect(),s=sc.getBoundingClientRect(),t=(r.top-s.top)/k,b=(r.bottom-s.top)/k;
   if(b>sc.clientHeight)sc.scrollTop+=b-sc.clientHeight+8;else if(t<0)sc.scrollTop+=t-8;}
-/* the stage fills the screen: 640 by 360 scaled up or down to fit, wider or taller where the screen is (up to 960 by 480) */
-function fit(){const f=document.getElementById('fit'),w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;const k=Math.min(h/360,w/640);SW=Math.min(w/k,960);SH=Math.min(h/k,480);
-  app.style.setProperty('--k',k);app.style.setProperty('--sw',SW);app.style.setProperty('--sh',SH);}
+/* the stage fills the screen: 640 by 360 scaled up or down to fit, wider or taller where the screen is (up to 1200 by 480: a phone inside an app can be over three times as wide as it is tall) */
+function fit(){const f=document.getElementById('fit'),w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;const k=Math.min(h/360,w/640);SW=Math.min(w/k,1200);SH=Math.min(h/k,480);
+  app.style.setProperty('--k',k);app.style.setProperty('--sw',SW);app.style.setProperty('--sh',SH);app.classList.toggle('wide',SW>=1000);} /* wide: a stage with width to spare sets its words larger */
 addEventListener('resize',fit);fit();
 /* ---------- screens ---------- */
 function startScreen(){
@@ -2133,14 +2231,14 @@ function startScreen(){
   if(!chals.includes(pickChal))pickChal=0;
   const locked=Object.keys(C.unlocks).filter(u=>!P.unlocked.includes(u));
   let h=(oldSave?'<p class="hint bad">Your last run is from an older version of the game, so it can\'t be continued.</p>':'');
-  h+='<div class="seat"><small>Who do you play as?</small>'+chars.map(c=>'<button class="b who'+(pickChar===c?' on':'')+'" data-a="char" data-v="'+c+'"'+(open(c)?'':' disabled')+'><b>'+C.chars[c].name+'</b><small>'+E.charText(c)+(open(c)?'':' Unlock: '+E.say.unlock(E.lockOf('char',c)).how+'.')+'</small></button>').join('')+'</div>';
+  h+='<div class="seat whos"><small>Who do you play as?</small>'+chars.map(c=>'<button class="b who'+(pickChar===c?' on':'')+'" data-a="char" data-v="'+c+'"'+(open(c)?'':' disabled')+'><b>'+C.chars[c].name+'</b><small>'+E.charText(c)+(open(c)?'':' Unlock: '+E.say.unlock(E.lockOf('char',c)).how+'.')+'</small></button>').join('')+'</div>';
   if(chals.length>1)h+='<div class="seat"><small>Challenge</small><div class="grid g'+Math.min(4,chals.length)+'">'+chals.map(k=>'<button class="b'+(pickChal===k?' on':'')+'" data-a="chal" data-v="'+k+'">'+C.challenges[k].name+(k?'<small>targets x'+C.challenges[k].targets+'</small>':'')+'</button>').join('')+'</div></div>';
   h+='<div class="paper rules"><p><b>Betting:</b> '+E.say.betRule()+'</p><p><b>Scoring:</b> '+E.say.scoreRule()+'</p><p><b>Combos:</b> '+Object.keys(C.combos).map(k=>'<span class="m">'+C.combos[k].name+'.</span> '+E.say.comboRule(k)).join(' ')+'</p><p><b>The chamber:</b> '+E.say.chamberRule()+'</p><p><b>The posse:</b> '+E.say.posseRule()+'</p><p><b>The zeros:</b> '+E.say.zeroRule()+'</p><p><b>The run:</b> '+E.say.runRule()+'</p></div>';
   h+='<div class="seat"><small>Unlocks · '+P.unlocked.length+' of '+Object.keys(C.unlocks).length+' · reach goals to unlock more</small>'+(locked.length?goalRows(locked):'<p class="hint">Everything is unlocked.</p>')+'</div>';
   return {k:'scn',l:titleHTML()+'<button class="b how" data-a="how">'+TS.how()+'</button>',r:h,foot:'<button class="b big" data-a="new">Sit down</button>'};}
 /* the floor's bill, posted where you can read it before you play: every round's target, and the boss with its rule */
 function floorScreen(){const f=E.floorOf(R.round),plan=E.floorPlan(R);
-  return {k:'scn',r:'<div class="paper bill u"><h1>'+E.say.floorTitle(f)+'</h1>'+plan.map(p=>'<div class="it'+(p.boss?' bossr':'')+'"><div>'+(p.boss?'<b class="bad">Boss</b><br><small>'+E.bossText(p.boss)+'</small>':'Round '+p.round)+'</div><b>'+num(p.target)+'</b></div>').join('')
+  return {k:'scn',cls:'flr',r:'<div class="paper bill u"><h1>'+E.say.floorTitle(f)+'</h1>'+plan.map(p=>'<div class="it'+(p.boss?' bossr':'')+'"><div>'+(p.boss?'<b class="bad">Boss</b><br><small>'+E.bossText(p.boss)+'</small>':'Round '+p.round)+'</div><b>'+num(p.target)+'</b></div>').join('')
     +'<p class="hint">'+E.say.floorRule()+'</p><p class="hint"><b>'+C.chars[R.char].name+':</b> '+E.charText(R.char)+'</p></div>',foot:'<button class="b big" data-a="enter">Start floor '+f+'</button>'};}
 /* ---------- the tally ---------- */
 /* One ball of a spin, as the rows of the slate: where it stopped, each chip's win or loss, each bonus Score, each thing that changed the Mult, what was added after Mult, and the sum.
@@ -2248,22 +2346,32 @@ function placeScreen(){const k=R.placed.length,act=E.canAct(R),balls=E.ballsOf(R
   const slate='<div class="slate u" data-sk="s">'+(act==='slot'?'<p class="hint gold" style="margin-top:0">'+E.say.actSlot()+'</p>':'')+(k||R.held.some(x=>!x.locked)?outBox():'<p class="msg">'+E.say.tapChip()+'</p>')+heldHTML()+comboStrip()+modLegend()+'<p class="hint" style="margin-bottom:0">Tap a chip you placed to take it back.</p></div>';
   const mid=sel!=null&&R.hand.some(x=>x.id===sel)?bossLine()+picker():posOpen!=null&&R.posse[posOpen]?posCard():'<div class="plan">'+gun+'<div class="pcol">'+bossLine()+slate+'</div></div>';
   return {k:'tbl',l:w,r:posseRow()+mid,foot:'<div class="fh">'+handHTML()+'<button class="b big u" data-a="spin"'+(k||R.held.length?'':' disabled')+'>Spin</button></div>'};}
-/* the shop, in the saloon: Silas and what comes next on the left, the shelves in the middle, what you own on the right */
+/* the shop, in the saloon. Silas on the left with your chamber and the note about what comes next under him; the shelves fill the right, every offer a card;
+   along the bottom your posse, the way in to your pouch and your wheel, and the way on. The round's pay is the slip on the top rail, beside your cash.
+   A buying step, your chamber, your pouch or your wheel opens in the whole right side with its way back; a Posseman's card opens in the shelves' place */
 function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bossIn=nf*(C.house.rounds+1)-nextR,newFloor=nf!==E.floorOf(R.round);
   if(!buying&&E.opened(R)>=0)buying={i:E.opened(R),a:{}};
-  const pay='<p class="msg good payline paper u">'+(cl.boss?'Boss beaten':'Round '+cl.round+' cleared')+' with '+num(cl.score)+' (target '+num(cl.target)+'). '+E.say.clearedPay(cl)+(cl.off?' '+E.say.bossOff(cl.off):'')+'</p>';
-  const note='<div class="note paper u"><p>Next target: <b>'+num(newFloor?E.targetOf(nextR,R.challenge):E.targetFor(R,nextR))+'</b></p><p><b class="bad">'+E.say.bossAhead(bossIn)+'</b> '+E.bossText(E.bossOf(R,nf))+'</p></div>';
-  const r=buying?wheelSeat():posseSeat()+chamberSeat()+wheelSeat()+pouchSeat();
-  return {k:'scn',cls:'shp',l:note,m:pay+(buying?pickerShop():shelfHTML()),r,foot:'<button class="b big u" data-a="round"'+(buying||moving?' disabled':'')+'>'+(newFloor?'On to floor '+nf:'Start round '+nextR)+'</button>'};}
+  if(buying)own=null;
+  const open=moving||own==='chamber';
+  const under='<div class="under"><div class="mine"><button class="chb u'+(open?' on':'')+'" data-a="own" data-v="chamber">'+cylHTML()+'<span class="cap">Your chamber</span></button>'
+    +'<div class="ownb u">'+['pouch','wheel'].map(v=>'<button class="b'+(own===v?' on':'')+'" data-a="own" data-v="'+v+'">Your '+v+'</button>').join('')+'</div></div>'
+    +'<div class="note paper u"><p><b class="bad">'+E.say.bossAhead(bossIn)+'</b> '+E.bossText(E.bossOf(R,nf))+'</p></div></div>';
+  if(buying)return {k:'scn',cls:'shp pick',l:under,r:pickerShop()};
+  if(open)return {k:'scn',cls:'shp',l:under,r:chamberPanel()};
+  if(own)return {k:'scn',cls:'shp',l:under,r:own==='pouch'?pouchPanel():wheelPanel()};
+  const me=posOpen!=null&&R.posse[posOpen];
+  const band='<div class="band"><div class="pz u">'+posseRow({slots:true,cap:'<small>'+E.say.posseTitle(R)+'</small><span class="hint">'+(R.posse.length?E.say.posseOrder():E.say.posseEmpty())+'</span>'})+'</div>'
+    +'<button class="b big u" data-a="round">'+(newFloor?'On to floor '+nf:'Start round '+nextR)+'</button></div>';
+  return {k:'scn',cls:'shp',l:under,r:me?'<div class="seat own cardp u"><div class="oh">'+backBtn()+'</div>'+posCard()+'</div>':shelfHTML(),foot:band};}
 function overScreen(){const won=R.over==='won',best=R.stats.max.bestSpin;
   let h=won?'<div class="paper bill"><h1 style="text-align:center">You beat the house</h1><p class="msg good" style="text-align:center">You cleared all '+C.house.floors+' floors as '+C.chars[R.char].name+(R.challenge?', on '+C.challenges[R.challenge].name:'')+'.</p></div>':'<div class="paper bill"><p class="msg bad" style="margin:0">Out of spins on '+(E.isBossRound(R.round)?'the boss of floor '+E.floorOf(R.round):'round '+R.round)+'. You scored '+num(R.score)+' (target '+num(E.target(R))+').</p></div>';
   h+='<div class="seat'+(won?' gold':'')+'" style="text-align:center"><small>Biggest spin</small><div class="calc"><span class="t">'+num(best)+'</span></div></div>'+freshHTML();
   const r=(won?'<p class="msg" style="margin-top:0">Your build</p>':'')+buildHTML();
   return {k:'scn',foot:'<button class="b big" data-a="again">Play again</button>',r:h+r+'<div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Bets</th><th>Landed</th><th>Score</th><th>Mult</th><th>Total</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>x'+String(l.mult).replace(/ /g,', x')+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>'};}
-/* the rail across the top: the round, the Score gauge while there is a target to fill, spins left (a cartridge each) and cash. In the shop, cash is the one that matters */
+/* the rail across the top: the round, the Score gauge while there is a target to fill, spins left (a cartridge each) and cash. In the shop the round's pay is a slip on the rail, beside the cash it added to, and the next target has a plate of its own */
 function topStrip(){const b=roll||R.phase==='place'||R.phase==='result'||(R.phase==='over'&&R.over!=='won'),boss=E.isBossRound(R.round),left=roll?roll.spins:R.spinsLeft;
   return '<div class="top u'+(R.phase==='shop'?' shp':'')+'"><span class="rnd'+(boss?' boss':'')+'">'+(boss?'<b class="bad">Boss</b> · round':'Round')+' <b>'+R.round+'</b> of '+E.roundsInRun()+'</span>'
-    +(b?'<span class="scw"><span class="sclab">'+C.kinds.chips.name+'</span>'+bar()+'</span>':R.phase==='shop'?'<span class="ttl">The shop</span>':'<span class="sp"></span>')
+    +(b?'<span class="scw"><span class="sclab">'+C.kinds.chips.name+'</span>'+bar()+'</span>':R.phase==='shop'?'<span class="payline paper">'+(R.cleared.boss?'Boss beaten':'Round '+R.cleared.round+' cleared')+' with '+num(R.cleared.score)+' (target '+num(R.cleared.target)+'). '+E.say.clearedPay(R.cleared)+(R.cleared.off?' '+E.say.bossOff(R.cleared.off):'')+'</span><span class="nxt">Next target: <b>'+num(E.floorOf(R.round+1)!==E.floorOf(R.round)?E.targetOf(R.round+1,R.challenge):E.targetFor(R,R.round+1))+'</b></span>':'<span class="sp"></span>')
     +(R.phase==='shop'||R.phase==='floor'||R.phase==='over'?'':'<span class="spl"><span>Spins left <b>'+left+'</b></span><span class="bul">'+Array.from({length:Math.max(C.spins,left)},(x,i)=>'<i'+(i<left?'':' class="x"')+'></i>').join('')+'</span></span>')
     +'<span class="cashv"><i class="coin"></i><span>Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></span></div>';}
 /* a screen under the rail. o.k 'tbl': the table, with the wheel (o.l) on the left, the rest (o.r) on the right and the near rail (o.foot) under it.
@@ -2277,7 +2385,7 @@ const rollScreen=()=>({k:'tbl',l:'<div class="wbox">'+wheelSVG({wheel:roll.wheel
   foot:'<div class="fh"><div class="hand" style="grid-template-columns:repeat('+Math.max(roll.placed.length,C.hand)+',1fr)">'+roll.placed.map(b=>'<div class="chipc on" style="'+chipVar(b.type)+'"><i class="tok"></i><b>'+C.types[b.type].name+'</b><span class="w">'+E.spotName(b.type,b.where)+'</span></div>').join('')+'</div><button class="b big" disabled>Spin</button></div>'});
 /* each scrolling part keeps its place from one draw to the next while the screen stays the same; a chip just picked starts its spots from the top */
 let scrKey=null,selWas=null;
-function render(){keep();const key=(R?R.phase:'')+(tut?'t':'')+(buying?'b':'')+(moving?'m':'')+(roll?'r':''),was={};
+function render(){keep();const key=(R?R.phase:'')+(tut?'t':'')+(buying?'b':'')+(moving?'m':'')+(own||'')+(roll?'r':''),was={};
   if(key===scrKey)app.querySelectorAll('[data-sk]').forEach(x=>{was[x.dataset.sk]=x.scrollTop;});
   if(sel!=null&&sel!==selWas){delete was.r;delete was.p;}selWas=sel;scrKey=key;
   if(!R)app.innerHTML=view(P.tut.offered?startScreen():offerScreen());
@@ -2285,6 +2393,7 @@ function render(){keep();const key=(R?R.phase:'')+(tut?'t':'')+(buying?'b':'')+(
   else{app.innerHTML=topStrip()+view(R.phase==='floor'?floorScreen():R.phase==='place'?placeScreen():R.phase==='result'?resultScreen():R.phase==='shop'?shopScreen():overScreen(),tut?walkPanel():hintPanel());
     const play=tally&&R.phase==='result'&&!calm();tally=false;turned=false;if(tut)tutMark();if(play)playTally();}
   app.querySelectorAll('[data-sk]').forEach(x=>{if(was[x.dataset.sk])x.scrollTop=was[x.dataset.sk];});
+  evenCards();
   const pc=app.querySelector('.scr .pcard'),ps=pc&&pc.closest('.scr');if(ps){const b=pc.offsetTop+pc.offsetHeight+8;if(b>ps.scrollTop+ps.clientHeight)ps.scrollTop=b-ps.clientHeight;} /* an open Posseman's card is scrolled into view */
   panelRoom();}
 /* The spin, shown: the wheel turns one way and slows; the ball runs the track the other way, loses speed, spirals in, hops once and settles in the pocket the engine chose, then rides the wheel as it coasts to rest.
@@ -2339,6 +2448,7 @@ document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a
   if(a!=='cut')selling=null;
   if(a!=='possell')posSell=null;
   if(!/^pos/.test(a))posOpen=null;
+  if(!/^(own|cut|move|movefrom|moveto|movecancel)$/.test(a))own=null; /* what is open over the shelves closes on any tap but its own */
   if(a!=='orow')orow=null;
   if(a==='char'){pickChar=b.dataset.v;}
   else if(a==='chal'){pickChal=+b.dataset.v;}
@@ -2347,7 +2457,9 @@ document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a
   else if(!R)return;
   else if(a==='enter'){E.enter(R);}
   else if(a==='orow'){orow=orow===b.dataset.i?null:b.dataset.i;}
-  else if(a==='pos'){const k=+b.dataset.k;posOpen=posOpen===k?null:k;if(posOpen!=null)sel=null;}
+  else if(a==='pos'){const k=+b.dataset.k;posOpen=posOpen===k?null:k;if(posOpen!=null)sel=null;moving=null;}
+  else if(a==='own'){const v=b.dataset.v;own=own===v||(v==='chamber'&&moving)?null:v;moving=null;}
+  else if(a==='shopback'){moving=null;}
   else if(a==='posl'||a==='posr'){const to=posOpen+(a==='posl'?-1:1);if(E.movePosse(R,posOpen,to)){posOpen=to;save();}}
   else if(a==='possell'){if(posSell!==posOpen)posSell=posOpen;else{const me=R.posse[posOpen];if(me&&E.sell(R,posOpen)){buys.push('R'+R.round+' sold '+C.posse[me.id].name);save();}posSell=posOpen=null;}}
   else if(a==='act'){E.act(R,{s:+b.dataset.v});}
@@ -2359,7 +2471,7 @@ document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a
   else if(a==='back'&&buying){buying.a={};}
   else if(a==='pick'&&buying){buying.a[b.dataset.k]=+b.dataset.v;tryBuy();}
   else if(a==='cancel')buying=null;
-  else if(a==='move')moving={};
+  else if(a==='move'){moving={};own='chamber';}
   else if(a==='movefrom')moving={from:+b.dataset.s,k:+b.dataset.k};
   else if(a==='moveto'&&moving){const m=R.chamber[moving.from].mods[moving.k];if(E.moveMod(R,moving.from,moving.k,+b.dataset.v)){buys.push('R'+R.round+' moved '+C.mods[m.id].name+' from slot '+(moving.from+1)+' to '+(+b.dataset.v+1));save();}moving=null;}
   else if(a==='movecancel')moving=null;
