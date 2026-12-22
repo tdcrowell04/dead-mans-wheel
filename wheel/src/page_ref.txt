@@ -45960,7 +45960,7 @@ Next round is the boss. This round, chamber Mult modifiers do nothing.
 $6
 UNCOMMON
 Hoarder
-A Stack needs only 2 chips.
+A Stack (normally 3 chips on a bet that hits) needs only 2 chips.
 $4
 COMMON
 Barkeep
@@ -46144,7 +46144,7 @@ Next round is the boss. This round, chamber Mult modifiers do nothing.
 $6
 UNCOMMON
 Hoarder
-A Stack needs only 2 chips.
+A Stack (normally 3 chips on a bet that hits) needs only 2 chips.
 $4
 COMMON
 Barkeep
@@ -46242,7 +46242,7 @@ Next round is the boss. This round, chamber Mult modifiers do nothing.
 $6
 UNCOMMON
 Hoarder
-A Stack needs only 2 chips.
+A Stack (normally 3 chips on a bet that hits) needs only 2 chips.
 $4
 COMMON
 Barkeep
@@ -46391,7 +46391,7 @@ Next round is the boss. This round, chamber Mult modifiers do nothing.
 $6
 UNCOMMON
 Hoarder
-A Stack needs only 2 chips.
+A Stack (normally 3 chips on a bet that hits) needs only 2 chips.
 $4
 COMMON
 Barkeep
@@ -51471,7 +51471,7 @@ The boss comes after 1 more round. Red, Black, Odd and Even chips win half when 
 $6
 UNCOMMON
 Hoarder
-A Stack needs only 2 chips.
+A Stack (normally 3 chips on a bet that hits) needs only 2 chips.
 $6
 UNCOMMON
 Gambler
@@ -51758,7 +51758,7 @@ The boss comes after 1 more round. Red, Black, Odd and Even chips win half when 
 $6
 UNCOMMON
 Hoarder
-A Stack needs only 2 chips.
+A Stack (normally 3 chips on a bet that hits) needs only 2 chips.
 $6
 UNCOMMON
 Gambler
@@ -51867,7 +51867,7 @@ The boss comes after 1 more round. Red, Black, Odd and Even chips win half when 
 $6
 UNCOMMON
 Hoarder
-A Stack needs only 2 chips.
+A Stack (normally 3 chips on a bet that hits) needs only 2 chips.
 $6
 UNCOMMON
 Gambler
@@ -51976,7 +51976,7 @@ The boss comes after 1 more round. Red, Black, Odd and Even chips win half when 
 $6
 UNCOMMON
 Hoarder
-A Stack needs only 2 chips.
+A Stack (normally 3 chips on a bet that hits) needs only 2 chips.
 $6
 UNCOMMON
 Gambler
@@ -61171,7 +61171,7 @@ Holds 3 hidden pockets. Pay to open it, then pick 1. You can't skip.
 $6
 UNCOMMON
 Matchmaker
-+3 Mult for each Pair.
++3 Mult for each Pair (an Even Money chip and a Dozen chip that both hit).
 $6
 UNCOMMON
 Banker
@@ -61339,7 +61339,7 @@ Holds 3 hidden pockets. Pay to open it, then pick 1. You can't skip.
 $6
 UNCOMMON
 Matchmaker
-+3 Mult for each Pair.
++3 Mult for each Pair (an Even Money chip and a Dozen chip that both hit).
 $6
 UNCOMMON
 Banker
@@ -61436,7 +61436,7 @@ Holds 3 hidden pockets. Pay to open it, then pick 1. You can't skip.
 $6
 UNCOMMON
 Matchmaker
-+3 Mult for each Pair.
++3 Mult for each Pair (an Even Money chip and a Dozen chip that both hit).
 $6
 UNCOMMON
 Banker

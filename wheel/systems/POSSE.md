@@ -105,7 +105,7 @@ Scoring stays as is (Triston): losses on a spin still come off bonus Score befor
 | Wrangler | S | Dozen and Column bets pay 3 to 1. |
 | Matchmaker | S | Pairs give +3 extra Mult. |
 | Cartographer | S | Crosses give +3 extra Mult. |
-| Hoarder | S | A Stack needs only 2 chips. |
+| Hoarder | S | A Stack (normally 3 chips on a bet that hits) needs only 2 chips. |
 
 ### Rare, $8 (9)
 

@@ -524,9 +524,11 @@ const RB = (() => {
     text: () => { const N = CFG.posse[id]; return '+' + (N.score ? N.score + ' Score' : N.mult + ' Mult') + ' for each ' + CFG.types[N.type].name + ' chip that hits.'; },
   });
   /* a Posseman that gives a combo extra Mult */
+  // What a combo is, for the brackets on a Posseman that names one: "a Dozen chip and a Column chip that both hit".
+  const comboWhat = (id) => { const K = CFG.combos[id]; return K.same ? K.same + ' chips on a bet that hits' : andJoin(K.needs.map((t) => an(CFG.types[t].name) + ' chip')) + (K.needs.length > 2 ? ' that all hit' : ' that both hit'); };
   const perCombo = (id) => ({
     mult: (x, a) => a.N.mult * x.combos.filter((c) => c.id === a.N.combo).length,
-    text: () => '+' + CFG.posse[id].mult + ' Mult for each ' + CFG.combos[CFG.posse[id].combo].name + '.',
+    text: () => '+' + CFG.posse[id].mult + ' Mult for each ' + CFG.combos[CFG.posse[id].combo].name + ' (' + comboWhat(CFG.posse[id].combo) + ').',
   });
   /* Every Posseman, in one place. Core code, the page and the bots never name one: a new Posseman is one entry here plus its name, rarity and numbers in CFG.posse.
      A hook gets (x, a). x is the ball being scored: { R, p (the pocket), bets, hits, misses, hit, combos }. a is the Posseman acting: { me (its saved state), N (its CFG numbers) }.
@@ -627,7 +629,7 @@ const RB = (() => {
     wrangler: { odds: (type, a) => (a.N.types.includes(type) ? a.N.odds : null), text: () => andJoin(CFG.posse.wrangler.types.map((t) => CFG.types[t].name)) + ' chips pay ' + CFG.posse.wrangler.odds + ' to 1, not ' + CFG.types[CFG.posse.wrangler.types[0]].odds + ' to 1.' },
     matchmaker: perCombo('matchmaker'),
     cartographer: perCombo('cartographer'),
-    hoarder: { combo: (id, a) => (id === a.N.combo ? { same: a.N.same } : null), text: () => an(CFG.combos[CFG.posse.hoarder.combo].name).replace(/^a/, 'A') + ' needs only ' + CFG.posse.hoarder.same + ' chips.' },
+    hoarder: { combo: (id, a) => (id === a.N.combo ? { same: a.N.same } : null), text: () => an(CFG.combos[CFG.posse.hoarder.combo].name).replace(/^a/, 'A') + ' (normally ' + comboWhat(CFG.posse.hoarder.combo) + ') needs only ' + CFG.posse.hoarder.same + ' chips.' },
     outlaw: { floor: (x, a) => a.N.score, text: () => 'Every spin\'s Score is at least ' + CFG.posse.outlaw.score + ', before Mult.' },
     preacher: { times: (x, a) => (x.bets.length && !x.misses.length ? a.N.times : 1), text: () => 'Mult x' + CFG.posse.preacher.times + ' if all your chips hit.' },
     twinguns: { balls: (a) => a.N.balls, text: () => 'Each spin has ' + (1 + CFG.posse.twinguns.balls) + ' balls, not 1. Each ball scores on its own.' },

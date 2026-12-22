@@ -34,7 +34,7 @@ Then add: what the game is (a short paragraph), the rule facts the lines must ke
 - **Spot**: one of the places a chip can go this spin (3 a spin). Not "place", which is the verb for putting a chip down.
 - **Hit** and **miss**: what a chip does when the ball stops. "If any of your chips hit" is the pattern for bonuses.
 - **Slot** and **modifier**: the chamber has slots; a slot holds modifiers. A slot **fires**.
-- **Combo**: bets that hit together in a set shape (Pair, Nest, Bullseye, Stack).
+- **Combo**: bets that hit together in a set shape (Pair, Cross, Nest, Bullseye, Stack).
 - **Ability**: what one chip carries (Charm, Golden, Wild). A chip with one is named "Dozen chip (Charm ability)".
 - **Bundle** and **rare bundle**: the pay-to-open offers. "Pouch" is only ever your chips.
 - **Floor**, **round**, **boss**, **boss rule**, **target**.
