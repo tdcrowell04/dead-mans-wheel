@@ -147,6 +147,16 @@ Different from the plan above
 - The Magnet hint shows when Magnet is first seen (shop or chamber), and says the % on each spot goes up.
 - Skip hints (Triston, 2026-12-21): a walkthrough lesson the player never saw shows as a hint in a normal run, at the same kind of moment, before the other hints due then: the score bar and what a chip bets at the first table, a hit and a miss on their first result screens, Mult and combos on the first combo, cash and hiring at the first shop, and a Posseman adding something on its first result. A lesson seen in the walkthrough is never repeated as a hint; Skip the rest leaves only the unseen ones. Three get a hint form of Silas's line (`w3h`, `w5h`, `w6h`) where the step's own line wouldn't fit.
 
+## As built after the redesign (2026-12-22)
+
+Nothing about what the tutorial teaches or when changed. Where things sit did.
+- Silas's panel is purple and sits at the bottom left of the screen: over the lower half of the wheel at the table, and under Silas in the saloon screens (the tally, the shop, the floor's bill, the end). In the shop the left side widens while a panel shows. On the saloon screens his face is already in the scene, so the panel shows no small portrait.
+- What the walkthrough lights (`LIT` in `page.html`): `bar` the Score gauge in the top rail, `cash` the cash in the top rail, `down` the chips you placed in your hand, `calc` the Score x Mult counters under the slate on the scoring screen, `pay` the paper receipt at the top of the shop, `posse` the row of Possemen (at the top of the right side on the table and on the scoring screen), `wheel` the wheel, `result` the slate with the spin's rows.
+- The screen's parts are marked `u`; `tutMark` dims every part that holds nothing lit and nothing to tap.
+- Result beats: the tally plays first (rows, counters, then the total goes into the gauge), with the panel hidden; when it ends or is skipped the panel fades in with the step's lines and the lit things. Under reduced motion the finished result and the panel show at once.
+- The chamber hint reads "The 6 circles numbered 1 to 6 are your chamber's slots...": the slots now carry the numbers 1 to 6 beside them, and the slot that fires next sits at the top of the cylinder under the "next" tag.
+- The walkthrough's spins use the same wheel spin as a normal run.
+
 ## Open questions for Triston
 
 - None right now. (The "he gave" line now reads "When a Posseman does something, it shows what it added.")

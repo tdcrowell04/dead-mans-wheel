@@ -1467,7 +1467,7 @@ const RB = (() => {
     { id: 'char', when: 'floor', covers: () => Object.keys(CHARS).map((c) => 'char:' + c), plain: (R) => (CFG.chars[R.char] ? named(CFG.chars[R.char].name, charText(R.char)) : '') },
     { id: 'boss', when: 'floor', plain: () => 'A floor is ' + CFG.targets[0].length + ' rounds. The last one is a boss round with its own rule, shown here.' },
     // at the table
-    { id: 'chamber', when: 'place', plain: () => 'The ' + CFG.chamber.slots + ' circles labeled slot 1 to slot ' + CFG.chamber.slots + ' are your chamber\'s slots. Each spin, the slot tagged "next" fires and its modifiers apply. Then the tag moves to the one after it.' },
+    { id: 'chamber', when: 'place', plain: () => 'The ' + CFG.chamber.slots + ' circles numbered 1 to ' + CFG.chamber.slots + ' are your chamber\'s slots. Each spin, the slot tagged "next" fires and its modifiers apply. Then the chamber turns and the next slot moves up to the top.' },
     { id: 'box', when: 'place:down', plain: () => 'This box lists what could happen this spin: each result, its % chance, and the Score and Mult you\'d get.' },
     ...Object.keys(BOSSES).filter((b) => CFG.bosses[b]).map((b) => ({ id: 'boss-' + b, when: 'boss:' + b, line: 'bossRound', covers: ['boss:' + b], plain: () => named('Boss round', bossText(b)) })),
     { id: 'sharpshooter', when: 'act:slot', covers: ['char:sharpshooter'], plain: () => say.actSlot() },

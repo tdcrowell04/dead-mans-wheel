@@ -185,6 +185,15 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
   - Possemen that need the shop or a chip the bot never buys (Cook, Trader, Prospector, Tax Man, Snake Oil Salesman, Copycat, Bandleader, the Line, Street, Quad and Straight ones) read as nobody in this probe. That says nothing about them.
   - By shelf: Possemen alone win 17%, modifiers alone 0%, everything 48%. Buying chips alone still makes the bot worse.
 
+## This session (2026-12-22): the redesign
+
+- The look and every screen were redone from scratch (Triston: the first pass was "boring, plain, and uninspired"). Art direction and every call are in `DECISIONS.md` (2026-12-22, "The redesign" and "Calls made in the redesign").
+- New: a scoring screen after every spin that plays the tally row by row in the saloon with Silas, the same saloon in the shop, and a wheel that spins with a real ball. How they are built is in `ARCHITECTURE.md` ("Screens", "The wheel", "The tally").
+- Typefaces changed (Alfa Slab One, Besley, IM Fell English italic, in `src/art/`); Rye and Special Elite are gone. `silas.png` is the only picture; the rest is SVG and CSS.
+- No rule, number or save format changed; `golden.txt` is identical. Wording changed in one place: the chamber hint says "numbered 1 to 6" because the slots now show numbers, not "slot 1" labels. "N chips down" left the wheel's middle.
+- `pagecheck.js` now also waits for the tally to finish (`#app[data-playing]`). `page_ref.txt` was saved again.
+- Not done: no sound, and the tally and the spin have only been looked at in Chromium (screenshots and frame captures), not on Triston's iPhone.
+
 ## This session (2026-12-21): the tutorial build
 
 - Built from `TUTORIAL.md` in one change. Why: friends played, liked it, and were lost. They thought cash was what they bet and did not know Score was the goal. The one idea it must land: Score is what you play for, cash is only for the shop.
@@ -227,6 +236,5 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 - A pocket carrying three bonuses stacks three labels outward on the wheel; can crowd near the edge.
 - The start screen's unlock list is long now (40 goals).
 - With Twin Guns and the Stranger, both lit thirds are drawn on the wheel the same way; when they are the same third it reads as one.
-- When a slot fires several balls, the ball animation shows only the last one landing; the result screen lists them all.
 - The old-save line on the start screen is placeholder wording.
 - `bots.js` bots are simple; use them for "is anything broken or absurd", not for tuning. Their shop play is naive, so a person does better than they do.
