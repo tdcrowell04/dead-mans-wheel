@@ -428,4 +428,9 @@ Structure
     - Spin: the first ball settles at 3.6s (was 2.4s) after 3.2 times round (was 2), and the wheel turns twice (was once). A one-ball spin is about 5.0s from tap to scoring (was 3.9s).
     - Scoring: a step is held 560ms at most (was 330ms) and 200ms at least (was 110ms), and a long tally aims at 6.5s (was 3.3s). An 8-step tally takes 4.4s (was 2.4s). A tap still ends it at once.
   - No rule, word or save change; `golden.txt` and `page_ref.txt` identical.
-- open (for Triston): the Home Screen fix and the new pace are not yet seen on a real phone.
+- 2026-12-22, Triston, playing from his Home Screen (Chrome on an iPhone): "Can't click the got it button, doesn't do anything", then "I couldn't do anything actually", then after leaving the app and coming back the stage was drawn too big, cut off top and bottom.
+  - Not reproduced: the same state (a bundle open, the same hint) takes taps in Chromium, and no iPhone browser can be run here. No crash bar showed in his screenshots, so the page did not throw.
+  - Best reading (Claude, unproven): he switches between the game and other apps, and an iPhone Home Screen app is handed stale screen sizes when it comes back, with no resize. The too-big stage is that for certain: a 640x480 stage fitted to a frame as tall as the phone held upright. Dead taps would be the same fault leaving the page scrolled, so taps land beside what is drawn.
+  - Fix for what is known: the stage is fitted again when the page is shown, focused, turned or its view changes, four times over the next second, and the page is put back at its top. `html` and `body` are fixed so the page cannot scroll.
+  - A fault finder, for when it happens again: tapping the build number on the start screen (or `?debug` in the address) shows a strip of what the browser says the screen is and a dot where it says each tap landed. It stays on until tapped off.
+- open (for Triston): the Home Screen fixes and the new pace are not yet seen on a real phone. If taps die again, a screenshot with the fault finder on will show why.
