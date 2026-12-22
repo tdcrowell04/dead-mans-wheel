@@ -618,6 +618,10 @@ function panelRoom(){if(!tut)return;const el=[...app.querySelectorAll('.tgo')].f
 function fit(){const f=document.getElementById('fit'),w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;const k0=Math.min(h/360,w/640),k=Math.min(k0,Math.max(1.5,h/480,w/1200));SW=Math.min(w/k,1200);SH=Math.min(h/k,480);
   app.style.setProperty('--k',k);app.style.setProperty('--sw',SW);app.style.setProperty('--sh',SH);app.classList.toggle('wide',SW>=1000);app.classList.toggle('tall',SH>=440);} /* wide: a stage with width to spare sets its words larger. tall: one with height to spare gives the shop's tiles and card more room */
 addEventListener('resize',fit);fit();
+/* the stage is fitted to #fit, so it is fitted again whenever #fit changes size. A page opened from an iPhone's Home Screen gets its notch margins after it has loaded, and no resize is sent for that:
+   the stage stayed fitted to the whole screen and was cut off at the top */
+if(window.ResizeObserver)new ResizeObserver(()=>{const k=app.style.getPropertyValue('--k'),w=SW,h=SH;fit();if((k!==app.style.getPropertyValue('--k')||w!==SW||h!==SH)&&!roll&&!playing)render();}).observe(document.getElementById('fit'));
+addEventListener('orientationchange',()=>[120,400,900].forEach(ms=>setTimeout(fit,ms)));
 /* ---------- screens ---------- */
 function startScreen(){
   const chars=Object.keys(E.CHARS).filter(c=>C.chars[c]),open=c=>E.openWith(P.unlocked,'char',c);
@@ -694,12 +698,12 @@ function resultScreen(){const L=R.last,done=R.score>=E.target(R),n=L.balls.lengt
   return {k:'scn',cls:'res',l:'<div class="gun">'+cylHTML(null,L.slot,{fired:true,flat:!!(L.boss&&E.BOSSES[L.boss].flat)})+'<div class="land'+(n>2?' many':'')+'">'+L.balls.map(b=>ptile(b.pocket,pks(b.pocket).length?'<small>'+klab(b.pocket)+'</small>':'')).join('')+'</div></div>',top:posseRow({gave:gaveNow(L)}),
     r:posCard()+'<div class="slate ledger u">'+h+'</div>',foot:sum+'<button class="b big u" data-a="next">'+(done?(R.round>=E.roundsInRun()?'Target reached. See your win':'Target reached. Go to the shop'):R.spinsLeft?'Next spin':'Out of spins. See results')+'</button>'};}
 /* Play the tally: each step in turn shows its row, pops the thing that fired and moves the counters; then the total goes into the bar.
-   The screen is already drawn finished; this hides it, replays it, and leaves it exactly as drawn. It runs on timers, about a third of a second a step,
-   faster when there are many so the whole thing stays near three seconds. A tap anywhere ends it at once (playing.finish) */
+   The screen is already drawn finished; this hides it, replays it, and leaves it exactly as drawn. It runs on timers, about half a second a step (CFG.pace.tally),
+   faster when there are many so the whole thing stays near six seconds. A tap anywhere ends it at once (playing.finish) */
 function playTally(){const root=app.querySelector('.res');if(!root)return;const steps=[...root.querySelectorAll('[data-st]')],N=steps.length,L=R.last,tg=E.target(R),pre=R.score-L.total;
   const calc=root.querySelector('.calc'),vs=calc.querySelector('.vs'),vm=calc.querySelector('.vm'),tl=calc.querySelector('.tl'),vt=tl.querySelector('.t'),aft=calc.querySelector('.aft');
   const top=app.querySelector('.top'),scw=top.querySelector('.scw'),cashB=top.querySelector('.cashv b'),sc=root.querySelector('.zr .scr');
-  const fin={s:vs.textContent,m:vm.textContent,t:vt.textContent,scw:scw.innerHTML,cash:cashB.textContent},dur=Math.max(110,Math.min(330,3300/(N+1)));
+  const fin={s:vs.textContent,m:vm.textContent,t:vt.textContent,scw:scw.innerHTML,cash:cashB.textContent},P=C.pace.tally,dur=Math.max(P.min,Math.min(P.max,P.whole/(N+1)));
   const me=playing={i:0,timers:[],ghost:null,finish};
   const later=(f,ms)=>me.timers.push(setTimeout(()=>{if(playing===me)f();},ms));
   const again=(el,cls)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);};
@@ -801,9 +805,9 @@ function render(){keep();const key=(R?R.phase:'')+(tut?'t':'')+(buying?'b':'')+(
 function animate(res,placed,was){const n=was.wheel.length,deg=360/n,still=calm(),mid=i=>(i+.5)*deg,ease=x=>x*x*(3-2*x);
   const idx=num=>Math.max(0,was.wheel.findIndex(p=>p.num===num));
   /* each ball's stops: the pockets it bounced off, then the one it lands on, and when it settles in each (seconds). It leaves the track 1.25s before its first stop */
-  const B=res.balls.map((b,j)=>{const stops=b.missed.map(idx).concat([b.index]),t=[2.4+j*.3];for(let k=1;k<stops.length;k++)t.push(t[k-1]+1.1);
-    return {stops,t,turns:(2+j*.37)*360+(b.index*47)%120,q:2.2,done:false};});
-  const tEnd=Math.max(...B.map(b=>b.t[b.t.length-1]))+.6,A=tEnd>4.4?720:360; /* the wheel comes to rest a little after the last ball has settled */
+  const B=res.balls.map((b,j)=>{const stops=b.missed.map(idx).concat([b.index]),t=[C.pace.spin.settle+j*.3];for(let k=1;k<stops.length;k++)t.push(t[k-1]+1.1);
+    return {stops,t,turns:(C.pace.spin.ballTurns+j*.37)*360+(b.index*47)%120,q:2.2,done:false};});
+  const tEnd=Math.max(...B.map(b=>b.t[b.t.length-1]))+.6,A=(C.pace.spin.wheelTurns+(tEnd>C.pace.spin.settle+2?1:0))*360; /* the wheel comes to rest a little after the last ball has settled */
   roll={ends:res.balls.map(b=>b.index),placed,score:was.score,spins:was.spins,slot:was.slot,cash:was.cash,wheel:was.wheel,flat:was.flat,crew:was.crew,fate:res.fate};render();
   const wheel=app.querySelector('.wheel.spin'),rotor=wheel.querySelector('.rotor'),ballEls=[...wheel.querySelectorAll('.ball')],hub=wheel.querySelector('.hubt'),seen={},rest=res.balls.map(b=>{const k=seen[b.index]=(seen[b.index]||0)+1;return res.balls.filter(x=>x.index===b.index).length>1?WR.rest+25-k*16:WR.rest;});
   const phi=t=>t>=tEnd?0:-A*Math.pow(1-t/tEnd,2); /* the rotor: slows evenly to rest, ending where it stands on the table */
