@@ -117,33 +117,66 @@ t('clear the target to reach the shop; run out of spins and the run ends', () =>
   R = withHand(['evens']); R.spinsLeft = 1; E.place(R, 900, 'red'); E.spin(R, idx(R, 17)); E.next(R);
   assert.equal(R.over, 'lost'); assert.equal(R.phase, 'over');
 });
-t('the house: 3 floors of 3 rounds and a boss, 12 rounds; a menu before each floor shows the rounds and the boss rule', () => {
-  assert.equal(E.roundsInRun(), 12); assert.equal(C.targets.length, C.house.floors); for (const f of C.targets) assert.equal(f.length, C.house.rounds + 1);
-  assert.deepEqual([4, 8, 12].map(E.isBossRound), [true, true, true]); assert(![1, 2, 3, 5, 9].some(E.isBossRound));
+t('the house: 8 floors of 2 rounds and a boss, 24 rounds; a run meets every boss rule once and then the final boss; a menu before each floor shows the rounds and the boss rule', () => {
+  const PF = C.house.rounds + 1, pool = Object.keys(E.BOSSES).filter((b) => C.bosses[b] && !E.BOSSES[b].final), fin = Object.keys(E.BOSSES).filter((b) => C.bosses[b] && E.BOSSES[b].final);
+  assert.equal(E.roundsInRun(), 24); assert.equal(PF, 3); assert.equal(C.targets.length, C.house.floors); for (const f of C.targets) assert.equal(f.length, PF);
+  assert.equal(fin.length, 1, 'one final boss'); assert.equal(C.house.floors, pool.length + 1, 'a floor for every boss rule, and one for the final boss');
+  assert.deepEqual([3, 6, 24].map(E.isBossRound), [true, true, true]); assert(![1, 2, 4, 5, 7, 23].some(E.isBossRound));
+  const orders = new Set();
+  for (let k = 0; k < 20; k++) { const B = E.newRun().bosses; assert.equal(B.length, C.house.floors); assert.equal(B[B.length - 1], fin[0], 'the final boss is always last'); assert.deepEqual(B.slice(0, -1).sort(), pool.slice().sort(), 'every boss rule, once'); orders.add(B.join(' ')); }
+  assert(orders.size > 1, 'the order changes from run to run');
   const R = E.newRun();
-  assert.equal(R.bosses.length, 3); assert.equal(new Set(R.bosses).size, 3); for (const b of R.bosses) assert(E.BOSSES[b]);
   assert.equal(R.phase, 'floor'); assert(!E.spin(R), 'no spin from the menu');
   const plan = E.floorPlan(R);
-  assert.deepEqual(plan.map((p) => p.round), [1, 2, 3, 4]); assert.deepEqual(plan.map((p) => p.target), C.targets[0]); assert.deepEqual(plan.map((p) => p.boss), [null, null, null, R.bosses[0]]);
+  assert.deepEqual(plan.map((p) => p.round), [1, 2, 3]); assert.deepEqual(plan.map((p) => p.target), C.targets[0]); assert.deepEqual(plan.map((p) => p.boss), [null, null, R.bosses[0]]);
   // play through floor 1 on a huge score: after the boss the next floor's menu comes up
   let menus = 0;
-  for (let g = 0; g < 200 && R.round <= 5 && !R.over; g++) {
-    if (R.phase === 'floor') { menus++; if (R.round === 5) break; E.enter(R); }
-    else if (R.phase === 'place') { assert.equal(E.bossNow(R) !== null, R.round === 4 && R.char !== 'sheriff' ? true : E.bossNow(R) !== null); E.place(R, R.hand[0].id, E.spots(R.hand[0].type)[0]); R.score = 99999; E.spin(R); E.next(R); }
+  for (let g = 0; g < 200 && R.round <= PF + 1 && !R.over; g++) {
+    if (R.phase === 'floor') { menus++; if (R.round === PF + 1) break; E.enter(R); }
+    else if (R.phase === 'place') { E.place(R, R.hand[0].id, E.spots(R.hand[0].type)[0]); R.score = 99999; E.spin(R); E.next(R); }
     else if (R.phase === 'shop') E.nextRound(R);
   }
-  assert.equal(menus, 2); assert.equal(R.round, 5); assert.equal(R.phase, 'floor'); assert.equal(E.floorPlan(R)[3].boss, R.bosses[1]);
-  assert.equal(R.stats.sum.bossesBeaten, 1); assert.equal(R.stats.sum.roundsCleared, 4);
+  assert.equal(menus, 2); assert.equal(R.round, PF + 1); assert.equal(R.phase, 'floor'); assert.equal(E.floorPlan(R)[PF - 1].boss, R.bosses[1]);
+  assert.equal(R.stats.sum.bossesBeaten, 1); assert.equal(R.stats.sum.roundsCleared, PF);
 });
 t('targets rise through the run, and a boss raises the target', () => {
-  const all = Array.from({ length: E.roundsInRun() }, (_, k) => E.targetOf(k + 1));
+  const all = Array.from({ length: E.roundsInRun() }, (_, k) => E.targetOf(k + 1)), L = C.house.rounds;
   for (let k = 1; k < all.length; k++) assert(all[k] > all[k - 1]);
-  for (const f of C.targets) assert(f[3] - f[2] > f[2] - f[1], 'the boss step is the biggest on its floor');
+  for (const f of C.targets) assert(f[L] - f[L - 1] > f[L - 1] - f[L - 2], 'the boss step is the biggest on its floor');
+});
+t('boss: a chip on a spot that had a chip last spin wins half; the first spin of the round is free; the round after starts clean', () => {
+  const R = underBoss(withHand(['evens', 'dozen', 'evens', 'dozen']), 'repeat'), ids = R.hand.map((c) => c.id), full = E.stakes(R, R.hand[0]).win;
+  assert.deepEqual(R.prev, []); assert.equal(E.stakes(R, R.hand[0], undefined, undefined, 'red').win, full, 'nothing was bet last spin');
+  E.place(R, ids[0], 'red'); E.place(R, ids[1], E.spots('dozen')[0]);
+  const a = E.spin(R, idx(R, 16)); assert.equal(a.balls[0].hits.find((h) => h.id === ids[0]).chips, full, 'first spin: full pay');
+  assert.deepEqual(R.prev, ['evens:red', 'dozen:' + E.spots('dozen')[0]]);
+  E.next(R); R.hand = [{ id: ids[2], type: 'evens', ability: null }]; R.placed = [];
+  assert.equal(E.stakes(R, R.hand[0], undefined, undefined, 'red').win, full / 2, 'red again: half'); assert.equal(E.stakes(R, R.hand[0], undefined, undefined, 'black').win, full, 'another spot: full');
+  assert.equal(E.stakes(R, R.hand[0]).win, full, 'a chip not yet on a spot shows its full pay'); assert(E.betLast(R, 'evens', 'red')); assert(!E.betLast(R, 'evens', 'black')); assert(!E.betLast(R, 'dozen', 'red'));
+  E.place(R, ids[2], 'red'); const b = E.spin(R, idx(R, 16)); assert.equal(b.balls[0].hits[0].chips, full / 2); assert.equal(b.boss, 'repeat');
+  R.score = 1e6; E.next(R); assert.equal(R.phase, 'shop'); E.nextRound(R); assert.deepEqual(R.prev, [], 'a new round starts clean');
+  assert.match(E.bossText('repeat'), /^Chips on a spot you bet on last spin win half when they hit\.$/);
+  // not a boss round: the same spot twice pays in full
+  const N = withHand(['evens', 'evens']); E.place(N, N.hand[0].id, 'red'); E.spin(N, idx(N, 16)); assert.deepEqual(N.prev, ['evens:red']); assert(!E.betLast(N, 'evens', 'red')); assert.equal(E.stakes(N, { id: 901, type: 'evens', ability: null }, undefined, undefined, 'red').win, full);
+});
+t('the final boss: each spin one of the run\'s boss rules is in force, in the order the run met them', () => {
+  const R = withHand(['evens']); R.char = null; R.round = E.roundsInRun(); const pool = R.bosses.slice(0, -1);
+  assert(E.BOSSES[E.bossOf(R, C.house.floors)].final); assert.equal(pool.length, C.spins, 'a spin for every rule');
+  for (let k = 0; k < C.spins; k++) { R.spinsLeft = C.spins - k; assert.deepEqual(E.bossTurn(R), { n: k + 1, of: C.spins, id: pool[k] }); assert.equal(E.bossNow(R), pool[k]); }
+  assert.equal(E.say.finalTurn({ n: 3, of: 7 }), 'Final boss · spin 3 of 7'); assert.equal(E.say.bossName('final'), 'Final boss'); assert.equal(E.say.bossName('lock'), 'Boss');
+  // the rule in force is the one the spin is scored under and logged with
+  R.spinsLeft = C.spins - pool.indexOf('outside'); E.place(R, R.hand[0].id, 'red'); const res = E.spin(R, idx(R, 16));
+  assert.equal(res.boss, 'outside'); assert.equal(res.balls[0].hits[0].chips, C.bet * C.types.evens.odds * C.bosses.outside.pays); assert.equal(R.log[R.log.length - 1].boss, 'outside');
+  // no other round has turns; the Sheriff's first spin is still free of the rule
+  const P = withHand(['evens']); P.round = C.house.rounds + 1; assert.equal(E.bossTurn(P), null); P.round = 1; assert.equal(E.bossTurn(P), null);
+  const S = E.newRun({ char: 'sheriff' }); S.round = E.roundsInRun(); S.phase = 'place'; assert.equal(E.bossNow(S), null); assert.equal(E.bossTurn(S).n, 1); S.spinsLeft--; assert.equal(E.bossNow(S), S.bosses[1]);
+  // beating it wins the run
+  const W = withHand(['evens']); W.round = E.roundsInRun(); E.place(W, W.hand[0].id, 'red'); W.score = 1e9; E.spin(W, idx(W, 16)); E.next(W); assert.equal(W.over, 'won');
 });
 t('boss rules only apply in the boss round', () => {
   const R = withHand(['evens']); R.bosses[0] = 'outside'; E.place(R, 900, 'red');
   assert.equal(E.bossNow(R), null); assert.equal(E.scoreAt(R, idx(R, 16)).won, 10);
-  R.round = 4; R.char = 'desperado';
+  R.round = C.house.rounds + 1; R.char = 'desperado';
   assert.equal(E.bossNow(R), 'outside');
 });
 t('boss 1 and 2: outside bets (Red, Black, Odd, Even) pay half; Dozens pay half', () => {
@@ -181,7 +214,7 @@ t('boss 5: chamber slots fire at x1: Mult modifiers do nothing, the others still
   E.place(R, 900, 'red'); mod(R, 0, 'mult'); mod(R, 0, 'chips');
   const s = E.scoreAt(R, idx(R, 16));
   assert.equal(s.mult, C.chamber.baseMult); assert.equal(s.slotChips, C.mods.chips.add); assert.equal(s.total, 10 + C.mods.chips.add);
-  R.round = 3;
+  R.round = C.house.rounds; // not a boss round
   assert.equal(E.scoreAt(R, idx(R, 16)).mult, 1 + C.mods.mult.add);
 });
 t('boss 6: a zero you have no chip on locks your chips for one spin: they take a spot and score nothing', () => {
@@ -201,10 +234,10 @@ t('boss 6: a zero you have no chip on locks your chips for one spin: they take a
   const R3 = underBoss(withHand(['evens']), 'lock'); E.place(R3, 900, 'red'); R3.score = 99999; E.spin(R3, idx(R3, '00')); assert.equal(R3.held.length, 1); E.next(R3); assert.equal(R3.phase, 'shop'); assert.equal(R3.held.length, 0);
 });
 t('every boss has a rule in the table and text built from its numbers', () => {
-  assert.equal(Object.keys(E.BOSSES).length, 6);
+  assert.equal(Object.keys(E.BOSSES).length, 8);
   for (const b in E.BOSSES) { assert(C.bosses[b]); assert(E.bossText(b).length > 10); }
   assert.equal(E.bossText('outside'), 'Red, Black, Odd and Even chips win half when they hit.');
-  assert.equal(E.bossText('dozens'), 'Dozen and Column chips win half when they hit.'); assert.equal(E.bossText('flat'), 'This round, chamber Mult modifiers do nothing.');
+  assert.equal(E.bossText('dozens'), 'Dozen and Column chips win half when they hit.'); assert.equal(E.bossText('flat'), 'Chamber Mult modifiers do nothing.');
   const was = [C.bosses.crowd.cap, C.bosses.crowd.bets, C.bosses.hungry.loses];
   try { C.bosses.crowd.cap = 4; C.bosses.crowd.bets = 2; C.bosses.hungry.loses = 3; assert.match(E.bossText('crowd'), /2 or more different bets.*over 4/); assert.match(E.bossText('hungry'), /triple/); } finally { [C.bosses.crowd.cap, C.bosses.crowd.bets, C.bosses.hungry.loses] = was; }
 });
@@ -624,7 +657,7 @@ t('commons about cash and the pouch: Cook, Prospector, Tax Man pay when a round 
   let c = clear(['cook'], 0, 0); assert.equal(c.pay, base + C.posse.cook.cash); assert.deepEqual(c.extra, [{ k: 0, id: 'cook', cash: 3 }]);
   c = clear(['prospector'], 0, 3); assert.equal(c.pay, base + 3 * (C.cash.perSpare + C.posse.prospector.spare)); assert.equal(c.perSpare, 2); assert.equal(clear(['prospector'], 0, 0).pay, base);
   c = clear(['taxman'], 149, 0); assert.equal(c.pay, base + 2 * C.posse.taxman.cash); assert.equal(clear(['taxman'], 49, 0).pay, base); assert.deepEqual(clear(['taxman'], 49, 0).extra, []);
-  assert.match(E.say.clearedPay(clear(['cook', 'taxman'], 100, 1)), /^You get \$12: \$6 for clearing, plus \$1 for the 1 spin left, \$3 from Cook and \$2 from Tax Man\.$/);
+  assert.match(E.say.clearedPay(clear(['cook', 'taxman'], 100, 1)), /^You get \$10: \$4 for clearing, plus \$1 for the 1 spin left, \$3 from Cook and \$2 from Tax Man\.$/);
 });
 t('uncommons that save up: Drifter, Banker, Doc, Collector, Bounty Hunter', () => {
   const N = C.posse, spun = (id, bets, num, v) => { const R = posse([id], bets); if (v != null) R.posse[0].v = v; E.spin(R, idx(R, num)); return R.posse[0].v; };
@@ -1005,9 +1038,9 @@ t('text comes from the numbers: change a number and the words change with it', (
   follows(C.chars.quickhand, 'extra', 2, () => E.charText('quickhand'), /2 extra chips/);
   follows(C.kinds.mult, 'add', 5, () => E.kindLine('mult'), /\+5 Mult/);
   follows(C.offers.bundle.common, 'choices', 4, () => E.offerText({ cat: 'bundle', of: 'chip', tier: 'common' }).line, /^Holds 4 hidden chips/);
-  follows(C.cash, 'perSpare', 2, () => E.say.clearedPay({ pay: 18, spare: 6 }), /\$6 for clearing, plus \$12 for the 6 spins left/);
+  follows(C.cash, 'perSpare', 2, () => E.say.clearedPay({ pay: 16, spare: 6 }), /\$4 for clearing, plus \$12 for the 6 spins left/);
   assert.equal(E.say.clearedPay({ pay: 6, spare: 0 }), 'You get $6.');
-  assert.equal(E.say.clearedPay({ pay: 14, spare: 2, perSpare: 2, extra: [{ id: 'cook', cash: 3 }, { id: 'taxman', cash: 1 }] }), 'You get $14: $6 for clearing, plus $4 for the 2 spins left, $3 from Cook and $1 from Tax Man.');
+  assert.equal(E.say.clearedPay({ pay: 12, spare: 2, perSpare: 2, extra: [{ id: 'cook', cash: 3 }, { id: 'taxman', cash: 1 }] }), 'You get $12: $4 for clearing, plus $4 for the 2 spins left, $3 from Cook and $1 from Tax Man.');
   assert.equal(E.say.winLose({ win: 20, lose: 10 }), 'win 20 / lose 10');
   assert.match(E.say.zeroRule(), /0 and a 00.*unless you have a Straight chip on that exact number/);
   assert.match(E.say.scoreRule(), /bonus Score/); assert.equal(E.kindSay('chips'), '+30 Score'); assert.equal(E.kindLine('chips'), 'Score pocket: +30 Score when the ball lands there, if any of your chips hit');
@@ -1058,7 +1091,7 @@ t('no say entry is written twice (a second one silently replaces the first)', ()
 });
 t('no em dashes or en dashes in anything the game says', () => {
   const R = E.newRun({ profile: FULL(), posse: ['copycat', 'drifter', 'copycat'] }), all = [];
-  const ARG = { cutRule: [R], posseTitle: [R], savedRun: [R], comboRule: ['pair', R], unlock: ['street'], typeLine: ['dozen'], winLose: [{ win: 1, lose: 1 }], clearedPay: [{ pay: 7, spare: 1, extra: [{ id: 'cook', cash: 3 }] }],
+  const ARG = { cutRule: [R], posseTitle: [R], savedRun: [R], finalTurn: [{ n: 3, of: 7 }], bossName: ['final'], ruleAll: [7], comboRule: ['pair', R], unlock: ['street'], typeLine: ['dozen'], winLose: [{ win: 1, lose: 1 }], clearedPay: [{ pay: 7, spare: 1, extra: [{ id: 'cook', cash: 3 }] }],
     outcome: [{ hits: ['Red'], kinds: ['mult'], combos: ['pair'], sets: [] }], comboHint: [{ id: 'pair', type: 'dozen', where: null }, R], comboTag: ['cross'], comboShape: ['cross', R],
     left: [['powder', 'cook']], copying: ['drifter'], copied: ['drifter'], gave: [{ score: 5, mult: 2, times: 1.5, after: 10 }], afterMult: [[10, 30]], chamberFull: [1, 2] };
   for (const k in E.say) { try { const v = E.say[k](...(ARG[k] || [2])); all.push(typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { throw new Error('say.' + k + ': ' + e.message); } }
@@ -1215,7 +1248,7 @@ t('moments: the game names the moment it is in, and a hint shows once, in order,
   const O = E.newRun(); O.phase = 'over'; O.over = 'lost'; assert.equal(E.lessonNow(E.newProfile(), O).id, 'lost'); O.over = 'won'; assert.deepEqual(E.moments(O), ['over', 'over:won']);
   // unlocked characters and a boss round
   const Q = E.newRun({ profile: FULL(), char: 'quickhand' }); E.enter(Q); assert(E.moments(Q).includes('hand:extra')); assert.equal(E.lessonText('quickhand', Q).plain, 'You draw 6 chips from your pouch each spin, not 5.');
-  const H = E.newRun({ profile: FULL(), char: 'sharpshooter' }); E.enter(H); assert(E.moments(H).includes('act:slot')); H.round = 4; assert(E.moments(H).includes('boss:' + H.bosses[0])); assert.equal(E.lessonText('boss-' + H.bosses[0], H).plain, 'Boss round: ' + E.bossText(H.bosses[0]));
+  const H = E.newRun({ profile: FULL(), char: 'sharpshooter' }); E.enter(H); assert(E.moments(H).includes('act:slot')); H.round = C.house.rounds + 1; assert(E.moments(H).includes('boss:' + H.bosses[0])); assert.equal(E.lessonText('boss-' + H.bosses[0], H).plain, 'Boss round: ' + E.bossText(H.bosses[0]));
 });
 t('seen lessons live in the profile: a profile from before the tutorial keeps working, and another lesson version shows every hint again', () => {
   const fresh = E.newProfile(); assert.deepEqual(fresh.tut, { v: E.LESSON_V, offered: false, seen: [] }); assert.equal(E.PROFILE_V, 1, 'the profile version did not change');

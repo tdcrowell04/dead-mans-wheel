@@ -4,7 +4,8 @@ One line: the house sets the floors, the bosses and the zeros, and shows you all
 
 ## Floors
 
-- 3 floors, each 3 rounds then a boss: 12 rounds in a run (Triston).
+- 8 floors, each 2 rounds then a boss: 24 rounds in a run (Triston, 2026-12-23: "I want a run to consist of all the boss types before it's considered a win"; he picked 2 rounds then a boss). It was 3 floors of 3 rounds and a boss.
+- A run meets every boss rule once, in a new order each run, on floors 1 to 7. Floor 8's boss is the final boss, the same every run.
 - Only bosses have modifiers for now (Triston). Normal rounds are plain.
 - Before each floor, a menu shows how many rounds until the boss and every round's modifier (Triston).
 
@@ -21,6 +22,8 @@ One line: the house sets the floors, the bosses and the zeros, and shows you all
   4. If you have chips on 3 or more bets, your Mult is capped at 2.
   5. Chamber slots fire at x1 this round.
   6. A zero you have no chip on locks your chips for a spin.
+  7. A chip on a spot you bet last spin wins half (2026-12-23, Triston OK'd the pitch). The first spin of the round is free. It hits any build that repeats a bet, not one chip type.
+- The final boss (Triston, 2026-12-23: "unique and difficult and always be the same every run", "built to counter every play style so there's not 1 right way to play"; he picked "Every rule, in turn" from four options): its round has 7 spins and the run met 7 boss rules, so each spin is under one of them, in the order the run met them. The table shows the rule for the coming spin, and a tap lists all seven.
 - A spin never lowers your score, boss or not (Triston).
 
 ## Zeros

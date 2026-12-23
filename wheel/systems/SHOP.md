@@ -15,7 +15,7 @@ One line: between rounds you hire Possemen, buy chamber modifiers, open bundles 
 - Every item has one fixed rarity (the table in `POSSE.md`). The old "rare means double strength" tier is gone. A pocket: plain is common, a bonus pocket uncommon, a double bonus rare.
 - Removing a chip from your pouch costs $1 (`POUCH.md`). Selling a Posseman pays half its cost.
 - Unlocks add new items to the pool (`HOUSE.md`). A fresh profile starts with 16 commons, 8 uncommons and 3 rares, enough to fill the shelf.
-- Pay: $6 per cleared round plus $1 per unused spin.
+- Pay: $4 per cleared round plus $1 per unused spin (2026-12-23, Triston: "you get too much money"; it was $6).
 
 ## Open
 

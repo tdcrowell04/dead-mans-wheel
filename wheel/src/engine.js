@@ -15,14 +15,15 @@ const RB = (() => {
     place: 3, // most you may place
     spins: 7, // spins in a round
     bet: 10, // what one chip bets
-    // The house: a run is `floors` floors, each `rounds` plain rounds and then a boss round.
-    house: { floors: 3, rounds: 3 },
+    // The house: a run is `floors` floors, each `rounds` plain rounds and then a boss round. A run meets every boss rule once, in a new order each run, and then the final boss:
+    // so floors is the number of boss rules in CFG.bosses, the final boss included (test.js checks).
+    house: { floors: 8, rounds: 2 },
     // Score needed each round, one row per floor; the last number in a row is the boss. Placeholders until playtests.
-    targets: [[60, 90, 130, 200], [260, 340, 440, 650], [800, 1000, 1250, 1800]],
+    targets: [[60, 90, 150], [200, 260, 360], [420, 500, 650], [720, 820, 1000], [1080, 1200, 1450], [1600, 1800, 2200], [2450, 2750, 3400], [3800, 4300, 9000]],
     targetStep: 5, // targets are rounded to this after a challenge raises them
     // Harder challenges, opened by winning. targets: what every target is multiplied by.
     challenges: [{ name: 'Normal', targets: 1 }, { name: 'Hard', targets: 1.5 }, { name: 'Harder', targets: 2.25 }, { name: 'Hardest', targets: 3.5 }],
-    cash: { start: 4, perRound: 6, perSpare: 1 }, // paid for clearing a round, plus $1 for each spin you did not need
+    cash: { start: 4, perRound: 4, perSpare: 1 }, // paid for clearing a round, plus $1 for each spin you did not need
     // The four rarities, lowest first. Every item has one fixed rarity. cost: what a Posseman of that rarity costs.
     rarity: {
       common: { name: 'Common', color: '#b9ab92', cost: 4 },
@@ -105,6 +106,8 @@ const RB = (() => {
       crowd: { bets: 3, cap: 2 }, // chips on this many bets or more: Mult capped
       flat: {}, // chamber slots fire at baseMult
       lock: {}, // a zero you have no chip on locks your chips for a spin
+      repeat: { pays: 0.5 }, // a chip on a spot that had a chip on it last spin pays this share
+      final: {}, // the final boss, always on the last floor: each spin one of the run's other boss rules is in force, in the order the run met them
     },
     // Characters: one ability each. What each does lives in CHARS below.
     chars: {
@@ -247,7 +250,7 @@ const RB = (() => {
   const isZero = (num) => ZEROS.includes(num);
   const NUMS = ORDER.filter((n) => !isZero(n)).sort((a, b) => a - b); // the numbers, 1 to 36: what bets are laid out on
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-  const SAVE_V = 9; // bump when the run's shape changes, and add saves/v<N>.json (test.js says how)
+  const SAVE_V = 10; // bump when the run's shape changes, and add saves/v<N>.json (test.js says how)
   const PROFILE_V = 1; // the progress kept between runs
   const LESSON_V = 1; // the lessons a profile has seen (P.tut). Bump when the lessons change so much that every hint should show again
   let rnd = Math.random;
@@ -325,6 +328,11 @@ const RB = (() => {
   /* a new run. opts: { char, challenge, profile, posse }. A locked character or challenge falls back to the first open one.
      char: null is a run with no character and so no ability (the scripted walkthrough).
      posse: Possemen to start with (for tests, the probe and a scripted walkthrough; a normal run starts with none) */
+  /* a run's bosses, floor by floor: every boss rule but the final one, shuffled, then the final boss on the last floor */
+  function bossOrder() {
+    const all = Object.keys(BOSSES).filter((b) => CFG.bosses[b]), fin = all.filter((b) => BOSSES[b].final).slice(0, 1);
+    return shuffle(all.filter((b) => !BOSSES[b].final)).slice(0, CFG.house.floors - fin.length).concat(fin);
+  }
   function newRun(opts = {}) {
     const unlocked = ((opts.profile && opts.profile.unlocked) || []).filter((u) => CFG.unlocks[u]);
     const chars = Object.keys(CHARS).filter((c) => openWith(unlocked, 'char', c));
@@ -333,7 +341,7 @@ const RB = (() => {
     // every field a run has, declared here. Saves carry the version; the page refuses a save from another version
     const R = {
       v: SAVE_V, char, challenge, unlocked,
-      bosses: shuffle(Object.keys(BOSSES).filter((b) => CFG.bosses[b])).slice(0, CFG.house.floors), // one boss per floor, set now so the floor menu and the shop can show it
+      bosses: bossOrder(), // one boss per floor, set now so the floor menu and the shop can show it
       wheel: ORDER.map((num) => pocket(num)),
       chamber: Array.from({ length: CFG.chamber.slots }, () => ({ mods: [] })), slot: 0,
       pouch: CFG.pouch.map((t, i) => chip(t, i + 1)), nextId: CFG.pouch.length + 1,
@@ -341,6 +349,7 @@ const RB = (() => {
       fate: [], // the part of the wheel each ball of the next spin will land in, decided before you bet. Empty unless a Posseman reads the wheel
       off: 0, // what has been taken off this floor's boss target
       draw: [], discard: [], hand: [], placed: [],
+      prev: [], // the spots that had a chip on them last spin, this round ('type:where'), for a boss rule that reads them
       held: [], // chips kept on the table from the last spin: { chip, where, locked }. Locked ones take a spot and score nothing
       back: [], // chips that come back to your hand next spin
       acted: false, // the character's once-a-round action has been used
@@ -355,10 +364,19 @@ const RB = (() => {
   const canLoad = (R) => !!R && typeof R === 'object' && R.v === SAVE_V;
   /* the boss of a floor, and the boss rule in force right now: only in a boss round, and not when the character or a Posseman keeps it off */
   const bossOf = (R, floor) => R.bosses[floor - 1];
+  /* in the final boss's round: which of the run's boss rules the coming spin is under. { n: the spin's number, of: spins in a round, id: the rule }. Null in any other round */
+  function bossTurn(R) {
+    const b = isBossRound(R.round) ? bossOf(R, floorOf(R.round)) : null;
+    if (!b || !BOSSES[b].final) return null;
+    const pool = R.bosses.filter((x) => !BOSSES[x].final), n = Math.max(0, CFG.spins - R.spinsLeft);
+    return pool.length ? { n: n + 1, of: CFG.spins, id: pool[n % pool.length] } : null;
+  }
+  /* under the boss rule in force, is this a spot that had a chip of this type on it last spin? (the page marks it) */
+  const betLast = (R, type, where) => { const B = BOSSES[bossNow(R)]; return !!(B && B.spot && R.prev.includes(type + ':' + where)); };
   function bossNow(R) {
     if (!isBossRound(R.round)) return null;
-    const H = hero(R);
-    return (H.shield && H.shield(R)) || actors(R).some((a) => a.P.noBoss) ? null : bossOf(R, floorOf(R.round));
+    const H = hero(R), t = bossTurn(R);
+    return (H.shield && H.shield(R)) || actors(R).some((a) => a.P.noBoss) ? null : t ? t.id : bossOf(R, floorOf(R.round));
   }
   const firstSpin = (R) => R.spinsLeft === CFG.spins;
   const lastSpin = (R) => R.spinsLeft === 1;
@@ -460,7 +478,13 @@ const RB = (() => {
       cap: (bets) => (bets >= CFG.bosses.crowd.bets ? CFG.bosses.crowd.cap : null),
       text: () => 'If your chips are on ' + CFG.bosses.crowd.bets + ' or more different bets, your Mult can\'t go over ' + CFG.bosses.crowd.cap + '.',
     },
-    flat: { flat: true, text: () => 'This round, chamber ' + andJoin(Object.keys(MODS).filter((m) => CFG.mods[m] && (MODS[m].mult || MODS[m].times)).map((m) => CFG.mods[m].name)) + ' modifiers do nothing.' },
+    flat: { flat: true, text: () => 'Chamber ' + andJoin(Object.keys(MODS).filter((m) => CFG.mods[m] && (MODS[m].mult || MODS[m].times)).map((m) => CFG.mods[m].name)) + ' modifiers do nothing.' },
+    repeat: {
+      spot: true, // its rule reads the spot a chip is on
+      pays: (type, where, R) => (where != null && R && R.prev.includes(type + ':' + where) ? CFG.bosses.repeat.pays : 1),
+      text: () => 'Chips on a spot you bet on last spin win ' + (SHARES[CFG.bosses.repeat.pays] || 'x' + CFG.bosses.repeat.pays) + ' when they hit.',
+    },
+    final: { final: true, text: () => 'Every boss rule from this run comes back, one a spin, in the same order.' },
     lock: { lock: true, text: () => 'If the ball lands on a zero you have no chip on, your chips stay locked on the table next spin. Each one counts as 1 of your ' + CFG.place + ' chips and scores nothing.' },
   };
   const bossText = (b) => BOSSES[b].text();
@@ -786,7 +810,7 @@ const RB = (() => {
       .concat(placed.map((pl) => ({ chip: chipOf(R, pl.id), where: pl.where })));
   }
   /* what a chip bets, what it wins when it hits and what it loses when it misses, under the boss rule in force and with your Possemen. The one place these are worked out */
-  function stakes(R, c, crew = actors(R), boss = bossNow(R)) {
+  function stakes(R, c, crew = actors(R), boss = bossNow(R), where = null) { // where: the spot the chip is on or would go on, for a boss rule that reads the spot
     const A = abilityOf(c), B = BOSSES[boss], T = CFG.types[c.type];
     let bet = CFG.bet * (A && A.bet ? A.bet() : 1), odds = T.odds, win = 1, lose = 1;
     for (const a of crew) {
@@ -795,7 +819,7 @@ const RB = (() => {
       if (a.P.lose) lose *= a.P.lose(c, a);
       if (a.P.odds) { const o = a.P.odds(c.type, a); if (o != null) odds = Math.max(odds, o); }
     }
-    return { bet, win: Math.round(bet * odds * win * (B && B.pays ? B.pays(c.type) : 1)), lose: Math.round(bet * lose * (B && B.loses ? B.loses(c.type) : 1)) };
+    return { bet, win: Math.round(bet * odds * win * (B && B.pays ? B.pays(c.type, where, R) : 1)), lose: Math.round(bet * lose * (B && B.loses ? B.loses(c.type) : 1)) };
   }
   /* a combo's shape in this run: CFG.combos, with what your Possemen change about it. No run: the plain shape */
   function comboDef(R, id, crew) {
@@ -877,7 +901,7 @@ const RB = (() => {
     const allWin = crew.some((a) => a.P.allWin && a.P.allWin(p));
     const hits = [], misses = [], abil = { mult: 0, cash: 0 };
     for (const b of bets) {
-      const c = b.chip, s = stakes(R, c, crew, boss), A = abilityOf(c), row = { id: c.id, type: c.type, where: b.where, ability: c.ability, held: !!b.held };
+      const c = b.chip, s = stakes(R, c, crew, boss, b.where), A = abilityOf(c), row = { id: c.id, type: c.type, where: b.where, ability: c.ability, held: !!b.held };
       if (allWin || covers(c.type, b.where, p.num)) {
         hits.push({ ...row, chips: s.win, wild: !!(A && A.wild) });
         const g = A && A.hit ? A.hit() : null;
@@ -1010,6 +1034,7 @@ const RB = (() => {
     R.slot = (R.slot + 1) % R.chamber.length;
     R.spinsLeft--;
     R.last = res;
+    R.prev = bets.map((b) => b.chip.type + ':' + b.where);
     R.fate = [];
     R.log.push({
       round: R.round, spin: CFG.spins - R.spinsLeft, placed: bets.map((b) => betName(b.chip.type, b.where) + (b.chip.ability ? ' (' + CFG.abilities[b.chip.ability].name + ')' : '')).join(' + '),
@@ -1056,6 +1081,7 @@ const RB = (() => {
     R.score = 0;
     R.spinsLeft = CFG.spins;
     R.last = null;
+    R.prev = [];
     R.acted = false;
     R.draw = shuffle(R.pouch.slice());
     R.discard = [];
@@ -1274,7 +1300,7 @@ const RB = (() => {
     chamberRule: () => 'The chamber has ' + CFG.chamber.slots + ' slots. Each spin fires the next slot, and that slot\'s modifiers apply to the spin. A slot holds up to ' + CFG.chamber.maxMods + ' modifiers. The chamber picks up where it left off next round.',
     posseRule: () => 'Hire up to ' + CFG.posseMax + ' Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.',
     zeroRule: () => { const T = Object.keys(CFG.types).filter((t) => CFG.types[t].zeros).map((t) => CFG.types[t].name); return 'The wheel has a ' + ZEROS.join(' and a ') + '. Every bet loses on a zero' + (T.length ? ', unless you have ' + an(T.join(' or ')) + ' chip on that exact number.' : '.'); },
-    runRule: () => CFG.house.floors + ' floors. Each floor is ' + CFG.house.rounds + ' rounds, then a boss round with its own rule. You get ' + CFG.spins + ' spins to hit each round\'s target. Miss it and the run ends.',
+    runRule: () => CFG.house.floors + ' floors. Each floor is ' + CFG.house.rounds + ' rounds, then a boss round with its own rule. The final boss is the same every run. You get ' + CFG.spins + ' spins to hit each round\'s target. Miss it and the run ends.',
     // a combo's rule, built from its shape. R: the run, when a Posseman may have changed the shape
     comboRule: (id, R) => { const K = comboDef(R, id); return '+' + K.mult + ' Mult when ' + (K.same ? 'a bet with ' + K.same + ' chips on it hits' : andJoin(K.needs.map((t) => an(CFG.types[t].name) + ' chip')) + (K.needs.length > 2 ? ' all hit' : ' both hit')) + '.'; },
     // under the wheel before any chip is down
@@ -1363,6 +1389,11 @@ const RB = (() => {
     // the shop: removing a chip
     cutRule: (R) => (cutCost(R) ? 'Removing a chip costs $' + cutCost(R) + '.' : 'Removing a chip is free.') + ' Your pouch can\'t go below ' + CFG.shop.minPouch + ' chips.',
     moveRule: () => 'Tap a modifier, then a slot with room, to move it for $' + CFG.shop.move + '.',
+    // a boss's label; the final boss's round, on the rule's label: which spin this is; the tap that lists every rule of the final boss's round
+    bossName: (b) => (BOSSES[b] && BOSSES[b].final ? 'Final boss' : 'Boss'),
+    ruleAll: (n) => 'all ' + n,
+    betLast: () => 'bet last spin', // on a spot, under the boss rule that halves a spot bet twice running
+    finalTurn: (t) => 'Final boss · spin ' + t.n + ' of ' + t.of,
     floorTitle: (f) => 'Floor ' + f + ' of ' + CFG.house.floors,
     // what an unlock opens and how: { name, what, how }
     unlock: (u) => {
@@ -1482,6 +1513,8 @@ const RB = (() => {
     'boss-crowd': 'Boss don\'t like a crowded table.',
     'boss-flat': 'Your chamber\'s gone quiet. Boss\'s doin\'.',
     'boss-lock': 'Mind the green, stranger. It holds on.',
+    'boss-repeat': 'Boss remembers where you sat. Move around.',
+    'boss-final': 'Last table. Every rule you beat comes back around.',
   };
   /* The words of the tutorial's own buttons and its offer screen */
   const teach = {
@@ -1524,7 +1557,7 @@ const RB = (() => {
     // at the table
     { id: 'chamber', when: 'place', plain: () => 'The ' + CFG.chamber.slots + ' circles numbered 1 to ' + CFG.chamber.slots + ' are your chamber\'s slots. Each spin, the slot marked "' + say.slotTag(true) + '" fires and its modifiers apply. Then the chamber turns and the next slot moves to the top.' },
     { id: 'box', when: 'place:down', plain: () => 'This box lists what could happen this spin: each result, its % chance, and the Score and Mult you\'d get.' },
-    ...Object.keys(BOSSES).filter((b) => CFG.bosses[b]).map((b) => ({ id: 'boss-' + b, when: 'boss:' + b, line: 'bossRound', covers: ['boss:' + b], plain: () => named('Boss round', bossText(b)) })),
+    ...Object.keys(BOSSES).filter((b) => CFG.bosses[b]).map((b) => ({ id: 'boss-' + b, when: 'boss:' + b, line: 'bossRound', covers: ['boss:' + b], plain: () => named(BOSSES[b].final ? say.bossName(b) : 'Boss round', bossText(b)) })),
     { id: 'sharpshooter', when: 'act:slot', covers: ['char:sharpshooter'], plain: () => say.actSlot() },
     { id: 'quickhand', when: 'hand:extra', covers: ['char:quickhand'], plain: (R) => 'You draw ' + handSize(R) + ' chips from your pouch each spin, not ' + CFG.hand + '.' },
     { id: 'stack', when: 'combo:stack', covers: ['combo:stack'], plain: (R) => { const K = comboDef(R, 'stack'); return 'You\'ve got ' + K.same + ' of the same chip. Put all ' + K.same + ' on one spot. If it hits, that\'s a ' + named(CFG.combos.stack.name, '+' + K.mult + ' Mult.'); } },
@@ -1671,7 +1704,7 @@ const RB = (() => {
     CFG, SAVE_V, PROFILE_V, LESSON_V, ORDER, NUMS, REDS, isZero, setRandom, seeded,
     OFFERS, MODS, ABILITIES, BOSSES, CHARS, POSSE, BY, ON,
     newProfile, fullProfile, canLoadProfile, progress, settle, bank, lockOf, openWith, has,
-    newRun, canLoad, target, targetOf, targetFor, floorOf, isBossRound, roundsInRun, floorPlan, bossOf, bossNow, bossText,
+    newRun, canLoad, target, targetOf, targetFor, floorOf, isBossRound, roundsInRun, floorPlan, bossOf, bossNow, bossTurn, betLast, bossText,
     charText, handSize, canAct, act,
     posseText, posseValue, actors, copyOf, sellPrice, sell, movePosse,
     modText, slotCount, slotMult, slotRoom, slotNow, ballsOf, rollsOf, moveMod,

@@ -469,4 +469,25 @@ Structure
   - Both sit behind `CFG.playtest`. Set it to false for a public release and they are gone; nothing else reads it. HANDOFF.md lists it under "Before a public release".
   - Caught by the wording reviewer before it shipped: the new "Copied" label was first written as `say.copied`, a name already taken by a Posseman's "Copying <name>" row, and silently replaced it. Renamed `say.copyDone`. New test: no `say` entry is written twice.
   - Call (Claude): the fault finder (tap the build number) is not behind the switch. It shows nothing unless asked for. Triston's call whether it ships.
+- 2026-12-23 Money, bosses and the length of a run (Triston). He sent a review from another Claude that played a run and ran bots, and said: "I've been feeling like you get too much money for a minute and I think this confirms. I'm comfortable changing money and boss at the same time."
+  - I pitched $4 round pay and one new boss. He answered: "Build both, but I want a run to consist of all the boss types before it's considered a win. And the main shelf not having anything to offer is a ding on our depth of possemen and lack of difficulty increase over time where you'd need rarer, more powerful, and more unique members. If needing chamber, chip, and table mods isn't necessary then we're not making it scale enough in my opinion." Then: "I want the final boss to be unique and difficult and always be the same every run", and "It should be built to counter every play style so there's not 1 right way to play".
+  - His picks, from options: a floor is 2 rounds then a boss (not 3, not 1). The final boss is "Every rule, in turn" (over: one system off each spin; it reads your build; your habits pay half).
+  - Built:
+    - Round pay $4, was $6 (`CFG.cash.perRound`). Spare-spin pay is still $1.
+    - A seventh boss rule, `repeat`: chips on a spot you bet on last spin win half. The run keeps last spin's spots in `R.prev`, cleared each round, so the first spin is free. A spot that would be halved says "bet last spin" and shows the halved win.
+    - A run is 8 floors of 2 rounds and a boss: 24 rounds, was 12. Floors 1 to 7 meet all seven boss rules, shuffled (`bossOrder`). Floor 8's boss is `final`: spin N of its round is under the rule of floor N's boss (`bossTurn`; `bossNow` returns that rule, so scoring, odds, the preview and the log all follow it). The table shows "Final boss · spin 3 of 7" and that spin's rule; a tap lists all seven with the current one lit.
+    - New targets (below). `SAVE_V` is 10: a run saved before this cannot be continued, and the start screen says so.
+  - My calls, his to overrule:
+    - The final boss has a floor of its own, the same shape as the others (2 rounds, then it), not a lone extra round.
+    - The flat boss's rule lost "This round," because in the final round it holds for one spin.
+    - Targets, from bot reads only, placeholders until he plays: 60, 90, 150 / 200, 260, 360 / 420, 500, 650 / 720, 820, 1,000 / 1,080, 1,200, 1,450 / 1,600, 1,800, 2,200 / 2,450, 2,750, 3,400 / 3,800, 4,300, 9,000. The first two rounds are as before. The final boss was tried at 7,500 (93% of careful runs that reached it beat it) and set to 9,000 (82%).
+    - Not touched: the Hard, Harder and Hardest multipliers (now applied to bigger targets), and the unlock goals (a run now has 8 bosses, so "beat N bosses" goals come sooner).
+    - Silas has two more temporary lines (`boss-repeat`, `boss-final`). His to rewrite.
+  - Bot reads on these targets (Sheriff, Normal, 80 to 100 runs each, rough):
+    - Careful play that builds everything, all unlocked: wins about 15%. A first-run profile: 2 to 3%.
+    - Possemen only, no chamber, chips or pockets: 4%. The same Dozen bet every spin: 1%.
+    - Runs end all along the way, not at one wall. Bosses on floors 4 and 5 are the steepest steps.
+    - With $4 pay the posse fills around round 9 or 10 of 24. It was round 4 or 5 of 12.
+  - What the bots showed about scaling, for his next call: the chamber is full (18 modifiers) and the posse is full by about round 10. After that a build only grows by swapping in rarer Possemen (about 1 rare at round 11, 4 by round 22, all unlocked) and by bonus pockets (about 6 by the end). A first-run profile has few rares to find and stalls around floor 6. So the back half of a run rests on rarity alone. Options not built: rarer Possemen show more often on later floors; the chamber takes more modifiers on later floors; more ways to spend on the wheel and the pouch.
+  - Wording reviewer: three changes taken (the two rule sentences and "The final boss is the same every run."). It also caught a kept chip showing its full win under the new rule; fixed.
 - open (for Triston): the Home Screen fixes and the new pace are not yet seen on a real phone. If taps die again, a screenshot with the fault finder on will show why.

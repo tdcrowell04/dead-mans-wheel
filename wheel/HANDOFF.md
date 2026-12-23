@@ -119,7 +119,7 @@ What changed from the five systems build below. Where the two disagree, this sec
 - **Chip abilities**, one per chip: Charm (+1 Mult on a hit), Heavy (bets 20), Golden (+$1 on a hit), Sticky (a miss stays on the table for the next spin and takes no spot), Homing (a hit comes back to your hand).
 - **The chamber.** Six slots fire in order, one per spin, and keep turning across rounds. A slot fires at x1 and holds up to 3 modifiers, any of which stack: Mult (+2), Chips (+10 on a hit), Cash (+$2 on a hit), Bounce (a miss rolls once more), Split Shot (one extra ball; each ball scores on its own and they add up), Lucky (Mult x2 on a hit; copies add, x2, x3, x4). Moving a modifier costs $2.
 - **The wheel.** 38 pockets, a real double-zero table. It never grows: a bought pocket replaces a number, never a zero. Pockets carry Mult, Chips or cash bonuses. Every bet loses on a zero except a Straight on that zero (35 to 1).
-- **The house.** 3 floors, each 3 rounds and then a boss: 12 rounds of 7 spins. A menu before each floor shows the targets and the boss rule; the shop shows how far off the boss is. One of six bosses per floor, drawn at the start of the run: outside bets pay half; Dozens pay half; a missed Straight or Street loses double; chips on 3 or more bets cap Mult at 2; chamber slots fire at x1; a zero you have no chip on locks your chips for a spin.
+- **The house.** Since 2026-12-23: 8 floors, each 2 rounds and then a boss: 24 rounds of 7 spins. Floors 1 to 7 meet every boss rule once in a new order; floor 8 is the final boss, where each spin brings back one of those rules. Before that: 3 floors, each 3 rounds and then a boss: 12 rounds of 7 spins. A menu before each floor shows the targets and the boss rule; the shop shows how far off the boss is. One of six bosses per floor, drawn at the start of the run: outside bets pay half; Dozens pay half; a missed Straight or Street loses double; chips on 3 or more bets cap Mult at 2; chamber slots fire at x1; a zero you have no chip on locks your chips for a spin.
 - **The shop.** Main shelf (3: chips, chip abilities, pockets; new offers $1), chamber shelf (2: modifiers, you pick the slot), Bundles (2: pay to open, then pick 1 of 3; a rare bundle is pick 2 of 5; one kind of item each). Rarity is strength: a rare modifier counts double, a rare pocket carries double, a rare chip comes with an ability. Sell chips for half their cost ($1 for a starting chip), never below 5 chips. Clearing a round pays $6 plus $1 per unused spin.
 - **The character**, picked at the start: the Sheriff (first spin of every round +3 Mult, and the boss rule doesn't touch it), the Desperado (can sell down to 3 chips; +1 Mult per chip under 6), the Sharpshooter (once a round, pick which slot fires next), the Quick Hand (draws 6).
 - **Between runs.** A profile in the browser (`rb-profile`) counts what you do. Goals unlock more for the shop (Street, Quad, Duo and Straight chips, Bounce, Split Shot, the Lucky modifier, Heavy, Sticky, Homing), ordered so a first run always opens something, the Sharpshooter and the Quick Hand (first and second win), and three harder challenges (targets x1.5, x2.25, x3.5). A win shows the build, the biggest spin and what was unlocked.
@@ -194,6 +194,15 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 - `pagecheck.js` now also waits for the tally to finish (`#app[data-playing]`). `page_ref.txt` was saved again.
 - Not done: no sound, and the tally and the spin have only been looked at in Chromium (screenshots and frame captures), not on Triston's iPhone.
 
+## This session (2026-12-23): money, a seventh boss, the final boss, 24 rounds
+
+- Triston's words and picks are in `DECISIONS.md` under "Money, bosses and the length of a run".
+- Round pay is $4. A run is 8 floors of 2 rounds and a boss. Seven boss rules, each met once; the final boss replays them, one a spin.
+- Engine: `bossOrder`, `bossTurn`, `betLast`, `R.prev`, `stakes(..., where)`; `BOSSES.repeat`, `BOSSES.final`; `SAVE_V` 10.
+- Page: `bossLine` shows the final boss's spin and rule, and its card lists all seven; a spot bet last spin is marked.
+- Targets are placeholders from bots. Measuring script (not in the repo): 24 rounds, four kinds of bot, per-round reach and clear rates.
+- Next for Triston: play it, then decide how the back half should scale (the three options in `DECISIONS.md`).
+
 ## This session (2026-12-23): round five, the betting screen
 
 - Triston, from his iPhone: "You have to scroll to bet here." and "Also I'm not sure what chamber modifier is currently active". The calls are in `DECISIONS.md` (2026-12-23, "Round five"); how it is built is in `ARCHITECTURE.md` ("The betting screen").
@@ -244,6 +253,8 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 - Not done here, on purpose: publishing to the artifact and the wording review of the new text.
 
 ## Next, in order
+
+000. Triston plays the 24-round run. Then his call on scaling the back half (rarer Possemen on later floors, a bigger chamber later, more to buy for the wheel and pouch), and on the targets, which are bot guesses.
 
 00. The main session reviews the tutorial build, runs the wording pass on its plain lines, publishes it, and Triston plays it. He rewrites Silas's hint lines when he likes. Fold in the friends' detailed notes when they arrive.
 
