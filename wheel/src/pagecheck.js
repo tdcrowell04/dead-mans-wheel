@@ -100,6 +100,11 @@ const W = 844, H = 390, STEPS = 1500;
     if (back === saved) break;
     if (back) { errors.push('reload: storage holds a different run than was saved'); break; }
   }
+  // a saved run waits on the start screen: New run asks before it drops the run, Resume picks it up where it was
+  if (!(await page.$('[data-a=resume]'))) errors.push('reload: the start screen does not offer the saved run');
+  await snap('reloaded menu'); await click('[data-a=new]'); await snap('reloaded menu, new run asked'); await click('[data-a=char][data-v=quickhand]');
+  if ((await page.evaluate(() => localStorage.getItem('rb-run'))) !== saved) errors.push('reload: the saved run was lost on the start screen');
+  await click('[data-a=resume]');
   if (!(await page.evaluate(() => /Round \d+ of/.test(document.getElementById('app').innerText)))) errors.push('reload: the saved run did not come back');
   await snap('reloaded');
   { const l = await logged(); if (!l.db) errors.push('the stand-in database saw no run: real runs should be logged'); }

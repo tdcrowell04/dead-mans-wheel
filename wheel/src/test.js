@@ -1050,7 +1050,7 @@ t('the button on an offer\'s card says what it does, and why the offer can\'t be
 });
 t('no em dashes or en dashes in anything the game says', () => {
   const R = E.newRun({ profile: FULL(), posse: ['copycat', 'drifter', 'copycat'] }), all = [];
-  const ARG = { cutRule: [R], posseTitle: [R], comboRule: ['pair', R], unlock: ['street'], typeLine: ['dozen'], winLose: [{ win: 1, lose: 1 }], clearedPay: [{ pay: 7, spare: 1, extra: [{ id: 'cook', cash: 3 }] }],
+  const ARG = { cutRule: [R], posseTitle: [R], savedRun: [R], comboRule: ['pair', R], unlock: ['street'], typeLine: ['dozen'], winLose: [{ win: 1, lose: 1 }], clearedPay: [{ pay: 7, spare: 1, extra: [{ id: 'cook', cash: 3 }] }],
     outcome: [{ hits: ['Red'], kinds: ['mult'], combos: ['pair'], sets: [] }], comboHint: [{ id: 'pair', type: 'dozen', where: null }, R], comboTag: ['cross'], comboShape: ['cross', R],
     left: [['powder', 'cook']], copying: ['drifter'], copied: ['drifter'], gave: [{ score: 5, mult: 2, times: 1.5, after: 10 }], afterMult: [[10, 30]], chamberFull: [1, 2] };
   for (const k in E.say) { try { const v = E.say[k](...(ARG[k] || [2])); all.push(typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { throw new Error('say.' + k + ': ' + e.message); } }

@@ -191,6 +191,7 @@ The contract every change keeps, rewritten on 2026-12-16 for the five systems bu
 14. **What is unlocked is fixed when a run starts.** The run carries its own `unlocked` list; a finished run is banked into the profile once. Enforced: unlock tests.
 15. **A saved run plays on exactly like one never saved.** Enforced: save round trip test.
 16. **A save from another version is never silently destroyed.** It is kept under `rb-run-old` and the start screen says so. A profile from another version is started over. Enforced: `canLoad` and `canLoadProfile` tests. The page path was checked by hand.
+    - 2026-12-23: a run found saved when the page opens is not entered. It waits on the start screen (`held`): Resume picks it up (`pickUp`), New run asks once and then replaces it, and `keep()` leaves `rb-run` alone while a run is held. A finished run still opens on its own last screen.
 17. **A spin is saved the moment it resolves, before the ball animation.** Closing the page mid-roll cannot undo it. Checked by hand.
 18. **Every build is named.** `build.js` stamps a short hash of the page. The start screen shows it, and every logged run records it as `wheel-<hash>`. Automatic.
 19. **`wheel/index.html` is always the build of the committed source.** Enforced: stale-build test, which also compiles the page's script.

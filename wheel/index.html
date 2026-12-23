@@ -236,7 +236,7 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .gun{display:flex;align-items:center;gap:12px;padding:0 0 4px 34px}.gun .cyl{margin:0;width:124px;height:124px}
 /* where the ball stopped, as a marker on the felt beside the chamber */
 .land{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}.land .ptile{min-width:58px;min-height:58px;font-size:32px;border-width:2.5px;border-radius:5px;box-shadow:0 3px 0 #0009,0 6px 10px #0007;padding:2px 5px}.land .ptile small{font-size:11px;line-height:1.15;text-align:center}.land.many .ptile{min-width:40px;min-height:40px;font-size:21px}
-.res .foot{display:flex;gap:8px;align-items:stretch}.res .foot .calc{flex:1;min-width:0;display:grid;place-items:center}.res .foot .big{flex:none;width:35%;margin:0;height:auto;min-height:56px;font-size:15px;line-height:1.12;padding:4px 8px}
+.res .foot{display:flex;gap:8px;align-items:stretch}.svd{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.svd>small{color:var(--bone);font-size:12px;text-shadow:0 1px 0 #000}.svd .row{display:flex;gap:8px;align-items:stretch}.svd .row .big{flex:1}.res .foot .calc{flex:1;min-width:0;display:grid;place-items:center}.res .foot .big{flex:none;width:35%;margin:0;height:auto;min-height:56px;font-size:15px;line-height:1.12;padding:4px 8px}
 .calc .fin{font-size:15px}.calc .eq,.calc .aft,.calc .c,.calc .m{white-space:nowrap}
 /* while the tally plays: a row shows when its turn comes, the thing that fired pops, the counters tick. A tap anywhere skips to the end */
 .res.play .st:not(.shown),.res.play .land .ptile:not(.shown),.res.play .ledger>.hint,.res.play .pm .gv,.res.play .calc .tl:not(.on),.res.play .calc .aft:not(.on),.res.play .zl .sil{opacity:0}
@@ -1589,6 +1589,11 @@ const RB = (() => {
     bossOff: (n) => n + ' came off this floor\'s boss target.',
     // the posse
     posseTitle: (R) => 'Your posse · ' + R.posse.length + ' of ' + CFG.posseMax,
+    // the start screen when a saved run is waiting
+    savedRun: (R) => 'Saved run: ' + CFG.chars[R.char].name + ', round ' + R.round + ' of ' + roundsInRun() + ', with $' + R.cash + '.',
+    resumeRun: () => 'Resume run',
+    newRun: () => 'New run',
+    newRunSure: () => 'Sure? This erases your saved run',
     posseEmpty: () => 'No Possemen yet. Hire some on the main shelf.',
     posseFull: () => 'Your posse is full. Sell a Posseman to hire another.',
     posseOrder: () => 'Tap a Posseman to see what it does.',
@@ -1927,7 +1932,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='54eaabd'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='b9285c3'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 let P=E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
 let fresh=[]; /* what the run that just ended unlocked */
@@ -1967,7 +1972,11 @@ function save(){if(tut||!DB||!R||!runId)return;if(saving){dirty=true;return;}sav
 function warn(msg){if(document.getElementById('warn'))return;document.body.insertAdjacentHTML('afterbegin','<div id="warn" style="position:fixed;left:0;right:0;top:0;z-index:30;background:#5a1a1d;color:#fff;font-size:13px;padding:6px 10px">'+msg+'</div>');}
 window.onerror=m=>{warn('Something went wrong: '+m+'. Build '+BUILD+(runId?', '+runId:'')+'.');};
 /* save the run. A spin is saved the moment it resolves, before the ball animation, so closing the page mid-roll cannot undo it */
-function keep(){if(tut)return;try{if(!R)localStorage.removeItem('rb-run');else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,fresh,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;}}catch(e){warn('This browser isn\'t saving your run. If you close the page, you\'ll lose it.');}}
+/* every draw saves the run, so it is saved after every action. A run found saved when the page opens waits on the start screen (held): Resume picks it up, a new run replaces it.
+   A finished run is not held: it opens on its own last screen */
+let held=null,dropAsk=false;
+function pickUp(k){R=k.R;runId=k.runId;started=k.started;buys=k.buys||[];fresh=k.fresh||[];lastPlaced=k.lp||[];held=null;}
+function keep(){if(tut)return;try{if(!R){if(!held)localStorage.removeItem('rb-run');}else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,fresh,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;}}catch(e){warn('This browser isn\'t saving your run. If you close the page, you\'ll lose it.');}}
 const keepProfile=()=>{try{localStorage.setItem('rb-profile',JSON.stringify(P));}catch(e){}};
 /* a finished run's counts go into the profile, once; what it unlocked is kept to show */
 function bankRun(){if(tut||!R||!R.over)return;const got=E.bank(P,R,runId);if(got.length)fresh=got;keepProfile();}
@@ -2303,7 +2312,7 @@ function startScreen(){
   if(chals.length>1)h+='<div class="seat"><small>Challenge</small><div class="grid g'+Math.min(4,chals.length)+'">'+chals.map(k=>'<button class="b'+(pickChal===k?' on':'')+'" data-a="chal" data-v="'+k+'">'+C.challenges[k].name+(k?'<small>targets x'+C.challenges[k].targets+'</small>':'')+'</button>').join('')+'</div></div>';
   h+='<div class="paper rules"><p><b>Betting:</b> '+E.say.betRule()+'</p><p><b>Scoring:</b> '+E.say.scoreRule()+'</p><p><b>Combos:</b> '+Object.keys(C.combos).map(k=>'<span class="m">'+C.combos[k].name+'.</span> '+E.say.comboRule(k)).join(' ')+'</p><p><b>The chamber:</b> '+E.say.chamberRule()+'</p><p><b>The posse:</b> '+E.say.posseRule()+'</p><p><b>The zeros:</b> '+E.say.zeroRule()+'</p><p><b>The run:</b> '+E.say.runRule()+'</p></div>';
   h+='<div class="seat"><small>Unlocks · '+P.unlocked.length+' of '+Object.keys(C.unlocks).length+' · reach goals to unlock more</small>'+(locked.length?goalRows(locked):'<p class="hint">Everything is unlocked.</p>')+'</div>';
-  return {k:'scn',l:titleHTML()+'<button class="b how" data-a="how">'+TS.how()+'</button>',r:h,foot:'<button class="b big" data-a="new">Sit down</button>'};}
+  return {k:'scn',l:titleHTML()+'<button class="b how" data-a="how">'+TS.how()+'</button>',r:h,foot:held?'<div class="svd"><small>'+E.say.savedRun(held.R)+'</small><div class="row"><button class="b'+(dropAsk?' on':'')+'" data-a="new">'+(dropAsk?E.say.newRunSure():E.say.newRun())+'</button><button class="b big" data-a="resume">'+E.say.resumeRun()+'</button></div></div>':'<button class="b big" data-a="new">Sit down</button>'};}
 /* the floor's bill, posted where you can read it before you play: every round's target, and the boss with its rule */
 function floorScreen(){const f=E.floorOf(R.round),plan=E.floorPlan(R);
   return {k:'scn',cls:'flr',r:'<div class="paper bill u"><h1>'+E.say.floorTitle(f)+'</h1>'+plan.map(p=>'<div class="it'+(p.boss?' bossr':'')+'"><div>'+(p.boss?'<b class="bad">Boss</b><br><small>'+E.bossText(p.boss)+'</small>':'Round '+p.round)+'</div><b>'+num(p.target)+'</b></div>').join('')
@@ -2521,10 +2530,13 @@ document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a
   if(!/^(own|cut|move|movefrom|moveto|movecancel)$/.test(a))own=null; /* what is open over the shelves closes on any tap but its own */
   if(a!=='orow')orow=null;
   if(a!=='offer')card=null; /* a card on the counter is put away by any tap but one on a tile */
+  if(a!=='new')dropAsk=false;
   if(a==='char'){pickChar=b.dataset.v;}
   else if(a==='chal'){pickChal=+b.dataset.v;}
   else if(a==='again'){R=null;buying=moving=sel=null;if(hint){E.lessonSeen(P,hint);hint=null;keepProfile();}}
-  else if(a==='new'){R=E.newRun({char:pickChar,challenge:pickChal,profile:P});runId='run'+Date.now();started=new Date().toISOString();sel=buying=moving=null;buys=[];fresh=[];lastPlaced=[];save();}
+  else if(a==='resume'){if(held){pickUp(held);sel=buying=moving=null;save();}}
+  else if(a==='new'&&held&&!dropAsk){dropAsk=true;}
+  else if(a==='new'){held=null;dropAsk=false;R=E.newRun({char:pickChar,challenge:pickChal,profile:P});runId='run'+Date.now();started=new Date().toISOString();sel=buying=moving=null;buys=[];fresh=[];lastPlaced=[];save();}
   else if(!R)return;
   else if(a==='enter'){E.enter(R);}
   else if(a==='orow'){orow=orow===b.dataset.i?null:b.dataset.i;}
@@ -2555,7 +2567,7 @@ document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a
 /* load the profile, then the saved run. A run from an older build cannot be continued: it is kept aside under rb-run-old and the start screen says so */
 let oldSave=false;
 try{const raw=localStorage.getItem('rb-profile');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(E.canLoadProfile(k)){P=k;E.settle(P);}}}catch(e){} /* settle: a profile from an older build gets everything its counts already earn */
-try{const raw=localStorage.getItem('rb-run');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(k&&E.canLoad(k.R)){R=k.R;runId=k.runId;started=k.started;buys=k.buys||[];fresh=k.fresh||[];lastPlaced=k.lp||[];bankRun();}else{localStorage.setItem('rb-run-old',raw);oldSave=true;}}}catch(e){}
+try{const raw=localStorage.getItem('rb-run');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(k&&E.canLoad(k.R)){if(k.R.over){pickUp(k);bankRun();}else held=k;}else{localStorage.setItem('rb-run-old',raw);oldSave=true;}}}catch(e){}
 document.getElementById('rot').insertAdjacentHTML('afterbegin',silasSVG());
 addEventListener('resize',()=>{if(!roll&&!playing)render();});
 render();

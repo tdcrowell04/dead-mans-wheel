@@ -76925,6 +76925,74 @@ pays
 bets 10
 Spin
 
+### reloaded menu
+Roulette builder
+Build (stamp)
+How to play
+Who do you play as?
+The Sheriff
+The first spin of every round gets +3 Mult, and the boss rule doesn't apply to it.
+The Desperado
++1 Mult for each chip your pouch is short of 12. At 5 chips, the fewest you can have, that's +7 Mult.
+The Sharpshooter
+Once a round, pick which slot fires next.
+The Quick Hand
+Draw 1 extra chip each spin.
+Challenge
+Normal
+Hard
+targets x1.5
+Harder
+targets x2.25
+Hardest
+targets x3.5
+Betting: Each spin you draw 5 chips and place up to 3. Each chip bets 10, like real roulette: if it hits, it wins at roulette odds, and if it misses, you lose the 10. You can stack chips on one bet.
+Scoring: Add up your wins, take off your losses, and add any bonus Score. That's your Score. Multiply it by your Mult and that's what the spin scores. A spin never lowers your score.
+Combos: Pair. +1 Mult when an Even Money chip and a Dozen chip both hit. Cross. +2 Mult when a Dozen chip and a Column chip both hit. Nest. +3 Mult when a Straight chip and a Street chip both hit. Bullseye. +6 Mult when a Straight chip, a Street chip and a Line chip all hit. Stack. +2 Mult when a bet with 3 chips on it hits.
+The chamber: The chamber has 6 slots. Each spin fires the next slot, and that slot's modifiers apply to the spin. A slot holds up to 3 modifiers. The chamber picks up where it left off next round.
+The posse: Hire up to 5 Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.
+The zeros: The wheel has a 0 and a 00. Every bet loses on a zero, unless you have a Straight chip on that exact number.
+The run: 3 floors. Each floor is 3 rounds, then a boss round with its own rule. You get 7 spins to hit each round's target. Miss it and the run ends.
+Unlocks · 40 of 40 · reach goals to unlock more
+Everything is unlocked.
+Saved run: The Quick Hand, round 1 of 12, with $25.
+New run
+Resume run
+
+### reloaded menu, new run asked
+Roulette builder
+Build (stamp)
+How to play
+Who do you play as?
+The Sheriff
+The first spin of every round gets +3 Mult, and the boss rule doesn't apply to it.
+The Desperado
++1 Mult for each chip your pouch is short of 12. At 5 chips, the fewest you can have, that's +7 Mult.
+The Sharpshooter
+Once a round, pick which slot fires next.
+The Quick Hand
+Draw 1 extra chip each spin.
+Challenge
+Normal
+Hard
+targets x1.5
+Harder
+targets x2.25
+Hardest
+targets x3.5
+Betting: Each spin you draw 5 chips and place up to 3. Each chip bets 10, like real roulette: if it hits, it wins at roulette odds, and if it misses, you lose the 10. You can stack chips on one bet.
+Scoring: Add up your wins, take off your losses, and add any bonus Score. That's your Score. Multiply it by your Mult and that's what the spin scores. A spin never lowers your score.
+Combos: Pair. +1 Mult when an Even Money chip and a Dozen chip both hit. Cross. +2 Mult when a Dozen chip and a Column chip both hit. Nest. +3 Mult when a Straight chip and a Street chip both hit. Bullseye. +6 Mult when a Straight chip, a Street chip and a Line chip all hit. Stack. +2 Mult when a bet with 3 chips on it hits.
+The chamber: The chamber has 6 slots. Each spin fires the next slot, and that slot's modifiers apply to the spin. A slot holds up to 3 modifiers. The chamber picks up where it left off next round.
+The posse: Hire up to 5 Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.
+The zeros: The wheel has a 0 and a 00. Every bet loses on a zero, unless you have a Straight chip on that exact number.
+The run: 3 floors. Each floor is 3 rounds, then a boss round with its own rule. You get 7 spins to hit each round's target. Miss it and the run ends.
+Unlocks · 40 of 40 · reach goals to unlock more
+Everything is unlocked.
+Saved run: The Quick Hand, round 1 of 12, with $25.
+Sure? This erases your saved run
+Resume run
+
 ### reloaded
 Round 1 of 12
 Score

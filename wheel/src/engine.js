@@ -1316,6 +1316,11 @@ const RB = (() => {
     bossOff: (n) => n + ' came off this floor\'s boss target.',
     // the posse
     posseTitle: (R) => 'Your posse · ' + R.posse.length + ' of ' + CFG.posseMax,
+    // the start screen when a saved run is waiting
+    savedRun: (R) => 'Saved run: ' + CFG.chars[R.char].name + ', round ' + R.round + ' of ' + roundsInRun() + ', with $' + R.cash + '.',
+    resumeRun: () => 'Resume run',
+    newRun: () => 'New run',
+    newRunSure: () => 'Sure? This erases your saved run',
     posseEmpty: () => 'No Possemen yet. Hire some on the main shelf.',
     posseFull: () => 'Your posse is full. Sell a Posseman to hire another.',
     posseOrder: () => 'Tap a Posseman to see what it does.',
