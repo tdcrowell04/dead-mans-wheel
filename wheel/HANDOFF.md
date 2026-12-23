@@ -255,6 +255,11 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 4. Tutorial: built 2026-12-21.
 5. `ARCHITECTURE.md` step 12, the module split, still waits.
 
+## Before a public release (itch, Steam)
+
+- Set `CFG.playtest` to `false` in `src/engine.js`. That removes the Copy run and Copy last run buttons (Triston, 2026-12-23: "ensure we take it out before deploying"). Rebuild and run the gate with `pagecheck.js --save`: the two labels leave `page_ref.txt`.
+- Ask Triston whether the fault finder (tap the build number on the start screen) ships.
+
 ## Open questions
 
 - Settled 2026-12-17: Color and Odd/Even are one Even Money chip, and it makes a Pair.

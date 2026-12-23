@@ -58,6 +58,7 @@ const RB = (() => {
     shelves: { main: 3, chamber: 2, bundles: 2 },
     /* how long the show takes; no rule reads these. spin: seconds until the first ball settles, how many times it goes round the wheel first, and how many times the wheel itself turns.
        tally: milliseconds a scoring step is held (never under min, never over max), set so a long tally lasts about `whole` */
+    playtest: true, // playtest tools on the page (the Copy run buttons). Set to false for a public release: they are gone, and nothing else changes
     pace: { spin: { settle: 3.6, ballTurns: 3.2, wheelTurns: 2 }, tally: { min: 200, max: 560, whole: 6500 } },
     shop: { reroll: 1, minPouch: 5, move: 2, cut: 1 }, // move: what moving a modifier to another slot costs. cut: what removing a chip from your pouch costs
     // Numbers for each shop offer. What each offer does lives in OFFERS below.
@@ -1341,6 +1342,11 @@ const RB = (() => {
     resumeRun: () => 'Resume run',
     newRun: () => 'New run',
     newRunSure: () => 'Sure? This erases your saved run',
+    // playtest only (CFG.playtest): a run copied as text, to paste in a message
+    copyRun: () => 'Copy run',
+    copyLast: () => 'Copy last run',
+    copyDone: () => 'Copied',
+    copyFail: () => 'Couldn\'t copy',
     posseEmpty: () => 'No Possemen yet. Hire some on the main shelf.',
     posseFull: () => 'Your posse is full. Sell a Posseman to hire another.',
     posseOrder: () => 'Tap a Posseman to see what it does.',

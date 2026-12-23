@@ -1048,6 +1048,14 @@ t('the button on an offer\'s card says what it does, and why the offer can\'t be
   assert.equal(E.buyLine(R, mod).ok, false); assert.equal(E.buyLine(R, bun).ok, false); assert.equal(E.buyLine(R, chips).ok, true);
   hire.sold = true; assert.equal(E.buyLine(R, hire).why, ''); assert.equal(E.buyLine(R, hire).ok, false);
 });
+t('no say entry is written twice (a second one silently replaces the first)', () => {
+  const L = fs.readFileSync(__dirname + '/engine.js', 'utf8').split('\n'), a = L.findIndex((l) => /^  const say = \{/.test(l)), b = L.findIndex((l, k) => k > a && /^\s{2,3}\};/.test(l));
+  assert(a > 0 && b > a + 50, 'the say block was found');
+  const seen = {};
+  for (const l of L.slice(a + 1, b)) { const m = /^    (\w+): /.exec(l); if (m) { assert(!seen[m[1]], 'say.' + m[1] + ' is written twice'); seen[m[1]] = 1; } }
+  assert(Object.keys(seen).length > 50 && seen.copyDone && seen.copied, 'the entries were read');
+  assert.equal(E.say.copied('copycat'), 'Copying ' + C.posse.copycat.name);
+});
 t('no em dashes or en dashes in anything the game says', () => {
   const R = E.newRun({ profile: FULL(), posse: ['copycat', 'drifter', 'copycat'] }), all = [];
   const ARG = { cutRule: [R], posseTitle: [R], savedRun: [R], comboRule: ['pair', R], unlock: ['street'], typeLine: ['dozen'], winLose: [{ win: 1, lose: 1 }], clearedPay: [{ pay: 7, spare: 1, extra: [{ id: 'cook', cash: 3 }] }],

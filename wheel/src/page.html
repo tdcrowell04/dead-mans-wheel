@@ -329,15 +329,16 @@ let DB=null,saving=false,dirty=false;
 try{if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d;save();}).catch(()=>{});}catch(e){}
 const chipTag=c=>C.types[c.type].name+(c.ability?' ('+C.abilities[c.ability].name+')':'');
 const modTag=m=>C.mods[m.id].name;
-/* the run, as one row in the artifact's database */
-function save(){if(tut||!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
-  try{p=DB.doc('runs/'+runId).set({id:runId,started,updated:new Date().toISOString(),build:'wheel-'+BUILD,over:R.over,round:R.round,cash:R.cash,
+/* the run, as one row: what the artifact's database gets, and what Copy run copies */
+const runRow=()=>({id:runId,started,updated:new Date().toISOString(),build:'wheel-'+BUILD,over:R.over,round:R.round,cash:R.cash,
     char:R.char,challenge:C.challenges[R.challenge].name,bosses:R.bosses.join(' '),unlocked:R.unlocked.join(' '),
     pouch:R.pouch.map(chipTag).join(', '),posse:R.posse.map(m=>C.posse[m.id].name+(m.v?' '+m.v:'')).join(', '),
     chamber:R.chamber.map(s=>s.mods.map(modTag).join('+')||'-').join(' | '),
     wheel:R.wheel.filter(p=>pks(p).length).map(p=>p.num+' '+pks(p).map(k=>k+p[k]).join('/')).join(', '),
     counts:(()=>{const c={};R.wheel.forEach(p=>c[p.num]=(c[p.num]||0)+1);return Object.keys(c).filter(k=>c[k]>1).map(k=>k+'x'+c[k]).join(' ')})(),
-    best:R.stats.max.bestSpin,buys:buys.join(' | '),spins:JSON.parse(JSON.stringify(R.log))});}catch(e){p=Promise.resolve();}
+    best:R.stats.max.bestSpin,buys:buys.join(' | '),spins:JSON.parse(JSON.stringify(R.log))});
+function save(){if(tut||!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
+  try{p=DB.doc('runs/'+runId).set(runRow());}catch(e){p=Promise.resolve();}
   Promise.resolve(p).catch(()=>{}).then(()=>{saving=false;if(dirty){dirty=false;save();}});}
 /* a one-line notice across the top, shown once: a crash, or a browser that will not save */
 function warn(msg){if(document.getElementById('warn'))return;document.body.insertAdjacentHTML('afterbegin','<div id="warn" style="position:fixed;left:0;right:0;top:0;z-index:30;background:#5a1a1d;color:#fff;font-size:13px;padding:6px 10px">'+msg+'</div>');}
@@ -347,7 +348,13 @@ window.onerror=m=>{warn('Something went wrong: '+m+'. Build '+BUILD+(runId?', '+
    A finished run is not held: it opens on its own last screen */
 let held=null,dropAsk=false;
 function pickUp(k){R=k.R;runId=k.runId;started=k.started;buys=k.buys||[];fresh=k.fresh||[];lastPlaced=k.lp||[];held=null;}
-function keep(){if(tut)return;try{if(!R){if(!held)localStorage.removeItem('rb-run');}else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,fresh,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;}}catch(e){warn('This browser isn\'t saving your run. If you close the page, you\'ll lose it.');}}
+function keep(){if(tut)return;try{if(!R){if(!held)localStorage.removeItem('rb-run');}else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,fresh,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;if(C.playtest&&R.log.length)localStorage.setItem('rb-last',JSON.stringify(runRow()));}}catch(e){warn('This browser isn\'t saving your run. If you close the page, you\'ll lose it.');}}
+/* playtest only (CFG.playtest): the run as text on the clipboard, to paste in a message. In a run it is that run; on the start screen it is the last run that had a spin (rb-last) */
+const lastRun=()=>{try{return C.playtest?localStorage.getItem('rb-last'):null;}catch(e){return null;}};
+function copyRun(b){const t=R&&!tut?JSON.stringify(runRow()):lastRun();if(!t)return;if(!b.dataset.l)b.dataset.l=b.textContent;
+  const done=ok=>{b.textContent=ok?E.say.copyDone():E.say.copyFail();setTimeout(()=>{if(b.isConnected)b.textContent=b.dataset.l;},1600);};
+  const old=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();done(ok);}catch(e){done(false);}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>done(true),old);else old();}catch(e){old();}}
 const keepProfile=()=>{try{localStorage.setItem('rb-profile',JSON.stringify(P));}catch(e){}};
 /* a finished run's counts go into the profile, once; what it unlocked is kept to show */
 function bankRun(){if(tut||!R||!R.over)return;const got=E.bank(P,R,runId);if(got.length)fresh=got;keepProfile();}
@@ -717,7 +724,7 @@ function startScreen(){
   if(chals.length>1)h+='<div class="seat"><small>Challenge</small><div class="grid g'+Math.min(4,chals.length)+'">'+chals.map(k=>'<button class="b'+(pickChal===k?' on':'')+'" data-a="chal" data-v="'+k+'">'+C.challenges[k].name+(k?'<small>targets x'+C.challenges[k].targets+'</small>':'')+'</button>').join('')+'</div></div>';
   h+='<div class="paper rules"><p><b>Betting:</b> '+E.say.betRule()+'</p><p><b>Scoring:</b> '+E.say.scoreRule()+'</p><p><b>Combos:</b> '+Object.keys(C.combos).map(k=>'<span class="m">'+C.combos[k].name+'.</span> '+E.say.comboRule(k)).join(' ')+'</p><p><b>The chamber:</b> '+E.say.chamberRule()+'</p><p><b>The posse:</b> '+E.say.posseRule()+'</p><p><b>The zeros:</b> '+E.say.zeroRule()+'</p><p><b>The run:</b> '+E.say.runRule()+'</p></div>';
   h+='<div class="seat"><small>Unlocks · '+P.unlocked.length+' of '+Object.keys(C.unlocks).length+' · reach goals to unlock more</small>'+(locked.length?goalRows(locked):'<p class="hint">Everything is unlocked.</p>')+'</div>';
-  return {k:'scn',l:titleHTML()+'<button class="b how" data-a="how">'+TS.how()+'</button>',r:h,foot:held?'<div class="svd"><small>'+E.say.savedRun(held.R)+'</small><div class="row"><button class="b'+(dropAsk?' on':'')+'" data-a="new">'+(dropAsk?E.say.newRunSure():E.say.newRun())+'</button><button class="b big" data-a="resume">'+E.say.resumeRun()+'</button></div></div>':'<button class="b big" data-a="new">Sit down</button>'};}
+  return {k:'scn',l:titleHTML()+'<button class="b how" data-a="how">'+TS.how()+'</button>'+(lastRun()?'<button class="b how" data-a="copy">'+E.say.copyLast()+'</button>':''),r:h,foot:held?'<div class="svd"><small>'+E.say.savedRun(held.R)+'</small><div class="row"><button class="b'+(dropAsk?' on':'')+'" data-a="new">'+(dropAsk?E.say.newRunSure():E.say.newRun())+'</button><button class="b big" data-a="resume">'+E.say.resumeRun()+'</button></div></div>':'<button class="b big" data-a="new">Sit down</button>'};}
 /* the floor's bill, posted where you can read it before you play: every round's target, and the boss with its rule */
 function floorScreen(){const f=E.floorOf(R.round),plan=E.floorPlan(R);
   return {k:'scn',cls:'flr',r:'<div class="paper bill u"><h1>'+E.say.floorTitle(f)+'</h1>'+plan.map(p=>'<div class="it'+(p.boss?' bossr':'')+'"><div>'+(p.boss?'<b class="bad">Boss</b><br><small>'+E.bossText(p.boss)+'</small>':'Round '+p.round)+'</div><b>'+num(p.target)+'</b></div>').join('')
@@ -853,7 +860,7 @@ function overScreen(){const won=R.over==='won',best=R.stats.max.bestSpin;
   let h=won?'<div class="paper bill"><h1 style="text-align:center">You beat the house</h1><p class="msg good" style="text-align:center">You cleared all '+C.house.floors+' floors as '+C.chars[R.char].name+(R.challenge?', on '+C.challenges[R.challenge].name:'')+'.</p></div>':'<div class="paper bill"><p class="msg bad" style="margin:0">Out of spins on '+(E.isBossRound(R.round)?'the boss of floor '+E.floorOf(R.round):'round '+R.round)+'. You scored '+num(R.score)+' (target '+num(E.target(R))+').</p></div>';
   h+='<div class="seat'+(won?' gold':'')+'" style="text-align:center"><small>Biggest spin</small><div class="calc"><span class="t">'+num(best)+'</span></div></div>'+freshHTML();
   const r=(won?'<p class="msg" style="margin-top:0">Your build</p>':'')+buildHTML();
-  return {k:'scn',foot:'<button class="b big" data-a="again">Play again</button>',r:h+r+'<div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Bets</th><th>Landed</th><th>Score</th><th>Mult</th><th>Total</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>x'+String(l.mult).replace(/ /g,', x')+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>'};}
+  return {k:'scn',foot:(C.playtest?'<div class="svd"><div class="row"><button class="b" data-a="copy">'+E.say.copyRun()+'</button><button class="b big" data-a="again">Play again</button></div></div>':'<button class="b big" data-a="again">Play again</button>'),r:h+r+'<div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Bets</th><th>Landed</th><th>Score</th><th>Mult</th><th>Total</th></tr>'+R.log.map(l=>'<tr><td>'+l.round+'</td><td>'+l.placed+'</td><td>'+l.landed+'</td><td>'+l.chips+'</td><td>x'+String(l.mult).replace(/ /g,', x')+'</td><td>'+num(l.total)+'</td></tr>').join('')+'</table></div>'};}
 /* the rail across the top: the round, the Score gauge while there is a target to fill, spins left (a cartridge each) and cash. In the shop the round's pay is a slip on the rail, beside the cash it added to, and the next target has a plate of its own */
 function topStrip(){const b=roll||R.phase==='place'||R.phase==='result'||(R.phase==='over'&&R.over!=='won'),boss=E.isBossRound(R.round),left=roll?roll.spins:R.spinsLeft;
   return '<div class="top u'+(R.phase==='shop'?' shp':'')+'"><span class="rnd'+(boss?' boss':'')+'">'+(boss?'<b class="bad">Boss</b> · round':'Round')+' <b>'+R.round+'</b> of '+E.roundsInRun()+'</span>'
@@ -925,6 +932,7 @@ document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a
   if(roll){if(roll.skip)roll.skip();return;} /* a tap while the ball rolls shows it landed */
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,ph=R&&R.phase;
   /* the tutorial's own buttons, then the walkthrough: only the tap its beat asks for does anything, and the walkthrough does it (E.walk.tap) */
+  if(a==='copy'){copyRun(b);return;}
   if(a==='debug'){DBG=!DBG;try{localStorage.setItem('rb-debug',DBG?'1':'0');}catch(e){}dbgShow();return;}
   if(a==='gotit'){if(hint){E.lessonSeen(P,hint);hint=null;keepProfile();}render();return;}
   if(a==='learn'||a==='how'){startTut(a==='how');window.scrollTo(0,0);render();return;}

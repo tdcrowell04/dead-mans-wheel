@@ -9789,6 +9789,7 @@ Rd	Bets	Landed	Score	Mult	Total
 2	Red + Dozen 1 to 12 + Dozen 1 to 12	33	0	x6	0
 2	Dozen 1 to 12 + Red + Red	28	0	x5	0
 2	Red + Red + Dozen 1 to 12	25	10	x4	40
+Copy run
 Play again
 
 ### hint
@@ -9884,6 +9885,7 @@ Rd	Bets	Landed	Score	Mult	Total
 2	Red + Dozen 1 to 12 + Dozen 1 to 12	33	0	x6	0
 2	Dozen 1 to 12 + Red + Red	28	0	x5	0
 2	Red + Red + Dozen 1 to 12	25	10	x4	40
+Copy run
 Play again
 
 ### over
@@ -9976,12 +9978,14 @@ Rd	Bets	Landed	Score	Mult	Total
 2	Red + Dozen 1 to 12 + Dozen 1 to 12	33	0	x6	0
 2	Dozen 1 to 12 + Red + Red	28	0	x5	0
 2	Red + Red + Dozen 1 to 12	25	10	x4	40
+Copy run
 Play again
 
 ### long start
 Roulette builder
 Build (stamp)
 How to play
+Copy last run
 Who do you play as?
 The Sheriff
 The first spin of every round gets +3 Mult, and the boss rule doesn't apply to it.
@@ -43921,6 +43925,7 @@ Rd	Bets	Landed	Score	Mult	Total
 11	Dozen 1 to 12 + Line 1 to 6 + Dozen 1 to 12	0	0	x6	0
 11	Dozen 1 to 12 + Red + Dozen 1 to 12	12	90	x4	360
 12	Dozen 1 to 12 + Red + Dozen 1 to 12	27	10	x10	100
+Copy run
 Play again
 
 ### long hint
@@ -44094,6 +44099,7 @@ Rd	Bets	Landed	Score	Mult	Total
 11	Dozen 1 to 12 + Line 1 to 6 + Dozen 1 to 12	0	0	x6	0
 11	Dozen 1 to 12 + Red + Dozen 1 to 12	12	90	x4	360
 12	Dozen 1 to 12 + Red + Dozen 1 to 12	27	10	x10	100
+Copy run
 Play again
 
 ### long over
@@ -44264,6 +44270,7 @@ Rd	Bets	Landed	Score	Mult	Total
 11	Dozen 1 to 12 + Line 1 to 6 + Dozen 1 to 12	0	0	x6	0
 11	Dozen 1 to 12 + Red + Dozen 1 to 12	12	90	x4	360
 12	Dozen 1 to 12 + Red + Dozen 1 to 12	27	10	x10	100
+Copy run
 Play again
 
 ### offer, a profile that was never asked
@@ -44278,6 +44285,7 @@ You can find it later under How to play on the start screen.
 Roulette builder
 Build (stamp)
 How to play
+Copy last run
 Who do you play as?
 The Sheriff
 The first spin of every round gets +3 Mult, and the boss rule doesn't apply to it.
@@ -44310,6 +44318,7 @@ Sit down
 Roulette builder
 Build (stamp)
 How to play
+Copy last run
 Who do you play as?
 The Sheriff
 The first spin of every round gets +3 Mult, and the boss rule doesn't apply to it.
@@ -74853,6 +74862,7 @@ Rd	Bets	Landed	Score	Mult	Total
 10	Dozen 1 to 12 + Red + Dozen 1 to 12	30	5	x7	35
 11	Line 1 to 6 + Dozen 1 to 12 + Dozen 1 to 12	15	0	x4	0
 12	Red + Quad 1 to 4 (Golden) + Dozen 1 to 12	21	5	x4	20
+Copy run
 Play again
 
 ### full hint
@@ -74959,6 +74969,7 @@ Rd	Bets	Landed	Score	Mult	Total
 10	Dozen 1 to 12 + Red + Dozen 1 to 12	30	5	x7	35
 11	Line 1 to 6 + Dozen 1 to 12 + Dozen 1 to 12	15	0	x4	0
 12	Red + Quad 1 to 4 (Golden) + Dozen 1 to 12	21	5	x4	20
+Copy run
 Play again
 
 ### full over
@@ -75062,6 +75073,7 @@ Rd	Bets	Landed	Score	Mult	Total
 10	Dozen 1 to 12 + Red + Dozen 1 to 12	30	5	x7	35
 11	Line 1 to 6 + Dozen 1 to 12 + Dozen 1 to 12	15	0	x4	0
 12	Red + Quad 1 to 4 (Golden) + Dozen 1 to 12	21	5	x4	20
+Copy run
 Play again
 
 ### quick hand place
@@ -75148,6 +75160,7 @@ Spin
 Roulette builder
 Build (stamp)
 How to play
+Copy last run
 Who do you play as?
 The Sheriff
 The first spin of every round gets +3 Mult, and the boss rule doesn't apply to it.
@@ -75182,6 +75195,7 @@ Resume run
 Roulette builder
 Build (stamp)
 How to play
+Copy last run
 Who do you play as?
 The Sheriff
 The first spin of every round gets +3 Mult, and the boss rule doesn't apply to it.
