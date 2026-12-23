@@ -349,7 +349,7 @@ window.onerror=m=>{warn('Something went wrong: '+m+'. Build '+BUILD+(runId?', '+
 /* save the run. A spin is saved the moment it resolves, before the ball animation, so closing the page mid-roll cannot undo it */
 /* every draw saves the run, so it is saved after every action. A run found saved when the page opens waits on the start screen (held): Resume picks it up, a new run replaces it.
    A finished run is not held: it opens on its own last screen */
-let held=null,dropAsk=false;
+let held=null,dropAsk=false,resetAsk=false;
 function pickUp(k){R=k.R;runId=k.runId;started=k.started;buys=k.buys||[];fresh=k.fresh||[];lastPlaced=k.lp||[];held=null;}
 function keep(){if(tut)return;try{if(!R){if(!held)localStorage.removeItem('rb-run');}else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,fresh,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;if(C.playtest&&R.log.length)localStorage.setItem('rb-last',JSON.stringify(runRow()));}}catch(e){warn('This browser isn\'t saving your run. If you close the page, you\'ll lose it.');}}
 /* playtest only (CFG.playtest): the run as text on the clipboard, to paste in a message. In a run it is that run; on the start screen it is the last run that had a spin (rb-last) */
@@ -724,13 +724,13 @@ function startScreen(){
   if(!pickChar||!open(pickChar))pickChar=chars.find(open);
   const chals=C.challenges.map((x,k)=>k).filter(k=>E.openWith(P.unlocked,'challenge',k));
   if(!chals.includes(pickChal))pickChal=0;
-  const locked=Object.keys(C.unlocks).filter(u=>!P.unlocked.includes(u));
+  const locked=Object.keys(C.unlocks).filter(u=>!P.unlocked.includes(u)&&chals.includes(E.needsLevel(u))); /* a goal for a challenge that is not open yet stays out of the list */
   let h=(oldSave?'<p class="hint bad">Your last run is from an older version of the game, so it can\'t be continued.</p>':'');
   h+='<div class="seat whos"><small>Who do you play as?</small>'+chars.map(c=>'<button class="b who'+(pickChar===c?' on':'')+'" data-a="char" data-v="'+c+'"'+(open(c)?'':' disabled')+'><b>'+C.chars[c].name+'</b><small>'+E.charText(c)+(open(c)?'':' Unlock: '+E.say.unlock(E.lockOf('char',c)).how+'.')+'</small></button>').join('')+'</div>';
   if(chals.length>1)h+='<div class="seat"><small>Challenge</small><div class="grid g'+Math.min(4,chals.length)+'">'+chals.map(k=>'<button class="b'+(pickChal===k?' on':'')+'" data-a="chal" data-v="'+k+'">'+C.challenges[k].name+(k?'<small>targets x'+C.challenges[k].targets+'</small>':'')+'</button>').join('')+'</div></div>';
   h+='<div class="paper rules"><p><b>Betting:</b> '+E.say.betRule()+'</p><p><b>Scoring:</b> '+E.say.scoreRule()+'</p><p><b>Combos:</b> '+Object.keys(C.combos).map(k=>'<span class="m">'+C.combos[k].name+'.</span> '+E.say.comboRule(k)).join(' ')+'</p><p><b>The chamber:</b> '+E.say.chamberRule()+'</p><p><b>The posse:</b> '+E.say.posseRule()+'</p><p><b>The zeros:</b> '+E.say.zeroRule()+'</p><p><b>The run:</b> '+E.say.runRule()+'</p></div>';
   h+='<div class="seat"><small>Unlocks · '+P.unlocked.length+' of '+Object.keys(C.unlocks).length+' · reach goals to unlock more</small>'+(locked.length?goalRows(locked):'<p class="hint">Everything is unlocked.</p>')+'</div>';
-  return {k:'scn',l:titleHTML()+'<button class="b how" data-a="how">'+TS.how()+'</button>'+(lastRun()?'<button class="b how" data-a="copy">'+E.say.copyLast()+'</button>':''),r:h,foot:held?'<div class="svd"><small>'+E.say.savedRun(held.R)+'</small><div class="row"><button class="b'+(dropAsk?' on':'')+'" data-a="new">'+(dropAsk?E.say.newRunSure():E.say.newRun())+'</button><button class="b big" data-a="resume">'+E.say.resumeRun()+'</button></div></div>':'<button class="b big" data-a="new">Sit down</button>'};}
+  return {k:'scn',l:titleHTML()+'<button class="b how" data-a="how">'+TS.how()+'</button>'+(lastRun()?'<button class="b how" data-a="copy">'+E.say.copyLast()+'</button>':'')+(C.playtest?'<button class="b how'+(resetAsk?' on':'')+'" data-a="resetp">'+(resetAsk?E.say.resetSure():E.say.resetAll())+'</button>':''),r:h,foot:held?'<div class="svd"><small>'+E.say.savedRun(held.R)+'</small><div class="row"><button class="b'+(dropAsk?' on':'')+'" data-a="new">'+(dropAsk?E.say.newRunSure():E.say.newRun())+'</button><button class="b big" data-a="resume">'+E.say.resumeRun()+'</button></div></div>':'<button class="b big" data-a="new">Sit down</button>'};}
 /* the floor's bill, posted where you can read it before you play: every round's target, and the boss with its rule */
 function floorScreen(){const f=E.floorOf(R.round),plan=E.floorPlan(R);
   return {k:'scn',cls:'flr',r:'<div class="paper bill u"><h1>'+E.say.floorTitle(f)+'</h1>'+plan.map(p=>'<div class="it'+(p.boss?' bossr':'')+'"><div>'+(p.boss?'<b class="bad">'+E.say.bossName(p.boss)+'</b><br><small>'+E.bossText(p.boss)+'</small>':'Round '+p.round)+'</div><b>'+num(p.target)+'</b></div>').join('')
@@ -955,6 +955,7 @@ document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a
   if(a!=='orow')orow=null;
   if(a!=='offer')card=null; /* a card on the counter is put away by any tap but one on a tile */
   if(a!=='new')dropAsk=false;
+  if(a==='resetp'){if(resetAsk){E.resetProgress(P);keepProfile();}resetAsk=!resetAsk;render();return;}resetAsk=false;
   if(a==='char'){pickChar=b.dataset.v;}
   else if(a==='chal'){pickChal=+b.dataset.v;}
   else if(a==='again'){R=null;buying=moving=sel=null;if(hint){E.lessonSeen(P,hint);hint=null;keepProfile();}}

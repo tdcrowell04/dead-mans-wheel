@@ -39,6 +39,10 @@ One line: the house sets the floors, the bosses and the zeros, and shows you all
   - Cumulative: progress across runs (for example, win 50 spins on Red).
   - Acute: one big moment (for example, score 1,000 in one spin).
   - Unlocks add items to the shop's pool. Harder challenges open as you win.
+  - The ladder (Triston, 2026-12-23): "I want your first playthrough to stall and then each playthrough unlocks more and more and allows you to go further and further and then rinse and repeat for the harder difficulties."
+    - Normal's goals are spread over about 8 runs. The rare Possemen are spread along it, because bot runs show they are what lets a build get further.
+    - Each harder challenge has a batch of its own. Its goals count only runs on that challenge or a higher one (`on` in `CFG.unlocks`). Today each batch is thin: Hard has 2 legendaries and the Quick Hand, Harder 1 legendary, Hardest 1.
+    - How many items the ladder needs in all, and of which types, is open (below).
 - This lives between runs, so it adds nothing to read on the table.
 - Balance curve (Triston): "harder at first and becomes easier over time". A new player's first runs are tough; unlocks make later runs easier; harder challenges raise the bar again.
 
@@ -46,3 +50,4 @@ One line: the house sets the floors, the bosses and the zeros, and shows you all
 
 - The targets.
 - The unlock list, and what the harder challenges are.
+- How many items the ladder needs. Bot runs, 2026-12-23: with everything unlocked the careful bot wins 3% on Hard and 0% on Hardest, so the harder challenges have nothing to climb with yet.

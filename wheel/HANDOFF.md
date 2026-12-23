@@ -194,6 +194,13 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 - `pagecheck.js` now also waits for the tally to finish (`#app[data-playing]`). `page_ref.txt` was saved again.
 - Not done: no sound, and the tally and the spin have only been looked at in Chromium (screenshots and frame captures), not on Triston's iPhone.
 
+## This session (2026-12-23): the unlock ladder
+
+- Triston's words are in `DECISIONS.md` under "The unlock ladder".
+- `CFG.unlocks` is re-sized for 24-round runs and ordered so the rare Possemen come along the way. A goal with `on: n` counts only runs on challenge n or higher; the profile keeps those counts as `roundsCleared@1` and so on.
+- The start screen lists only goals of challenges that are open (`E.needsLevel`). Reset unlocks (playtest only) locks everything again.
+- Open, his call: how many items the ladder needs and of which types; Snake Oil, which carries the bot's wins; the multipliers of the harder challenges.
+
 ## This session (2026-12-23): money, a seventh boss, the final boss, 24 rounds
 
 - Triston's words and picks are in `DECISIONS.md` under "Money, bosses and the length of a run".
@@ -269,6 +276,7 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 ## Before a public release (itch, Steam)
 
 - Set `CFG.playtest` to `false` in `src/engine.js`. That removes the Copy run and Copy last run buttons (Triston, 2026-12-23: "ensure we take it out before deploying"). Rebuild and run the gate with `pagecheck.js --save`: the two labels leave `page_ref.txt`.
+- The same switch removes Reset unlocks on the start screen (a playtest tool, 2026-12-23).
 - Ask Triston whether the fault finder (tap the build number on the start screen) ships.
 
 ## Open questions

@@ -191,56 +191,68 @@ const RB = (() => {
       roundsCleared: (n) => 'Clear ' + n + ' rounds in total',
       bossesBeaten: (n) => (n === 1 ? 'Beat a boss' : 'Beat ' + n + ' bosses in total'),
       combos: (n) => (n === 1 ? 'Make a combo' : 'Make ' + n + ' combos in total'),
-      bestSpin: (n) => 'Score ' + n + ' or more in one spin',
-      bestWin: (n) => 'Win a run on ' + CFG.challenges[n - 1].name,
+      bestSpin: (n) => 'Score ' + n.toLocaleString('en-US') + ' or more in one spin',
+      bestWin: (n) => (n === 1 ? 'Win a run' : 'Win a run on ' + CFG.challenges[n - 1].name), // any win is a win on the first level or higher, so it reads like the `wins` goal and shares its line
     },
     // Unlocks: what opens between runs, and the goal that opens it. kind + id name an entry in one of the tables above
     // (type, mod, ability, posse, char, challenge). Anything not listed here is there from the first run.
-    // First pass: a first run's goals open common Possemen, later goals open uncommon and rare ones, and winning opens the legendaries.
+    // A goal with `on: n` counts only runs on challenge level n or higher: that is how each harder level gets a batch of its own.
+    // The ladder (Triston, 2026-12-23): a first run stalls, each run opens more and gets further, and it starts over on each harder level.
+    // Sized from bot careers on 24-round runs: a run that stalls clears about 15 rounds, beats 5 bosses, hits on 27 spins and makes 21 combos.
+    // The rare Possemen are what let a build get further, so they are spread along the ladder; the rest rides along as more to try.
     unlocks: {
-      // in about the order a new player reaches them, so a first run always opens something
+      // run 1: a first run always opens something
       bounce: { kind: 'mod', id: 'bounce', stat: 'runs', at: 1 },
       lowrider: { kind: 'posse', id: 'lowrider', stat: 'runs', at: 1 },
-      highroller: { kind: 'posse', id: 'highroller', stat: 'runs', at: 1 },
       rustler: { kind: 'posse', id: 'rustler', stat: 'combos', at: 1 },
-      street: { kind: 'type', id: 'street', stat: 'roundsCleared', at: 2 },
-      farmhand: { kind: 'posse', id: 'farmhand', stat: 'roundsCleared', at: 2 },
-      lineman: { kind: 'posse', id: 'lineman', stat: 'roundsCleared', at: 3 },
-      brakeman: { kind: 'posse', id: 'brakeman', stat: 'roundsCleared', at: 4 },
-      surveyor: { kind: 'posse', id: 'surveyor', stat: 'spinsWon', at: 15 },
-      quad: { kind: 'type', id: 'quad', stat: 'roundsCleared', at: 5 },
-      mapmaker: { kind: 'posse', id: 'mapmaker', stat: 'roundsCleared', at: 5 },
-      fiddler: { kind: 'posse', id: 'fiddler', stat: 'roundsCleared', at: 6 },
-      blacksmith: { kind: 'posse', id: 'blacksmith', stat: 'spinsWon', at: 30 },
-      // later goals: uncommon and rare
-      straight: { kind: 'type', id: 'straight', stat: 'bossesBeaten', at: 1 },
-      bounty: { kind: 'posse', id: 'bounty', stat: 'bossesBeaten', at: 1 },
-      collector: { kind: 'posse', id: 'collector', stat: 'combos', at: 5 },
-      wild: { kind: 'ability', id: 'wild', stat: 'combos', at: 8 },
-      matchmaker: { kind: 'posse', id: 'matchmaker', stat: 'combos', at: 10 },
-      cartographer: { kind: 'posse', id: 'cartographer', stat: 'combos', at: 15 },
-      hoarder: { kind: 'posse', id: 'hoarder', stat: 'combos', at: 20 },
-      taxman: { kind: 'posse', id: 'taxman', stat: 'bestSpin', at: 150, acute: true },
-      gunsmith: { kind: 'posse', id: 'gunsmith', stat: 'bestSpin', at: 250, acute: true },
-      duo: { kind: 'type', id: 'duo', stat: 'bestSpin', at: 400, acute: true },
-      marksman: { kind: 'posse', id: 'marksman', stat: 'bestSpin', at: 400, acute: true },
-      scout: { kind: 'posse', id: 'scout', stat: 'spinsWon', at: 60 },
-      snakeoil: { kind: 'posse', id: 'snakeoil', stat: 'runs', at: 3 },
-      copycat: { kind: 'posse', id: 'copycat', stat: 'bossesBeaten', at: 2 },
-      twinguns: { kind: 'posse', id: 'twinguns', stat: 'bossesBeaten', at: 3 },
-      pitboss: { kind: 'posse', id: 'pitboss', stat: 'bossesBeaten', at: 4 },
-      bandleader: { kind: 'posse', id: 'bandleader', stat: 'roundsCleared', at: 12 },
-      rainmaker: { kind: 'posse', id: 'rainmaker', stat: 'roundsCleared', at: 20 },
-      // winning
+      street: { kind: 'type', id: 'street', stat: 'roundsCleared', at: 3 },
+      farmhand: { kind: 'posse', id: 'farmhand', stat: 'roundsCleared', at: 8 },
+      bounty: { kind: 'posse', id: 'bounty', stat: 'bossesBeaten', at: 2 },
+      // about run 2
+      highroller: { kind: 'posse', id: 'highroller', stat: 'runs', at: 2 },
+      lineman: { kind: 'posse', id: 'lineman', stat: 'roundsCleared', at: 24 },
+      copycat: { kind: 'posse', id: 'copycat', stat: 'bossesBeaten', at: 8 }, // rare
+      collector: { kind: 'posse', id: 'collector', stat: 'combos', at: 35 },
+      // about run 3
+      rainmaker: { kind: 'posse', id: 'rainmaker', stat: 'runs', at: 3 }, // rare
+      quad: { kind: 'type', id: 'quad', stat: 'roundsCleared', at: 40 },
+      surveyor: { kind: 'posse', id: 'surveyor', stat: 'spinsWon', at: 75 },
+      taxman: { kind: 'posse', id: 'taxman', stat: 'bestSpin', at: 3000, acute: true },
+      // about run 4
+      brakeman: { kind: 'posse', id: 'brakeman', stat: 'roundsCleared', at: 55 },
+      straight: { kind: 'type', id: 'straight', stat: 'bossesBeaten', at: 17 },
+      wild: { kind: 'ability', id: 'wild', stat: 'combos', at: 80 },
+      blacksmith: { kind: 'posse', id: 'blacksmith', stat: 'spinsWon', at: 105 },
+      // about run 5
+      bandleader: { kind: 'posse', id: 'bandleader', stat: 'roundsCleared', at: 72 }, // rare
+      mapmaker: { kind: 'posse', id: 'mapmaker', stat: 'spinsWon', at: 135 },
+      matchmaker: { kind: 'posse', id: 'matchmaker', stat: 'combos', at: 105 },
+      gunsmith: { kind: 'posse', id: 'gunsmith', stat: 'bestSpin', at: 8000, acute: true },
+      // about run 6
+      twinguns: { kind: 'posse', id: 'twinguns', stat: 'bossesBeaten', at: 28 }, // rare
+      fiddler: { kind: 'posse', id: 'fiddler', stat: 'roundsCleared', at: 88 },
+      scout: { kind: 'posse', id: 'scout', stat: 'spinsWon', at: 165 },
+      // about run 7
+      pitboss: { kind: 'posse', id: 'pitboss', stat: 'bossesBeaten', at: 34 }, // rare
+      cartographer: { kind: 'posse', id: 'cartographer', stat: 'combos', at: 150 },
+      duo: { kind: 'type', id: 'duo', stat: 'bestSpin', at: 20000, acute: true },
+      marksman: { kind: 'posse', id: 'marksman', stat: 'bestSpin', at: 20000, acute: true },
+      // about run 8
+      snakeoil: { kind: 'posse', id: 'snakeoil', stat: 'roundsCleared', at: 120 }, // rare, and by bot runs the strongest thing on the ladder, so it comes last
+      hoarder: { kind: 'posse', id: 'hoarder', stat: 'combos', at: 175 },
+      // winning on Normal
       sharpshooter: { kind: 'char', id: 'sharpshooter', stat: 'wins', at: 1 },
-      stranger: { kind: 'posse', id: 'stranger', stat: 'wins', at: 1 },
-      judge: { kind: 'posse', id: 'judge', stat: 'wins', at: 1 },
-      goldrush: { kind: 'posse', id: 'goldrush', stat: 'wins', at: 1 },
-      accountant: { kind: 'posse', id: 'accountant', stat: 'wins', at: 1 },
-      quickhand: { kind: 'char', id: 'quickhand', stat: 'wins', at: 2 },
       hard: { kind: 'challenge', id: 1, stat: 'bestWin', at: 1, acute: true },
+      // Hard's batch, then winning on Hard
+      stranger: { kind: 'posse', id: 'stranger', stat: 'roundsCleared', at: 20, on: 1 }, // legendary
+      goldrush: { kind: 'posse', id: 'goldrush', stat: 'bossesBeaten', at: 10, on: 1 }, // legendary
+      quickhand: { kind: 'char', id: 'quickhand', stat: 'bestWin', at: 2, acute: true },
       harder: { kind: 'challenge', id: 2, stat: 'bestWin', at: 2, acute: true },
+      // Harder's batch, then winning on Harder
+      judge: { kind: 'posse', id: 'judge', stat: 'bossesBeaten', at: 8, on: 2 }, // legendary
       hardest: { kind: 'challenge', id: 3, stat: 'bestWin', at: 3, acute: true },
+      // Hardest's batch
+      accountant: { kind: 'posse', id: 'accountant', stat: 'roundsCleared', at: 20, on: 3 }, // legendary
     },
   };
   // American (double zero) wheel order: 1 to 36 plus the house's 0 and 00. The wheel never grows: a bought pocket replaces a number.
@@ -287,7 +299,8 @@ const RB = (() => {
   /* how far a profile is toward an unlock: { have, need } */
   function progress(P, u) {
     const U = CFG.unlocks[u];
-    return { have: Math.min(U.at, (U.acute ? P.max[U.stat] : P.sum[U.stat]) || 0), need: U.at };
+    const key = U.on ? U.stat + '@' + U.on : U.stat; // a goal with `on` counts only runs on that challenge level or a higher one
+    return { have: Math.min(U.at, (U.acute ? P.max[key] : P.sum[key]) || 0), need: U.at };
   }
   /* bring a profile in line with the unlock list as it is now: unlocks that no longer exist are dropped, and every goal already met is opened.
      Returns what it opened, in table order. Run after a finished run is banked, and when a profile from an older build is loaded */
@@ -299,14 +312,22 @@ const RB = (() => {
     P.unlocked.push(...fresh);
     return fresh;
   }
+  /* the challenge level a goal can only be worked on at: its `on`, or for "win a run on X" the level X itself. 0 is the first level, open from the start */
+  const needsLevel = (u) => { const U = CFG.unlocks[u]; return U.on || (U.stat === 'bestWin' ? U.at - 1 : 0); };
+  /* lock everything again and forget every count (a playtest tool). The tutorial's hints already seen stay seen */
+  function resetProgress(P) { P.sum = {}; P.max = {}; P.unlocked = []; P.banked = null; return P; }
   /* a finished run's counts go into the profile, once per run id. Returns the unlocks it opened, in table order */
   function bank(P, R, runId) {
     if (!R.over || P.banked === runId) return [];
     P.banked = runId;
     const add = { ...R.stats.sum, runs: 1, wins: R.over === 'won' ? 1 : 0 };
     const top = { ...R.stats.max, bestWin: R.over === 'won' ? R.challenge + 1 : 0 };
-    for (const k in add) P.sum[k] = (P.sum[k] || 0) + add[k];
-    for (const k in top) P.max[k] = Math.max(P.max[k] || 0, top[k]);
+    // every count is kept twice over: for all runs, and once for each harder challenge level this run was on or above ("roundsCleared@1" is rounds cleared on Hard or higher)
+    for (let c = 0; c <= R.challenge; c++) {
+      const at = c ? '@' + c : '';
+      for (const k in add) P.sum[k + at] = (P.sum[k + at] || 0) + add[k];
+      for (const k in top) P.max[k + at] = Math.max(P.max[k + at] || 0, top[k]);
+    }
     return settle(P);
   }
 
@@ -1371,6 +1392,8 @@ const RB = (() => {
     // playtest only (CFG.playtest): a run copied as text, to paste in a message
     copyRun: () => 'Copy run',
     copyLast: () => 'Copy last run',
+    resetAll: () => 'Reset unlocks', // a playtest tool, with the two below
+    resetSure: () => 'Sure? This locks everything again',
     copyDone: () => 'Copied',
     copyFail: () => 'Couldn\'t copy',
     posseEmpty: () => 'No Possemen yet. Hire some on the main shelf.',
@@ -1392,6 +1415,7 @@ const RB = (() => {
     // a boss's label; the final boss's round, on the rule's label: which spin this is; the tap that lists every rule of the final boss's round
     bossName: (b) => (BOSSES[b] && BOSSES[b].final ? 'Final boss' : 'Boss'),
     ruleAll: (n) => 'all ' + n,
+    onLevel: (c) => ' on ' + CFG.challenges[c].name + (c < CFG.challenges.length - 1 ? ' or higher' : ''), // the end of a goal that counts only harder runs
     betLast: () => 'bet last spin', // on a spot, under the boss rule that halves a spot bet twice running
     finalTurn: (t) => 'Final boss · spin ' + t.n + ' of ' + t.of,
     floorTitle: (f) => 'Floor ' + f + ' of ' + CFG.house.floors,
@@ -1400,7 +1424,7 @@ const RB = (() => {
       const U = CFG.unlocks[u];
       const name = U.kind === 'type' ? CFG.types[U.id].name + ' chip' : U.kind === 'mod' ? CFG.mods[U.id].name + ' modifier' : U.kind === 'ability' ? CFG.abilities[U.id].name + ' chip ability' : U.kind === 'posse' ? CFG.posse[U.id].name : U.kind === 'char' ? CFG.chars[U.id].name : CFG.challenges[U.id].name + ' challenge';
       const what = U.kind === 'type' ? say.typeLine(U.id) : U.kind === 'mod' ? modText(U.id) : U.kind === 'ability' ? abilityText(U.id) : U.kind === 'posse' ? posseText(U.id) : U.kind === 'char' ? charText(U.id) : 'Every target is ' + CFG.challenges[U.id].targets + ' times as high.';
-      return { name, what, how: CFG.stats[U.stat](U.at) };
+      return { name, what, how: CFG.stats[U.stat](U.at) + (U.on ? say.onLevel(U.on) : '') };
     },
   };
   /* ---------- the tutorial ---------- */
@@ -1703,7 +1727,7 @@ const RB = (() => {
   return {
     CFG, SAVE_V, PROFILE_V, LESSON_V, ORDER, NUMS, REDS, isZero, setRandom, seeded,
     OFFERS, MODS, ABILITIES, BOSSES, CHARS, POSSE, BY, ON,
-    newProfile, fullProfile, canLoadProfile, progress, settle, bank, lockOf, openWith, has,
+    newProfile, fullProfile, canLoadProfile, progress, settle, bank, needsLevel, resetProgress, lockOf, openWith, has,
     newRun, canLoad, target, targetOf, targetFor, floorOf, isBossRound, roundsInRun, floorPlan, bossOf, bossNow, bossTurn, betLast, bossText,
     charText, handSize, canAct, act,
     posseText, posseValue, actors, copyOf, sellPrice, sell, movePosse,

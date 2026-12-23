@@ -800,7 +800,7 @@ t('a run starts as the Sheriff or the Desperado; the Sharpshooter and the Quick 
   assert.equal(E.newRun({ char: 'desperado', profile: P }).char, 'desperado');
   assert.equal(E.newRun({ char: 'sharpshooter', profile: P }).char, 'sheriff', 'a locked character falls back');
   assert.equal(E.newRun({ char: 'quickhand', profile: FULL() }).char, 'quickhand');
-  assert.equal(C.unlocks.sharpshooter.stat, 'wins'); assert.equal(C.unlocks.quickhand.stat, 'wins');
+  assert.equal(C.unlocks.sharpshooter.stat, 'wins'); assert.equal(C.unlocks.quickhand.stat, 'bestWin');
   for (const c in E.CHARS) { assert(C.chars[c].name); assert(E.charText(c).length > 10); }
 });
 t('the Sheriff: the first spin of every round gets +3 Mult, and the boss rule never touches it', () => {
@@ -851,42 +851,50 @@ t('a first run\'s shop only holds what is unlocked; unlocks add items to the poo
   }
   const open = (r) => Object.keys(E.POSSE).filter((id) => C.posse[id].rarity === r && E.openWith([], 'posse', id));
   assert(open('common').length >= 12, 'enough commons to fill a shop many times over'); assert(open('uncommon').length >= 5); assert(open('rare').length >= 2); assert.equal(open('legendary').length, 0, 'legendaries wait for a win');
-  // the first pass: commons open on first-run goals, legendaries on a win
-  for (const u of Object.values(C.unlocks)) if (u.kind === 'posse' && C.posse[u.id].rarity === 'legendary') assert.equal(u.stat, 'wins');
+  // the ladder: every legendary sits in a harder challenge's batch
+  for (const u of Object.values(C.unlocks)) if (u.kind === 'posse' && C.posse[u.id].rarity === 'legendary') assert(u.on >= 1, u.id);
 });
 t('progress is banked once per run: sums add up across runs, an acute goal needs one big moment', () => {
   const P = E.newProfile(), R = E.newRun();
   assert.deepEqual(E.bank(P, R, 'a'), [], 'a run in progress banks nothing'); assert.equal(P.banked, null);
-  R.over = 'lost'; R.stats.sum.roundsCleared = 3; R.stats.max.bestSpin = C.unlocks.taxman.at - 1;
-  assert.deepEqual(E.bank(P, R, 'a'), ['bounce', 'lowrider', 'highroller', 'street', 'farmhand', 'lineman'], 'a first run opens something'); assert.deepEqual(E.bank(P, R, 'a'), [], 'the same run twice'); assert.equal(P.sum.roundsCleared, 3); assert.equal(P.sum.runs, 1);
-  assert.deepEqual(E.progress(P, 'quad'), { have: 3, need: C.unlocks.quad.at });
-  const R2 = E.newRun(); R2.over = 'lost'; R2.stats.sum.roundsCleared = 2; R2.stats.max.bestSpin = C.unlocks.taxman.at - 1;
-  const got = E.bank(P, R2, 'b');
-  assert(got.includes('quad') && got.includes('mapmaker'), 'cumulative: 3 + 2 rounds'); assert(!got.includes('taxman'), 'acute: two near misses do not add up');
+  const U = C.unlocks, has = (got, yes, no) => { for (const u of yes) assert(got.includes(u), u + ' opens'); for (const u of no) assert(!got.includes(u), u + ' stays locked'); };
+  R.over = 'lost'; R.stats.sum.roundsCleared = U.street.at; R.stats.max.bestSpin = U.taxman.at - 1;
+  has(E.bank(P, R, 'a'), ['bounce', 'lowrider', 'street'], ['highroller', 'quad', 'taxman']); assert.deepEqual(E.bank(P, R, 'a'), [], 'the same run twice'); assert.equal(P.sum.roundsCleared, U.street.at); assert.equal(P.sum.runs, 1);
+  assert.deepEqual(E.progress(P, 'quad'), { have: U.street.at, need: U.quad.at });
+  const R2 = E.newRun(); R2.over = 'lost'; R2.stats.sum.roundsCleared = U.quad.at - U.street.at; R2.stats.max.bestSpin = U.taxman.at - 1;
+  has(E.bank(P, R2, 'b'), ['quad', 'highroller', 'farmhand'], ['taxman', 'rainmaker']); // cumulative: the rounds of two runs add up. Acute: two near misses do not
   const R3 = E.newRun({ profile: P }); assert(E.has(R3, 'type', 'quad')); assert(!E.has(R3, 'type', 'straight')); assert(E.has(R3, 'type', 'evens')); assert(E.has(R3, 'type', 'column'), 'Column is there from the first run');
-  assert(E.has(R3, 'posse', 'lineman')); assert(!E.has(R3, 'posse', 'judge')); assert(E.has(R3, 'posse', 'undertaker'));
-  R3.over = 'lost'; R3.stats.max.bestSpin = C.unlocks.taxman.at;
-  assert.deepEqual(E.bank(P, R3, 'c'), ['taxman', 'snakeoil'], 'the big spin, and a third run'); assert.deepEqual(E.bank(P, E.newRun(), 'd'), []);
+  assert(E.has(R3, 'posse', 'lowrider')); assert(!E.has(R3, 'posse', 'judge')); assert(E.has(R3, 'posse', 'undertaker'));
+  R3.over = 'lost'; R3.stats.max.bestSpin = U.taxman.at;
+  assert.deepEqual(E.bank(P, R3, 'c').sort(), ['rainmaker', 'taxman'], 'the big spin, and a third run'); assert.deepEqual(E.bank(P, E.newRun(), 'd'), []);
   assert(E.canLoadProfile(JSON.parse(JSON.stringify(P)))); assert(!E.canLoadProfile({ v: 0, unlocked: [] })); assert(!E.canLoadProfile(null));
 });
 t('a profile from an older build: unlocks that no longer exist are dropped, and goals its counts already meet open at once', () => {
-  const P = { v: E.PROFILE_V, sum: { runs: 2, roundsCleared: 6, combos: 1 }, max: { bestSpin: 160 }, unlocked: ['bounce', 'street', 'heavy', 'luckyMod', 'sticky'], banked: 'run1' };
+  const P = { v: E.PROFILE_V, sum: { runs: 2, roundsCleared: C.unlocks.lineman.at, combos: 1 }, max: { bestSpin: C.unlocks.taxman.at }, unlocked: ['bounce', 'street', 'heavy', 'luckyMod', 'sticky'], banked: 'run1' };
   assert(E.canLoadProfile(P), 'the profile keeps its shape, so it is kept');
   const got = E.settle(P);
   assert(!P.unlocked.includes('heavy') && !P.unlocked.includes('luckyMod') && !P.unlocked.includes('sticky'));
-  for (const u of ['lowrider', 'highroller', 'rustler', 'farmhand', 'lineman', 'brakeman', 'quad', 'mapmaker', 'fiddler', 'taxman']) assert(got.includes(u) && P.unlocked.includes(u), u);
+  for (const u of ['lowrider', 'highroller', 'rustler', 'farmhand', 'lineman', 'taxman']) assert(got.includes(u) && P.unlocked.includes(u), u);
   assert(!got.includes('bounce') && !got.includes('snakeoil') && !got.includes('judge')); assert.deepEqual(E.settle(P), [], 'settling twice opens nothing more');
 });
-t('winning unlocks the Sharpshooter and the legendary Possemen, then the Quick Hand, and a harder challenge each time you win the hardest you have', () => {
-  const P = E.newProfile(), win = (ch) => { const R = E.newRun({ profile: P, challenge: ch }); R.over = 'won'; return E.bank(P, R, 'w' + Math.random()); };
+t('winning opens the next challenge; each harder challenge has a batch of its own that only runs on it, or on a higher one, count toward', () => {
+  const P = E.newProfile(), U = C.unlocks, play = (ch, over, sum = {}) => { const R = E.newRun({ profile: P, challenge: ch }); assert.equal(R.challenge, ch); R.over = over; Object.assign(R.stats.sum, sum); return E.bank(P, R, 'w' + Math.random()); };
   assert.equal(E.newRun({ profile: P, challenge: 1 }).challenge, 0, 'a locked challenge falls back');
-  let got = win(0); assert(got.includes('sharpshooter') && got.includes('hard') && !got.includes('quickhand') && !got.includes('harder'));
-  for (const id of Object.keys(E.POSSE).filter((k) => C.posse[k].rarity === 'legendary')) assert(got.includes(id), id + ' opens on the first win');
-  assert.equal(E.newRun({ profile: P, challenge: 1 }).challenge, 1);
-  got = win(0); assert.deepEqual(got, ['quickhand'], 'the second win');
-  got = win(1); assert(got.includes('harder') && !got.includes('hardest'));
-  got = win(2); assert.deepEqual(got, ['hardest']);
-  const R = E.newRun({ profile: P, challenge: 3 }); assert.equal(E.target(R), Math.round((C.targets[0][0] * C.challenges[3].targets) / C.targetStep) * C.targetStep); assert(E.targetOf(12, 1) > E.targetOf(12, 0));
+  const legends = Object.keys(E.POSSE).filter((k) => C.posse[k].rarity === 'legendary');
+  let got = play(0, 'won', { roundsCleared: 500, bossesBeaten: 500 }); assert(got.includes('sharpshooter') && got.includes('hard') && !got.includes('quickhand') && !got.includes('harder'));
+  for (const id of legends) assert(!got.includes(id), id + ' does not open on Normal, however much is played there');
+  assert.equal(E.progress(P, 'stranger').have, 0); assert.deepEqual(play(0, 'won'), ['highroller'], 'a second win on Normal opens only what a second run does');
+  got = play(1, 'lost', { roundsCleared: U.stranger.at, bossesBeaten: U.goldrush.at }); assert(got.includes('goldrush') && got.includes('stranger') && !got.includes('judge') && !got.includes('accountant'), 'Hard\'s batch, by playing Hard');
+  got = play(1, 'won'); assert(got.includes('harder') && got.includes('quickhand') && !got.includes('hardest'));
+  got = play(2, 'lost', { bossesBeaten: U.judge.at }); assert(got.includes('judge') && !got.includes('accountant')); assert.equal(P.sum['bossesBeaten@2'], U.judge.at); assert.equal(P.sum['bossesBeaten@1'], U.goldrush.at + U.judge.at, 'a run on Harder counts for Hard\'s goals too'); assert.equal(P.sum['bossesBeaten@3'], undefined);
+  got = play(2, 'won'); assert(got.includes('hardest'));
+  got = play(3, 'lost', { roundsCleared: U.accountant.at }); assert(got.includes('accountant'));
+  // which level a goal belongs to, so the page can keep a later level's goals out of sight
+  assert.equal(E.needsLevel('street'), 0); assert.equal(E.needsLevel('hard'), 0); assert.equal(E.needsLevel('stranger'), 1); assert.equal(E.needsLevel('harder'), 1); assert.equal(E.needsLevel('quickhand'), 1); assert.equal(E.needsLevel('accountant'), 3);
+  assert.equal(E.say.unlock('stranger').how, 'Clear ' + U.stranger.at + ' rounds in total on Hard or higher'); assert.equal(E.say.unlock('accountant').how, 'Clear ' + U.accountant.at + ' rounds in total on Hardest'); assert.equal(E.say.unlock('quickhand').how, 'Win a run on Hard'); assert.equal(E.say.unlock('hard').how, E.say.unlock('sharpshooter').how, 'one line on the start screen for the first win');
+  // the playtest tool: everything locked again, every count forgotten, the hints already seen kept
+  E.lessonSeen(P, 'chamber'); E.resetProgress(P); assert.deepEqual([P.sum, P.max, P.unlocked, P.banked], [{}, {}, [], null]); assert.deepEqual(P.tut.seen, ['chamber']); assert.deepEqual(play(0, 'lost').includes('bounce'), true);
+  const R = E.newRun({ profile: E.fullProfile(), challenge: 3 }); assert.equal(E.target(R), Math.round((C.targets[0][0] * C.challenges[3].targets) / C.targetStep) * C.targetStep); assert(E.targetOf(12, 1) > E.targetOf(12, 0));
 });
 t('every unlock names something real, has a goal it can count, and reads from its numbers', () => {
   const R = E.newRun();
@@ -897,7 +905,7 @@ t('every unlock names something real, has a goal it can count, and reads from it
     const x = E.say.unlock(u); assert(x.name && x.what && x.how && !/undefined|NaN/.test(x.name + x.what + x.how));
   }
   const was = C.unlocks.street.at; try { C.unlocks.street.at = 9; assert.equal(E.say.unlock('street').how, 'Clear 9 rounds in total'); } finally { C.unlocks.street.at = was; }
-  assert.equal(E.say.unlock('sharpshooter').how, 'Win a run'); assert.deepEqual(E.say.unlock('judge'), { name: 'Judge', what: 'Boss rules don\'t apply to you.', how: 'Win a run' }); assert.equal(E.say.unlock('hard').name, 'Hard challenge');
+  assert.equal(E.say.unlock('sharpshooter').how, 'Win a run'); assert.deepEqual(E.say.unlock('judge'), { name: 'Judge', what: 'Boss rules don\'t apply to you.', how: 'Beat ' + C.unlocks.judge.at + ' bosses in total on Harder or higher' }); assert.equal(E.say.unlock('hard').name, 'Hard challenge');
 });
 t('a run counts what unlocks need: spins won, combos, best spin', () => {
   const R = withHand(['evens', 'dozen']); R.pouch = R.hand.slice(); E.place(R, 900, 'red'); E.place(R, 901, 2);
