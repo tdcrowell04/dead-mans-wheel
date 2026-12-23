@@ -1056,12 +1056,29 @@ t('no em dashes or en dashes in anything the game says', () => {
   for (const k in E.say) { try { const v = E.say[k](...(ARG[k] || [2])); all.push(typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { throw new Error('say.' + k + ': ' + e.message); } }
   all.push(E.say.chamberFull(0, 1)); for (const o of R.offers || []) all.push(E.buyLine(R, o).label, E.buyLine(R, o).why);
   all.push(E.say.noNet(false), E.say.copying(null), E.say.outcome({ hits: [], kinds: [], combos: [], sets: [], zero: true }), E.say.left(['powder']), E.say.fate(1), E.say.kept(1), E.say.back(1));
-  for (const m in E.MODS) all.push(E.modText(m), E.modText(m, 2)); for (const a in E.ABILITIES) all.push(E.abilityText(a)); for (const b in E.BOSSES) all.push(E.bossText(b)); for (const c in E.CHARS) all.push(E.charText(c)); for (const u in C.unlocks) all.push(JSON.stringify(E.say.unlock(u))); for (const k in C.combos) all.push(E.say.comboRule(k));
+  for (const m in E.MODS) all.push(E.modText(m), E.modText(m, 2)); for (const m in E.MODS) if (E.MODS[m].now) all.push(E.MODS[m].now(1), E.MODS[m].now(3)); for (const a in E.ABILITIES) all.push(E.abilityText(a)); for (const b in E.BOSSES) all.push(E.bossText(b)); for (const c in E.CHARS) all.push(E.charText(c)); for (const u in C.unlocks) all.push(JSON.stringify(E.say.unlock(u))); for (const k in C.combos) all.push(E.say.comboRule(k));
   for (const id in E.POSSE) all.push(E.posseText(id), C.posse[id].name); R.posse.forEach((me, k) => all.push(E.posseValue(R, k)));
   for (const id in E.POSSE) if (E.POSSE[id].value) all.push(E.POSSE[id].value({ id, v: 3, cost: 4 }, R));
   for (const s of all) assert(!/[\u2013\u2014]|undefined|NaN/.test(s), s);
   for (const f of ['engine.js', 'page.html']) assert(!/[\u2013\u2014]/.test(fs.readFileSync(__dirname + '/' + f, 'utf8')), f + ' has a dash');
   assert.equal(E.say.gave({ score: 5, mult: 2, times: 1.5, after: 10 }), '+5 Score · +2 Mult · x1.5 Mult · +10 after Mult'); assert.equal(E.say.left(['powder']), 'Powder Monkey has left your posse.');
+});
+t('the line by the chamber: which slot fires on this spin, its Mult and what each kind of modifier on it does, from one place', () => {
+  const R = E.newRun({ profile: FULL() }); E.enter(R); const mods = (s, ids) => { R.chamber[s].mods = ids.map((id) => ({ id })); };
+  assert.deepEqual(E.slotNow(R, 2), { slot: 3, mult: C.chamber.baseMult, flat: false, bare: true, mods: [] });
+  mods(0, ['mult', 'chips', 'chips']); let N = E.slotNow(R, 0);
+  assert.equal(N.slot, 1); assert.equal(N.mult, E.slotMult(R, 0)); assert.equal(N.mult, C.chamber.baseMult + C.mods.mult.add); assert.equal(N.bare, false); assert.equal(N.flat, false);
+  assert.deepEqual(N.mods, [{ id: 'mult', n: 1, text: null }, { id: 'chips', n: 2, text: '+' + 2 * C.mods.chips.add + ' Score if any chip hits' }], 'a modifier that only adds Mult is told by the Mult; two alike are told as one');
+  N = E.slotNow(R, 0, true); assert.equal(N.mult, C.chamber.baseMult); assert.equal(N.flat, true, 'a boss rule is holding this slot\'s Mult down'); assert.equal(E.slotNow(R, 2, true).flat, false, 'nothing to hold down on an empty slot');
+  mods(1, ['bounce', 'magnet', 'cash']); N = E.slotNow(R, 1); assert.equal(N.mult, C.chamber.baseMult);
+  assert.deepEqual(N.mods.map((m) => m.text), ['the ball rolls again if no chip hits', 'the ball is twice as likely to land on your chips', '+$' + C.mods.cash.add + ' if any chip hits']);
+  mods(1, ['bounce', 'bounce', 'magnet', 'magnet']); assert.deepEqual(E.slotNow(R, 1).mods.map((m) => m.text), ['the ball rolls again if no chip hits, up to ' + 2 * C.mods.bounce.rolls + ' times', 'the ball is three times as likely to land on your chips']);
+  const was = C.mods.chips.add; try { C.mods.chips.add = 25; mods(3, ['chips']); assert.equal(E.slotNow(R, 3).mods[0].text, '+25 Score if any chip hits'); } finally { C.mods.chips.add = was; }
+  for (const m in E.MODS) assert(E.MODS[m].now || E.MODS[m].mult, m + ' says what it does on the spin its slot fires, or only adds Mult');
+  E.MODS.test = { rolls: (k) => k, text: () => 'test' }; C.mods.test = { name: 'Test', color: '#fff', rarity: 'common', cost: 1 };
+  try { mods(4, ['test']); assert.deepEqual(E.slotNow(R, 4).mods, [{ id: 'test', n: 1, text: 'Test' }], 'a modifier with no short line is told by its name'); } finally { delete E.MODS.test; delete C.mods.test; }
+  assert.equal(E.say.slotHead(3), 'This spin: slot 3'); assert.equal(E.say.slotMult(3), 'x3 Mult'); assert.equal(E.say.slotMultFlat(1), 'x1 Mult (boss rule)'); assert.equal(E.say.slotBare(), 'no modifiers'); assert.equal(E.say.ruleMore(), 'more');
+  assert.equal(E.say.slotTag(true), 'this spin'); assert.equal(E.say.slotTag(false), 'next'); assert(E.lessonText('chamber', R, true).plain.includes('the slot marked "' + E.say.slotTag(true) + '" fires'), 'the hint names the tag the cylinder wears at the table');
 });
 /* ---------- the tutorial ---------- */
 t('the walkthrough: nine steps played with scripted taps, and each step shows its case', () => {
@@ -1211,7 +1228,7 @@ t('lesson text comes from the numbers and the game\'s own text, with no dashes: 
   follows('w1', C, 'spins', 9, /within 9 spins/); follows('w6', C.cash, 'perRound', 8, /pays \$8,/); follows('w6', C.cash, 'perSpare', 2, /plus \$2 for each/); follows('w7', C, 'posseMax', 4, /up to 4 at once/);
   follows('chamber', C.chamber, 'slots', 8, /The 8 circles numbered 1 to 8/); follows('modshelf', C.chamber, 'maxMods', 4, /holds up to 4 modifiers\./); follows('movemod', C.shop, 'move', 5, /for \$5\./); follows('cut', C.shop, 'cut', 3, /for \$3,/);
   follows('stack', C.combos.stack, 'mult', 5, /Stack: \+5 Mult/); follows('type-street', C.types.street, 'odds', 12, /pays 12:1\./); follows('type-street', C.combos.nest, 'mult', 4, /Nest: \+4 Mult/); follows('type-column', C.combos.cross, 'mult', 4, /Cross: \+4 Mult/);
-  follows('type-line', C.combos.bullseye, 'mult', 7, /Bullseye: \+7 Mult/); follows('bounce', C.mods.bounce, 'rolls', 2, /up to 2 more times/); follows('magnet', C.mods.magnet, 'pull', 2, /three times as likely/); follows('twinguns', C.posse.twinguns, 'balls', 2, /has 3 balls/);
+  follows('type-line', C.combos.bullseye, 'mult', 7, /Bullseye: \+7 Mult/); follows('bounce', C.mods.bounce, 'rolls', 2, /up to 2 times/); follows('magnet', C.mods.magnet, 'pull', 2, /three times as likely/); follows('twinguns', C.posse.twinguns, 'balls', 2, /has 3 balls/);
   follows('card', C.sell, 'share', 0.25, /for a quarter what it cost/); follows('rarity', C.rarity.rare, 'name', 'Scarce', /Scarce/); follows('boss-crowd', C.bosses.crowd, 'cap', 3, /go over 3\./);
   assert.equal(plain('copycat'), 'Copycat: ' + E.posseText('copycat') + ' Open its card to move it left or right.'); assert.equal(plain('stranger'), 'Stranger: ' + E.posseText('stranger')); assert.equal(plain('squatter'), 'Squatter: ' + E.posseText('squatter'));
   assert.equal(plain('wild'), 'Wild: ' + E.abilityText('wild')); assert.equal(plain('sharpshooter'), E.say.actSlot()); assert.equal(plain('type-quad'), 'Quad chip: covers 4 numbers, pays 8:1.'); assert.equal(plain('type-straight'), 'Straight chip: covers 1 number, pays 35:1. If it hits along with a Street chip, that\'s a Nest: +' + C.combos.nest.mult + ' Mult.');

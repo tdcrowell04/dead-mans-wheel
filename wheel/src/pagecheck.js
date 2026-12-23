@@ -21,10 +21,10 @@ const W = 844, H = 390, STEPS = 1500;
   const snap = async (label) => { const t = (await page.evaluate(() => document.getElementById('app').innerText.replace(/\s+\n/g, '\n').trim())).replace(/Build [0-9a-f]{7}/, 'Build (stamp)'); const sw = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('.scr')].map((x) => x.scrollWidth - x.clientWidth))); if (sw > 1) wide.push(label + ' scrolls sideways by ' + sw + 'px'); if (shots[shots.length - 1] !== t) shots.push('### ' + label + '\n' + t); };
   const click = async (sel) => { const b = page.locator(sel + ':not([disabled])').first(); if (!(await b.count())) return false; await b.click(); await page.waitForFunction(() => (!document.querySelector('.wheel') || !/The ball is rolling/.test(document.body.innerText)) && !document.querySelector('#app[data-playing]')); return true; }; // the roll has ended and the tally has finished playing
   // one run, tapping through every screen. In the shop it opens every tile's card and buys what it can with the card's button (every pick flow), opens a bought tile's card once a run, asks for new offers once, opens your wheel, opens your pouch and removes a chip, and opens your chamber and moves a modifier.
-  // Once a run it opens a Posseman's card at the table and moves him; in each shop it opens a card, and once a run it sells one
+  // Once a run it opens a Posseman's card at the table and moves him, and opens the chamber there; in each shop it opens a card, and once a run it sells one
   const has = async (sel) => (await page.locator(sel + ':not([disabled])').count()) > 0;
   const play = async (tag) => {
-    let buys = 0, stuck = false, sold = false, moved = false, card = false, tableCard = false, fired = false, bought = false, tried = new Set();
+    let buys = 0, stuck = false, sold = false, moved = false, card = false, tableCard = false, tableCham = false, fired = false, bought = false, tried = new Set();
     // tiles by their place in the offers: the first that can be bought (a bundle, when asked), and the first whose card this shop has not shown yet
     const tiles = (sel) => page.$$eval('[data-a=offer]' + sel, (xs) => xs.map((x) => x.dataset.i));
     const open = async (i) => { tried.add(i); if (!(await page.locator('.tile.sel[data-i="' + i + '"]').count())) await click('[data-a=offer][data-i="' + i + '"]'); }; // (a second tap on a tile whose card is up would put the card away)
@@ -35,7 +35,8 @@ const W = 844, H = 390, STEPS = 1500;
       if (await has('[data-a=next]')) { await snap(tag + 'result'); await click('[data-a=next]'); buys = 0; sold = moved = card = false; tried = new Set(); continue; }
       if (await page.locator('[data-a=spin]').count()) {
         await snap(tag + 'place');
-        if (await has('[data-a=act]')) { await click('[data-a=act]'); await snap(tag + 'acted'); continue; } // the character's once-a-round action
+        if (await has('.cham.act')) { await click('[data-a=cham]'); await snap(tag + 'place, chamber for the action'); await click('[data-a=act]'); await snap(tag + 'acted'); await click('[data-a=cham]'); continue; } // the character's once-a-round action: the chamber strip is rimmed, a tap shows the chamber over the wheel, and a slot there is tapped
+        if (!tableCham) { tableCham = true; await click('[data-a=cham]'); await snap(tag + 'place, chamber'); await click('[data-a=cham]'); continue; } // once a run: the whole chamber over the wheel, and away again
         if (!tableCard && (await has('[data-a=pos]'))) { tableCard = true; await click('[data-a=pos]'); await snap(tag + 'place, Posseman card'); if (await click('[data-a=posr]')) await snap(tag + 'place, Posseman moved'); await click('.pm.sel'); continue; }
         // place up to 3 chips on the first spot each offers, then spin
         if (!stuck && (await page.locator('.chipc.on').count()) < 3 && (await page.locator('.chipc:not(.on):not(.dim)').count())) { await click('.chipc:not(.on):not(.dim)'); await snap(tag + 'picker'); if (!(await click('[data-a=spot]:not(.dead)'))) { await click('.chipc.sel'); stuck = true; } continue; }

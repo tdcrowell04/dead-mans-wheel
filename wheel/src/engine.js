@@ -708,13 +708,17 @@ const RB = (() => {
   /* ---------- the chamber ---------- */
   /* Every chamber modifier, in one place. Core code never names one. n is how many copies the slot carries.
      mult(n): Mult added. times(n): Mult is multiplied by this on a hit (several add up: x2 and x2 make x3). chips(n), cash(n): added on a hit.
-     rolls(n): extra rolls for a ball that missed. balls(n): extra balls. pull(n): added to the weight of every pocket you have a chip on when the ball picks where to land. */
+     rolls(n): extra rolls for a ball that missed. balls(n): extra balls. pull(n): added to the weight of every pocket you have a chip on when the ball picks where to land.
+     text(n): the whole rule, for a card. now(n): what it does on the spin its slot fires, in a few words, for the line by the chamber (a modifier that only adds Mult needs none: the slot's Mult says it). */
+  const pullWord = (n) => ({ 2: 'twice', 3: 'three times' })[1 + CFG.mods.magnet.pull * n] || (1 + CFG.mods.magnet.pull * n) + ' times'; // how much likelier n Magnets make a covered pocket
   const MODS = {
     mult: { mult: (n) => CFG.mods.mult.add * n, text: (n) => '+' + CFG.mods.mult.add * n + ' Mult on this slot\'s spins.' },
-    chips: { chips: (n) => CFG.mods.chips.add * n, text: (n) => '+' + CFG.mods.chips.add * n + ' Score on this slot\'s spins if any of your chips hit.' },
-    cash: { cash: (n) => CFG.mods.cash.add * n, text: (n) => '+$' + CFG.mods.cash.add * n + ' on this slot\'s spins if any of your chips hit.' },
-    bounce: { rolls: (n) => CFG.mods.bounce.rolls * n, text: (n) => { const k = CFG.mods.bounce.rolls * n; return 'If none of your chips hit, the ball rolls ' + (k === 1 ? 'again.' : 'again, up to ' + k + ' more times.'); } },
-    magnet: { pull: (n) => CFG.mods.magnet.pull * n, text: (n) => { const w = (k) => ({ 2: 'twice', 3: 'three times' })[1 + CFG.mods.magnet.pull * k] || (1 + CFG.mods.magnet.pull * k) + ' times'; return 'On this slot\'s spins, the ball is ' + w(n) + ' as likely to land on a pocket your chips cover.' + (n < CFG.chamber.maxMods ? ' With ' + (n + 1) + ' Magnets on one slot, ' + w(n + 1) + ' as likely.' : ''); } },
+    chips: { chips: (n) => CFG.mods.chips.add * n, text: (n) => '+' + CFG.mods.chips.add * n + ' Score on this slot\'s spins if any of your chips hit.', now: (n) => '+' + CFG.mods.chips.add * n + ' Score if any chip hits' },
+    cash: { cash: (n) => CFG.mods.cash.add * n, text: (n) => '+$' + CFG.mods.cash.add * n + ' on this slot\'s spins if any of your chips hit.', now: (n) => '+$' + CFG.mods.cash.add * n + ' if any chip hits' },
+    bounce: { rolls: (n) => CFG.mods.bounce.rolls * n, text: (n) => { const k = CFG.mods.bounce.rolls * n; return 'If none of your chips hit, the ball rolls ' + (k === 1 ? 'again.' : 'again, up to ' + k + ' times.'); },
+      now: (n) => { const k = CFG.mods.bounce.rolls * n; return 'the ball rolls again if no chip hits' + (k === 1 ? '' : ', up to ' + k + ' times'); } },
+    magnet: { pull: (n) => CFG.mods.magnet.pull * n, text: (n) => 'On this slot\'s spins, the ball is ' + pullWord(n) + ' as likely to land on a pocket your chips cover.' + (n < CFG.chamber.maxMods ? ' With ' + (n + 1) + ' Magnets on one slot, ' + pullWord(n + 1) + ' as likely.' : ''),
+      now: (n) => 'the ball is ' + pullWord(n) + ' as likely to land on your chips' },
   };
   const modText = (id, n = 1) => MODS[id].text(n);
   /* how many of each modifier slot s carries, e.g. { mult: 3 }: copies add up */
@@ -728,6 +732,13 @@ const RB = (() => {
      flat: under a boss that makes slots fire at baseMult */
   const slotMult = (R, s, flat = false) => CFG.chamber.baseMult + (flat ? 0 : slotSum(R, s, 'mult'));
   const slotRoom = (R, s) => CFG.chamber.maxMods - R.chamber[s].mods.length;
+  /* what slot s does when it fires, for the line by the chamber: { slot: its number, mult: the Mult it fires with, flat: a boss rule is holding that Mult down, bare: it carries no modifier,
+     mods: [{ id, n, text }] one per kind of modifier on it. text is what that kind does on this spin, or null for one whose whole effect is already in mult } */
+  const slotNow = (R, s, flat = false) => {
+    const mc = slotCount(R, s);
+    return { slot: s + 1, mult: slotMult(R, s, flat), flat: flat && slotSum(R, s, 'mult') > 0, bare: !R.chamber[s].mods.length,
+      mods: Object.keys(mc).map((m) => ({ id: m, n: mc[m], text: MODS[m].now ? MODS[m].now(mc[m]) : MODS[m].mult ? null : CFG.mods[m].name })) };
+  };
   /* how many balls a spin from slot s fires: one, plus what the slot's modifiers and your Possemen add */
   const ballsOf = (R, s) => 1 + slotSum(R, s, 'balls') + sum(actors(R), (a) => (a.P.balls ? a.P.balls(a) : 0));
   const rollsOf = (R, s) => 1 + slotSum(R, s, 'rolls');
@@ -1304,6 +1315,15 @@ const RB = (() => {
     comboTag: (id) => CFG.combos[id].name + ' +' + CFG.combos[id].mult + ' Mult',
     // a boss round, on a spin the boss rule is kept off
     shielded: () => 'The boss rule doesn\'t apply to this spin.',
+    // the line by the chamber while you bet: which slot fires on this spin, the Mult it fires with, and when it carries no modifier
+    slotHead: (n) => 'This spin: slot ' + n,
+    slotMult: (m) => 'x' + m + ' Mult',
+    slotMultFlat: (m) => 'x' + m + ' Mult (boss rule)',
+    slotBare: () => 'no modifiers',
+    // the tag on the slot at the top of the cylinder: at the table it fires on the spin you are about to make; in the shop it is the one that fires next
+    slotTag: (now) => (now ? 'this spin' : 'next'),
+    // on a boss rule folded to fit its strip: the tap that shows all of it
+    ruleMore: () => 'more',
     // the character's once-a-round action, when it asks for a slot
     actSlot: () => 'Once a round: tap a slot to make it fire next.',
     // the shop: how far off the boss is. n: plain rounds still to play before it
@@ -1496,7 +1516,7 @@ const RB = (() => {
     { id: 'char', when: 'floor', covers: () => Object.keys(CHARS).map((c) => 'char:' + c), plain: (R) => (CFG.chars[R.char] ? named(CFG.chars[R.char].name, charText(R.char)) : '') },
     { id: 'boss', when: 'floor', plain: () => 'A floor is ' + CFG.targets[0].length + ' rounds. The last one is a boss round with its own rule, shown here.' },
     // at the table
-    { id: 'chamber', when: 'place', plain: () => 'The ' + CFG.chamber.slots + ' circles numbered 1 to ' + CFG.chamber.slots + ' are your chamber\'s slots. Each spin, the slot tagged "next" fires and its modifiers apply. Then the chamber turns and the next slot moves up to the top.' },
+    { id: 'chamber', when: 'place', plain: () => 'The ' + CFG.chamber.slots + ' circles numbered 1 to ' + CFG.chamber.slots + ' are your chamber\'s slots. Each spin, the slot marked "' + say.slotTag(true) + '" fires and its modifiers apply. Then the chamber turns and the next slot moves to the top.' },
     { id: 'box', when: 'place:down', plain: () => 'This box lists what could happen this spin: each result, its % chance, and the Score and Mult you\'d get.' },
     ...Object.keys(BOSSES).filter((b) => CFG.bosses[b]).map((b) => ({ id: 'boss-' + b, when: 'boss:' + b, line: 'bossRound', covers: ['boss:' + b], plain: () => named('Boss round', bossText(b)) })),
     { id: 'sharpshooter', when: 'act:slot', covers: ['char:sharpshooter'], plain: () => say.actSlot() },
@@ -1648,7 +1668,7 @@ const RB = (() => {
     newRun, canLoad, target, targetOf, targetFor, floorOf, isBossRound, roundsInRun, floorPlan, bossOf, bossNow, bossText,
     charText, handSize, canAct, act,
     posseText, posseValue, actors, copyOf, sellPrice, sell, movePosse,
-    modText, slotCount, slotMult, slotRoom, ballsOf, rollsOf, moveMod,
+    modText, slotCount, slotMult, slotRoom, slotNow, ballsOf, rollsOf, moveMod,
     abilityText, covers, spots, spotName, betName, covered, odds, bonus, arcOf, weights, chances, foresee,
     room, place, unplace, table, stakes, comboDef, combosOf, combosAt, combosCan, combosOwned, comboGain, comboHints, scoreAt, outcomes, expect, bestCombo,
     spin, next, nextRound, enter,

@@ -194,6 +194,28 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 - `pagecheck.js` now also waits for the tally to finish (`#app[data-playing]`). `page_ref.txt` was saved again.
 - Not done: no sound, and the tally and the spin have only been looked at in Chromium (screenshots and frame captures), not on Triston's iPhone.
 
+## This session (2026-12-23): round five, the betting screen
+
+- Triston, from his iPhone: "You have to scroll to bet here." and "Also I'm not sure what chamber modifier is currently active". The calls are in `DECISIONS.md` (2026-12-23, "Round five"); how it is built is in `ARCHITECTURE.md` ("The betting screen").
+- The right column no longer scrolls. A strip over the wheel says which slot fires on this spin and what it does; tapping it opens the whole chamber over the wheel. A Posseman's card and a folded boss rule open over the wheel too.
+- Measured over 103 betting states a size (every boss rule; 0 to 5 Possemen; the Sheriff's line; every chip type, with and without each ability; held and locked chips; live slots from empty to full; 6 chips in hand; each card open). A state fails if the column scrolls, the strip is missing or covered, the rule is out of view or cut with no tap, the slate's heading or first row is cut, the question or the first row of spots is cut, any spot of a bet with up to 6 spots is hidden, a tap target is under 40px or text under 11px. States with something cut or scrolled, before then after (the strip did not exist before, so that is not counted against it):
+
+| viewport | stage | cut or scrolled before | after | wheel before, after | lock round, rows of the slate in view before, after |
+|---|---|---|---|---|---|
+| 640x360 | 640x360 | 57 of 103 | 0 | 280, 266 | 0, 1 to 2 |
+| 734x372 | 710x360 | 52 of 103 | 0 | 312, 266 | 0, 1 to 2 |
+| 844x390 | 779x360 | 51 of 103 | 0 | 314, 266 | 0, 1 to 3 |
+| 1100x360 | 1100x360 | 67 of 103 | 0 | 307, 259 | 0 to 1, 1 to 2 |
+| 1200x360 | 1200x360 | 67 of 103 | 0 | 307, 259 | 0 to 1, 1 to 2 |
+| 1280x720 | 853x480 | 1 of 103 | 0 | 376, 358 to 376 | 1 to 3, 2 to 4 |
+| 1180x820 | 691x480 | 3 of 103 | 0 | 303, 303 | 0 to 2, 4 to 6 |
+
+  After, no state fails on any count at any size. The script is not in the repo (it was run from a scratch folder); it drives the built page with Playwright, sets `R` to each state and reads boxes.
+- Known limits. In a lock round on a 360-tall phone the slate shows its heading and 1 or 2 rows and scrolls the rest. A Quad or Street chip (9 or 12 spots) can have its last row out of view on a 640 or 710 wide stage, and Duo and Straight always scroll their own spots; the question and the first rows always show. The lock rule folds to two lines with "more" in the tightest picking cases (9 of 69 boss picking states at 640, 4 at 710, none elsewhere). The wheel is 266px on a 360-tall stage (was 280 to 314).
+- Engine, words only: `slotNow(R, s, flat)`, `MODS[m].now(n)`, `say.slotHead`, `slotMult`, `slotMultFlat`, `slotBare`, `slotTag`, `ruleMore`. The chamber hint names the tag through `say.slotTag`. No rule, number or save format changed; `golden.txt` is identical.
+- `pagecheck.js` opens the chamber's card once a run and snaps it, and the Sharpshooter's action goes through the card (strip, slot, strip). `test.js` has one new check (the strip's facts and words from one place).
+- Not done: the new strings have not been past the wording reviewer (`WORDING.md`); they are listed in `DECISIONS.md`. Only looked at in Chromium, not on Triston's iPhone. The shorter lock rule in `DECISIONS.md` is a proposal.
+
 ## This session (2026-12-22): round four, shop tiles and the counter
 
 - Triston asked for the descriptions to be behind a tap. Each offer on a shelf is now a small tile (rarity color, name, price tag). Tapping a tile lays its card on the counter under the shelves (beside them on a wide, short phone): what it does, and one button that hires, buys or opens it. Buying is two taps. The calls are in `DECISIONS.md` (2026-12-22, "Round four"); how it is built is in `ARCHITECTURE.md` ("The shop").
