@@ -886,15 +886,14 @@ t('winning opens the next challenge; each harder challenge has a batch of its ow
   assert.equal(E.progress(P, 'stranger').have, 0); assert.deepEqual(play(0, 'won'), ['highroller'], 'a second win on Normal opens only what a second run does');
   got = play(1, 'lost', { roundsCleared: U.stranger.at, bossesBeaten: U.goldrush.at }); assert(got.includes('goldrush') && got.includes('stranger') && !got.includes('judge') && !got.includes('accountant'), 'Hard\'s batch, by playing Hard');
   got = play(1, 'won'); assert(got.includes('harder') && got.includes('quickhand') && !got.includes('hardest'));
-  got = play(2, 'lost', { bossesBeaten: U.judge.at }); assert(got.includes('judge') && !got.includes('accountant')); assert.equal(P.sum['bossesBeaten@2'], U.judge.at); assert.equal(P.sum['bossesBeaten@1'], U.goldrush.at + U.judge.at, 'a run on Harder counts for Hard\'s goals too'); assert.equal(P.sum['bossesBeaten@3'], undefined);
-  got = play(2, 'won'); assert(got.includes('hardest'));
-  got = play(3, 'lost', { roundsCleared: U.accountant.at }); assert(got.includes('accountant'));
+  got = play(2, 'lost', { bossesBeaten: U.judge.at }); assert(got.includes('judge') && !got.includes('accountant')); got = play(2, 'lost', { roundsCleared: U.accountant.at }); assert(got.includes('accountant')); assert.equal(P.sum['bossesBeaten@2'], U.judge.at); assert.equal(P.sum['bossesBeaten@1'], U.goldrush.at + U.judge.at, 'a run on Harder counts for Hard\'s goals too'); assert.equal(P.sum['bossesBeaten@3'], undefined);
+  assert.deepEqual(play(2, 'won').filter((u) => U[u].kind === 'challenge'), [], 'Harder is the top level'); assert.equal(C.challenges.length, 3); assert(!E.canLoad({ ...E.newRun(), challenge: 3 }), 'a run saved on a level that is gone is refused');
   // which level a goal belongs to, so the page can keep a later level's goals out of sight
-  assert.equal(E.needsLevel('street'), 0); assert.equal(E.needsLevel('hard'), 0); assert.equal(E.needsLevel('stranger'), 1); assert.equal(E.needsLevel('harder'), 1); assert.equal(E.needsLevel('quickhand'), 1); assert.equal(E.needsLevel('accountant'), 3);
-  assert.equal(E.say.unlock('stranger').how, 'Clear ' + U.stranger.at + ' rounds in total on Hard or higher'); assert.equal(E.say.unlock('accountant').how, 'Clear ' + U.accountant.at + ' rounds in total on Hardest'); assert.equal(E.say.unlock('quickhand').how, 'Win a run on Hard'); assert.equal(E.say.unlock('hard').how, E.say.unlock('sharpshooter').how, 'one line on the start screen for the first win');
+  assert.equal(E.needsLevel('street'), 0); assert.equal(E.needsLevel('hard'), 0); assert.equal(E.needsLevel('stranger'), 1); assert.equal(E.needsLevel('harder'), 1); assert.equal(E.needsLevel('quickhand'), 1); assert.equal(E.needsLevel('accountant'), 2);
+  assert.equal(E.say.unlock('stranger').how, 'Clear ' + U.stranger.at + ' rounds in total on Hard or higher'); assert.equal(E.say.unlock('accountant').how, 'Clear ' + U.accountant.at + ' rounds in total on Harder'); assert.equal(E.say.unlock('quickhand').how, 'Win a run on Hard'); assert.equal(E.say.unlock('hard').how, E.say.unlock('sharpshooter').how, 'one line on the start screen for the first win');
   // the playtest tool: everything locked again, every count forgotten, the hints already seen kept
   E.lessonSeen(P, 'chamber'); E.resetProgress(P); assert.deepEqual([P.sum, P.max, P.unlocked, P.banked], [{}, {}, [], null]); assert.deepEqual(P.tut.seen, ['chamber']); assert.deepEqual(play(0, 'lost').includes('bounce'), true);
-  const R = E.newRun({ profile: E.fullProfile(), challenge: 3 }); assert.equal(E.target(R), Math.round((C.targets[0][0] * C.challenges[3].targets) / C.targetStep) * C.targetStep); assert(E.targetOf(12, 1) > E.targetOf(12, 0));
+  const R = E.newRun({ profile: E.fullProfile(), challenge: 2 }); assert.equal(E.target(R), Math.round((C.targets[0][0] * C.challenges[2].targets) / C.targetStep) * C.targetStep); assert(E.targetOf(12, 1) > E.targetOf(12, 0));
 });
 t('every unlock names something real, has a goal it can count, and reads from its numbers', () => {
   const R = E.newRun();
@@ -905,7 +904,7 @@ t('every unlock names something real, has a goal it can count, and reads from it
     const x = E.say.unlock(u); assert(x.name && x.what && x.how && !/undefined|NaN/.test(x.name + x.what + x.how));
   }
   const was = C.unlocks.street.at; try { C.unlocks.street.at = 9; assert.equal(E.say.unlock('street').how, 'Clear 9 rounds in total'); } finally { C.unlocks.street.at = was; }
-  assert.equal(E.say.unlock('sharpshooter').how, 'Win a run'); assert.deepEqual(E.say.unlock('judge'), { name: 'Judge', what: 'Boss rules don\'t apply to you.', how: 'Beat ' + C.unlocks.judge.at + ' bosses in total on Harder or higher' }); assert.equal(E.say.unlock('hard').name, 'Hard challenge');
+  assert.equal(E.say.unlock('sharpshooter').how, 'Win a run'); assert.deepEqual(E.say.unlock('judge'), { name: 'Judge', what: 'Boss rules don\'t apply to you.', how: 'Beat ' + C.unlocks.judge.at + ' bosses in total on Harder' }); assert.equal(E.say.unlock('hard').name, 'Hard challenge');
 });
 t('a run counts what unlocks need: spins won, combos, best spin', () => {
   const R = withHand(['evens', 'dozen']); R.pouch = R.hand.slice(); E.place(R, 900, 'red'); E.place(R, 901, 2);

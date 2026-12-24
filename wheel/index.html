@@ -327,7 +327,7 @@ const RB = (() => {
     targets: [[60, 90, 150], [200, 260, 360], [420, 500, 650], [720, 820, 1000], [1080, 1200, 1450], [1600, 1800, 2200], [2450, 2750, 3400], [3800, 4300, 9000]],
     targetStep: 5, // targets are rounded to this after a challenge raises them
     // Harder challenges, opened by winning. targets: what every target is multiplied by.
-    challenges: [{ name: 'Normal', targets: 1 }, { name: 'Hard', targets: 1.5 }, { name: 'Harder', targets: 2.25 }, { name: 'Hardest', targets: 3.5 }],
+    challenges: [{ name: 'Normal', targets: 1 }, { name: 'Hard', targets: 1.5 }, { name: 'Harder', targets: 2.25 }], // three levels (Triston, 2026-12-24: "I also only want normal hard and harder")
     cash: { start: 4, perRound: 4, perSpare: 1 }, // paid for clearing a round, plus $1 for each spin you did not need
     // The four rarities, lowest first. Every item has one fixed rarity. cost: what a Posseman of that rarity costs.
     rarity: {
@@ -553,11 +553,9 @@ const RB = (() => {
       goldrush: { kind: 'posse', id: 'goldrush', stat: 'bossesBeaten', at: 10, on: 1 }, // legendary
       quickhand: { kind: 'char', id: 'quickhand', stat: 'bestWin', at: 2, acute: true },
       harder: { kind: 'challenge', id: 2, stat: 'bestWin', at: 2, acute: true },
-      // Harder's batch, then winning on Harder
+      // Harder's batch
       judge: { kind: 'posse', id: 'judge', stat: 'bossesBeaten', at: 8, on: 2 }, // legendary
-      hardest: { kind: 'challenge', id: 3, stat: 'bestWin', at: 3, acute: true },
-      // Hardest's batch
-      accountant: { kind: 'posse', id: 'accountant', stat: 'roundsCleared', at: 20, on: 3 }, // legendary
+      accountant: { kind: 'posse', id: 'accountant', stat: 'roundsCleared', at: 20, on: 2 }, // legendary
     },
   };
   // American (double zero) wheel order: 1 to 36 plus the house's 0 and 00. The wheel never grows: a bought pocket replaces a number.
@@ -687,7 +685,7 @@ const RB = (() => {
     return R;
   }
   /* can this saved run be continued? Only a run saved with this SAVE_V; older ones are refused, never patched up */
-  const canLoad = (R) => !!R && typeof R === 'object' && R.v === SAVE_V;
+  const canLoad = (R) => !!R && typeof R === 'object' && R.v === SAVE_V && !!CFG.challenges[R.challenge || 0]; // a run on a challenge level that is gone cannot go on
   /* the boss of a floor, and the boss rule in force right now: only in a boss round, and not when the character or a Posseman keeps it off */
   const bossOf = (R, floor) => R.bosses[floor - 1];
   /* in the final boss's round: which of the run's boss rules the coming spin is under. { n: the spin's number, of: spins in a round, id: the rule }. Null in any other round */
@@ -2047,7 +2045,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='b57bc52'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='025b9e5'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 let P=E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
 let fresh=[]; /* what the run that just ended unlocked */

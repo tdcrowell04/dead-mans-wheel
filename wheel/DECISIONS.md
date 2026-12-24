@@ -504,4 +504,14 @@ Structure
   - My calls, his to overrule: Snake Oil is the last goal on Normal's ladder, because it is the strongest; the order of the rest; which legendary sits in which batch; the goal numbers; hiding a locked challenge's goals; the Reset unlocks button.
   - On the new ladder, 24 bot careers of 14 runs: the first win on Normal comes at run 8 in the middle (2 at the soonest, 13 or later at the latest; 22 of 24 got one). 8 of those went on to win Hard. Runs do not get steadily further in between: the reach of a run swings between rounds 11 and 23 and a win comes when a strong build turns up.
   - Open, his call: how many items the ladder needs and of which types (the harder challenges have nearly nothing to climb with); Snake Oil; the multipliers of the harder challenges; the start screen's list is 22 goals long part way up.
+- 2026-12-24 Three difficulties, and what an unlock is for (Triston): "I think uncommons should start tipping the scales for normal difficulty realistically. I also only want normal hard and harder for difficulty. Same amount of items. And when you say variety and power it seems like you're saying variety is only there for show because it doesn't really help out".
+  - Built: Hardest is gone (`CFG.challenges` has three). Accountant moved into Harder's batch. A run saved on a level that is gone is refused like an old save.
+  - Not built, waiting on him: what "Same amount of items" means (asked), and making uncommons tip Normal.
+  - Measured for that (careful bot, first-run profile, Normal, 40 runs each, the run starts with the one Posseman already hired; rounds cleared of 24, wins):
+    - Nobody: 11.6 rounds, 0%.
+    - Rares: Twin Guns 21.9 (33%), Snake Oil 21.1 (85%), Bandleader 19.2 (23%), Outlaw 17.4, Preacher 15.7, Pit Boss 14.0, Powder 12.3, Rainmaker 11.6, Copycat 11.2.
+    - Uncommons that help: Collector 15.4, Bounty 15.2, Gambler 14.7, Taxman 14.6, Moneylender 13.8, Drifter 13.8, Banker 13.4, Hoarder 13.3, Cartographer 13.2.
+    - Uncommons within noise of nobody (about 1.5 rounds): Marksman 12.7, Gunsmith 12.7, Matchmaker 12.4, Scout 12.3, Horseshoe 12.0, Squatter 11.9, Doc 11.9, Wrangler 11.3.
+    - Legendaries: Stranger 14.8, Judge 13.9, Accountant 13.4, Gold Rush 11.5.
+    - Read with care: the bot spends all its cash (so Gold Rush shows nothing) and does not build around a Posseman. A low number means "the bot cannot use it", which is often but not always "it is weak".
 - open (for Triston): the Home Screen fixes and the new pace are not yet seen on a real phone. If taps die again, a screenshot with the fault finder on will show why.

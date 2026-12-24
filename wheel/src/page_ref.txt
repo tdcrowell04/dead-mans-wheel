@@ -1565,7 +1565,7 @@ The chamber: The chamber has 6 slots. Each spin fires the next slot, and that sl
 The posse: Hire up to 5 Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.
 The zeros: The wheel has a 0 and a 00. Every bet loses on a zero, unless you have a Straight chip on that exact number.
 The run: 8 floors. Each floor is 2 rounds, then a boss round with its own rule. The final boss is the same every run. You get 7 spins to hit each round's target. Miss it and the run ends.
-Unlocks · 0 of 40 · reach goals to unlock more
+Unlocks · 0 of 39 · reach goals to unlock more
 Play a run
 Bounce modifier, Low Rider
 Make a combo
@@ -1649,7 +1649,7 @@ The chamber: The chamber has 6 slots. Each spin fires the next slot, and that sl
 The posse: Hire up to 5 Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.
 The zeros: The wheel has a 0 and a 00. Every bet loses on a zero, unless you have a Straight chip on that exact number.
 The run: 8 floors. Each floor is 2 rounds, then a boss round with its own rule. The final boss is the same every run. You get 7 spins to hit each round's target. Miss it and the run ends.
-Unlocks · 0 of 40 · reach goals to unlock more
+Unlocks · 0 of 39 · reach goals to unlock more
 Play a run
 Bounce modifier, Low Rider
 Make a combo
@@ -11104,7 +11104,7 @@ The chamber: The chamber has 6 slots. Each spin fires the next slot, and that sl
 The posse: Hire up to 5 Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.
 The zeros: The wheel has a 0 and a 00. Every bet loses on a zero, unless you have a Straight chip on that exact number.
 The run: 8 floors. Each floor is 2 rounds, then a boss round with its own rule. The final boss is the same every run. You get 7 spins to hit each round's target. Miss it and the run ends.
-Unlocks · 3 of 40 · reach goals to unlock more
+Unlocks · 3 of 39 · reach goals to unlock more
 Clear 3 rounds in total (1 of 3)
 Street chip
 Clear 8 rounds in total (1 of 8)
@@ -86434,8 +86434,6 @@ Hard
 targets x1.5
 Harder
 targets x2.25
-Hardest
-targets x3.5
 Betting: Each spin you draw 5 chips and place up to 3. Each chip bets 10, like real roulette: if it hits, it wins at roulette odds, and if it misses, you lose the 10. You can stack chips on one bet.
 Scoring: Add up your wins, take off your losses, and add any bonus Score. That's your Score. Multiply it by your Mult and that's what the spin scores. A spin never lowers your score.
 Combos: Pair. +1 Mult when an Even Money chip and a Dozen chip both hit. Cross. +2 Mult when a Dozen chip and a Column chip both hit. Nest. +3 Mult when a Straight chip and a Street chip both hit. Bullseye. +6 Mult when a Straight chip, a Street chip and a Line chip all hit. Stack. +2 Mult when a bet with 3 chips on it hits.
@@ -86443,7 +86441,7 @@ The chamber: The chamber has 6 slots. Each spin fires the next slot, and that sl
 The posse: Hire up to 5 Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.
 The zeros: The wheel has a 0 and a 00. Every bet loses on a zero, unless you have a Straight chip on that exact number.
 The run: 8 floors. Each floor is 2 rounds, then a boss round with its own rule. The final boss is the same every run. You get 7 spins to hit each round's target. Miss it and the run ends.
-Unlocks · 40 of 40 · reach goals to unlock more
+Unlocks · 39 of 39 · reach goals to unlock more
 Everything is unlocked.
 Sit down
 
@@ -86468,8 +86466,6 @@ Hard
 targets x1.5
 Harder
 targets x2.25
-Hardest
-targets x3.5
 Betting: Each spin you draw 5 chips and place up to 3. Each chip bets 10, like real roulette: if it hits, it wins at roulette odds, and if it misses, you lose the 10. You can stack chips on one bet.
 Scoring: Add up your wins, take off your losses, and add any bonus Score. That's your Score. Multiply it by your Mult and that's what the spin scores. A spin never lowers your score.
 Combos: Pair. +1 Mult when an Even Money chip and a Dozen chip both hit. Cross. +2 Mult when a Dozen chip and a Column chip both hit. Nest. +3 Mult when a Straight chip and a Street chip both hit. Bullseye. +6 Mult when a Straight chip, a Street chip and a Line chip all hit. Stack. +2 Mult when a bet with 3 chips on it hits.
@@ -86477,7 +86473,7 @@ The chamber: The chamber has 6 slots. Each spin fires the next slot, and that sl
 The posse: Hire up to 5 Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.
 The zeros: The wheel has a 0 and a 00. Every bet loses on a zero, unless you have a Straight chip on that exact number.
 The run: 8 floors. Each floor is 2 rounds, then a boss round with its own rule. The final boss is the same every run. You get 7 spins to hit each round's target. Miss it and the run ends.
-Unlocks · 40 of 40 · reach goals to unlock more
+Unlocks · 39 of 39 · reach goals to unlock more
 Everything is unlocked.
 Sit down
 
@@ -150630,8 +150626,6 @@ Hard
 targets x1.5
 Harder
 targets x2.25
-Hardest
-targets x3.5
 Betting: Each spin you draw 5 chips and place up to 3. Each chip bets 10, like real roulette: if it hits, it wins at roulette odds, and if it misses, you lose the 10. You can stack chips on one bet.
 Scoring: Add up your wins, take off your losses, and add any bonus Score. That's your Score. Multiply it by your Mult and that's what the spin scores. A spin never lowers your score.
 Combos: Pair. +1 Mult when an Even Money chip and a Dozen chip both hit. Cross. +2 Mult when a Dozen chip and a Column chip both hit. Nest. +3 Mult when a Straight chip and a Street chip both hit. Bullseye. +6 Mult when a Straight chip, a Street chip and a Line chip all hit. Stack. +2 Mult when a bet with 3 chips on it hits.
@@ -150639,7 +150633,7 @@ The chamber: The chamber has 6 slots. Each spin fires the next slot, and that sl
 The posse: Hire up to 5 Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.
 The zeros: The wheel has a 0 and a 00. Every bet loses on a zero, unless you have a Straight chip on that exact number.
 The run: 8 floors. Each floor is 2 rounds, then a boss round with its own rule. The final boss is the same every run. You get 7 spins to hit each round's target. Miss it and the run ends.
-Unlocks · 40 of 40 · reach goals to unlock more
+Unlocks · 39 of 39 · reach goals to unlock more
 Everything is unlocked.
 Saved run: The Quick Hand, round 1 of 24, with $25.
 New run
@@ -150666,8 +150660,6 @@ Hard
 targets x1.5
 Harder
 targets x2.25
-Hardest
-targets x3.5
 Betting: Each spin you draw 5 chips and place up to 3. Each chip bets 10, like real roulette: if it hits, it wins at roulette odds, and if it misses, you lose the 10. You can stack chips on one bet.
 Scoring: Add up your wins, take off your losses, and add any bonus Score. That's your Score. Multiply it by your Mult and that's what the spin scores. A spin never lowers your score.
 Combos: Pair. +1 Mult when an Even Money chip and a Dozen chip both hit. Cross. +2 Mult when a Dozen chip and a Column chip both hit. Nest. +3 Mult when a Straight chip and a Street chip both hit. Bullseye. +6 Mult when a Straight chip, a Street chip and a Line chip all hit. Stack. +2 Mult when a bet with 3 chips on it hits.
@@ -150675,7 +150667,7 @@ The chamber: The chamber has 6 slots. Each spin fires the next slot, and that sl
 The posse: Hire up to 5 Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.
 The zeros: The wheel has a 0 and a 00. Every bet loses on a zero, unless you have a Straight chip on that exact number.
 The run: 8 floors. Each floor is 2 rounds, then a boss round with its own rule. The final boss is the same every run. You get 7 spins to hit each round's target. Miss it and the run ends.
-Unlocks · 40 of 40 · reach goals to unlock more
+Unlocks · 39 of 39 · reach goals to unlock more
 Everything is unlocked.
 Saved run: The Quick Hand, round 1 of 24, with $25.
 Sure? This erases your saved run
