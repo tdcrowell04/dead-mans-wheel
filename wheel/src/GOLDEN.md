@@ -27,3 +27,4 @@
 - 2026-12-23 Rule changes (Triston): a run is 8 floors of 2 rounds and a boss (24 rounds), meeting every boss rule once and then the final boss; a new boss rule (a spot bet twice running wins half); $4 per cleared round, was $6; new targets. Every run changes.
 - 2026-12-28 Rule change (Triston: "Cap it"): Snake Oil Salesman gives at most Mult x3. A bot run that hired him scores less late on.
 - 2026-12-28 Rule change (Triston: "Apply four buffs"): Horseshoe gives Mult x2 (was x1.5), Doc saves +25 Score (was +10), Wrangler makes Dozen and Column pay 4:1 (was 3:1), Squatter keeps 2 missed chips (was 1). Bot runs that hire them score more.
+- 2026-12-28 Rule change (Triston: "Lower last floors"): floor 7 is 2,300, 2,500, 2,900 and floor 8 is 3,100, 3,450, 5,500 (were 2,450, 2,750, 3,400 and 3,800, 4,300, 9,000). Late rounds end sooner.

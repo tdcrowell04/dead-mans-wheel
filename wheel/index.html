@@ -324,7 +324,7 @@ const RB = (() => {
     // so floors is the number of boss rules in CFG.bosses, the final boss included (test.js checks).
     house: { floors: 8, rounds: 2 },
     // Score needed each round, one row per floor; the last number in a row is the boss. Placeholders until playtests.
-    targets: [[60, 90, 150], [200, 260, 360], [420, 500, 650], [720, 820, 1000], [1080, 1200, 1450], [1600, 1800, 2200], [2450, 2750, 3400], [3800, 4300, 9000]],
+    targets: [[60, 90, 150], [200, 260, 360], [420, 500, 650], [720, 820, 1000], [1080, 1200, 1450], [1600, 1800, 2200], [2300, 2500, 2900], [3100, 3450, 5500]],
     targetStep: 5, // targets are rounded to this after a challenge raises them
     // Harder challenges, opened by winning. targets: what every target is multiplied by.
     challenges: [{ name: 'Normal', targets: 1 }, { name: 'Hard', targets: 1.5 }, { name: 'Harder', targets: 2.25 }], // three levels (Triston, 2026-12-24: "I also only want normal hard and harder")
@@ -2045,7 +2045,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='649ef85'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='dc53ee8'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 let P=E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
 let fresh=[]; /* what the run that just ended unlocked */
