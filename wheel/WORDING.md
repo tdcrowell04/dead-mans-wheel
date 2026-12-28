@@ -12,6 +12,8 @@ Any new or changed text on screen: rule sentences (`say.*`, `offerText`, `finish
 
 ## How
 
+The reviewer is the studio's wording reviewer (`/.claude/agents/wording-reviewer.md`). It keeps its rulings in `studio/notes/wording-reviewer.md`.
+
 1. Print every line that changed, exactly as the player sees it, with a placeholder note for any part built from numbers. Say where each line shows (start screen, under the wheel, result screen, a button).
 2. Run one agent with the brief below, the game context, and the rule facts each line must keep. It replies line by line: OK, or a rewrite with a one-line reason. It edits nothing.
 3. Apply what holds up. Reject a rewrite that changes a rule, adds flavor, or breaks a pattern the code builds; say why in the report.

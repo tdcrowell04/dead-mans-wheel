@@ -541,4 +541,9 @@ Structure
   - Careful bot, Normal. A first run with the swap: wins 2%, reaches the final boss 4% (100 runs). Without it: 10% and about 20%.
   - Bot careers with the swap (16 careers, 12 runs): nobody wins run 1; 9 of 16 get a first win by run 12, most between runs 7 and 12. Without it (8 careers): 3 of 8 win on run 1.
 - 2026-12-28 The swap of starting uncommons is applied as drafted above (Triston: "Apply the swap"). 40 unlocks. Open, if it plays too slow: move Bounty Hunter and Collector a few runs earlier.
+- 2026-12-28 The studio. Triston: "I want to set us up like an actual game studio, where I can assign 'employees' to specific tasks ... so we can have the same workflows ran for every task", and "ensure that they write down all of their notes as a normal employee would that way it's always referenced for memory".
+  - Roles: producer (the main session), balance designer, engineer, UI designer, QA tester, wording reviewer. Job descriptions in `/.claude/agents/`. The workflow is the `studio-task` skill; shipping is the `ship` skill. The handbook is `studio/README.md`.
+  - Notebooks: one per role in `studio/notes/`. Read before work, written before reporting, committed with the task. The producer does not accept work without the entry.
+  - The measuring scripts moved from a temporary folder into `tools/`.
+  - My calls, his to overrule: no art role and no story role; the older rule "one AI agent at a time" now reads as one role editing the game at a time; small fixes he names exactly skip the pipeline but never the ship checks; the notebooks were seeded by me from the work so far.
 - open (for Triston): the Home Screen fixes and the new pace are not yet seen on a real phone. If taps die again, a screenshot with the fault finder on will show why.

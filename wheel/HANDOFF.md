@@ -28,6 +28,17 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 - Engineering rules: `docs/ENGINEER_CHECKLIST.md` and `docs/ENGINEERING_REVIEW.md`. Written for the old root game (relics, Heat, nights: none of that exists here). Do not act on their item lists. Their five rules are carried over below, and `wheel/ARCHITECTURE.md` applies the same standard to this code.
 - Also published as a claude.ai artifact ("Roulette builder: finish test", slug `6622b3e2-d676-46a4-b177-aeeafa8457aa`) that logs each run to its database. Both a claude.ai chat and a Claude Code session can read those logs (see Procedures). The GitHub Pages build logs nothing yet.
 
+## The studio
+
+Work is run as a studio (Triston, 2026-12-28): named roles, the same workflow for every task, and a notebook per role that is read before work and written before reporting.
+
+- `studio/README.md` the handbook: who decides, the roster, the workflow, the notebook rules.
+- `studio/notes/<role>.md` each role's notebook. It is the role's memory.
+- `/.claude/agents/<role>.md` the job descriptions: balance designer, engineer, UI designer, QA tester, wording reviewer. The producer is the main session.
+- `/.claude/skills/studio-task/` the workflow for a task. `/.claude/skills/ship/` the checks and release steps.
+- `tools/` the bot measurements and the screen-fit check, with a guide.
+- `/CLAUDE.md` tells every new session to start here.
+
 ## How to work
 
 ```
@@ -84,7 +95,7 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size, held s
 - The story, Silas's lines and lore are his to write. Use placeholders. Silas's lines are text only (no voice acting), in character; the voice guide is in `TUTORIAL.md`.
 - No AI art ships. His bar scene and Silas art stay.
 - No real gambling or money elements.
-- One AI agent at a time, if any.
+- One AI agent at a time, if any. Since 2026-12-28 he wants the work run as a studio of role agents (`studio/README.md`). Read together (the producer's call): never two agents changing the game at once. One role edits the source at a time; roles that only read may run alongside.
 - When he lays out a multi-step process, do it in his order.
 
 ## Engineering rules in force (from the checklist)

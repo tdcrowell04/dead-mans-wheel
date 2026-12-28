@@ -1,0 +1,33 @@
+# Measuring tools
+
+Bot runs and screen checks the studio uses. None of them change the game: they read `../src/engine.js` and `../src/bots.js`, or the built `../index.html`. Run them from this folder.
+
+They are reads for finding weak or dominant things. A bot is not a player. See `../studio/notes/balance-designer.md` for what the bot can and cannot judge.
+
+| Tool | Answers | Run |
+|---|---|---|
+| `curve.js` | How far does a bot get, round by round, and how strong is its build against each target? | `node curve.js build 80` |
+| `career.js` | Starting from a new profile, on which run does a bot first win, and what has it unlocked by then? | `node career.js 8 12` |
+| `one.js` | How much does one Posseman help on its own? | `node one.js "nobody\|\|\|first\|80" "doc\|doc\|\|first\|80"` |
+| `fit/matrix.js` | Does the betting screen fit at every phone size, in every state? | `node fit/matrix.js "$PWD/../index.html" mytag` |
+| `../src/probe.js` | Which offers, modifiers, characters and Possemen are dead or dominant? | `node ../src/probe.js` (about 20 minutes) |
+
+## Trying a change without touching the game
+
+Set these before the command. Nothing is saved.
+
+- `T='[[60,90,150],...]'` uses these targets (8 floors of 3).
+- `TS=0.9` scales every target.
+- `FIRST=1` plays a new profile. The default is everything unlocked.
+- `TIER=common,uncommon,type,mod,ability` unlocks only goals of these kinds.
+- `UL=a,b` unlocks only these goals. `UL=-a,b` unlocks all but these.
+- `U=file.json` uses this unlock table in place of the game's.
+- `CH=1` plays Hard, `CH=2` Harder.
+- `SEED=12` picks the seed. The same seed gives the same runs.
+- `career.js` only: `STAY=1` never leaves Normal; `CM='[1,1.5,2.25]'` sets the difficulty multipliers.
+
+`curve.js` bots: `build` (plans and builds), `posse` (buys only Possemen), `lazy` (the same Dozen bet every spin).
+
+## How long they take
+
+A run is 24 rounds. 80 to 100 runs take two to four minutes. Start several at once with `&` and `wait`, and send the output to a file in the scratch folder, not into the repo.
