@@ -92,17 +92,17 @@ Scoring stays as is (Triston): losses on a spin still come off bonus Score befor
 | Gambler | G | Losses lose half. |
 | Drifter | G | Each spin with no hit saves +1 Mult. Your next hit gets it all, then it resets. |
 | Banker | G | Each chip that misses saves 5 Score. Your next hit scores them all. |
-| Horseshoe | G | If any chip hits, Mult x1.5. (was the Lucky modifier) |
-| Doc | G | Each hit in a row saves +10 Score. The next miss scores it all, then it resets. |
+| Horseshoe | G | If any chip hits, Mult x2 (x1.5 until 2026-12-28). (was the Lucky modifier) |
+| Doc | G | Each hit in a row saves +25 Score (+10 until 2026-12-28). The next miss scores it all, then it resets. |
 | Collector | G | Gains +1 Mult each time you make a combo. |
 | Bounty Hunter | G | Gains +1 Mult each round you clear. |
 | Moneylender | G | +1 Mult for every $5 you have. |
 | Tax Man | G | When you clear a round, +$1 for every 50 you scored over the target. |
-| Squatter | G | Each spin, the first chip you placed that misses stays put for the next spin, as a free 4th chip. (was Sticky) |
+| Squatter | G | Each spin, the first 2 chips you placed that miss stay put for the next spin, as free extra chips (1 chip until 2026-12-28). (was Sticky) |
 | Scout | G | Chips that hit come back to your hand next spin. (was Homing) |
 | Gunsmith | S | Straight, Duo, Street and Quad chips bet double. (was Heavy) |
 | Marksman | S | Straight chips win double. |
-| Wrangler | S | Dozen and Column bets pay 3:1. |
+| Wrangler | S | Dozen and Column bets pay 4:1 (3:1 until 2026-12-28). |
 | Matchmaker | S | Pairs give +3 extra Mult. |
 | Cartographer | S | Crosses give +3 extra Mult. |
 | Hoarder | S | A Stack (normally 3 chips on a bet that hits) needs only 2 chips. |

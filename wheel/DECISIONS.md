@@ -527,4 +527,8 @@ Structure
     - Matchmaker: more Mult made the bot worse (+5 gives 8.8, +8 gives 7.3). Its estimate of a Pair bet matches the real scoring (checked), so it is not a scoring bug: the bot takes the bet with the highest average every spin, and a Pair hits about one spin in six, so it busts rounds a mixed bet would clear.
     - Marksman and Gunsmith: on a full profile, starting with either is no better than starting with nobody (14.1). The bot rarely holds the inside chips they need.
     - Scout: no number to turn.
+- 2026-12-28 Four uncommon buffs applied (Triston: "Apply four buffs"): Horseshoe Mult x2, Doc saves +25 Score, Wrangler 4:1, Squatter keeps 2 chips. Numbers and bot results are in the entry above.
+  - Open: Horseshoe (uncommon, x2 if any chip hits) now sits beside Preacher (rare, x2 if all chips hit). Preacher is unchanged; his call.
+  - Open: Matchmaker, Marksman, Gunsmith and Scout, which the bot cannot judge.
+  - After the buffs (careful bot, Normal, 80 runs): a first-run profile reaches the final boss in 15% of runs (9% before) and round 18 in 64% (46% before), and wins 4%. With every common and uncommon unlocked and no extra rares it wins 6% (3% before). So uncommons now carry a run further, and Normal's last floors still need a rare to win.
 - open (for Triston): the Home Screen fixes and the new pace are not yet seen on a real phone. If taps die again, a screenshot with the fault finder on will show why.

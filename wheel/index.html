@@ -460,17 +460,17 @@ const RB = (() => {
       gambler: { name: 'Gambler', rarity: 'uncommon', lose: 0.5 },
       drifter: { name: 'Drifter', rarity: 'uncommon', mult: 1 },
       banker: { name: 'Banker', rarity: 'uncommon', score: 5 },
-      horseshoe: { name: 'Horseshoe', rarity: 'uncommon', times: 1.5 },
-      doc: { name: 'Doc', rarity: 'uncommon', score: 10 },
+      horseshoe: { name: 'Horseshoe', rarity: 'uncommon', times: 2 },
+      doc: { name: 'Doc', rarity: 'uncommon', score: 25 },
       collector: { name: 'Collector', rarity: 'uncommon', mult: 1 },
       bounty: { name: 'Bounty Hunter', rarity: 'uncommon', mult: 1 },
       moneylender: { name: 'Moneylender', rarity: 'uncommon', mult: 1, per: 5 },
       taxman: { name: 'Tax Man', rarity: 'uncommon', cash: 1, per: 50 },
-      squatter: { name: 'Squatter', rarity: 'uncommon', chips: 1 },
+      squatter: { name: 'Squatter', rarity: 'uncommon', chips: 2 },
       scout: { name: 'Scout', rarity: 'uncommon' },
       gunsmith: { name: 'Gunsmith', rarity: 'uncommon', types: ['straight', 'duo', 'street', 'quad'], times: 2 },
       marksman: { name: 'Marksman', rarity: 'uncommon', types: ['straight'], times: 2 },
-      wrangler: { name: 'Wrangler', rarity: 'uncommon', types: ['dozen', 'column'], odds: 3 },
+      wrangler: { name: 'Wrangler', rarity: 'uncommon', types: ['dozen', 'column'], odds: 4 },
       matchmaker: { name: 'Matchmaker', rarity: 'uncommon', combo: 'pair', mult: 3 },
       cartographer: { name: 'Cartographer', rarity: 'uncommon', combo: 'cross', mult: 3 },
       hoarder: { name: 'Hoarder', rarity: 'uncommon', combo: 'stack', same: 2 },
@@ -2045,7 +2045,7 @@ const RB = (() => {
 })();
 
 const E=RB,C=E.CFG,app=document.getElementById('app');
-const BUILD='d06ff4e'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD='649ef85'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 let R=null,runId=null,started=null,sel=null,roll=null,timer=null,buys=[],lastPlaced=[];
 let P=E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
 let fresh=[]; /* what the run that just ended unlocked */

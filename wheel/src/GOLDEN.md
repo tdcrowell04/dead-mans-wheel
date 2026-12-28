@@ -26,3 +26,4 @@
 - 2026-12-17 The Possemen build (Triston signed off `systems/POSSE.md`): Possemen on the main shelf, 12-chip pouch, $1 to remove a chip, fixed rarities, Magnet, Wild. Bots hire Possemen (and swap a common for a rarer one when full), the thin bot pays to remove chips, and each shop line lists the posse.
 - 2026-12-23 Rule changes (Triston): a run is 8 floors of 2 rounds and a boss (24 rounds), meeting every boss rule once and then the final boss; a new boss rule (a spot bet twice running wins half); $4 per cleared round, was $6; new targets. Every run changes.
 - 2026-12-28 Rule change (Triston: "Cap it"): Snake Oil Salesman gives at most Mult x3. A bot run that hired him scores less late on.
+- 2026-12-28 Rule change (Triston: "Apply four buffs"): Horseshoe gives Mult x2 (was x1.5), Doc saves +25 Score (was +10), Wrangler makes Dozen and Column pay 4:1 (was 3:1), Squatter keeps 2 missed chips (was 1). Bot runs that hire them score more.

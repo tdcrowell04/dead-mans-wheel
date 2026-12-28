@@ -393,19 +393,20 @@ t('Wild: when its chip hits, it counts as any bet type a combo needs; a chip of 
   assert.equal(C.abilities.wild.rarity, 'rare'); assert.match(E.abilityText('wild'), /any kind of chip a combo needs/);
   R = withHand(['evens']); R.pouch = [{ id: 1, type: 'evens', ability: 'wild' }]; R.hand = R.pouch.slice(); assert(E.combosOwned(R).includes('pair'), 'the combo strip counts a Wild chip');
 });
-t('Squatter: each spin the first chip you placed that misses stays for the next spin as a free extra chip, then goes', () => {
+t('Squatter: each spin the first chips you placed that miss stay for the next spin as free extra chips, then go', () => {
+  const n = C.posse.squatter.chips; // how many stay
   const R = withHand(['dozen', 'evens', 'evens', 'evens'], { posse: ['squatter'] }); R.pouch = R.hand.slice();
   E.place(R, 901, 'red'); E.place(R, 900, 2); E.place(R, 902, 'red');
-  const r = E.spin(R, idx(R, 2)); // black 2: all three miss, the first one placed (901 on Red) stays
-  assert.equal(r.kept, 1); assert.deepEqual(R.held.map((h) => [h.chip.id, h.where, h.locked]), [[901, 'red', false]]);
+  const r = E.spin(R, idx(R, 2)); // black 2: all three miss, the first ones placed stay (901 on Red, then 900 on 13 to 24)
+  assert.equal(r.kept, n); assert.deepEqual(R.held.map((h) => [h.chip.id, h.where, h.locked]), [[901, 'red', false], [900, 2, false]].slice(0, n));
   E.next(R); conserved(R, [900, 901, 902, 903]);
   assert.equal(E.room(R), C.place, 'it is free: three more chips can go down'); assert(!R.hand.some((c) => c.id === 901));
-  assert.equal(E.scoreAt(R, idx(R, 16)).won, 10, 'it bets again with nothing new placed'); assert.equal(E.table(R).length, 1);
+  assert.equal(E.scoreAt(R, idx(R, 16)).won, n > 1 ? 30 : 10, 'they bet again with nothing new placed'); assert.equal(E.table(R).length, n);
   const r2 = E.spin(R, idx(R, 17)); assert.equal(r2.kept, 0, 'a chip kept once is not kept again'); assert.equal(R.held.length, 0);
   E.next(R); conserved(R, [900, 901, 902, 903]);
   // a hit is not kept, and with a copy two chips stay
   const H = posse(['squatter'], [['evens', 'red']]); assert.equal(E.spin(H, idx(H, 16)).kept, 0);
-  const T = posse(['squatter', 'copycat'], [['evens', 'red'], ['evens', 'red'], ['dozen', 3]]); assert.equal(E.spin(T, idx(T, 2)).kept, 2); assert.deepEqual(T.held.map((h) => h.chip.id), [900, 901]);
+  const T = posse(['squatter', 'copycat'], [['evens', 'red'], ['evens', 'red'], ['dozen', 3]]); assert.equal(E.spin(T, idx(T, 2)).kept, Math.min(3, 2 * n)); assert.deepEqual(T.held.map((h) => h.chip.id), [900, 901, 902].slice(0, 2 * n));
 });
 t('Scout: chips that hit come back to your hand next spin', () => {
   const R = withHand(['dozen', 'evens', 'evens', 'evens', 'evens', 'evens', 'evens', 'evens'], { posse: ['scout'] }); R.pouch = R.hand.slice(); R.draw = R.hand.splice(5);
@@ -597,7 +598,7 @@ t('order: Possemen can be moved in the shop and while placing; it only matters t
   E.spin(R, idx(R, 16)); assert(!E.movePosse(R, 0, 1), 'not on the result screen'); R.phase = 'shop'; assert(E.movePosse(R, 0, 1));
   // order changes nothing else: every +Mult is added first, then every xMult
   const A = sc(['horseshoe', 'redbandana', 'preacher'], RED, 16), B = sc(['redbandana', 'preacher', 'horseshoe'], RED, 16);
-  assert.equal(A.mult, (1 + 3) * 1.5 * 2); assert.equal(B.mult, A.mult); assert.equal(A.total, 10 * 12);
+  assert.equal(A.mult, (1 + 3) * C.posse.horseshoe.times * 2); assert.equal(B.mult, A.mult); assert.equal(A.total, 10 * A.mult);
   // a copy uses the numbers and the saved value of the one it copies, and saved values move on once, not once per copy
   const D = posse(['drifter', 'copycat'], BLACK); E.spin(D, idx(D, 16)); assert.deepEqual(D.posse.map((me) => me.v), [1, 0]);
   const P = posse(['powder', 'copycat'], RED); assert.equal(at(P, 16).mult, 100); E.spin(P, idx(P, 16)); assert.equal(P.posse[0].v, 9);
@@ -667,8 +668,8 @@ t('uncommons that save up: Drifter, Banker, Doc, Collector, Bounty Hunter', () =
   // Banker: 5 Score saved for each chip that misses; the next hit scores it all, and that spin's misses start the next pile
   assert.equal(spun('banker', [['evens', 'black'], ['dozen', 1]], 16, 5), 15); assert.equal(spun('banker', [['evens', 'red'], ['dozen', 1]], 16, 20), 5); assert.equal(spun('banker', RED, 16, 20), 0);
   R = posse(['banker'], [['evens', 'red'], ['dozen', 1]]); R.posse[0].v = 20; assert.equal(at(R, 16).posseScore, 20); assert.equal(at(R, 16).net, 10 - 10 + 20); assert.equal(at(R, 35).posseScore, 0); assert.equal(E.posseValue(R, 0), '+20 Score saved');
-  // Doc: +10 Score saved each spin a chip hits (any hit keeps the run going); the next spin with no hit scores it all
-  assert.equal(spun('doc', [['evens', 'red'], ['dozen', 1]], 16, 20), 30, 'one hit among misses still counts'); assert.equal(spun('doc', BLACK, 16, 30), 0);
+  // Doc: Score saved each spin a chip hits (any hit keeps the run going); the next spin with no hit scores it all
+  assert.equal(spun('doc', [['evens', 'red'], ['dozen', 1]], 16, 20), 20 + C.posse.doc.score, 'one hit among misses still counts'); assert.equal(spun('doc', BLACK, 16, 30), 0);
   R = posse(['doc'], BLACK); R.posse[0].v = 30; assert.equal(at(R, 16).total, 30 - 10, 'the miss still costs its bet'); assert.equal(at(R, 17).posseScore, 0, 'nothing while you keep hitting');
   const r = E.spin(R, idx(R, 16)); assert.equal(r.total, 20); assert.equal(R.posse[0].v, 0);
   // Collector: +1 Mult for good each combo made. Bounty Hunter: +1 Mult for good each round cleared
@@ -686,10 +687,10 @@ t('uncommons that change the bet: Gambler, Gunsmith, Marksman, Wrangler, Moneyle
   assert.equal(at(R, 16).won, 700 + 10); assert.equal(at(R, 35).lost, 20 + 10);
   R = posse(['marksman'], [['straight', 16]]); assert.deepEqual(E.stakes(R, { type: 'straight' }), { bet: 10, win: 700, lose: 10 }); assert.deepEqual(E.stakes(R, { type: 'duo' }), { bet: 10, win: 170, lose: 10 }); assert.equal(at(R, 16).total, 700);
   R = posse(['gunsmith', 'marksman'], [['straight', 16]]); assert.deepEqual(E.stakes(R, { type: 'straight' }), { bet: 20, win: 1400, lose: 20 });
-  R = posse(['wrangler'], [['dozen', 2], ['column', 1], ['evens', 'red']]); assert.equal(E.stakes(R, { type: 'dozen' }).win, 30); assert.equal(E.stakes(R, { type: 'column' }).win, 30); assert.equal(E.stakes(R, { type: 'evens' }).win, 10); assert.equal(at(R, 16).won, 70);
-  assert.equal(E.stakes(underBoss(posse(['wrangler'], [['dozen', 2]]), 'dozens'), { type: 'dozen' }).win, 15, 'the boss still halves it');
+  R = posse(['wrangler'], [['dozen', 2], ['column', 1], ['evens', 'red']]); assert.equal(E.stakes(R, { type: 'dozen' }).win, 10 * C.posse.wrangler.odds); assert.equal(E.stakes(R, { type: 'column' }).win, 10 * C.posse.wrangler.odds); assert.equal(E.stakes(R, { type: 'evens' }).win, 10); assert.equal(at(R, 16).won, 20 * C.posse.wrangler.odds + 10);
+  assert.equal(E.stakes(underBoss(posse(['wrangler'], [['dozen', 2]]), 'dozens'), { type: 'dozen' }).win, 5 * C.posse.wrangler.odds, 'the boss still halves it');
   R = posse(['moneylender'], RED); R.cash = 14; assert.equal(at(R, 16).mult, 1 + 2 * N.moneylender.mult); R.cash = 4; assert.equal(at(R, 16).mult, 1); R.cash = 25; assert.equal(E.posseValue(R, 0), '+5 Mult');
-  assert.equal(sc(['horseshoe'], RED, 16, (X) => mod(X, 0, 'mult')).mult, (1 + C.mods.mult.add) * N.horseshoe.times); assert.equal(sc(['horseshoe'], RED, 17).mult, 1); assert.equal(sc(['horseshoe'], RED, 16).total, 15);
+  assert.equal(sc(['horseshoe'], RED, 16, (X) => mod(X, 0, 'mult')).mult, (1 + C.mods.mult.add) * N.horseshoe.times); assert.equal(sc(['horseshoe'], RED, 17).mult, 1); assert.equal(sc(['horseshoe'], RED, 16).total, 10 * N.horseshoe.times);
 });
 t('uncommons that change combos: Matchmaker and Cartographer add Mult to one; Hoarder makes a Stack need 2 chips', () => {
   const N = C.posse;
