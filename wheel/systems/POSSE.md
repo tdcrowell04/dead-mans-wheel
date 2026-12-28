@@ -117,7 +117,7 @@ Scoring stays as is (Triston): losses on a spin still come off bonus Score befor
 | Copycat | G | Does what the Posseman to its left does. You can reorder your Possemen. |
 | Bandleader | G | +2 Mult for each other uncommon or rarer Posseman you have. |
 | Powder Monkey | G | Mult x10, down by 1 every spin. Leaves when it reaches x1 (my call). |
-| Snake Oil Salesman | G | Gains x0.2 Mult each time you buy something. |
+| Snake Oil Salesman | G | Gains x0.2 Mult each time you buy something, up to x3 (capped 2026-12-28, Triston). |
 | Pit Boss | S | If the ball lands on 0 or 00, all your chips win. |
 | Rainmaker | S | Bonus pockets pay double Score (my reading: the Score bonus doubles; Mult and cash don't). |
 

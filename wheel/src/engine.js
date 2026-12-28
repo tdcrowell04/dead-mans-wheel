@@ -175,7 +175,7 @@ const RB = (() => {
       copycat: { name: 'Copycat', rarity: 'rare' },
       bandleader: { name: 'Bandleader', rarity: 'rare', mult: 2, from: 'uncommon' },
       powder: { name: 'Powder Monkey', rarity: 'rare', start: 10, drop: 1, end: 1 },
-      snakeoil: { name: 'Snake Oil Salesman', rarity: 'rare', times: 0.2 },
+      snakeoil: { name: 'Snake Oil Salesman', rarity: 'rare', times: 0.2, max: 3 }, // max: the most Mult he gives (Triston, 2026-12-28: "Cap it"). x3 puts him level with the best other rare in bot runs
       pitboss: { name: 'Pit Boss', rarity: 'rare' },
       rainmaker: { name: 'Rainmaker', rarity: 'rare', kind: 'chips', times: 2 },
       stranger: { name: 'Stranger', rarity: 'legendary', arcs: 3 }, // the wheel is split into this many parts, in wheel order
@@ -694,10 +694,10 @@ const RB = (() => {
       text: () => 'Mult x' + CFG.posse.powder.start + '. Drops by ' + CFG.posse.powder.drop + ' each spin. Leaves when it gets to x' + CFG.posse.powder.end + '.',
     },
     snakeoil: {
-      times: (x, a) => fix(1 + a.N.times * a.me.v),
+      times: (x, a) => fix(Math.min(a.N.max, 1 + a.N.times * a.me.v)),
       bought: (me) => { me.v++; },
-      value: (me) => 'x' + fix(1 + CFG.posse.snakeoil.times * me.v) + ' Mult',
-      text: () => 'Starts at Mult x1. Gains x' + CFG.posse.snakeoil.times + ' each time you buy something.',
+      value: (me) => 'x' + fix(Math.min(CFG.posse.snakeoil.max, 1 + CFG.posse.snakeoil.times * me.v)) + ' Mult',
+      text: () => 'Starts at Mult x1. Gains x' + CFG.posse.snakeoil.times + ' each time you buy something, up to x' + CFG.posse.snakeoil.max + '.',
     },
     pitboss: { allWin: (p) => isZero(p.num), text: () => 'If the ball lands on ' + ZEROS.join(' or ') + ', all your chips win.' },
     rainmaker: { kind: (k, a) => (k === a.N.kind ? a.N.times : 1), text: () => CFG.kinds[CFG.posse.rainmaker.kind].name + ' pockets give ' + (TIMES[CFG.posse.rainmaker.times] || 'x' + CFG.posse.rainmaker.times) + ' ' + CFG.kinds[CFG.posse.rainmaker.kind].name + '.' },

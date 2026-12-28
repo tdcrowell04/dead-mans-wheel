@@ -514,4 +514,17 @@ Structure
     - Uncommons within noise of nobody (about 1.5 rounds): Marksman 12.7, Gunsmith 12.7, Matchmaker 12.4, Scout 12.3, Horseshoe 12.0, Squatter 11.9, Doc 11.9, Wrangler 11.3.
     - Legendaries: Stranger 14.8, Judge 13.9, Accountant 13.4, Gold Rush 11.5.
     - Read with care: the bot spends all its cash (so Gold Rush shows nothing) and does not build around a Posseman. A low number means "the bot cannot use it", which is often but not always "it is weak".
+- 2026-12-28 Snake Oil is capped (Triston: "Cap it"). He gives at most Mult x3 (`CFG.posse.snakeoil.max`); the number is my call.
+  - Bot runs, first-run profile, the run starts with him hired, 40 runs: no cap 85% wins, x6 73%, x5 55%, x4 65%, x3 35%. The best other rare, Twin Guns, is 33%.
+  - A first-run profile that can find him in the shop: 11% wins with the cap, 28% without, 3% with no Snake Oil.
+- 2026-12-28 Uncommons that should tip Normal: drafts for Triston's OK, nothing changed (he said "sure" to drafting them).
+  - Bot runs, first-run profile, the run starts with the one Posseman, 80 runs, rounds cleared of 24. Nobody: 12.3. The uncommons that already help sit at 13.2 to 15.4. Two runs of the same thing can differ by about 2 rounds.
+  - Horseshoe: Mult x1.5 to x2 (12.0 to 15.2; x2.5 gives 15.9).
+  - Doc: saves +10 to +25 (11.9 to 13.9; +50 gives 16.7).
+  - Wrangler: 3:1 to 4:1 (11.3 to 14.7; 5:1 gave 12.7, which is noise).
+  - Squatter: 1 chip stays to 2 (11.9 to 14.1).
+  - The bot cannot judge these four:
+    - Matchmaker: more Mult made the bot worse (+5 gives 8.8, +8 gives 7.3). Its estimate of a Pair bet matches the real scoring (checked), so it is not a scoring bug: the bot takes the bet with the highest average every spin, and a Pair hits about one spin in six, so it busts rounds a mixed bet would clear.
+    - Marksman and Gunsmith: on a full profile, starting with either is no better than starting with nobody (14.1). The bot rarely holds the inside chips they need.
+    - Scout: no number to turn.
 - open (for Triston): the Home Screen fixes and the new pace are not yet seen on a real phone. If taps die again, a screenshot with the fault finder on will show why.

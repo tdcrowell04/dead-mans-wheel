@@ -729,6 +729,7 @@ t('Snake Oil Salesman: starts at x1 and gains x0.2 each time you buy something a
   assert(E.open(R, 2)); assert.equal(R.posse[0].v, 3); assert(E.buy(R, 2, { item: 0 })); assert(E.buy(R, 2, { item: 1 })); assert.equal(R.posse[0].v, 3, 'the picks are part of the one buy');
   assert(!E.buy(R, 1, { s: 2 })); E.reroll(R); E.cut(R, R.pouch[0].id); assert.equal(R.posse[0].v, 3);
   R.phase = 'place'; assert.equal(at(R, 16).mult, 1.6); assert.equal(at(R, 16).total, 16); assert.equal(E.posseValue(R, 0), 'x1.6 Mult');
+  R.posse[0].v = 500; assert.equal(at(R, 16).mult, C.posse.snakeoil.max, 'capped'); assert.equal(E.posseValue(R, 0), 'x' + C.posse.snakeoil.max + ' Mult'); assert(E.posseText('snakeoil').endsWith(', up to x' + C.posse.snakeoil.max + '.'));
   const N = E.newRun({ profile: FULL() }); shelf(N, { cat: 'posse', posse: 'snakeoil', cost: 8 }); E.buy(N, 0); assert.equal(N.posse[0].v, 0, 'hiring him is not a buy he counts');
 });
 t('Gold Rush: Mult x2 with $10, x3 with $20, x4 with $30', () => {
