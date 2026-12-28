@@ -44,6 +44,7 @@ One line: the house sets the floors, the bosses and the zeros, and shows you all
     - Each harder challenge has a batch of its own. Its goals count only runs on that challenge or a higher one (`on` in `CFG.unlocks`). Today each batch is thin: Hard has 2 legendaries and the Quick Hand, Harder has 2 legendaries.
     - Three challenges: Normal, Hard, Harder (Triston, 2026-12-24: "I also only want normal hard and harder for difficulty"). Hardest is gone.
     - Uncommons should start to tip Normal (Triston, 2026-12-24: "I think uncommons should start tipping the scales for normal difficulty realistically"). An unlock that is only variety is not what he wants: "it seems like you're saying variety is only there for show because it doesn't really help out".
+    - A new profile starts with seven plainer uncommons; the ten that carry a run sit behind goals, weakest first (2026-12-28). The list is in `DECISIONS.md`.
     - How many items the ladder needs in all, and of which types, is open (below).
 - This lives between runs, so it adds nothing to read on the table.
 - Balance curve (Triston): "harder at first and becomes easier over time". A new player's first runs are tough; unlocks make later runs easier; harder challenges raise the bar again.

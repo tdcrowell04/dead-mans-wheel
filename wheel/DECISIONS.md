@@ -540,4 +540,5 @@ Structure
   - Behind goals (10), weakest first: Doc (beat 2 bosses), Squatter (35 combos), Wrangler (score 3,000 in a spin), Gambler (80 combos), Tax Man (score 8,000 in a spin), Gunsmith (105 combos), Bounty Hunter (hit on 165 spins), Horseshoe (150 combos), Marksman (score 20,000 in a spin), Collector (175 combos). Marksman and Gunsmith cannot start open: the chips they need are locked on a first run.
   - Careful bot, Normal. A first run with the swap: wins 2%, reaches the final boss 4% (100 runs). Without it: 10% and about 20%.
   - Bot careers with the swap (16 careers, 12 runs): nobody wins run 1; 9 of 16 get a first win by run 12, most between runs 7 and 12. Without it (8 careers): 3 of 8 win on run 1.
+- 2026-12-28 The swap of starting uncommons is applied as drafted above (Triston: "Apply the swap"). 40 unlocks. Open, if it plays too slow: move Bounty Hunter and Collector a few runs earlier.
 - open (for Triston): the Home Screen fixes and the new pace are not yet seen on a real phone. If taps die again, a screenshot with the fault finder on will show why.

@@ -199,7 +199,8 @@ const RB = (() => {
     // A goal with `on: n` counts only runs on challenge level n or higher: that is how each harder level gets a batch of its own.
     // The ladder (Triston, 2026-12-23): a first run stalls, each run opens more and gets further, and it starts over on each harder level.
     // Sized from bot careers on 24-round runs: a run that stalls clears about 15 rounds, beats 5 bosses, hits on 27 spins and makes 21 combos.
-    // The rare Possemen are what let a build get further, so they are spread along the ladder; the rest rides along as more to try.
+    // The rare Possemen are what let a build get further, so they are spread along the ladder.
+    // Uncommons (Triston, 2026-12-28: "Swap starting uncommons"): a new profile starts with the plainer seven; the ten that carry a run sit behind goals, weakest first.
     unlocks: {
       // run 1: a first run always opens something
       bounce: { kind: 'mod', id: 'bounce', stat: 'runs', at: 1 },
@@ -207,39 +208,40 @@ const RB = (() => {
       rustler: { kind: 'posse', id: 'rustler', stat: 'combos', at: 1 },
       street: { kind: 'type', id: 'street', stat: 'roundsCleared', at: 3 },
       farmhand: { kind: 'posse', id: 'farmhand', stat: 'roundsCleared', at: 8 },
-      bounty: { kind: 'posse', id: 'bounty', stat: 'bossesBeaten', at: 2 },
+      doc: { kind: 'posse', id: 'doc', stat: 'bossesBeaten', at: 2 },
       // about run 2
       highroller: { kind: 'posse', id: 'highroller', stat: 'runs', at: 2 },
       lineman: { kind: 'posse', id: 'lineman', stat: 'roundsCleared', at: 24 },
       copycat: { kind: 'posse', id: 'copycat', stat: 'bossesBeaten', at: 8 }, // rare
-      collector: { kind: 'posse', id: 'collector', stat: 'combos', at: 35 },
+      squatter: { kind: 'posse', id: 'squatter', stat: 'combos', at: 35 },
       // about run 3
       rainmaker: { kind: 'posse', id: 'rainmaker', stat: 'runs', at: 3 }, // rare
       quad: { kind: 'type', id: 'quad', stat: 'roundsCleared', at: 40 },
       surveyor: { kind: 'posse', id: 'surveyor', stat: 'spinsWon', at: 75 },
-      taxman: { kind: 'posse', id: 'taxman', stat: 'bestSpin', at: 3000, acute: true },
+      wrangler: { kind: 'posse', id: 'wrangler', stat: 'bestSpin', at: 3000, acute: true },
       // about run 4
       brakeman: { kind: 'posse', id: 'brakeman', stat: 'roundsCleared', at: 55 },
       straight: { kind: 'type', id: 'straight', stat: 'bossesBeaten', at: 17 },
       wild: { kind: 'ability', id: 'wild', stat: 'combos', at: 80 },
+      gambler: { kind: 'posse', id: 'gambler', stat: 'combos', at: 80 },
       blacksmith: { kind: 'posse', id: 'blacksmith', stat: 'spinsWon', at: 105 },
       // about run 5
       bandleader: { kind: 'posse', id: 'bandleader', stat: 'roundsCleared', at: 72 }, // rare
       mapmaker: { kind: 'posse', id: 'mapmaker', stat: 'spinsWon', at: 135 },
-      matchmaker: { kind: 'posse', id: 'matchmaker', stat: 'combos', at: 105 },
-      gunsmith: { kind: 'posse', id: 'gunsmith', stat: 'bestSpin', at: 8000, acute: true },
+      gunsmith: { kind: 'posse', id: 'gunsmith', stat: 'combos', at: 105 },
+      taxman: { kind: 'posse', id: 'taxman', stat: 'bestSpin', at: 8000, acute: true },
       // about run 6
       twinguns: { kind: 'posse', id: 'twinguns', stat: 'bossesBeaten', at: 28 }, // rare
       fiddler: { kind: 'posse', id: 'fiddler', stat: 'roundsCleared', at: 88 },
-      scout: { kind: 'posse', id: 'scout', stat: 'spinsWon', at: 165 },
+      bounty: { kind: 'posse', id: 'bounty', stat: 'spinsWon', at: 165 },
       // about run 7
       pitboss: { kind: 'posse', id: 'pitboss', stat: 'bossesBeaten', at: 34 }, // rare
-      cartographer: { kind: 'posse', id: 'cartographer', stat: 'combos', at: 150 },
+      horseshoe: { kind: 'posse', id: 'horseshoe', stat: 'combos', at: 150 },
       duo: { kind: 'type', id: 'duo', stat: 'bestSpin', at: 20000, acute: true },
       marksman: { kind: 'posse', id: 'marksman', stat: 'bestSpin', at: 20000, acute: true },
       // about run 8
       snakeoil: { kind: 'posse', id: 'snakeoil', stat: 'roundsCleared', at: 120 }, // rare, and by bot runs the strongest thing on the ladder, so it comes last
-      hoarder: { kind: 'posse', id: 'hoarder', stat: 'combos', at: 175 },
+      collector: { kind: 'posse', id: 'collector', stat: 'combos', at: 175 },
       // winning on Normal
       sharpshooter: { kind: 'char', id: 'sharpshooter', stat: 'wins', at: 1 },
       hard: { kind: 'challenge', id: 1, stat: 'bestWin', at: 1, acute: true },
