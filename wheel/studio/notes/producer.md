@@ -39,3 +39,16 @@ Triston: "I want to set us up like an actual game studio, where I can assign 'em
 Set up: five role files in `.claude/agents/`, the `studio-task` and `ship` skills, a notebook per role in `wheel/studio/notes/`, the handbook `wheel/studio/README.md`, a `CLAUDE.md` at the repo root so every session starts from the same place, and the measuring scripts moved from a temporary folder into `wheel/tools/`.
 
 The notebooks were seeded by me from the work so far. The roles themselves have not written in them yet.
+
+### 2026-12-28, first task run through a role: QA on the swap of starting uncommons
+
+Ran the QA tester on the swap shipped earlier today, as a trial of the setup. It read its notebook, tested for about 40 minutes, wrote its entry and its tricks, and edited nothing else.
+
+It found something I got wrong. I had told Triston that existing profiles "keep what they already unlocked". They do not keep Gambler, Horseshoe, Squatter, Wrangler or (under 2 bosses beaten) Doc: those were open from the start, so they were never in a profile's unlocked list, and a profile whose counts do not meet the new goals loses them without a word. Corrected in my report to him. Whether to give them back to older profiles is his call.
+
+It also found two things older than the swap: Reset unlocks leaves a saved run alone, and the goal list is two to three screens down the start screen.
+
+What I would do differently: run QA before shipping, not after. This one shipped on tests and my own read, and my read was wrong. That is the reason step 4 of the workflow exists.
+
+What to know next time: a full QA pass on a ladder change took about 40 minutes. Say so when pitching.
+
