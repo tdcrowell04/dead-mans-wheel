@@ -1,7 +1,8 @@
 // writes a mid-run save: round 3, after hiring a Posseman and buying a chamber modifier each shop, phase 'place'. Refuses to write a finished run.
 // Run: node saves/make.js   (writes saves/v<SAVE_V>.json from the current engine)
-const engine = require(__dirname + '/../engine.js'),
-  out = __dirname + '/v' + engine.SAVE_V + '.json';
+import fs from 'node:fs';
+import engine from '../engine.js';
+const out = import.meta.dirname + '/v' + engine.SAVE_V + '.json';
 engine.setRandom(engine.seeded(99));
 const was = engine.CFG.targets;
 engine.CFG.targets = was.map((floorTargets) => floorTargets.map(() => 1));
@@ -38,7 +39,7 @@ if (
   );
   process.exit(1);
 }
-require('fs').writeFileSync(out, JSON.stringify(run));
+fs.writeFileSync(out, JSON.stringify(run));
 console.log(
   out,
   'v',

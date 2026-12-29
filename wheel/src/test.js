@@ -1,7 +1,10 @@
 // Rule checks for the roulette builder. Run: node test.js
-const engine = require('./engine.js'),
-  assert = require('assert'),
-  fs = require('fs');
+import assert from 'node:assert';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import engine from './engine.js';
+import * as bots from './bots.js';
+import * as build from './build.js';
 const CFG = engine.CFG;
 let passed = 0;
 const test = (name, body) => {
@@ -3726,7 +3729,7 @@ test("the button on an offer's card says what it does, and why the offer can't b
   assert.equal(engine.buyLine(run, hire).ok, false);
 });
 test('no say entry is written twice (a second one silently replaces the first)', () => {
-  const lines = fs.readFileSync(__dirname + '/engine.js', 'utf8').split('\n'),
+  const lines = fs.readFileSync(import.meta.dirname + '/engine.js', 'utf8').split('\n'),
     start = lines.findIndex((line) => /^  const say = \{/.test(line)),
     end = lines.findIndex((line, index) => index > start && /^\s{2,3}\};/.test(line));
   assert(start > 0 && end > start + 50, 'the say block was found');
@@ -3802,7 +3805,7 @@ test('no em dashes or en dashes in anything the game says', () => {
   for (const text of all) assert(!/[\u2013\u2014]|undefined|NaN/.test(text), text);
   for (const file of ['engine.js', 'page.html', 'page.css', 'page.js'])
     assert(
-      !/[\u2013\u2014]/.test(fs.readFileSync(__dirname + '/' + file, 'utf8')),
+      !/[\u2013\u2014]/.test(fs.readFileSync(import.meta.dirname + '/' + file, 'utf8')),
       file + ' has a dash',
     );
   assert.equal(
@@ -5115,8 +5118,8 @@ test("tutorial text comes from the numbers and the game's own text, with no dash
 test('everything explains itself where it lives, now that no hint does: every offer type, modifier, ability, combo, boss, character and bet type has its own text, and the page shows it', () => {
   const run = engine.newRun({ profile: FULL() });
   engine.enter(run);
-  const page = fs.readFileSync(__dirname + '/page.js', 'utf8'),
-    eng = fs.readFileSync(__dirname + '/engine.js', 'utf8');
+  const page = fs.readFileSync(import.meta.dirname + '/page.js', 'utf8'),
+    eng = fs.readFileSync(import.meta.dirname + '/engine.js', 'utf8');
   const rolled = (cat) => {
     const offer = { cat: cat, shelf: 'main', tier: 'common', sold: false };
     for (let guard = 0; guard < 50; guard++)
@@ -5314,7 +5317,7 @@ test('no hints: a run that is not being guided has no tutorial panel, and nothin
     'lessonText',
   ])
     assert(!(name in engine), name + ' is back in the engine');
-  const page = fs.readFileSync(__dirname + '/page.js', 'utf8');
+  const page = fs.readFileSync(import.meta.dirname + '/page.js', 'utf8');
   for (const word of ['hintPanel', 'hintNow', 'gotit', 'lessonNow', 'lessonSeen', 'engine.moments'])
     assert(!page.includes(word), 'page.js still has ' + word);
   assert(/tutorial:\s*!!run\.tutorial/.test(page), 'the run row says whether it is a tutorial run');
@@ -5480,7 +5483,7 @@ test('the run log keeps its shape: the artifact database and the end screen read
 test('bots only act through player actions: bots.js and probe.js never write to the run', () => {
   for (const file of ['bots.js', 'probe.js']) {
     const src = fs
-      .readFileSync(__dirname + '/' + file, 'utf8')
+      .readFileSync(import.meta.dirname + '/' + file, 'utf8')
       .split('\n')
       .filter((line) => !/^\s*\/\//.test(line))
       .join('\n');
@@ -5502,7 +5505,7 @@ test('saves: a run saved now can be continued, one from another save version can
   assert(!engine.canLoad('x'));
 });
 test('save fixtures: the current save version has one and it plays on; every older one is refused, not crashed', () => {
-  const dir = __dirname + '/saves',
+  const dir = import.meta.dirname + '/saves',
     files = fs.readdirSync(dir).filter((file) => file.endsWith('.json'));
   assert(
     files.includes('v' + engine.SAVE_V + '.json'),
@@ -5533,15 +5536,14 @@ test('save fixtures: the current save version has one and it plays on; every old
   }
 });
 test('index.html is the build of the current source, and its script compiles', () => {
-  const build = require('./build.js'),
-    html = fs.readFileSync(build.OUT, 'utf8');
+  const html = fs.readFileSync(build.OUT, 'utf8');
   assert(build.make().html === html, 'index.html is stale: run node build.js');
   const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
-  new (require('vm').Script)(script);
+  new vm.Script(script);
 });
 test('the golden run is unchanged: seeded bots, every spin and every shop', () => {
-  const now = require('./bots.js').golden().split('\n'),
-    ref = fs.readFileSync(__dirname + '/golden.txt', 'utf8').split('\n');
+  const now = bots.golden().split('\n'),
+    ref = fs.readFileSync(import.meta.dirname + '/golden.txt', 'utf8').split('\n');
   const firstDiff = now.findIndex((line, index) => line !== ref[index]);
   assert(
     firstDiff < 0 && now.length === ref.length,

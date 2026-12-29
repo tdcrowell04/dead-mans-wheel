@@ -1,9 +1,9 @@
 // Playtest probes: what each kind of shop offer and each chamber modifier is worth to a bot that buys only that,
 // what each Posseman is worth to a bot that starts with it and buys nothing, and how each character and opening play does. Run: node probe.js   (about 20 minutes; each line prints as it finishes)
 // Reads only (rough, never tune to bots alone). The bots act through player actions, as in bots.js.
-const engine = require('./engine.js'),
-  CFG = engine.CFG,
-  bots = require('./bots.js');
+import engine from './engine.js';
+import * as bots from './bots.js';
+const CFG = engine.CFG;
 // a shop policy that buys only offers passing `want` (a bundle is judged by the kind of item it holds), taking the first pick that works
 const shopOnly = (want) => (run) => {
   for (let guard = 0; guard < 30; guard++) {
@@ -31,8 +31,8 @@ function playRuns(bot, runs = 300, seed = 3) {
   }
   return clear.map((count) => Math.round((100 * count) / runs));
 }
-module.exports = { run: playRuns, shopOnly };
-if (require.main === module) {
+export { playRuns as run, shopOnly };
+if (import.meta.main) {
   const FULL = () => engine.fullProfile(),
     show = (name, counts) =>
       console.log(name.padEnd(30), counts.map((count) => String(count).padStart(3)).join(' '));

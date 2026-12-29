@@ -1,8 +1,9 @@
 // node curve.js <bot> [runs] ; env T='[[..],[..]]' sets targets, TS scales them. Bots: build (plans, builds), posse (Possemen only), lazy (Dozens on 1 to 12 every spin, builds)
-const engine = require('../src/engine.js'),
-  bots = require('../src/bots.js'),
-  CFG = engine.CFG;
-if (process.env.U) CFG.unlocks = JSON.parse(require('fs').readFileSync(process.env.U, 'utf8'));
+import fs from 'node:fs';
+import engine from '../src/engine.js';
+import * as bots from '../src/bots.js';
+const CFG = engine.CFG;
+if (process.env.U) CFG.unlocks = JSON.parse(fs.readFileSync(process.env.U, 'utf8'));
 if (process.env.T) CFG.targets = JSON.parse(process.env.T);
 if (process.env.TS)
   CFG.targets = CFG.targets.map((floorTargets) =>

@@ -4,9 +4,9 @@
 // while planning the slate's heading or its first row is cut; while picking the question or the first row of spots is cut, or (bets of up to 12 spots) any spot is; a card over the wheel does not fit;
 // a tap target is under 40px or text under 11px (at scale 1).
 // Prints one line per failure, then a table per size. Writes <tag>.json beside this script.
-const lab = require('./lab'),
-  fs = require('fs'),
-  path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import * as lab from './lab.js';
 const file = process.argv[2],
   tag = process.argv[3] || 'fit',
   only = process.argv.slice(4);
@@ -485,6 +485,6 @@ const more = (page) =>
       ].join(' '),
     );
   }
-  fs.writeFileSync(path.join(__dirname, tag + '.json'), JSON.stringify(all));
+  fs.writeFileSync(path.join(import.meta.dirname, tag + '.json'), JSON.stringify(all));
   console.log('\n' + states.length + ' states a size, ' + fails + ' failures');
 })();

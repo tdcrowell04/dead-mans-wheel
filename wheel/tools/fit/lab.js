@@ -1,6 +1,8 @@
-// The betting screen in a forced state. usage: const lab=require('./lab'); const browser=await lab.browser(); const page=await lab.page(browser,file,width,height,scaleFactor); await lab.set(page,spec); await lab.plan(page,count) / lab.pick(page,type); await lab.measure(page)
-const { chromium } = require('playwright');
-exports.SIZES = [
+// The betting screen in a forced state. usage: import * as lab from './lab.js'; const browser=await lab.browser(); const page=await lab.page(browser,file,width,height,scaleFactor); await lab.set(page,spec); await lab.plan(page,count) / lab.pick(page,type); await lab.measure(page)
+import { createRequire } from 'node:module';
+// Playwright is not one of this package's dependencies. It is loaded the way plain node finds it on this machine (a global install on NODE_PATH), and `import` does not look there.
+const { chromium } = createRequire(import.meta.url)('playwright');
+export const SIZES = [
   [640, 360],
   [734, 372],
   [844, 390],
@@ -9,8 +11,8 @@ exports.SIZES = [
   [1280, 720],
   [1180, 820],
 ];
-exports.browser = () => chromium.launch();
-exports.page = async (browser, file, width, height, scaleFactor) => {
+export const browser = () => chromium.launch();
+export const page = async (browser, file, width, height, scaleFactor) => {
   const page = await browser.newPage({
     viewport: { width: width, height: height },
     deviceScaleFactor: scaleFactor || 1,
@@ -32,7 +34,7 @@ exports.page = async (browser, file, width, height, scaleFactor) => {
   return page;
 };
 // spec: {round, boss, char, posse:[ids], mods:{slot:[ids]}, slot, hand:[{type,ability}], held:[{type,where,locked,ability}], later:true (not the first spin)}
-exports.set = async (page, spec) => {
+export const set = async (page, spec) => {
   await page.evaluate((spec) => {
     const kept = JSON.parse(localStorage.getItem('rb-run')),
       run = kept.R,
@@ -98,7 +100,7 @@ exports.set = async (page, spec) => {
   }
 };
 // place `count` chips on their first live spots (planning state)
-exports.plan = async (page, count) => {
+export const plan = async (page, count) => {
   for (let i = 0; i < count; i++) {
     const chip = page.locator('.chipc:not(.on):not(.dim)').first();
     if (!(await chip.count())) break;
@@ -109,7 +111,7 @@ exports.plan = async (page, count) => {
   }
 };
 // pick the first unplaced chip of a type (picking state)
-exports.pick = async (page, type) => {
+export const pick = async (page, type) => {
   const id = await page.evaluate((type) => {
     const chip = run.hand.find(
       (candidate) =>
@@ -121,7 +123,7 @@ exports.pick = async (page, type) => {
   await page.locator('.chipc[data-id="' + id + '"]').click();
   return true;
 };
-exports.measure = (page) =>
+export const measure = (page) =>
   page.evaluate(() => {
     const main = document.querySelector('.rc .scr.main');
     if (!main) return { none: 1 };

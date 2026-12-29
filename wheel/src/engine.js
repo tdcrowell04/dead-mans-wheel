@@ -3728,4 +3728,4 @@ const RB = (() => {
     walk,
   };
 })();
-if (typeof module !== 'undefined') module.exports = RB;
+export default RB;

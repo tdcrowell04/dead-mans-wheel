@@ -1,9 +1,9 @@
 // node career.js [careers] [runs] ; env U=<json file of unlocks>, T targets, SEED, STAY=1 (never leave Normal), CM='[1,1.5,2.25,3.5]' challenge multipliers
 // A career is one profile played run after run by the careful bot, always on the hardest open difficulty. Prints, per run number, how far it got and what it had open.
-const engine = require('../src/engine.js'),
-  bots = require('../src/bots.js'),
-  CFG = engine.CFG,
-  fs = require('fs');
+import fs from 'node:fs';
+import engine from '../src/engine.js';
+import * as bots from '../src/bots.js';
+const CFG = engine.CFG;
 if (process.env.U) CFG.unlocks = JSON.parse(fs.readFileSync(process.env.U, 'utf8'));
 if (process.env.T) CFG.targets = JSON.parse(process.env.T);
 if (process.env.CM)

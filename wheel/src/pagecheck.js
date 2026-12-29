@@ -3,11 +3,13 @@
 // Needs Playwright (preinstalled in Claude Code cloud sessions). Run: node pagecheck.js   save a new reference: node pagecheck.js --save
 // Fails on any page error, on a screen whose columns are wider than the phone's (sideways scrolling), or (without --save) on any text that differs from page_ref.txt.
 // A change meant to change words or screens: run with --save, read the diff, and say why in the commit.
-const { chromium } = require('playwright'),
-  fs = require('fs'),
-  path = require('path');
-const REF = path.join(__dirname, 'page_ref.txt'),
-  PAGE = 'file://' + path.resolve(__dirname, '../index.html');
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+// Playwright is not one of this package's dependencies. It is loaded the way plain node finds it on this machine (a global install on NODE_PATH), and `import` does not look there.
+const { chromium } = createRequire(import.meta.url)('playwright');
+const REF = path.join(import.meta.dirname, 'page_ref.txt'),
+  PAGE = 'file://' + path.resolve(import.meta.dirname, '../index.html');
 const WIDTH = 844,
   HEIGHT = 390,
   STEPS = 1500;

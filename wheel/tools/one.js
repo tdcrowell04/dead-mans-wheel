@@ -2,9 +2,9 @@
 // A spec is "label|id|key=value|profile|runs": id is the Posseman (empty for nobody), key=value overrides one of its CFG numbers for that line only (empty for none),
 // profile is first (a new profile) or full (everything unlocked). Example: node one.js "nobody|||first|80" "horseshoe2|horseshoe|times=2|first|80"
 // Prints: label, rounds cleared on average, % reaching round 12, % reaching round 18, % won.
-const engine = require('../src/engine.js'),
-  bots = require('../src/bots.js'),
-  CFG = engine.CFG,
+import engine from '../src/engine.js';
+import * as bots from '../src/bots.js';
+const CFG = engine.CFG,
   totalRounds = engine.roundsInRun();
 const SPECS = process.argv.slice(2);
 if (!SPECS.length) {

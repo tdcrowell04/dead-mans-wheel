@@ -3,8 +3,9 @@
 // Bots only act through the functions a tap uses (engine.enter, engine.place, engine.spin, engine.next, engine.act, engine.buy, engine.reroll, engine.cut, engine.sell, engine.movePosse, engine.moveMod, engine.nextRound). They never write to the run.
 // The golden run (golden.txt) is these bots on fixed seeds, one line per spin and per shop. test.js checks it is unchanged.
 // After a change that is meant to change play or bot choices: node bots.js --save-golden, and add a line to GOLDEN.md saying why.
-const engine = require('./engine.js'),
-  CFG = engine.CFG;
+import fs from 'node:fs';
+import engine from './engine.js';
+const CFG = engine.CFG;
 let brnd = Math.random; // the bots' own choices (the random bot). Seeded with the game in golden runs
 const KNOBS = { rerollAt: 8, shelves: ['chamber', 'main', 'bundles'] }; // shelves: the order the builder shops in. // the builder rerolls the main shelf while it has at least this much cash
 const any = (list) => list[Math.floor(brnd() * list.length)];
@@ -330,23 +331,11 @@ function golden(runs = 6) {
   }
   return out.join('\n') + '\n';
 }
-module.exports = {
-  BOTS,
-  golden,
-  playRun,
-  placeBest,
-  placeGreedy,
-  builder,
-  random,
-  thin,
-  picks,
-  finish,
-};
-if (require.main === module) {
-  const fs = require('fs'),
-    args = process.argv.slice(2);
+export { BOTS, golden, playRun, placeBest, placeGreedy, builder, random, thin, picks, finish };
+if (import.meta.main) {
+  const args = process.argv.slice(2);
   if (args.includes('--save-golden')) {
-    fs.writeFileSync(__dirname + '/golden.txt', golden());
+    fs.writeFileSync(import.meta.dirname + '/golden.txt', golden());
     console.log('golden.txt saved. Add a line to GOLDEN.md saying why it changed.');
     process.exit(0);
   }
