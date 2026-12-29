@@ -6,6 +6,15 @@ import engine from './engine.js';
 import * as bots from './bots.js';
 import * as build from './build.js';
 const CFG = engine.CFG;
+// the source of the rules: engine.js (the front door) and every file in engine/
+const ENGINE_FILES = [
+  'engine.js',
+  ...fs
+    .readdirSync(import.meta.dirname + '/engine')
+    .filter((file) => file.endsWith('.js'))
+    .sort()
+    .map((file) => 'engine/' + file),
+];
 let passed = 0;
 const test = (name, body) => {
   engine.setRandom(Math.random);
@@ -3729,13 +3738,13 @@ test("the button on an offer's card says what it does, and why the offer can't b
   assert.equal(engine.buyLine(run, hire).ok, false);
 });
 test('no say entry is written twice (a second one silently replaces the first)', () => {
-  const lines = fs.readFileSync(import.meta.dirname + '/engine.js', 'utf8').split('\n'),
-    start = lines.findIndex((line) => /^  const say = \{/.test(line)),
-    end = lines.findIndex((line, index) => index > start && /^\s{2,3}\};/.test(line));
+  const lines = fs.readFileSync(import.meta.dirname + '/engine/words.js', 'utf8').split('\n'),
+    start = lines.findIndex((line) => /^export const say = \{/.test(line)),
+    end = lines.findIndex((line, index) => index > start && /^\};/.test(line));
   assert(start > 0 && end > start + 50, 'the say block was found');
   const seen = {};
   for (const line of lines.slice(start + 1, end)) {
-    const match = /^    (\w+): /.exec(line);
+    const match = /^  (\w+): /.exec(line);
     if (match) {
       assert(!seen[match[1]], 'say.' + match[1] + ' is written twice');
       seen[match[1]] = 1;
@@ -3803,7 +3812,7 @@ test('no em dashes or en dashes in anything the game says', () => {
   for (const id in engine.POSSE)
     if (engine.POSSE[id].value) all.push(engine.POSSE[id].value({ id, v: 3, cost: 4 }, run));
   for (const text of all) assert(!/[\u2013\u2014]|undefined|NaN/.test(text), text);
-  for (const file of ['engine.js', 'page.html', 'page.css', 'page.js'])
+  for (const file of [...ENGINE_FILES, 'page.html', 'page.css', 'page.js'])
     assert(
       !/[\u2013\u2014]/.test(fs.readFileSync(import.meta.dirname + '/' + file, 'utf8')),
       file + ' has a dash',
@@ -5119,7 +5128,9 @@ test('everything explains itself where it lives, now that no hint does: every of
   const run = engine.newRun({ profile: FULL() });
   engine.enter(run);
   const page = fs.readFileSync(import.meta.dirname + '/page.js', 'utf8'),
-    eng = fs.readFileSync(import.meta.dirname + '/engine.js', 'utf8');
+    eng = ENGINE_FILES.map((file) =>
+      fs.readFileSync(import.meta.dirname + '/' + file, 'utf8'),
+    ).join('\n');
   const rolled = (cat) => {
     const offer = { cat: cat, shelf: 'main', tier: 'common', sold: false };
     for (let guard = 0; guard < 50; guard++)
@@ -5218,7 +5229,7 @@ test('everything explains itself where it lives, now that no hint does: every of
           kind +
           ':' +
           id +
-          ': give it its text in its table (engine.js), shown on its card',
+          ': give it its text in its table (a file in engine/), shown on its card',
       );
   // and it can fail: something made up, with no text of its own, explains nothing
   engine.MODS.madeup = {};

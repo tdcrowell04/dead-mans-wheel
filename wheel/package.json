@@ -1,7 +1,7 @@
 {
   "name": "wheel",
   "private": true,
-  "description": "The roulette builder. Every script here is an ES module (import and export). The tests, the bots and the tools run with plain node and no install; the code formatter needs `npm ci` once (see src/README.md).",
+  "description": "The roulette builder. Every script here is an ES module (import and export). The tests, the bots and the tools run with plain node and no install; building the page and formatting the code need `npm ci` once (see src/README.md).",
   "type": "module",
   "engines": {
     "node": ">=22.18"
@@ -11,6 +11,7 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "prettier": "3.10.3"
   }
 }
