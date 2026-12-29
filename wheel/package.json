@@ -1,0 +1,12 @@
+{
+  "name": "wheel",
+  "private": true,
+  "description": "The roulette builder. The game builds and tests with plain node and no install (see src/README.md). This file is only for the code formatter.",
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

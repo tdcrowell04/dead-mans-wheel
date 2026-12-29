@@ -50,6 +50,8 @@ node bots.js 300 --seed 1 # rough balance read only (about two minutes); never t
 node probe.js             # what each offer, modifier, character and Posseman is worth to a bot (about 20 minutes)
 ```
 
+The code is formatted with Prettier (since 2026-12-29). From `wheel/`: `npm install` once, then `npm run format` after editing code and before the checks. `npm run format:check` says whether anything is off. Nothing else needs the install.
+
 What each file is: `wheel/src/README.md`. When the golden run or page text should change, see `GOLDEN.md` and the top of `pagecheck.js`.
 
 Commit as Triston: `git -c user.name="Triston" -c user.email="tdcrowell04@users.noreply.github.com" commit ...` and push.

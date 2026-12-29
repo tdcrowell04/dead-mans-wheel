@@ -17,6 +17,8 @@
 
 The gate before shipping: `node test.js`, `node build.js`, `node pagecheck.js`. All three must pass.
 
+Formatting: all of the code is formatted with Prettier (the settings are in `../.prettierrc.json`, what it skips in `../.prettierignore`). From `wheel/`: `npm install` once, then `npm run format` after editing code. `npm run format:check` says whether anything is off. Only the formatter needs the install: the build, the tests and the bots run with plain `node`.
+
 Design: `../CORE_SYSTEMS.md` and `../systems/`. Decisions: `../DECISIONS.md`. Tutorial plan: `../TUTORIAL.md` (update it with every new system).
 
 `probe.js` is the playtest probe: how far a bot gets when it buys only one kind of offer or one modifier, as each character, and when it starts with one Posseman and buys nothing (one line per Posseman). Run `node probe.js` (about 20 minutes). A read for finding dead or dominant things, not a balance target.

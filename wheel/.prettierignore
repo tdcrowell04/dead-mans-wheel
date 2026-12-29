@@ -1,0 +1,10 @@
+# Built, recorded or binary files: the formatter leaves these alone.
+index.html
+src/golden.txt
+src/page_ref.txt
+src/saves/*.json
+src/art/
+tools/fit/*.json
+
+# The docs are written by hand.
+*.md

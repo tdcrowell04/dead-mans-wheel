@@ -20,7 +20,8 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 - The golden-run test fails whenever play changes. That is expected for a meant change: `node bots.js --save-golden` and a line in `GOLDEN.md`.
 - `pagecheck.js --save` after a meant change to words or to which screens show, then run it again without `--save`.
 - Never edit `src/` while a check runs. All of it takes about twelve minutes since 2026-12-29: `pagecheck.js` alone is close to six (it now plays a whole tutorial run as well), so give it a long timeout or run it in the background. `--save` and the check after it do not fit in one ten-minute command.
-- `tools/fit/matrix.js` (betting screen fit at each phone size) writes `<tag>.json` beside itself. Delete it after.
+- `tools/fit/matrix.js` (betting screen fit at each phone size) writes `<tag>.json` beside itself. Delete it after. Two runs give the same measurements with the sizes in a different order in the file: compare them as data, not with `cmp`.
+- The code is formatted with Prettier 3.10.3 (since 2026-12-29). From `wheel/`: `npm install` once, then `npm run format` after editing code and before the checks; `npm run format:check` must come back clean. It covers every `.js` file in `src/` and `tools/`, `page.css` and `page.html`. Docs, the built page, the golden run, the page reference and the saves are in `.prettierignore`. The build, the tests and the bots need no install.
 
 ### The tutorial (since 2026-12-29)
 
@@ -32,7 +33,7 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 - However the guiding ends (the last beat, Skip the rest, the run ending), `endGuide` takes back any extra chip still owed, free. A skipped run is a normal run.
 - The page keeps Silas's panel off whatever its beat lights, shows or asks for: `panelClear()` moves it to the free part of its column. On a result screen that is above the cylinder and the landed pocket. `LIT` maps a beat's names to selectors; add to it and the rule follows.
 - The panel's own button is not ready for `CFG.pace.beat` ms after a new beat's panel appears (and after a tally ends): `panelReady()` draws it disabled, then lights it (`.tgo`) on a timer. Any script that taps through the tutorial waits for `.sil button.tgo:not([disabled])` before tapping Next. Skip the rest asks first (`skipAsk`).
-- The cylinder beside the table: a normal run has it only on a tall, wide stage (`SH>=440&&SW>=760`). The beat that lights it (`lit: ['gun']`, nothing is bet in it) has it at any size. A beat that only keeps it in view (`show: ['gun']`) has it only where `SW>=760` (so at 844x390, not at 734x372 or 640x360), because the slate and the spot picker do not fit beside it on a narrower stage.
+- The cylinder beside the table: a normal run has it only on a tall, wide stage (`SH >= 440 && SW >= 760`). The beat that lights it (`lit: ['gun']`, nothing is bet in it) has it at any size. A beat that only keeps it in view (`show: ['gun']`) has it only where `SW>=760` (so at 844x390, not at 734x372 or 640x360), because the slate and the spot picker do not fit beside it on a narrower stage.
 - A button that asked "Sure?" is put back by a tap on nothing for Skip the rest, How to play and a chip's Remove (first lines of the click handler). New run, Reset unlocks and a Posseman's Sell are still only put back by another button.
 - There are no hints. Nothing shows Silas's panel unless `E.walk.on(R)`. `P.tut` is only `{ offered }`.
 - To change a beat, change its entry in `WALK` and its test. The step count on the panel comes from the list. To check the look, the play-through script is described in the 2026-12-29 log entry.
@@ -47,6 +48,8 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 - Unlock goals with `on: n` count only runs on difficulty n or higher. The profile keeps those counts as `stat@n`.
 - A round's target is low next to what a guided spin scores. With the Sheriff's first-spin Mult and Red Bandana, any Stack that hits clears round 2 on its own, and a Mult or Score modifier on the firing slot clears it on the first spin. Work the sums out from `CFG` before ordering guided spins.
 - Silas's panel is capped by `.sil{max-height}`. At 640x360 a long plain line plus a button ran past the old 66% cap and cut the button off. It is 82% now; measure the panel at 640x360 whenever a line gets longer.
+- A test that looks for a piece of code in a source file (`page.js`, `engine.js`) must allow for spacing: write `/tutorial:\s*!!R\.tutorial/`, not the code as one tight string. The formatter decides the spacing and the line breaks, and one test ("everything explains itself where it lives") still has four limits like `[\s\S]{0,400}` between two names, which a reformat could outgrow.
+- A comment after a statement on the same line (`let own = null; /* ... */`) makes the formatter break the statement in odd places when the comment is long. Put a long comment on its own line above.
 - `page.reload()` in Playwright runs the init script again: the seed, the stand-in database and any `RB.CFG` change made by `page.evaluate` are reset.
 
 ### Before a public release
@@ -162,3 +165,30 @@ What tripped me up:
 What the next person should know:
 - I did not touch the role files in `.claude/agents/` (`engineer.md` lines 3 and 16, `ui-designer.md` line 3 still say `page.html`). Those are agent settings; the producer or Triston changes them.
 - The old review in `ARCHITECTURE.md` (below "Still open") keeps its `page.html:NNN` line numbers. It is a record of the code on 2026-12-15.
+
+### 2026-12-29, the readability pass, step 2: a standard formatter over all the code
+
+Task: Prettier over the code with no change to behaviour, proven. An overhaul step: no play change.
+
+What I changed:
+- New at `wheel/`: `package.json` (Prettier 3.10.3 as the only dev dependency, `format` and `format:check`), `package-lock.json`, `.prettierrc.json` (`singleQuote: true`, `printWidth: 100`, nothing else), `.prettierignore`. `node_modules/` is in the repo's `.gitignore`.
+- Formatted, by the tool only: `src/engine.js`, `page.js`, `page.css`, `page.html`, `test.js`, `bots.js`, `pagecheck.js`, `probe.js`, `build.js`, `saves/make.js`, and `tools/career.js`, `curve.js`, `one.js`, `fit/lab.js`, `fit/matrix.js`. No line was edited by hand after it.
+- `test.js`, before formatting: two checks in "no hints" looked for screen code as a tight string. They now allow spacing. I ran the tests on the unformatted code with the new patterns first (113 passed), so they are the same checks.
+- Docs: `src/README.md`, `HANDOFF.md` and `ARCHITECTURE.md` say how to run the formatter.
+
+Checks (the new build is 10efd7c, 591,911 bytes, was 534,723):
+- `test.js` 113 passed, exit 0. The golden run recomputed is byte for byte `golden.txt`, which was not saved again.
+- `pagecheck.js` 3249 screens identical against the old reference, no save.
+- Fit matrix: 0 failures of 183 at seven sizes, and every measurement equal to the one from before.
+- Screenshots at 734x372, fixed seed, motion reduced, timers instant: 299 before and 299 after (the offer, all 58 screens of the guided floor with both cards, the rest of that run to its end screen, the start screen, a normal run to its end screen). All 299 match pixel for pixel. Two "before" sets also matched each other, so the comparison is not hiding noise. The "turn your phone" notice (372x734, touch) matches too.
+- Beyond what was asked: each of the 13 scripts parses to the same program as before, comments included (acorn, positions and how a literal is typed left out); the browser reads the same 621 style rules and the same page elements from both builds; `curve.js`, `career.js`, `one.js` and `bots.js` print the same output on the same seed. `probe.js` was not run (20 minutes); it parses to the same program.
+
+What tripped me up:
+- The browser keeps a style value that uses `var()` exactly as typed, so the formatted rules did not compare equal as text until spacing beside commas, `*` and `/` and a leading `0.` were evened out on both sides.
+- The build stamp is on the start screen. Any before and after picture of it differs unless the stamp's text is replaced first.
+- I ran `node saves/make.js` while `pagecheck.js` was running. It wrote the same bytes and the page check does not read saves, but it broke the rule about not touching `src/` during a check.
+
+What the next person should know:
+- The scripts I used are in the scratch folder of this session and are not in the repo: `shots.js` (the screenshots), `cmpshots.py` (pixel compare), `astcmp.js` (same program?), `domcmp.js` (same style rules and elements?). Steps 3 and 4 will want the first two again; they are short and easy to rewrite from this entry.
+- What the formatter could not help: 173 lines of `page.js` and 238 of `engine.js` are still over 100 characters. Nearly all are long comments and long strings of HTML or SVG, which a formatter never breaks. 23 lines of `page.js` and 7 of `engine.js` are still over 200.
+- The ship skill does not run `npm run format:check` yet. Until it does, unformatted code can ship.
