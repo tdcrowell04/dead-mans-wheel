@@ -98,3 +98,15 @@ Still unknown after all of it: Safari. There is no WebKit here. Say so every tim
 
 A role's own file (`.claude/agents/`) is not the role's to edit. The engineer left them alone and told me; I updated them.
 
+### 2026-12-29, readability pass, step 3 (names)
+
+Triston: "Start step 3". Engineer in a worktree, three local commits (rules, screen, tests and tools), fast-forwarded. QA after.
+
+What made the task safe was the list of what must NOT be renamed (saved fields, log keys, CFG keys, storage keys, CSS classes, exports). Write that list first for any rename.
+
+QA's best proof was not playing: it resolved every identifier in the old and new built pages to its declaration and paired them one to one. That rules out a missed rename on a line no run reaches. Ask for that kind of proof whenever a change claims "same program".
+
+I showed Triston `spin` before and after. He is learning to read the code; a before and after of something he has already seen is worth more than a count of names.
+
+Old docs still say `R` and `P`. I left the history alone and pointed it at the glossary.
+
