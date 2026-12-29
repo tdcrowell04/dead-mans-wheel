@@ -284,6 +284,19 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 4. Tutorial: built 2026-12-21.
 5. `ARCHITECTURE.md` step 12, the module split, still waits.
 
+## The bar for an itch listing
+
+Agreed 2026-12-29 (Triston: "Sounds good", "we can use that bar"). The listing is a free, in-development browser game. Steam is a separate, higher bar for later.
+
+1. Three people who have never seen it can finish a first run with no help from him.
+2. It works on a real iPhone and in a desktop browser inside itch's frame, with no frozen taps.
+3. He has won Normal himself and the climb to get there felt right.
+4. No bug loses a run or a profile.
+5. It does not look or sound like a placeholder: boss names, Silas's lines (his to write), and some sound.
+6. The playtest tools are off (below) and there is a page: cover (his art), screenshots, a description.
+
+Not part of the bar: Hard and Harder being balanced (label them rough), more items, collecting run data from players.
+
 ## Before a public release (itch, Steam)
 
 - Set `CFG.playtest` to `false` in `src/engine.js`. That removes the Copy run and Copy last run buttons (Triston, 2026-12-23: "ensure we take it out before deploying"). Rebuild and run the gate with `pagecheck.js --save`: the two labels leave `page_ref.txt`.
