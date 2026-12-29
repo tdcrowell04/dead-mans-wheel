@@ -9,6 +9,8 @@ Run from `wheel/src`. Do not edit files in `src/` while a check runs. The whole 
 
 ## 1. Checks, in this order
 
+0. From `wheel/`: `npm ci` once in a fresh container, then `npm run format:check`. If it lists a file, run `npm run format` and look at what changed. The game itself needs no install; only the formatter does.
+
 1. `node build.js`
    Writes `../index.html` and stamps the build. `test.js` fails with "index.html is stale" if this is skipped.
 2. `node test.js`
@@ -26,7 +28,7 @@ If a check fails, stop and fix the cause. Never skip, weaken or delete a check t
 Nothing uncommitted is left behind, including notebooks and docs.
 
 ```bash
-git add -A wheel .claude CLAUDE.md
+git add -A wheel .claude CLAUDE.md .gitignore
 ```
 
 ```bash

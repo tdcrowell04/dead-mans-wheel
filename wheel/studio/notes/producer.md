@@ -86,3 +86,15 @@ What to tell Triston when pitching: a change this size is about four hours of st
 
 Calls made without him are in the decisions log under this date.
 
+### 2026-12-29, readability pass, steps 1 and 2
+
+Triston: "Start readability pass", for contractors and because the code is on show.
+
+One engineer task for two steps, one local commit per step in its worktree, so each could be brought over on its own with a fast-forward. That worked well: the worktree branch started from main's head, and nothing else landed on main in between.
+
+The proof that mattered was not the engineer's. Its 299 identical screenshots were all at one size. QA compared at the sizes it had skipped, with element boxes, styles and storage as well as pixels, and swapped saves between the two builds. Same verdict, but now it is known and not assumed. For a "nothing changes" task, give QA the claim and the list of where the builder did not look.
+
+Still unknown after all of it: Safari. There is no WebKit here. Say so every time.
+
+A role's own file (`.claude/agents/`) is not the role's to edit. The engineer left them alone and told me; I updated them.
+

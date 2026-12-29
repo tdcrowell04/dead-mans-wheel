@@ -11,7 +11,7 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 
 ### What the automatic checks already cover
 
-- `node test.js`: the rules, 112 checks since the tutorial's second pass on 2026-12-29, and the golden run (seeded bots, every spin and shop).
+- `node test.js`: the rules, 113 checks on 2026-12-29 (build 10efd7c), and the golden run (seeded bots, every spin and shop).
 - `node pagecheck.js`: plays the built page on a fixed seed and compares the text of every screen with a saved copy (3,249 screens, close to six minutes, so run it in the background). Since 2026-12-29 it also plays a whole tutorial run, reloads in the middle of it, checks a double tap on Next, the "Sure?" on Skip the rest, the pouch size after a skip and the old-run notice, and fails if Silas's panel shows in a run that is not guided. It catches changed words and page errors. It does not look at the screen.
 - `tools/fit/matrix.js`: the betting screen only, every state at seven sizes.
 
@@ -37,7 +37,8 @@ So the gaps are mine: how a screen looks, screens other than the betting screen,
 - Screenshots: wait about 350ms after a tap. With timers made instant, a shot taken at once catches the result screen half drawn (the panel faint, the cylinder showing through it) and looks like a defect that is not there. `page.reload()` runs the init script again, so the seed and any `RB.CFG` knob are reset.
 - To look at 60 screenshots, lay six to a sheet: write an HTML file of `<img>` tags beside them, open it as a `file://` page and screenshot the body. (`setContent` cannot load `file://` pictures.)
 - A real click on a `disabled` button never reaches the page (no click event), in Chromium and on a phone alike. So "a tap elsewhere cancels" has three cases to try: bare background, another live button, and a greyed button. `el.click()` in the page skips disabled buttons too.
-- To see that nothing else moved between two builds, play the same seed and diff the transcripts (`diff` on the text of every screen). Screenshot bytes differ too often to compare.
+- To see that nothing else moved between two builds, play the same seed and diff the transcripts (`diff` on the text of every screen). Pixels can be compared too, but only this way (worked on 2026-12-29, 1,666 shots with no difference): motion reduced, timers instant, device scale 1, the two pages open side by side in one script and tapped at the same coordinates, and the build stamp made the same in both (copy each page with its stamp replaced by `0000000`; the stamp is in the page once). At 1180x820, and with motion on after a spin, Chromium's own painting differs between two copies of the SAME page (bottle edges in the right-hand strip, the rim of the cylinder; up to 950 pixels, 40 levels). So always run a same-against-same control before calling a pixel difference a defect.
+- Since 2026-12-29 the page's source is three files: `src/page.html` (the shell), `src/page.css` and `src/page.js`, joined with `engine.js` by `build.js`. All of it is formatted by Prettier, so a check that reads source text must allow for line breaks and spaces.
 - Real timers are slow: the ball rolls 4.7 seconds and the tally can take 5 more. A tutorial run at real speed is over a minute, so anything that needs many of them goes in the background. Silas's panel is not in the page while the ball rolls and is hidden while the tally plays, and a tap then only ends the roll or the tally. A helper that waits for the spin to end (my `settle`) hides all of that: to tap in the middle of a spin, click with the mouse and do not wait. To reach a late beat at real speed, play to it with instant timers in one page, copy `rb-run` and `rb-profile` into a page with real timers, and Resume.
 - Check that the page you tested is the page the source builds, before you report: `require('./src/build.js').make().html` against `index.html`. Other roles work in the same folder at the same time.
 
@@ -180,3 +181,32 @@ Nothing else moved in the play at 734x372. No page errors.
 Not checked: a real iPhone; the whole tutorial at 640x360 and 844x390 on this build (the chamber screens only); `test.js`, `pagecheck.js` and the fit matrix (the producer ran the gate); skip at every beat again.
 
 Tricks: added under "Getting around the page" (wait for an enabled `.tgo`; a real click on a disabled button; diff the transcripts).
+
+### 2026-12-29, the source split into three files and formatted (commits 4740219 and e22cf7d, build 10efd7c)
+
+Task: prove or disprove that the split of `page.html` into shell, CSS and JS, and the Prettier pass over everything, changed nothing for a player. Before: the live page, build c15d4ab. After: `wheel/index.html` in worktree `agent-aef13cfafe39f2f00`.
+
+What I compared, and the result:
+
+- `git show 4740219:wheel/index.html` against the live page: byte-identical.
+- The program. Parsed the one script of each built page (engine and screen code) with acorn and compared the syntax trees, ignoring only positions, comments and how a literal is written: 170 top-level statements, the same tree, the one difference being the build stamp string. Every string and template is the same character for character. The same for engine.js, page.js, build.js, pagecheck.js, bots.js, probe.js, saves/make.js and the five tools. `test.js` is not the same tree: two checks that read source text were changed to allow for spaces (`tutorial:\s*!!R\.tutorial`, and the `guiding() ? walkPanel() : ''` check). Fair, but it is a change.
+- The styles as Chromium holds them: 707 rules in both, 667 the same text. The other 40 all hold `var()` (which the browser keeps as typed) and differ only by a space after a comma, at a bracket's edge or around `*` in `calc()`, and one `.84em` written `0.84em`.
+- The shell outside script and style: now has line breaks between the tags in head and body (white-space text nodes in `body` and `#rot`), `<!doctype html>` in lower case. No effect seen, portrait notice included.
+- Side by side, same seed, same taps, after every tap: every element's box and 19 computed style values, every text node's box, the pseudo-elements, the page text, all of storage (`rb-run`, `rb-profile`, `rb-last`, the stand-in database) and the live `R` and `P`, and the pixels. Motion reduced, instant timers: 640x360 683 steps, 844x390 797, 932x430 168, portrait 372x734 18: 1,666 steps, all identical, pixels included. The tutorial (60 taps, with the "Sure?" on Skip the rest), a new profile and a full one, runs with the targets-at-1 knob (shops) and without (lost runs), the start screen scrolled in four places. 1180x820: 450 steps, boxes, text and storage identical; 13 shots differed by up to 958 pixels of at most 11 levels on bottle edges in the right-hand 160px, and after-against-after and before-against-before did the same, so it is Chromium's painting.
+- Saves swapped between the two pages and reloaded, both ways at once: 26 swaps, 2 of them with the real build stamps. Both pages resume the other's save and stay identical afterwards.
+- Motion not reduced: 139 steps that count (640x360 51, the tutorial at 844x390 66, and 22 at 844x390 with real timers; 234 earlier steps were spoiled by my own sampling, see Tricks), each animation brought to a fixed moment before looking (finite ones finished, endless ones at their first frame). Boxes, styles, the list of running animations with their timings, text and storage identical. Pixels differ in a few shots after a spin along the cylinder's rim; the same-page control does the same.
+- A deliberate mutant (the cash coin 1px wider) was caught at once: 57 differences in 70 steps.
+- `node test.js` 113 passed. `node pagecheck.js` 3,249 screens identical. Fit matrix on the after page: 183 states at seven sizes, 0 failures, and its 1,281 measurements are the same as the before page's, size by size.
+- Page errors: none in either page in any run.
+
+Found: no difference a player could see or feel. Nothing to report as a defect.
+
+Not checked: a real iPhone, and no WebKit or Firefox at all (neither is installed here), so how Safari treats the new white space in the shell is unseen; the winning end screen in the pixel comparison (pagecheck covers its text); every boss; real-timer play beyond 22 steps.
+
+Tricks:
+- My two mistakes looked like defects. Scrolling each page by its own random number (use one number for both), and sampling one page before the other with motion on (wait on both together, and longer than the longest short animation, 500ms).
+- With motion on the eyes and pupils of Silas (`scBlink`, `g.pup`) never stop, so boxes differ by time until the animations are frozen: `document.getAnimations()`, `finish()` the finite ones, `pause()` and `currentTime = 0` for the endless ones.
+- `style.cssText` of a rule that uses `var()` is kept as typed, so a formatter shows up there as text differences that mean nothing. Normalise the spaces before comparing.
+- The fit matrix writes its sizes into the JSON in the order they finish: compare two result files size by size, not as text.
+- The scripts were in the scratch folder (`qa3/pair.js`, `ast.js`) and are gone with it; the method above is enough to write them again in half an hour.
+
