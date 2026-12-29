@@ -591,4 +591,10 @@ Structure
   - Not reached: Hard; a save from a truly old build; motion on with real timers; Safari and a real iPhone.
   - Calls made without him: a table's row is `<thing>Entry` and the bare word is its id; older docs (the architecture review, past handoff sections) keep the short names and point at the table.
   - For step 4: pagecheck, the fit tools and QA's scripts read the page's top-level variables by name, and some tests search source text. Modules will break both, so they are part of that step.
+- 2026-12-29 Triston: "I see okay go ahead and finish all the steps". Steps 4 and 5 of the readability pass run to the end without a stop between them. Each part is still proven, QA'd and shipped on its own. The order, my call:
+  - 4a. The rules file becomes standard modules (import and export), one file per topic, joined into the one page by a pinned bundler (esbuild). The screen code does not change in this part.
+  - 4b. The screen code's shared variables are gathered into one state object. No modules yet.
+  - 4c. The screen code becomes modules, one file per screen or job, importing the rules.
+  - 5. The guide for someone new to the code.
+  - Flagged for him: from 4a on, building the page needs `npm install` once (the bundler), where it needed nothing before. Tests and bots still read the source directly. The built page stays readable, not minified; a minified copy for itch is still his call.
 - open (for Triston): the Home Screen fixes and the new pace are not yet seen on a real phone. If taps die again, a screenshot with the fault finder on will show why.
