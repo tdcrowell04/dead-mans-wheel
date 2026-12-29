@@ -1,0 +1,306 @@
+/* The look: Silas's table by lamplight. One oil lamp hangs over the table, so light comes from above: top edges catch it, shadows fall down.
+   Materials: dark wood and brass (the table, the rail, buttons), green felt (where you bet), slate with chalk (what a spin can score, and what it did score),
+   paper (the posse's posters, the floor's bill, receipts), gunmetal (the chamber, a revolver cylinder), and the House's purple, from Silas's bandana (his voice, the boss).
+   Type: Alfa Slab One for titles, numbers and buttons; Besley for reading; IM Fell English Italic for what Silas says.
+   Score, Mult and cash take their colors from CFG.kinds (set as --sc, --mu, --ca when the page starts). */
+:root{--ink:#120a10;--night:#190f17;--w1:#6f4529;--w2:#4b2d1b;--w3:#2e1b11;--brass:#dcaa48;--brass2:#a07628;--bone:#f2e6cb;--dim:#c2b193;--pen:#2c1a10;--house:#a874d6;--good:#8ad482;--bad:#f07a68;--sc:#6fb7e9;--mu:#9be15d;--ca:#e6b450;
+  --disp:'Alfa Slab One',Rockwell,'Arial Black',serif;--txt:'Besley',Georgia,serif;--voice:'IM Fell English',Georgia,serif;--sign:'Rye','Alfa Slab One',Rockwell,serif}
+@font-face{font-family:'Alfa Slab One';src:url({{alfa}}) format('woff2');font-display:block}
+@font-face{font-family:'Besley';src:url({{besley}}) format('woff2');font-weight:400 900;font-display:block}
+@font-face{font-family:'IM Fell English';src:url({{fell}}) format('woff2');font-style:italic;font-display:block}
+@font-face{font-family:'Rye';src:url({{rye}}) format('woff2');font-display:block}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavior:none;color:var(--bone);font:500 13px/1.3 var(--txt);-webkit-text-size-adjust:100%}
+body{background:#0b0609}button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+/* the game is one landscape stage, 640 by 360 at scale 1, scaled to fill the screen (fit()). #fit is the screen less a phone's notch; the stage may grow wider or taller to fill it */
+#fit{position:fixed;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left)}
+#app{position:absolute;left:50%;top:50%;width:calc(var(--sw,640)*1px);height:calc(var(--sh,360)*1px);transform:translate(-50%,-50%) scale(var(--k,1));display:flex;flex-direction:column;overflow:hidden;background:var(--night);box-shadow:0 0 0 2px #000,0 0 50px #000}
+/* held upright on a phone: the stage is hidden and Silas asks for the phone to be turned */
+#rot{display:none;position:fixed;inset:0;z-index:9;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 34%,#7a4a26,#3a2030 45%,#120a10 85%)}
+#rot p{font:22px/1.25 var(--disp);color:var(--brass);margin:0;text-shadow:0 2px 0 #000}#rot .silf{width:150px;height:150px}#rot .turn{width:74px;height:44px;border:3px solid var(--bone);border-radius:8px;animation:rotp 2.6s ease-in-out infinite}
+@keyframes rotp{0%,25%{transform:rotate(90deg)}60%,100%{transform:rotate(0)}}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}#fit{display:none}}
+/* ---------- the rail across the top: the round, the Score gauge and its target, spins left as cartridges, cash ---------- */
+.top{flex:none;height:38px;display:flex;align-items:center;gap:10px;padding:0 10px;white-space:nowrap;font-size:12px;color:var(--dim);position:relative;z-index:3;background:linear-gradient(#73492c,#4d2e1b 45%,#2e1b10);border-bottom:2px solid var(--ink);box-shadow:inset 0 1px 0 #d59b5c77,inset 0 -3px 0 #0004,0 3px 8px #000b}
+.top b{font:15px var(--disp);color:#fff}.top .sp{flex:1}
+.rnd{background:linear-gradient(#f3d382,#c2923a);color:#2a1708;border-radius:3px;padding:3px 8px;font-weight:700;box-shadow:inset 0 1px 0 #fff8,0 0 0 1px var(--ink),0 2px 0 #0008}.top .rnd b{color:#2a1708}
+.rnd.boss{background:linear-gradient(#6a3989,#3a1c47);color:var(--bone)}.top .rnd.boss b{color:#fff}.top .rnd.boss b.bad{color:#ffa797}
+.scw{flex:1;min-width:0;display:flex;align-items:center;gap:7px}.sclab{font:14px var(--disp);color:var(--sc);text-shadow:0 1px 0 #000,0 0 6px #0009}
+.bar{position:relative;flex:1;min-width:80px;height:24px;border-radius:12px;background:#08060a;border:2px solid var(--brass);box-shadow:inset 0 3px 5px #000,0 0 0 1px var(--ink),0 2px 3px #0009;overflow:hidden}
+.bar i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--p,0));background:linear-gradient(#cfeaff,var(--sc) 42%,#2a72a6);transition:transform .5s cubic-bezier(.2,.8,.3,1)}.bar.done i{background:linear-gradient(#d2f7c2,#62c466 42%,#2b7d3c)}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:14px var(--disp);color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000,0 0 2px #000}
+.tgt{flex:none;width:24px;height:24px;display:block}.bar.bump{animation:barb .45s ease-out}@keyframes barb{40%{transform:scaleY(1.4)}}.tgt.bump{animation:pop .5s ease-out}
+.spl{display:flex;align-items:center;gap:5px}.bul{display:flex;gap:2px}.bul i{width:5px;height:14px;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#f8e09a,#c9993e 55%,#7a5a1e);box-shadow:0 0 0 1px var(--ink)}.bul i.x{background:#0006;box-shadow:0 0 0 1px #0008}
+.cashv{display:flex;align-items:center;gap:5px;border-radius:5px}.top .cashv b{color:var(--ca)}.cashv.bump b{animation:pop .4s ease-out}
+.coin{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,var(--ca) 45%,#8a6418);box-shadow:0 0 0 1px var(--ink),inset 0 0 0 2px #0002}
+.top .ttl{flex:1;text-align:center;font:16px var(--disp);color:var(--bone);text-shadow:0 2px 0 #000}
+/* in the shop there is no Score to fill, and cash is what matters: it gets the plate */
+.top.shp .cashv{background:linear-gradient(#22140c,#0f0906);padding:3px 10px 3px 8px;box-shadow:inset 0 2px 4px #000,0 0 0 1px var(--ink),0 0 0 3px var(--brass2);font-size:13px;color:var(--bone)}.top.shp .cashv b{font-size:20px}.top.shp .coin{width:18px;height:18px}
+/* ---------- a screen under the rail ---------- */
+.view{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
+.scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#0007 transparent}
+/* the table: the wheel on the felt on the left, your side of the table on the right, your chips on the near rail */
+.view.tbl{background:radial-gradient(130% 100% at 28% 38%,#2f7d5f,#1d5843 42%,#0c2a23)}
+.view.tbl::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,#fff0 0 3px,#ffffff05 3px 4px),repeating-linear-gradient(25deg,#0000 0 2px,#0000000d 2px 3px);pointer-events:none}
+.lc{flex:none;width:min(45%,calc(var(--sh,360)*1px - 38px));display:flex;flex-direction:column;position:relative;min-width:0}
+.wz{flex:1;min-height:0;min-width:0;display:flex;position:relative} /* the wheel's place. A card read at the table lies over it (.ovl) */
+.whl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;overflow:hidden}
+.whl>p{flex:none;margin:0 0 2px;text-align:center}
+.wbox{flex:1;min-height:0;width:100%;container-type:size;display:grid;place-items:center}.wbox .wheel{width:min(100cqw,100cqh)}
+.rc{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.main{display:flex;flex-direction:column;gap:5px;padding:6px 8px 5px 4px}
+.plan{flex:1;min-height:136px;display:flex;gap:8px;container-type:size}.pcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.pcol>.slate{position:relative;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#fff3 transparent}
+/* the betting screen's column never scrolls. What stays in view the whole time you bet is at its top (.ctx: your posse, the boss rule);
+   under it is what you are doing (.work: the slate, or the spots for the chip picked), and a long list scrolls inside its own box.
+   In a boss round a stage with width to spare sets the two side by side. fitTable() does the rest, down to putting the posse away while a spot is picked (.nop) */
+.bet .main{gap:4px}.ctx{flex:none;display:flex;flex-direction:column;gap:4px;min-width:0}.ctx:empty{display:none}.work{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;container:work/size}.work>.plan{min-height:0}
+.wide .bet.bossr .main{flex-direction:row;gap:8px}.wide .bet.bossr .ctx{flex:0 0 55%}.wide .bet.bossr .ctx>.posse{zoom:.84} /* five posters across the narrower column keep their names whole */
+.bet.nop .ctx>.posse{display:none}
+/* the chamber's place on the felt, where there is room for it beside the slate, and while the ball rolls: a printed box, the cylinder in it as big as the room allows */
+.gunc{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 7px 3px;border:1.5px solid #f2e6cb38;border-radius:8px;background:#0000001f}
+.gunc .cyl{margin:0;width:118px;height:118px;width:clamp(108px,min(calc(100cqh - 18px),34cqw),150px);height:clamp(108px,min(calc(100cqh - 18px),34cqw),150px)}
+/* the slot that fires on this spin, in words, on a strip of gunmetal over the wheel: the chamber as a small mark, the slot's number, its Mult and what its modifiers do. A tap shows the whole chamber.
+   It is there while the ball rolls too (not a button then), so the wheel keeps its size */
+.cham{flex:none;display:flex;align-items:center;gap:8px;min-height:42px;margin:6px 4px 0 6px;padding:3px 9px 3px 6px;text-align:left;border:1px solid var(--ink);border-radius:6px;background:linear-gradient(172deg,#5d6570,#3d434d 60%,#2a2e36);color:#f2e6cb;text-shadow:0 1px 0 #000;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 1px #7e8794,0 3px 6px #0009;font:600 12px/1.3 var(--txt);cursor:pointer}
+.cham>span{flex:1;min-width:0}.cham .sg{display:inline-block;max-width:100%;vertical-align:top}.cham b{font:12px/1.3 var(--disp);font-weight:400;color:#ffe394;letter-spacing:.2px}.cham .m{font-weight:800}.cham .dot{margin-right:4px;vertical-align:1px}
+.cham.on{box-shadow:inset 0 1px 0 #ffffff40,0 0 0 2px #ffe394,0 3px 6px #0009}.cham.act:not(.on){box-shadow:inset 0 1px 0 #ffffff40,0 0 0 2px #fff,0 3px 6px #0009}div.cham{cursor:default}.wide .cham,.wide .cham b{font-size:13px}
+.mcyl{flex:none;width:32px;height:32px;display:block}.mcyl.turn{animation:cturn .45s cubic-bezier(.3,1.5,.5,1)}
+/* the near rail: your hand and Spin */
+.foot{flex:none;padding:6px 8px 8px;position:relative;z-index:2}.foot>*:last-child{margin-bottom:0}.foot>*:first-child{margin-top:0}
+.rail{background:linear-gradient(#73492c,#4d2e1b 26%,#2e1b10);border-top:2px solid var(--ink);border-left:2px solid var(--ink);border-radius:10px 0 0 0;box-shadow:inset 0 2px 0 #d59b5c66,0 -4px 10px #0007;padding:16px 8px 6px;min-height:98px}
+.fh{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:stretch}.fh .big{margin:0;height:auto;font-size:21px}
+.hand{display:grid;gap:4px;row-gap:16px}div.chipc{cursor:default;text-align:center}
+.chipc{position:relative;border-radius:6px;border:1.5px solid var(--ink);background:linear-gradient(#3c2416,#21130b);color:var(--bone);padding:19px 1px 4px;min-height:76px;cursor:pointer;font-size:11px;line-height:1.15;min-width:0;box-shadow:inset 0 1px 0 #ffffff26,0 2px 0 #000a}
+.chipc b{display:block;font-size:11px;font-weight:800}.chipc .w{display:block;color:#fff;font:13px/1.15 var(--disp)}.chipc small{display:block;color:var(--dim);font-size:11px}.chipc em{display:block;font-style:normal;font-size:11px;color:var(--brass)}
+.chipc .win{color:var(--good)}.chipc .lose{color:var(--bad)}
+/* more chips than fit on one row: two rows of short cards, each chip set small in its card's corner, so the rail stays near the height of one row */
+.rail:has(.hand.h2){padding-top:8px}.fh:has(.hand.h2){grid-template-columns:1fr 70px;gap:6px}.fh:has(.hand.h2) .big{font-size:19px;padding:4px 2px}.hand.h2{row-gap:5px}.hand.h2 .chipc{min-height:50px;padding:3px 3px 3px 5px;text-align:left;line-height:1.15}.hand.h2 .tok{left:auto;right:-3px;top:auto;bottom:-3px;width:20px;height:20px;margin:0}
+.hand.h2 .chipc b,.hand.h2 .chipc em{display:block}.hand.h2 .chipc small,.hand.h2 .chipc .w{display:inline-block;font-size:11px;margin-right:4px}.hand.h2 .chipc .w{font-size:12px}.hand.h2 .chipc small:last-child{display:block}.hand.h2 .chipc b,.hand.h2 .chipc small,.hand.h2 .chipc .w{white-space:nowrap}.hand.h2 .chipc b{letter-spacing:-.2px}.hand.h2 .chipc.sel{transform:none}.hand.h2 .chipc.sel .tok{transform:scale(1.15)}
+/* the chip itself sits on top of its card */
+.tok{position:absolute;left:50%;top:-13px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle,var(--ck) 0 34%,#0000 36%),radial-gradient(circle,#0000 0 48%,#00000055 50% 54%,#0000 56%),repeating-conic-gradient(var(--ci) 0 16deg,var(--ck) 16deg 45deg);box-shadow:0 0 0 1.5px var(--ink),0 2px 0 1.5px #000a;transition:transform .15s}
+.chipc.sel{border-color:#fff;background:linear-gradient(#5a3a22,#3a2414);transform:translateY(-4px)}.chipc.sel .tok{transform:translateY(-3px) scale(1.12)}
+.chipc.on{border-color:var(--brass);background:linear-gradient(#1f5c47,#123a2e);box-shadow:inset 0 1px 0 #ffffff26,0 0 0 1px var(--brass),0 2px 0 #000a}.chipc.dim{opacity:.42}
+/* ---------- parts ---------- */
+h1{font:30px/1.02 var(--disp);color:var(--brass);margin:0 0 8px;text-shadow:0 1px 0 #fff3,0 2px 0 #6b4310,0 3px 0 #000,0 5px 8px #000a;letter-spacing:.5px}
+.hint{color:var(--dim);font-size:12px;margin:5px 0}.msg{font-weight:700;margin:4px 0 6px;font-size:15px}.good{color:var(--good)}.bad{color:var(--bad)}.c{color:var(--sc)}.m{color:var(--mu)}.gold{color:var(--ca)}
+.row{display:flex;gap:6px;margin:8px 0 0;flex-wrap:wrap}.row button{flex:1}
+button.b{min-height:42px;border-radius:6px;border:1px solid var(--ink);background:linear-gradient(#70472b,#4a2c19 60%,#3a2012);color:var(--bone);cursor:pointer;padding:4px 9px;font:700 13px/1.15 var(--txt);box-shadow:inset 0 1px 0 #e6ac6c66,inset 0 -2px 0 #0005,0 2px 0 #000b}
+button.b:active{transform:translateY(1px)}button.b:disabled{opacity:.4;cursor:default}button.b small{display:block;font-size:11px;font-weight:600;color:var(--mu)}button.b small.od{color:var(--bone);font-size:11px}button.b small.win{color:var(--good)}button.b.dead{opacity:.4}
+button.b.on{background:linear-gradient(#f6d688,#cf9a36);color:#2a1505}button.b.on small{color:#2a1505}
+button.big{min-height:46px;width:100%;margin:6px 0 0;font:18px var(--disp);color:#2c1606;background:linear-gradient(#ffe394,#e6b045 55%,#b47d22);box-shadow:inset 0 1px 0 #fffb,inset 0 -3px 0 #7a5212,0 3px 0 #000c,0 6px 10px #0008;text-shadow:0 1px 0 #ffeeb8;letter-spacing:.3px}
+.grid{display:grid;gap:4px;margin:4px 0 0}.g6{grid-template-columns:repeat(6,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g1{grid-template-columns:1fr}.g6 button.b{padding:4px 1px;min-width:0}
+/* wood: a panel of the table or the bar */
+.seat{background:linear-gradient(#523320,#39220f);border:1px solid var(--ink);border-radius:6px;padding:7px 9px 8px;margin:0 0 8px;box-shadow:inset 0 1px 0 #dda26255,inset 0 0 0 1px #0003,0 3px 6px #0009}
+.seat small{color:var(--dim)}.seat>small:first-child{display:block;font:12px var(--disp);color:var(--brass);letter-spacing:.3px;margin-bottom:4px;text-shadow:0 1px 0 #000}.seat.gold{box-shadow:0 0 0 2px var(--brass),0 3px 6px #0009}
+/* the House's rule: the boss */
+.boss{flex:none;background:linear-gradient(#4c2760,#2a1436);border:1px solid var(--ink);border-radius:6px;padding:4px 9px 5px;box-shadow:inset 0 1px 0 #c79be855,0 0 0 1px #7c4ca3,0 3px 6px #0009;font-size:12px;line-height:1.3}
+.boss .bw{position:relative}.boss .bt>small{font:12px/1.3 var(--disp);color:#ffa797;margin-right:4px}.boss>small{display:block;color:var(--good);font-size:11px}.boss .mr{display:none}
+.lastb{color:#ffb3a6}
+.boss.fin{cursor:pointer}.boss.fin[data-a]{min-height:40px;box-sizing:border-box}.boss.fin .bt{padding-right:44px}.boss.fin .mr{display:block;position:absolute;right:-4px;bottom:0;padding:0 4px;color:#ffe394;font:700 11px/1.3 var(--txt);font-style:normal;text-decoration:underline}
+.ovl>.boss.fin{display:block;overflow-y:auto;padding:6px 10px}.ovl>.boss.fin .bt{padding-right:0}.ovl>.boss.fin .bt>small{margin:0}.boss.fin ol{margin:2px 0 0;padding-left:18px;font-size:11px;line-height:1.18}.boss.fin li{margin:2px 0}.boss.fin li.done{opacity:.45}.boss.fin li.on{color:#ffe394;font-weight:700}
+/* where the rule leaves too little room (fitTable): a size smaller, then folded to two lines with "more" at its end, and a tap shows all of it over the wheel */
+.boss.sm{font-size:11px;line-height:1.25}.boss.sm .bt>small{font-size:11px}
+.boss.fold{cursor:pointer;min-height:40px;display:flex;flex-direction:column;justify-content:center}.boss.fold .bt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.boss.fold .mr{display:block;position:absolute;right:-4px;bottom:0;padding:0 4px 0 28px;background:linear-gradient(90deg,#371c4500,#371c45 24px);color:#ffe394;font:700 11px/1.3 var(--txt);font-style:normal;text-decoration:underline}
+/* slate and chalk: what this spin can score, and the tally of what it did score */
+.slate{background:linear-gradient(160deg,#2b3632,#1b2320 55%,#141a18);border:3px solid var(--w2);border-radius:5px;padding:6px 8px;color:#efebdd;box-shadow:0 0 0 1px var(--ink),inset 0 0 0 1px #000a,inset 0 0 20px #0008,0 3px 6px #0008}
+.slate small{color:#c9c5b4;font-size:11px}.slate>small:first-child,.slate .cap{display:block;font:12px var(--disp);color:#f4f0e2;letter-spacing:.3px;margin:0 0 2px}.slate .hint{color:#c9c5b4}.slate .msg{margin:14px 4px;text-align:center;font:16px/1.25 var(--disp);color:#f4f0e2}
+.pcol .slate .cap{margin-bottom:-15px} /* the heading shares its line with the Score and Mult column heads */
+.ob{display:grid;grid-template-columns:1fr auto auto;gap:2px 9px;align-items:start;margin-top:2px}.ob .or{display:contents;cursor:pointer}.ob .or>div{font-weight:700;border-top:1px dashed #ffffff22;padding-top:2px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:9px;line-height:1.3}.ob .or>div span{white-space:nowrap}.ob .or>div small{flex:1 1 150px;min-width:0;font-weight:500;font-size:11px;color:#c9c5b4} /* an outcome on one line where it fits, so more of them show */
+.ob .or.on>div{color:#fff}.ob .or.on>div small{color:var(--ca)}.ob>small{text-align:right;font:11px var(--disp);color:#c9c5b4}.ob b{text-align:right;font:16px/1.25 var(--disp);border-top:1px dashed #ffffff22;padding-top:2px;align-self:stretch}.ob .none{color:#c9c5b4;font:500 12px var(--txt);grid-column:2/4;text-align:right;border-top:1px dashed #ffffff22;padding-top:3px;align-self:stretch}
+.cb{font-weight:700}button .cb{text-shadow:0 1px 0 #000c,0 0 3px #000a}.cstrip{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.cpill{border:1.5px solid var(--cc);border-radius:4px;padding:2px 7px;font-size:11px;color:#c9c5b4;opacity:.62}.cpill b{display:block;color:var(--cc);font-size:11px}.cpill.on{opacity:1;background:#ffffff12}
+/* the betting layout: where a chip can go */
+.lay{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;background:#1b5843;border:3px solid var(--w2);border-radius:5px;padding:5px 8px 7px;box-shadow:0 0 0 1px var(--ink),inset 0 0 0 1px #000a,inset 0 0 24px #0007,0 3px 6px #0008}
+.lay>small:first-child{flex:none;display:block;font:13px var(--disp);color:#fff;margin-bottom:4px;text-shadow:0 1px 0 #000}.lay>small .ab{font:600 12px/1.25 var(--txt);text-shadow:none}.lay>small .gold{font-weight:800}
+.lay button.b{background:#226a52;border:1.5px solid #f2e6cbaa;border-radius:3px;box-shadow:inset 0 0 0 1px #0003,0 2px 0 #0007;min-height:46px;padding-left:3px;padding-right:3px}.lay button.b.rd{background:#ab262c}.lay button.b.bk{background:#1b181d}
+.lay .g1 button.b,.lay .g2 button.b,.lay .g3 button.b{min-height:66px;font:17px/1.15 var(--disp)}.lay .g1 button.b small,.lay .g2 button.b small,.lay .g3 button.b small{font:700 12px/1.25 var(--txt)}
+.lay .grid{flex:none}.lay .grid:not(.rows){flex:0 1 88px;grid-auto-rows:1fr} /* one row of spots is as tall as the room allows, up to a comfortable size */
+@container work (max-height:200px){.lay{padding:3px 7px 4px}.lay>small:first-child{margin-bottom:2px;line-height:1.2}.lay .grid{gap:3px;margin-top:3px}.lay .grid.rows button.b{min-height:40px;padding:1px 2px;font:14px/1.05 var(--disp)}.lay .grid.rows button.b small{font:700 11px/1.1 var(--txt)}} /* rows of spots on a short stage are set closer, so more of them show */
+/* a card read at the table lies over the wheel, so nothing beside it has to move: a Posseman's card, the whole chamber, a boss rule too long for its strip. A tap puts it away */
+.ovl{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:8px;background:#06130fd6;cursor:pointer;container-type:size}.ovl.hp{place-items:start center}
+.ovl>*{box-sizing:border-box;width:min(100%,340px);max-height:100%;overflow-y:auto;margin:0}.ovl>.in{animation:lay .18s ease-out}
+.ovl>.pcard{flex:none}.ovl>.boss{font-size:14px;line-height:1.35;padding:10px 13px 11px}.ovl>.boss .bt>small{display:block;font-size:15px;margin:0 0 3px}.ovl>.boss>small{font-size:13px;margin-top:5px}
+.chcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:17px 9px 8px;border:1.5px solid #f2e6cb38;border-radius:8px;background:#0c2a22;box-shadow:0 0 0 1px var(--ink),0 6px 16px #000a}
+.chcard .cyl{margin:0;width:var(--cy,150px);height:var(--cy,150px)}.chcard .slot{font-size:15px}.chcard .hint{align-self:stretch;margin:0;font-size:11.5px;line-height:1.3;color:var(--bone)}.chcard .hint.gold{color:#ffe394;text-align:center;font-size:12px}
+.nb{position:relative;min-height:46px;border-radius:3px;border:1.5px solid #f2e6cb66;font:15px var(--disp);color:#fff;cursor:pointer;min-width:0;padding:2px 0}.nb.rd{background:#ab262c}.nb.bk{background:#1b181d}.nb small{display:block;font:600 11px var(--txt);color:#ddd}.nb:disabled{opacity:.55}
+/* the chamber: a revolver cylinder. The slot that fires next sits at the top, under the hammer; the cylinder turns one slot a spin */
+.cyl{position:relative;width:138px;height:138px;flex:none;margin:8px auto 0}.cyl.xl{width:150px;height:150px}
+.cyl .ring{position:absolute;inset:0}.cylb{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cyl::before{content:'';position:absolute;left:50%;top:-7px;margin-left:-7px;border:7px solid #0000;border-top:9px solid var(--brass);z-index:2}
+.slot{position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;transform:rotate(var(--a)) translateY(-104%) rotate(calc(var(--a)*-1));border-radius:50%;border:2.5px solid var(--brass2);background:radial-gradient(circle at 50% 30%,#20151a,#08060a);box-shadow:inset 0 3px 5px #000,0 0 0 1px var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;color:var(--mu);font:16px/1 var(--disp);min-width:0}
+.slot b{font-weight:400}.slot small{font:600 11px/1 var(--txt);color:var(--dim)}
+.sn{position:absolute;left:50%;top:50%;width:10%;height:10%;margin:-5% 0 0 -5%;transform:rotate(var(--a)) translateY(-128%) rotate(calc(var(--a)*-1));display:grid;place-items:center;font:800 11px/1 var(--txt);font-style:normal;color:#e9e9f2;text-shadow:0 1px 0 #000,0 0 3px #000;pointer-events:none}.slot.up{border-color:#ffe394;background:radial-gradient(circle at 50% 30%,#4a3414,#1c1208);box-shadow:inset 0 3px 5px #000,0 0 0 1px var(--ink),0 0 0 3px #ffe39455}.slot.up small{color:#fff}
+button.slot{cursor:pointer}button.slot:disabled{opacity:.4;cursor:default}button.slot:not(:disabled){border-color:#fff}
+.cyl .nx{position:absolute;left:50%;top:-9px;transform:translateX(-50%);z-index:3;background:linear-gradient(#ffe394,#d9a23a);color:#2a1505;font:800 11px/1 var(--txt);font-style:normal;padding:2px 7px;border-radius:8px;box-shadow:0 0 0 1px var(--ink),0 2px 0 #0008;white-space:nowrap}
+.fin{display:flex;gap:2px;justify-content:center;min-height:7px}.fin i,.dot{width:7px;height:7px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px #000}
+.cyl.turn .ring{animation:cturn .45s cubic-bezier(.3,1.5,.5,1)}@keyframes cturn{0%{transform:rotate(60deg)}100%{transform:none}}
+.cyl.fire .slot.up::after,.slot.pop::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:3px solid #fff3c4;opacity:0;animation:ring .5s ease-out}.cyl.fire .slot.up::after{animation:ring 1s ease-out infinite}
+@keyframes ring{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.35)}}
+/* paper: the posse's posters, a Posseman's card, the floor's bill, the round's receipt */
+.paper{background:#e9d8b0 linear-gradient(170deg,#f4e8c8,#dfcb9c 70%,#cbb480);color:var(--pen);border-radius:2px;box-shadow:0 0 0 1px #1a0f08,0 4px 8px #000a}
+.paper small{color:#5a3d22}.paper .hint{color:#5a3d22}.paper .bad{color:#a0241c}.paper .good{color:#1f6a2c}.paper b.gold,.paper .gold{color:#7a4a08}
+.rar{text-transform:uppercase;letter-spacing:1px;font-size:11px;font-weight:800;color:var(--rc)}.paper .rar{background:#1a0f08;padding:1px 6px;border-radius:2px;color:var(--rc)}
+.posse{display:grid;grid-template-columns:repeat(var(--pn,5),1fr);gap:6px;margin:0;padding-top:2px}.zr .posse.wrap{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+.pm{position:relative;border:0;border-radius:2px;background:linear-gradient(172deg,#f4e8c8,#dfcb9c 70%,#cbb480);color:var(--pen);font:600 11px/1.1 var(--txt);min-height:44px;padding:9px 2px 3px;cursor:pointer;min-width:0;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;box-shadow:0 0 0 1px #1a0f08,0 3px 0 #0007}
+.pm:nth-child(odd){transform:rotate(-1.2deg)}.pm:nth-child(even){transform:rotate(1deg)}
+.pm::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--rc);border-bottom:1px solid #1a0f08;border-radius:2px 2px 0 0}.pm::after{content:'';position:absolute;left:50%;top:1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#3a2414;box-shadow:inset 1px 1px 0 #fff6}
+.pm b{display:block;font-size:11px;font-weight:800}.pm small{display:block;font-size:11px;color:#6b3a12;margin-top:2px}.pm .gv{display:block;font:11px/1.1 var(--disp);color:#fff;background:#1a0f08;border-radius:3px;padding:2px 2px;margin:3px 1px 0}
+.pm.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink),0 3px 0 4px #0007;z-index:1}.pm:disabled{cursor:default}
+.pm.empty{background:none;border:1.5px dashed #ffffff30;box-shadow:none;cursor:default;transform:none}.pm.empty::before,.pm.empty::after{display:none}
+.pcard{position:relative;padding:14px 12px 10px;margin:0 0 8px;font-size:13px}.pcard::before{content:'';position:absolute;left:0;right:0;top:0;height:7px;background:var(--rc);border-bottom:1px solid #1a0f08}
+.pcard>b{font:18px/1.1 var(--disp);display:inline-block;margin-top:3px}.pcard small{font-size:13px;color:var(--pen)}.pcard small.sv{color:#7a3b08;font-weight:800}.pcard .row button{flex:1 1 40%;min-width:0}
+/* shelves and lists */
+.it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #0005;box-shadow:inset 0 1px 0 #ffffff0d;padding:6px 0}.it:first-of-type{border-top:0;box-shadow:none}.it small{color:var(--dim);font-size:12px}.it button{min-width:76px;min-height:44px;flex:none}.it>div{min-width:0}
+.top .nxt{background:linear-gradient(#2b2f33,#17191c);color:var(--bone);border-radius:3px;padding:3px 8px;font-weight:700;box-shadow:inset 0 1px 0 #fff3,0 0 0 1px var(--ink),0 2px 0 #0008}.top .payline{flex:1;min-width:0;align-self:flex-start;display:flex;align-items:center;min-height:31px;margin:3px 0 0;padding:2px 9px;font:700 11px/1.14 var(--txt);white-space:normal;transform:rotate(-.4deg)}.note{padding:7px 9px;font-size:12px;transform:rotate(-1.5deg)}.note p{margin:0 0 4px}.note p:last-child{margin:0}
+table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px solid #0005;padding:3px 4px;text-align:left}th{color:var(--brass);font-weight:800}
+.who{display:block;width:100%;text-align:left;margin:6px 0 0;padding:7px 10px}.who b{display:block;font:15px var(--disp);font-weight:400}.who small{color:var(--dim)!important;font-size:12px!important;font-weight:500!important}.who.on small{color:#3a2208!important}
+/* the sign face (Rye) is for the few big names only: titles, the big gold buttons, character names and card names. Numbers and small labels stay in the display face, which reads better small */
+#app h1,#app .big,#app .ttl,#app .who b,#app .shp .oc .tx>b{font-family:var(--sign);letter-spacing:.3px}
+/* on a wide stage the four characters sit two by two, so all of them show without scrolling */
+.wide .whos{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.wide .whos>small:first-child{grid-column:1/-1}
+.rules{padding:8px 11px;margin:0 0 8px}.rules p{margin:0 0 6px;font-size:12px;color:var(--pen)}.rules p:last-child{margin:0}.rules .m{color:#1f5a2a;font-weight:800}
+.ptiles{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.ptile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:30px;border-radius:3px;border:1.5px solid #f2e6cb88;padding:1px 4px;font:15px/1.1 var(--disp);color:#fff;background:#1b181d;box-shadow:0 2px 0 #0008}.ptile.rd{background:#ab262c}.ptile small{font:700 11px/1.1 var(--txt)}.ptiles .ptile{flex-direction:row;gap:5px;padding:2px 6px}
+.bill{padding:10px 14px 10px;margin:0 0 8px}.bill h1{color:var(--pen);text-shadow:none;font-size:25px;margin-bottom:4px}.bill .it{border-top:1.5px dashed #2c1a1066;box-shadow:none;padding:5px 0}.bill .it>b{font:21px var(--disp);font-weight:400}.bill .it small{color:var(--pen);font-size:12px}.bill .it.bossr{background:#3a1c47;color:var(--bone);margin:2px -8px 6px;padding:6px 8px;border:1px solid #1a0f08;border-radius:3px}.bill .it.bossr small{color:var(--bone)}.bill .it.bossr .bad{color:#ffa797;font:15px var(--disp);font-weight:400}.bill .hint{margin:4px 0 0}.bill .msg{font-size:14px}
+/* ---------- the saloon: Silas at his table, drawn once (sceneSVG) and shown behind the tally, the shop, the floor's bill, the start and the end ---------- */
+/* a wide stage (a phone inside an app can be over three times as wide as it is tall): the height is what limits it, so the page is small on the screen.
+   Where a screen has width to spare, its words and buttons are set larger instead of leaving panels empty */
+.wide .top{zoom:1.18}.wide .sil{zoom:1.2}
+.wide .view.scn:not(.shp) .zl{width:330px}.wide .view.scn:not(.shp) .zr{zoom:1.25}.wide .view.scn.flr .zr{zoom:1.12}
+.wide .tbl .rc{zoom:1.2}.wide .ob .or>div small{font-size:12px}
+.wide .chb .cyl{width:100px;height:100px;margin:0 auto}.wide .chb .slot{font-size:16px}.wide .chb .cap{font-size:14px;padding:5px 2px}.wide .under .note{font-size:13.5px;padding:8px 10px}
+.wide .sl{height:15px}.wide .sl small,.wide .sl .hint{font-size:12.5px}
+.wide .shp .pm{min-height:54px;font-size:13px}.wide .shp .pm b,.wide .shp .pm small{font-size:13px}.wide .pcap small{font-size:15px}.wide .pcap .hint{font-size:13.5px}
+.wide .band{grid-template-columns:minmax(0,1fr) minmax(190px,240px);gap:5px 8px}.wide .band .big{font-size:21px;min-height:54px}
+.wide .ownb .b{font-size:13px;min-height:44px;flex:1 1 auto;white-space:nowrap}
+.wide .shp .own:not(.wv):not(.cardp){zoom:1.1;min-height:calc(100%/1.1)}.wide .shp .own.roomy{zoom:1.3;min-height:calc(100%/1.3)}.wide .two .hint{font-size:15px}.wide .two>.cyl{margin-right:16px}.wide .cardp .pcard{font-size:15px;padding:12px 14px 8px}.wide .cardp .pcard small{font-size:15px}.wide .cardp .oh{position:absolute;right:6px;top:8px;z-index:2;margin:0}.wide .cardp{position:relative}.wide .wv .oh small{font-size:17px}.wide .wv .oh .bk{font-size:15px;min-height:46px}.wide .wv .ww{width:min(296px,50%)}
+/* the shop. Under Silas, on the felt: your chamber (tap it to open it) and the note about what comes next. His panel sits over them when he speaks, so they step out */
+.under{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cyl note" "own own";align-items:end;gap:5px 7px}.under .chb{grid-area:cyl}.under .note{grid-area:note}.under .ownb{grid-area:own}.shp.wp .under{visibility:hidden}.shp.wp .under .tgo{visibility:visible}.shp.pick .under{filter:brightness(.45) saturate(.6);pointer-events:none}
+.chb{flex:none;border:0;background:none;padding:10px 0 0;margin:0;cursor:pointer;display:block}.chb .cyl{width:96px;height:96px;margin:0 auto}.chb .slot{font-size:14px;gap:2px}
+.chb .cap{display:block;margin:5px auto 0;font:12px/1 var(--disp);letter-spacing:.2px;color:var(--bone);background:linear-gradient(#70472b,#4a2c19 60%,#3a2012);border-radius:5px;padding:4px 2px;box-shadow:inset 0 1px 0 #e6ac6c66,inset 0 -2px 0 #0005,0 0 0 1px var(--ink),0 2px 0 #000b}.chb.on .cap{background:linear-gradient(#f6d688,#cf9a36);color:#2a1505}
+.under .note{flex:1;min-width:0;padding:6px 7px;font-size:11px;line-height:1.2;transform:rotate(-1deg)}.under .note p{margin:0}.under .note .bh{display:block;margin:0 0 3px;padding-bottom:2px;border-bottom:1px solid #8a1f1855;font:800 10px/1.15 var(--txt);letter-spacing:.5px;text-transform:uppercase;color:#8a1f18}.under .note .bh i{display:block;font:italic 600 10px/1.15 var(--txt);letter-spacing:0;text-transform:none}.wide .under .note .bh{font-size:12px}.wide .under .note .bh i{font-size:12px}
+/* the shelves and the counter. Each offer is a tile standing on its shelf with its price on a tag; tapping a tile lays its card on the counter.
+   On most stages the shelves are a strip across the top and the counter is the space under them. Where the right side is 740 or wider (a wide, short phone), they sit side by side and the tiles stand taller */
+.zr{container-type:inline-size}.shp .zr .scr{padding:7px 8px 1px 2px}.shp .foot{padding:2px 8px 5px 2px}
+.shop2{display:grid;height:100%;grid-template-rows:auto minmax(84px,1fr);gap:4px}
+.shelves{display:grid;grid-template-columns:var(--cols);gap:3px 6px;--lines:2}
+.shelf{min-width:0;display:flex;flex-direction:column}.shelf.s-main{grid-column:1/-1}
+.sl{flex:none;display:flex;gap:10px;align-items:center;height:12px;padding:0 6px;border-radius:1px 1px 3px 3px;background:linear-gradient(#8a5632,#5d3820 60%,#3c2314);box-shadow:inset 0 1px 0 #f0c08877,0 0 0 1px var(--ink),0 3px 4px #0009;white-space:nowrap;overflow:hidden}
+.sl small,.oh small{font:11px/1 var(--disp);color:#ffe0a0;letter-spacing:.4px;text-shadow:0 1px 0 #000}.sl .hint{margin:0;font-size:11px;line-height:1;color:var(--bone);text-shadow:0 1px 0 #000}
+.tiles{flex:1;min-height:0;display:flex;gap:5px;padding:9px 4px 3px;border-radius:4px 4px 0 0;background:linear-gradient(#170c09f2,#2b1910f2);box-shadow:inset 0 3px 6px #000,0 0 0 1px var(--ink)}
+.tile{position:relative;flex:var(--w,14) 1 0;min-width:0;max-width:calc(var(--w,14)*1em + 40px);font-size:14px;min-height:44px;display:flex;flex-direction:column;justify-content:center;border:0;border-radius:2px;padding:14px 3px 3px;background:linear-gradient(172deg,#f4e8c8,#dfcb9c 70%,#cbb480);color:var(--pen);cursor:pointer;text-align:center;box-shadow:0 0 0 1px #1a0f08,0 3px 0 #0007}
+.tile::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:var(--rc);border-bottom:1px solid #1a0f08;border-radius:2px 2px 0 0}
+.tile b{display:block;font:800 11.5px/1.1 var(--txt)}
+.tile.bun{background:repeating-linear-gradient(135deg,#0000 0 8px,#6b471c26 8px 9.5px),linear-gradient(172deg,#e6cd9f,#cfad78 70%,#b58f59)} /* a bundle is a parcel in wrapping paper */
+.tile .tag{position:absolute;right:2px;top:-7px;z-index:1;padding:3px 6px 3px 10px;font:13px/1 var(--disp);white-space:nowrap;color:#2a1505;background:linear-gradient(#ffe394,#e0aa3e);border-radius:3px;box-shadow:inset 0 1px 0 #fff9,0 0 0 1px #1a0f08,0 2px 0 #0007;transform:rotate(2deg)}
+.tile .tag::before{content:'';position:absolute;left:3.5px;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:#1a0f08}
+.tile:active{transform:translateY(1px)}.tile.cant .tag{background:#ab9c7e;color:#4d3a26;box-shadow:0 0 0 1px #1a0f08}
+.tile.tmod{background:linear-gradient(172deg,#6d7682,#474e59 65%,#2f343c);color:#f2e6cb;text-shadow:0 1px 0 #000;box-shadow:inset 0 1px 0 #ffffff40,0 0 0 1px #1a0f08,0 3px 0 #0007}.tile.sold{background:#a99b7c}.tile.tmod.sold{background:#565b63;color:#c9c2b2}.tile.sold b{opacity:.75}.tile.sold .tag{background:#e9d8b0;box-shadow:none;border:2px solid #8a1f18;color:#8a1f18;padding:1px 5px;font-size:12px;transform:rotate(-5deg)}.tile.sold .tag::before{display:none}
+.tile.sel{z-index:2;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink),0 3px 0 4px #0007;transform:translateY(-2px)}
+.tiles .rr{flex:0 0 82px;min-width:0;min-height:40px;padding:2px;font-size:11.5px;line-height:1.08}
+.counter{min-height:0;overflow:hidden auto;display:flex;padding:1px 2px 5px;scrollbar-width:thin;scrollbar-color:#0007 transparent}
+.shop2.full .counter{padding-bottom:10px} /* a full posse hangs its title tag over the counter's bottom edge: the card stops above it */
+.cempty{margin:auto;padding:9px 16px;border:1.5px dashed #ffffff4d;border-radius:4px;background:#0d0806a8;color:var(--bone);font:500 13px/1.25 var(--txt);text-align:center;text-shadow:0 1px 2px #000}
+/* the card: a strip where the counter is short (words on the left, the button on the right), a poster where it has the height */
+.ocard{position:relative;margin:auto;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 8px 7px 12px;font:500 13px/1.2 var(--txt);box-shadow:0 0 0 1px #1a0f08,0 5px 0 #0007,0 10px 18px #000a}
+.ocard.in{animation:lay .18s ease-out}@keyframes lay{from{opacity:0;transform:translateY(8px)}}
+.ocard::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--rc);border-bottom:1px solid #1a0f08;border-radius:2px 2px 0 0}
+.ocard .ct{min-width:0;align-self:center}.ocard .rar{display:inline-block;vertical-align:.2em;margin-right:3px;font-size:max(11px,.8em)}.ocard .ct>b{font:1.32em/1.08 var(--sign);letter-spacing:.3px}
+.ocard .ct>small:not(.rar){display:block;font-size:1em;color:#39230f;margin-top:2px}.ocard.long .ln{font-size:max(11px,.92em)}.ocard small.kd{display:table;background:#1a0f08;padding:1px 5px;border-radius:2px;font-weight:700}
+.ocard .ct>small.why{color:#a0241c;font-weight:800;margin-top:3px}
+.ocard .ca{align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:96px;padding-top:26px}
+.ocard .buy{width:100%;margin:0;min-height:44px;font-size:16px;padding:4px 10px;white-space:nowrap}
+.ocard .cx{position:absolute;right:0;top:4px;z-index:1;width:42px;height:40px;border:0;background:none;color:#5a3d22;font:700 24px/1 var(--txt);cursor:pointer}
+.ocard .stamp{font:15px/1 var(--disp);color:#8a1f18;border:2px solid #8a1f18;border-radius:3px;padding:4px 10px;margin:auto;transform:rotate(-5deg)}
+@container (min-width:520px){.tile b{font:400 13.5px/1.12 var(--sign);letter-spacing:.2px}.tile .tag{font-size:14px}.tiles .rr{flex-basis:76px;font-size:12px}.ocard{font-size:14.5px}.ocard .ct>b{font-size:1.45em}.ocard .ca{min-width:112px}}
+.tall .shelves{--lines:3}.tall .tile{min-height:58px}.tall .tile b{font-size:15px}.tall .tile .tag{font-size:15px}.tall .ocard{font-size:16px;padding:14px 10px 10px 14px}.tall .cempty{font-size:15px} /* a stage with height to spare (a laptop, a tablet): taller tiles and a roomier card */
+@container (min-width:740px){.ocard{grid-template-columns:minmax(0,1fr);width:min(100%,440px);padding:17px 16px 12px;font-size:17px;line-height:1.25}.ocard .ct>b{display:block;font-size:1.5em;margin:5px 34px 3px 0}.ocard .ca{padding-top:8px;min-width:0}.ocard .buy{min-height:50px;font-size:20px}.ocard .rar{vertical-align:0}}
+@container (min-width:740px){.shop2{grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:9px}.shop2.full .counter{padding-bottom:5px}.shelves{height:100%;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:4px 7px;--lines:3}
+ .tiles{gap:6px;padding:11px 5px 4px}.tile{padding-top:17px}.tile b{font-size:18px}.tile .tag{font-size:17px;top:-9px}.tile.sold .tag{font-size:14px}.tiles .rr{flex-basis:84px;font-size:14px}.counter{padding:2px 2px 6px}.cempty{font-size:16px;padding:16px 18px}}
+.cards{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:6px;padding:9px 4px 3px;border-radius:4px 4px 0 0;background:linear-gradient(#170c09f2,#2b1910f2);box-shadow:inset 0 3px 6px #000,0 0 0 1px var(--ink)}
+.oc{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex:var(--w,8) 1 0;min-width:112px;min-height:0;text-align:left;border:0;border-radius:2px;padding:0 0 3px;background:linear-gradient(172deg,#f4e8c8,#dfcb9c 70%,#cbb480);color:var(--pen);font:500 calc(clamp(12px,1.66cqw,15.5px) + var(--up,0px))/1.17 var(--txt);cursor:pointer;box-shadow:0 0 0 1px #1a0f08,0 3px 0 #0007}
+.oc .tx{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 6px 0 7px;scrollbar-width:thin;scrollbar-color:#0006 transparent}
+.oc .rb{flex:none;display:flex;flex-flow:row-reverse wrap;align-items:center;gap:0 4px;min-height:15px;margin:0 0 2px;padding:0 0 0 7px;border-top:2px solid var(--rc);border-radius:2px 2px 0 0;background:#1a0f08;color:var(--rc);font:800 max(11px,.84em)/1.2 var(--txt);text-transform:uppercase;letter-spacing:.5px}
+.oc .rb.bare{border-top:0;background:var(--rc) linear-gradient(90deg,#0000 0 16px,#e9d8b0 16px 18px,#0000 18px)}.oc .rw{margin-right:auto}
+.oc b{display:block;font:800 1.05em/1.12 var(--txt);margin:0 0 1px}.oc small{display:block;font-size:1em;color:#39230f}
+.oc.long small{font-size:max(11px,.85em);line-height:1.14}.oc small.kd{display:table;background:#1a0f08;padding:1px 5px;border-radius:2px;margin:0 0 2px;font-weight:700}
+.oc .tag{flex:none;position:relative;z-index:1;margin:-7px 3px -2px 0;padding:3px 6px 3px 10px;font:max(14px,1.12em)/1 var(--disp);letter-spacing:0;text-transform:none;white-space:nowrap;color:#2a1505;background:linear-gradient(#ffe394,#e0aa3e);border-radius:3px;box-shadow:inset 0 1px 0 #fff9,0 0 0 1px #1a0f08,0 2px 0 #0007;transform:rotate(2deg)}
+.oc .tag::before{content:'';position:absolute;left:3.5px;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:#1a0f08}
+.oc:active:not(:disabled){transform:translateY(1px)}.oc:disabled{cursor:default}.oc:disabled .tag{background:#ab9c7e;color:#4d3a26;box-shadow:0 0 0 1px #1a0f08}
+.oc.sold{background:#a99b7c}.oc.sold .rw{opacity:.6}.oc.sold .tag{background:#e9d8b0;box-shadow:none;border:2px solid #8a1f18;color:#8a1f18;padding:1px 5px;margin-bottom:-4px;font-size:13px;transform:rotate(-5deg)}.oc.sold .tag::before{display:none}
+/* along the bottom: your posse, the way in to your pouch and your wheel, and the way on */
+.band{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,136px);grid-template-areas:"pos go";gap:5px 6px;align-items:stretch}
+.pz{grid-area:pos;min-width:0;position:relative}
+/* a full posse has no empty place to carry its title, so the title is a tag on the row's top edge. It takes no height (a strip under the posters made one card in five scroll inside itself) and sits to the right of the chamber shelf's label, which is always clear */
+.ptab{position:absolute;left:4px;top:-11px;z-index:3;background:linear-gradient(#ffe394,#d9a23a);color:#2a1505;font:800 11px/1 var(--txt);padding:2px 8px;border-radius:8px;box-shadow:0 0 0 1px var(--ink),0 2px 0 #0008;white-space:nowrap;pointer-events:none}.wide .ptab{font-size:12px;padding:2px 6px;top:-13px;left:auto;right:2px}.ownb{display:flex;gap:4px}
+.shp .posse.wrap{grid-template-columns:repeat(var(--pn,5),minmax(0,1fr));gap:4px;padding:0}.shp .pm{min-height:44px;padding:9px 1px 3px}.shp .pm b{letter-spacing:-.2px}.pm b{overflow-wrap:normal;-webkit-hyphens:none;hyphens:none}.pm.lg b{font-size:10px;letter-spacing:-.3px;white-space:nowrap;transform:scaleX(.9)} /* a name that is one very long word (Cartographer) is set a touch smaller and narrower, so it stays whole */
+.pcap{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;overflow:hidden;padding:2px 6px;border:1.5px dashed #ffffff3d;border-radius:3px;background:#0000002e}
+.pcap small{font:12px/1.05 var(--disp);color:var(--brass);letter-spacing:.3px;text-shadow:0 1px 0 #000}.pcap .hint{margin:0;font-size:11px;line-height:1.1;color:var(--bone);text-shadow:0 1px 2px #000}
+.ownb .b{flex:1 1 0;min-width:0;width:auto;min-height:40px;margin:0;padding:2px 1px 1px;font:12px/1.05 var(--disp);letter-spacing:.2px}.ownb .b span{display:inline-block;width:min-content}.wide .ownb .b span{width:auto}.ownb .b.on{background:linear-gradient(#f6d688,#cf9a36);color:#2a1505}
+.band .big{grid-area:go;margin:0;width:auto;min-height:44px;font-size:15px;padding:3px 5px}
+@container (min-width:520px){.wv.bare{position:relative;justify-content:center}.wv.bare .wc{position:absolute;left:9px;right:9px;top:5px;pointer-events:none}.wv.bare .oh{flex-wrap:nowrap;justify-content:space-between}.wv.bare .bk{pointer-events:auto}}
+@container (max-width:130px){.pcap .hint{display:none}.pcap small{text-align:center}} /* one empty place left: just the count */
+@container (max-width:500px){.ocard.long{padding:10px 8px 4px 12px;line-height:1.14}.band{grid-template-columns:minmax(0,1fr) 78px;gap:5px}.band .big{font-size:13px;padding:3px 2px;letter-spacing:0}.shp .posse.wrap{gap:3px}} /* a narrow stage: Start round is a narrow button, so the posters keep what width there is */
+/* what opens over the shelves: a buying step, your chamber, your pouch, your wheel, a Posseman's card. Each has its way back at the top */
+.own{margin:0;min-height:100%;display:flex;flex-direction:column}.oh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-1px 0 5px;min-height:40px}.oh small{font-size:13px}.oh small b{font-weight:400}
+.oh .bk{flex:none;min-height:40px;padding:4px 14px}.own>.hint{margin:0 0 4px}.own>.msg{margin:2px 0 6px}.own .cards{flex:none;flex-wrap:wrap;padding-top:9px;border-radius:4px}.own .cards .oc{flex:1 1 150px;min-width:150px}.own .cards .rb{flex-wrap:nowrap}
+.two{display:flex;gap:18px;align-items:center}.two>.cyl{margin:10px 8px 4px;width:172px;height:172px}.two .slot{font-size:18px}.two>div:last-child{flex:1;min-width:0}.two .hint{font-size:13px;line-height:1.35}.two .what{color:var(--bone);margin:0 0 8px}.two .row button{flex:0 1 auto;padding:4px 16px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:0 14px}.pg .it{border-top:1px solid #0005;box-shadow:inset 0 1px 0 #ffffff0d}
+.gw{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}.gw .nb{line-height:1.05;min-height:46px;padding:1px 0}.gw .nb small{font-size:11px;line-height:1}
+.own.wv{flex-direction:row;gap:14px;align-items:flex-start;padding:5px 9px}.wv .ww{flex:none;width:min(286px,56%)}.wv .ww .wheel{max-width:none}.wv .wc{flex:1;min-width:0}.wv .oh{flex-wrap:wrap-reverse;justify-content:flex-end}.wv .oh small{margin-right:auto}.wv .ptiles .ptile{font-size:17px;padding:4px 8px}.wv .ptile small{font-size:13px}
+.cardp{background:none;border:0;box-shadow:none;padding:0}.cardp .oh{justify-content:flex-end}.cardp .pcard{flex:none;width:min(100%,440px);margin:auto;padding:16px 16px 12px;font-size:14px;box-shadow:0 0 0 1px #1a0f08,0 6px 0 #0007,0 14px 24px #000a}.cardp .pcard>b{font-size:24px}.cardp .pcard small{font-size:14px}.cardp .pcard .row{margin-top:10px}
+.view.scn{background:#190f17}.scene{position:absolute;left:0;bottom:0;display:block;pointer-events:none}
+.zl{flex:none;width:40%;position:relative;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:8px}.shp .zl{width:clamp(230px,30%,300px);padding:6px}
+.zm,.zr{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}.zm{flex:1.2}.zm .scr,.zr .scr{padding:8px 8px 2px 2px}.zr .scr{padding-right:8px}.zr>.posse{flex:none;margin:9px 8px 2px 2px}.main>.posse{flex:none;margin:2px 0 0}
+.ttlw{position:absolute;left:10px;top:8px;right:0}.ttlw h1{font-size:25px;margin:0}.ttlw .hint{margin:2px 0 0;font-size:11px;color:#d9c9ab;text-shadow:0 1px 2px #000}
+.zl .b.how{align-self:flex-start;min-width:150px}
+/* the tally: the slate lists each thing as it fires, the counters under it run, and the total goes into the bar */
+.ledger{padding:6px 9px 8px;margin:0}.ledger .lb+.lb{border-top:2px solid #ffffff2e;margin-top:6px;padding-top:6px}
+.bh{display:flex;align-items:center;gap:8px;margin-bottom:3px}.bh small{font-size:13px;color:#efebdd;font-weight:700}.bh .ptile{min-width:38px;min-height:34px;font-size:20px}
+.ledger .it{border-top:1px dashed #ffffff22;box-shadow:none;padding:2px 0;gap:7px;justify-content:flex-start;font-size:13px;line-height:1.25}.ledger .it>div{flex:1}.ledger .it b{font:15px/1.2 var(--disp);font-weight:400;white-space:nowrap}.ledger .bad{font-weight:700}.ledger .hint{margin:5px 0 0}
+.ledger.tight{padding:4px 9px}.ledger.tight .it{padding:0;font-size:12px;line-height:1.15}.ledger.tight .it b{font-size:13px;line-height:1.15}.ledger.tight .hint{margin:2px 0 0}
+.oldrun{padding:7px 11px;margin:0 0 8px}.oldrun p.bad{margin:0;font-size:13px;font-weight:700;color:#8a1f18} /* the dark red of the paper notes: 4.5 to 1 or better on every part of the paper */
+.ic{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c,#fff);box-shadow:0 0 0 1px #000}.ic.chip{width:13px;height:13px;background:radial-gradient(circle,var(--c) 0 38%,#0000 40%),repeating-conic-gradient(var(--ci) 0 22deg,var(--c) 22deg 45deg)}.ic.dia{border-radius:2px;transform:rotate(45deg) scale(.85)}.ic.pst{border-radius:1px;height:13px;background:linear-gradient(var(--c) 0 4px,#ead9b2 4px)}.ic.star{border-radius:0;box-shadow:none;background:var(--brass);clip-path:polygon(50% 0,63% 36%,100% 38%,71% 60%,81% 98%,50% 76%,19% 98%,29% 60%,0 38%,37% 36%)}.ic.sk{background:#c79be8}
+.calc{text-align:center;font:17px/1.15 var(--disp);margin:0;padding:7px 8px 6px;background:linear-gradient(#1c1014,#0c0709);border-radius:6px;border:1px solid var(--ink);box-shadow:inset 0 2px 6px #000,0 0 0 2px var(--brass2),0 3px 6px #0009;color:var(--bone)}
+.calc b{font-size:26px;font-weight:400;display:inline-block}.calc .t{color:#fff;font-size:30px;display:inline-block;text-shadow:0 0 12px #ffd97a88}.calc .gold b,.calc .gold{font-size:20px}
+.calc.multi .run{display:none}.res.play .calc.multi .run{display:inline}.res.play .calc.multi .fin{display:none}
+.gun{display:flex;align-items:center;gap:12px;padding:0 0 4px 34px}.gun .cyl{margin:0;width:124px;height:124px}
+/* where the ball stopped, as a marker on the felt beside the chamber */
+.land{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}.land .ptile{min-width:58px;min-height:58px;font-size:32px;border-width:2.5px;border-radius:5px;box-shadow:0 3px 0 #0009,0 6px 10px #0007;padding:2px 5px}.land .ptile small{font-size:11px;line-height:1.15;text-align:center}.land.many .ptile{min-width:40px;min-height:40px;font-size:21px}
+.res .foot{display:flex;gap:8px;align-items:stretch}.svd{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.svd>small{color:var(--bone);font-size:12px;text-shadow:0 1px 0 #000}.svd .row{display:flex;gap:8px;align-items:stretch}.svd .row .big{flex:1}.res .foot .calc{flex:1;min-width:0;display:grid;place-items:center}.res .foot .big{flex:none;width:35%;margin:0;height:auto;min-height:56px;font-size:15px;line-height:1.12;padding:4px 8px}
+.calc .fin{font-size:15px}.calc .eq,.calc .aft,.calc .c,.calc .m{white-space:nowrap}
+/* while the tally plays: a row shows when its turn comes, the thing that fired pops, the counters tick. A tap anywhere skips to the end */
+.res.play .st:not(.shown),.res.play .land .ptile:not(.shown),.res.play .ledger>.hint,.res.play .pm .gv,.res.play .calc .tl:not(.on),.res.play .calc .aft:not(.on),.res.play .zl .sil{opacity:0}
+.res.play .pm.popd .gv{opacity:1}.res.play .foot .big{opacity:.45}
+.st.shown{animation:rowin .22s ease-out}@keyframes rowin{0%{opacity:0;transform:translateX(-14px)}100%{opacity:1;transform:none}}
+.pop{animation:pop .36s ease-out}.pm.pop{animation:ppop .4s ease-out;z-index:2}.bumpv{animation:bump .28s ease-out}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.32)}100%{transform:scale(1)}}@keyframes ppop{0%{transform:none}35%{transform:translateY(-7px) scale(1.14) rotate(-2deg)}100%{transform:none}}@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.slot.pop{animation:none}.zl .sil{transition:opacity .25s}
+.ghost{position:fixed;left:0;top:0;z-index:20;font-family:var(--disp);color:#fff;text-shadow:0 0 10px var(--sc),0 2px 0 #000;pointer-events:none;transition:transform .42s cubic-bezier(.5,0,.6,1),opacity .42s}
+/* ---------- Silas speaks: the beats of the tutorial's guided floor. The House's purple ---------- */
+.sil{position:absolute;left:6px;right:6px;bottom:6px;z-index:5;max-height:82%;overflow-y:auto;background:linear-gradient(#412550,#25122d);border:1.5px solid var(--house);border-radius:8px;padding:7px 9px 8px;box-shadow:0 0 0 1px var(--ink),0 6px 16px #000d}
+.sil .in{display:flex;gap:8px;align-items:flex-start}.sil .tx{flex:1;min-width:0;font-size:13px;line-height:1.28}
+.silf{width:48px;height:48px;flex:none;display:block}.scn .sil .silf{display:none}
+.sil .q{font:italic 17px/1.12 var(--voice);color:#f0e0ff}.sil .pl{margin-top:3px}.sil .cue{margin-top:4px;font-weight:800;color:var(--good)}
+.sil .st0{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#c9b3dd;margin-bottom:2px}
+.sil .st0{position:relative}.sil .lk{position:absolute;right:-9px;top:-7px;height:40px;min-width:40px;display:flex;align-items:flex-start;font:inherit;font-size:11px;color:#c9b3dd;background:none;border:0;text-decoration:underline;cursor:pointer;padding:8px 9px 0 12px;margin:0} /* a full-size tap target that reaches past its words */
+.sil .lk.on{color:#ffe08a;font-weight:800}
+.sil button.b{min-height:40px;margin-top:6px;padding:4px 18px}.sil button.big{font-size:16px}
+/* the tutorial's two cards: every chip type, two to a row, over the combos; every chip ability, one to a row */
+.gcard .oh{min-height:0;margin:0 0 3px}.gg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.gg.one{grid-template-columns:1fr}
+.gc{display:flex;gap:6px;align-items:flex-start;min-width:0;padding:1px 0;border-top:1px solid #0005;box-shadow:inset 0 1px 0 #ffffff0d}.gc>.ic{margin-top:3px}.gc>div{min-width:0}.gc b{font-size:13px;line-height:1.15}.gc small{display:block;font-size:11px;line-height:1.18;color:var(--bone)}
+.glk{font-size:11px;font-weight:700;color:var(--brass);padding-top:2px;border-top:1px solid #0005;box-shadow:inset 0 1px 0 #ffffff0d}.glk+.gg>.gc:nth-child(-n+2),.glk+.gg.one>.gc{border-top:0;box-shadow:none}.gc.lk{opacity:.62}
+.gg.one .gc{padding:6px 0}.gg.one .gc b{font-size:15px}.gg.one .gc small{font-size:13px}.gcard .cstrip{margin:3px 0 0}
+.tdim{filter:brightness(.36) saturate(.55);pointer-events:none}.top .tlit{outline-offset:1px}.tlit{outline:2px solid #ffe394;outline-offset:2px;border-radius:6px;box-shadow:0 0 12px #ffe394aa}
+.tgo{outline:3px solid #fff;outline-offset:2px;animation:tgo 1.2s ease-in-out infinite}@keyframes tgo{50%{outline-color:#ffe394}}
+/* Silas's eyes: the pupils look left, then right, and the lids blink */
+.pup{animation:scLook 9s ease-in-out infinite}.lids{opacity:0;animation:scBlink 5.5s steps(1) infinite}
+@keyframes scLook{0%,40%,100%{transform:translate(0,0)}45%,60%{transform:translate(-1.5px,.3px)}65%,85%{transform:translate(1.2px,0)}}
+@keyframes scBlink{0%,96%{opacity:0}97%,100%{opacity:1}}
+/* the wheel */
+/* layers: the bowl stays still, the rotor turns, the balls run over both. Only transform moves, and only while a spin is shown are the moving layers kept ready (will-change) */
+.wheel{position:relative;width:100%;aspect-ratio:1;flex:none}.wheel>svg{position:absolute;inset:0;width:100%;height:100%;display:block}.seat .wheel{max-width:300px;margin:0 auto}.wheel.tlit{border-radius:50%}
+.wheel.spin .rotor,.wheel.spin .ball{will-change:transform}
+.wn{font:21.5px var(--disp);fill:#fff}.wb{font:800 16px var(--txt)}.wh2{font:700 17px var(--txt);fill:var(--bone)}.whn{font:60px var(--disp);fill:#fff}
+.ball{position:absolute;left:50%;top:50%;width:3.32%;height:3.32%;margin:-1.66% 0 0 -1.66%;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff 0 18%,#dedacf 52%,#8d877c);box-shadow:0 0 0 1px #120a10,0 2px 2px #0008}
+.pkh{opacity:0}.pkh.hot{opacity:1}.hubn{opacity:0;transition:opacity .16s}.wheel.landed .hubn{opacity:1}
+/* all motion off when the player asks for less */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

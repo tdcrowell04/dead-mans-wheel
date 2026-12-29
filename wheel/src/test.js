@@ -1110,7 +1110,7 @@ t('no em dashes or en dashes in anything the game says', () => {
   for (const id in E.POSSE) all.push(E.posseText(id), C.posse[id].name); R.posse.forEach((me, k) => all.push(E.posseValue(R, k)));
   for (const id in E.POSSE) if (E.POSSE[id].value) all.push(E.POSSE[id].value({ id, v: 3, cost: 4 }, R));
   for (const s of all) assert(!/[\u2013\u2014]|undefined|NaN/.test(s), s);
-  for (const f of ['engine.js', 'page.html']) assert(!/[\u2013\u2014]/.test(fs.readFileSync(__dirname + '/' + f, 'utf8')), f + ' has a dash');
+  for (const f of ['engine.js', 'page.html', 'page.css', 'page.js']) assert(!/[\u2013\u2014]/.test(fs.readFileSync(__dirname + '/' + f, 'utf8')), f + ' has a dash');
   assert.equal(E.say.gave({ score: 5, mult: 2, times: 1.5, after: 10 }), '+5 Score · +2 Mult · x1.5 Mult · +10 after Mult'); assert.equal(E.say.left(['powder']), 'Powder Monkey has left your posse.');
 });
 t('the line by the chamber: which slot fires on this spin, its Mult and what each kind of modifier on it does, from one place', () => {
@@ -1443,7 +1443,7 @@ t('tutorial text comes from the numbers and the game\'s own text, with no dashes
 });
 t('everything explains itself where it lives, now that no hint does: every offer type, modifier, ability, combo, boss, character and bet type has its own text, and the page shows it', () => {
   const R = E.newRun({ profile: FULL() }); E.enter(R);
-  const page = fs.readFileSync(__dirname + '/page.html', 'utf8'), eng = fs.readFileSync(__dirname + '/engine.js', 'utf8');
+  const page = fs.readFileSync(__dirname + '/page.js', 'utf8'), eng = fs.readFileSync(__dirname + '/engine.js', 'utf8');
   const rolled = (k) => { const o = { cat: k, shelf: 'main', tier: 'common', sold: false }; for (let g = 0; g < 50; g++) if (E.OFFERS[k].roll(R, o, C.odds[C.offers[k].odds] || C.odds.item) !== false) break; return o; };
   const card = (o) => { const T = E.offerText(o); return T.name + '. ' + T.kind + ' ' + T.line; };
   // kind: the table it lives in, its own text from the game's builder, and where a player reads that text: the builder's call in the page, or the offer card that carries it
@@ -1480,8 +1480,8 @@ t('no hints: a run that is not being guided has no tutorial panel, and nothing i
   const R = E.newRun({ profile: FULL() }); E.enter(R);
   assert.equal(R.tutorial, null); assert(!E.walk.on(R)); assert(!E.walk.can(R, { a: 'spin' }, {})); const was = JSON.stringify(R); E.walk.after(R, { a: 'next' }); assert.equal(JSON.stringify(R), was);
   for (const k of ['moments', 'LESSONS', 'LESSON_V', 'lessonNow', 'lessonSeen', 'lessonsReset', 'lessonText']) assert(!(k in E), k + ' is back in the engine');
-  const page = fs.readFileSync(__dirname + '/page.html', 'utf8');
-  for (const w of ['hintPanel', 'hintNow', 'gotit', 'lessonNow', 'lessonSeen', 'E.moments']) assert(!page.includes(w), 'page.html still has ' + w);
+  const page = fs.readFileSync(__dirname + '/page.js', 'utf8');
+  for (const w of ['hintPanel', 'hintNow', 'gotit', 'lessonNow', 'lessonSeen', 'E.moments']) assert(!page.includes(w), 'page.js still has ' + w);
   assert(/tutorial:!!R\.tutorial/.test(page), 'the run row says whether it is a tutorial run');
   assert(page.includes('guiding()?walkPanel():\'\''), 'Silas\'s panel shows only while a run is being guided');
 });

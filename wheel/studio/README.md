@@ -15,7 +15,7 @@ How work on the Wheel is organised. Triston is the owner. Claude is the producer
 | Producer | Takes the request, pitches, assigns, checks the work, ships, reports | Docs, decisions log | `notes/producer.md` |
 | Balance designer | Measures with bots, proposes numbers | Nothing in the game | `notes/balance-designer.md` |
 | Engineer | Rules, page code, tests | `src/` | `notes/engineer.md` |
-| UI designer | Screens and layout | `src/page.html` | `notes/ui-designer.md` |
+| UI designer | Screens and layout | `src/page.html`, `src/page.css`, `src/page.js` | `notes/ui-designer.md` |
 | QA tester | Plays the built page and tries to break it | Nothing in the game | `notes/qa-tester.md` |
 | Wording reviewer | Plain-English check of every player-facing line | Nothing in the game | `notes/wording-reviewer.md` |
 

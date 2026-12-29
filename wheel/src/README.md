@@ -1,10 +1,13 @@
 # Roulette builder source
 
 - `engine.js` the rules, and the progress kept between runs. Every number lives in `CFG`. Each kind of thing is one entry in a table: shop offers (`OFFERS`), chamber modifiers (`MODS`), chip abilities (`ABILITIES`), Possemen (`POSSE`), bosses (`BOSSES`), characters (`CHARS`), and in `CFG` the bet types, combos, pocket bonuses, rarities and unlocks. Shared by the page, the tests and the bots.
-- `page.html` the UI template. `{{engine}}` is replaced with the engine at build time, and `{{silas}}` with the portrait.
-- `art/silas.png` Silas's portrait, Triston's drawing, shrunk. Shown in the saloon scene and beside his lines at the table, with the eye layer on top. It is the only picture; everything else is drawn in SVG and CSS in `page.html`.
+- The page's source, one file per language. `build.js` joins them with the engine into one page.
+  - `page.html` the shell: the head and the two fixed elements. Its `/*{{styles}}*/`, `/*{{engine}}*/` and `/*{{screen}}*/` lines are replaced with `page.css`, `engine.js` and `page.js` at build time.
+  - `page.css` the styles. The typefaces go in at `{{alfa}}`, `{{besley}}`, `{{fell}}` and `{{rye}}`.
+  - `page.js` the screen code: what is drawn and what a tap does. `{{silas}}` is replaced with the portrait and `{{build}}` with the build's stamp.
+- `art/silas.png` Silas's portrait, Triston's drawing, shrunk. Shown in the saloon scene and beside his lines at the table, with the eye layer on top. It is the only picture; everything else is drawn in SVG and CSS in `page.js` and `page.css`.
 - `art/*.woff2` the four typefaces (Alfa Slab One, Besley, IM Fell English italic, Rye; open-licensed), inlined by `build.js` as `{{alfa}}`, `{{besley}}`, `{{fell}}`, `{{rye}}`.
-- The tutorial is the last section of `engine.js` (`SILAS`, `LINES`, `cards`, `WALK`, `walk`) and the section of the same name in `page.html`. It is the guided first floor of a real run; there are no hints in a run. Every Silas line is in `SILAS`. The plan and the steps as built: `../TUTORIAL.md`.
+- The tutorial is the last section of `engine.js` (`SILAS`, `LINES`, `cards`, `WALK`, `walk`) and the section of the same name in `page.js`. It is the guided first floor of a real run; there are no hints in a run. Every Silas line is in `SILAS`. The plan and the steps as built: `../TUTORIAL.md`.
 - `build.js` run `node build.js` to write `../index.html`, the playable page.
 - `test.js` run `node test.js`. Rule checks; all must pass before shipping.
 - `bots.js` run `node bots.js 300` (add `--seed N` to repeat a read exactly). Simulated runs, for rough balance reads only.

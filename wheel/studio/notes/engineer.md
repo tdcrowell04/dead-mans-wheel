@@ -6,7 +6,7 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 
 ### The shape of the code
 
-- `wheel/src/engine.js` is the rules. `wheel/src/page.html` is the whole screen. `build.js` puts them together into `wheel/index.html` and stamps the build.
+- `wheel/src/engine.js` is the rules. The screen is three files in `wheel/src`, one per language: `page.html` (the shell), `page.css` (the styles), `page.js` (the screen code). `build.js` puts them together with the engine into `wheel/index.html` and stamps the build: it replaces the shell's `/*{{styles}}*/`, `/*{{engine}}*/` and `/*{{screen}}*/` lines (comments, so a formatter leaves them alone), then fills in `{{silas}}`, the typefaces and `{{build}}`.
 - Every number is in `CFG`. Each kind of thing is one entry in a table (`OFFERS`, `MODS`, `ABILITIES`, `POSSE`, `BOSSES`, `CHARS`, and in `CFG` the bet types, combos, pocket kinds, rarities, unlocks, challenges).
 - Text comes from the `say.*` builders, which read `CFG`. A test proves changing a number changes the words.
 - One route for every calculation. `stakes` is what a chip bets, wins and loses; `scoreAt` is one ball on one pocket; `bossNow(R)` is the boss rule in force this spin.
@@ -143,3 +143,22 @@ What tripped me up:
 What the next person should know:
 - The only pair of beats with a panel button one after the other is the boss beat and Silas's last line. That is where a double tap could have ended the tutorial unread, and where `pagecheck.js` checks the not-ready button without racing a clock.
 - A missing `extra` with the extra chip still in the pouch leaves the chip there: nothing owed means nothing taken back. No shipped build wrote such a save.
+
+### 2026-12-29, the readability pass, step 1: the page's source is three files
+
+Task: split `page.html` into its three languages with no change to the built page. An overhaul step: no play change.
+
+What I changed:
+- `src/page.html` is the shell only. `src/page.css` is what was between `<style>` and `</style>`. `src/page.js` is what was after the engine in `<script>`. Not a character of either was changed.
+- `build.js` joins them (see "What I know"). It stops with an error if one of the three lines is missing from the shell.
+- `test.js`: the dash check reads all four source files; the two tests that look for words in the screen code read `page.js`.
+- Docs that named `page.html` as the screen code: `src/README.md`, `HANDOFF.md`, `ARCHITECTURE.md` (a status note and one line), `TUTORIAL.md` (two pointers), `studio/README.md`.
+
+Checks: the built `index.html` is byte for byte the one checked in (`cmp`, stamp c15d4ab); `test.js` 113 passed, exit 0; `pagecheck.js` 3249 screens identical, no save.
+
+What tripped me up:
+- `{{engine}}` on a line of its own is valid JavaScript (a block in a block), so a formatter rewrites it across five lines and the build no longer finds it. The three join points are comments for that reason. `'{{build}}'` and `'{{silas}}'` are inside strings and `url({{alfa}})` is inside `url()`: a formatter leaves all of those alone.
+
+What the next person should know:
+- I did not touch the role files in `.claude/agents/` (`engineer.md` lines 3 and 16, `ui-designer.md` line 3 still say `page.html`). Those are agent settings; the producer or Triston changes them.
+- The old review in `ARCHITECTURE.md` (below "Still open") keeps its `page.html:NNN` line numbers. It is a record of the code on 2026-12-15.
