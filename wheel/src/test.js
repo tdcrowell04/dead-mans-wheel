@@ -5193,7 +5193,7 @@ test('everything explains itself where it lives, now that no hint does: every of
       text: (id) => engine.charText(id),
       shown: () =>
         /function startScreen\(\)[\s\S]{0,2000}engine\.charText\(char\)/.test(page) &&
-        page.includes('engine.charText(run.char)'),
+        page.includes('engine.charText(state.run.char)'),
     },
     type: {
       table: CFG.types,
@@ -5331,11 +5331,36 @@ test('no hints: a run that is not being guided has no tutorial panel, and nothin
   const page = fs.readFileSync(import.meta.dirname + '/page.js', 'utf8');
   for (const word of ['hintPanel', 'hintNow', 'gotit', 'lessonNow', 'lessonSeen', 'engine.moments'])
     assert(!page.includes(word), 'page.js still has ' + word);
-  assert(/tutorial:\s*!!run\.tutorial/.test(page), 'the run row says whether it is a tutorial run');
+  assert(
+    /tutorial:\s*!!state\.run\.tutorial/.test(page),
+    'the run row says whether it is a tutorial run',
+  );
   assert(
     /guiding\(\)\s*\?\s*walkPanel\(\)\s*:\s*''/.test(page),
     "Silas's panel shows only while a run is being guided",
   );
+});
+test('the screen code keeps everything that changes in one object: page.js has no top-level let, and every field of state it uses is declared, once', () => {
+  const page = fs.readFileSync(import.meta.dirname + '/page.js', 'utf8');
+  // the formatter starts a top-level statement at the start of a line and indents everything inside a function
+  assert(
+    !/^(let|var) /m.test(page),
+    'page.js has a top-level let or var: make it a field of state, or a const if it never changes',
+  );
+  const from = page.indexOf('\nconst state = {\n'),
+    block = page.slice(from, page.indexOf('\n};\n', from));
+  assert(from >= 0, 'page.js has no state object');
+  const declared = [...block.matchAll(/^  ([A-Za-z_$][\w$]*):/gm)].map((match) => match[1]),
+    used = new Set([...page.matchAll(/\bstate\.([A-Za-z_$][\w$]*)/g)].map((match) => match[1]));
+  assert(declared.length > 0, 'the state object lists no field');
+  assert.equal(new Set(declared).size, declared.length, 'a field of state is declared twice');
+  for (const field of used)
+    assert(
+      declared.includes(field),
+      'page.js uses state.' + field + ', which the state object does not declare',
+    );
+  for (const field of declared)
+    assert(used.has(field), 'state.' + field + ' is declared and never used');
 });
 // a bot-ish player for the structural tests: enters floors, places the first chip, buys what it can
 const autoplay = (run, steps, rich) => {

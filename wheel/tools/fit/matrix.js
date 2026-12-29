@@ -286,7 +286,7 @@ add(
 
 const more = (page) =>
   page.evaluate(() => {
-    const scale = +app.style.getPropertyValue('--k') || 1,
+    const scale = +document.getElementById('app').style.getPropertyValue('--k') || 1,
       out = { small: [], tiny: [] };
     const seen = (element) => {
       const rect = element.getBoundingClientRect();

@@ -1,4 +1,5 @@
 // The betting screen in a forced state. usage: import * as lab from './lab.js'; const browser=await lab.browser(); const page=await lab.page(browser,file,width,height,scaleFactor); await lab.set(page,spec); await lab.plan(page,count) / lab.pick(page,type); await lab.measure(page)
+// What it reads inside the page (the run, the rules, the stage's size) comes from window.wheelTools, which page.js sets up near its top.
 import { createRequire } from 'node:module';
 // Playwright is not one of this package's dependencies. It is loaded the way plain node finds it on this machine (a global install on NODE_PATH), and `import` does not look there.
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -38,12 +39,13 @@ export const set = async (page, spec) => {
   await page.evaluate((spec) => {
     const kept = JSON.parse(localStorage.getItem('rb-run')),
       run = kept.R,
-      CFG = RB.CFG;
+      rules = wheelTools.rules,
+      CFG = rules.CFG;
     if (spec.char !== undefined) run.char = spec.char;
     if (spec.round) {
       run.round = spec.round;
     }
-    if (spec.boss) run.bosses[RB.floorOf(run.round) - 1] = spec.boss;
+    if (spec.boss) run.bosses[rules.floorOf(run.round) - 1] = spec.boss;
     if (spec.order) run.bosses = spec.order.concat('final');
     run.prev = spec.prev || [];
     run.posse = (spec.posse || []).map((id) => ({ id, v: 0, cost: 4 }));
@@ -113,10 +115,11 @@ export const plan = async (page, count) => {
 // pick the first unplaced chip of a type (picking state)
 export const pick = async (page, type) => {
   const id = await page.evaluate((type) => {
-    const chip = run.hand.find(
-      (candidate) =>
-        candidate.type === type && !run.placed.some((placement) => placement.id === candidate.id),
-    );
+    const run = wheelTools.run,
+      chip = run.hand.find(
+        (candidate) =>
+          candidate.type === type && !run.placed.some((placement) => placement.id === candidate.id),
+      );
     return chip ? chip.id : null;
   }, type);
   if (id == null) return false;
@@ -140,7 +143,7 @@ export const measure = (page) =>
         );
       };
     const out = {
-      stage: Math.round(stageWidth) + 'x' + Math.round(stageHeight),
+      stage: Math.round(wheelTools.stageWidth) + 'x' + Math.round(wheelTools.stageHeight),
       scroll: main.scrollHeight - main.clientHeight,
       side:
         document.documentElement.scrollWidth - innerWidth + (main.scrollWidth - main.clientWidth),
@@ -176,7 +179,7 @@ export const measure = (page) =>
               const rect = element.getBoundingClientRect();
               return Math.min(rect.width, rect.height);
             }),
-          ) / (+app.style.getPropertyValue('--k') || 1),
+          ) / (+document.getElementById('app').style.getPropertyValue('--k') || 1),
         ),
       };
     }
@@ -208,7 +211,7 @@ export const measure = (page) =>
       };
     }
     const chamber = document.querySelector('.cham');
-    const scale = +app.style.getPropertyValue('--k') || 1,
+    const scale = +document.getElementById('app').style.getPropertyValue('--k') || 1,
       wheel = document.querySelector('.lc .wheel');
     out.wheel = wheel ? Math.round(wheel.getBoundingClientRect().width / scale) : null;
     const leftRect = document.querySelector('.lc').getBoundingClientRect(),
@@ -272,7 +275,8 @@ export const measure = (page) =>
       ? {
           vis: visible(cylinder),
           w: Math.round(
-            cylinder.getBoundingClientRect().width / (+app.style.getPropertyValue('--k') || 1),
+            cylinder.getBoundingClientRect().width /
+              (+document.getElementById('app').style.getPropertyValue('--k') || 1),
           ),
         }
       : null;

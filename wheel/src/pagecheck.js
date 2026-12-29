@@ -1,5 +1,6 @@
 // Plays the built page (../index.html) in a phone-sized browser held sideways (the game is landscape only) on a fixed seed and records the text of every screen:
 // the tutorial run a new save is offered (its guided first floor, then the rest of that run), then normal runs, which show no hint, How to play, and Skip.
+// What it needs from inside the page (the run, the rules, a profile with everything unlocked) goes through window.wheelTools, which page.js sets up near its top.
 // Needs Playwright (preinstalled in Claude Code cloud sessions). Run: node pagecheck.js   save a new reference: node pagecheck.js --save
 // Fails on any page error, on a screen whose columns are wider than the phone's (sideways scrolling), or (without --save) on any text that differs from page_ref.txt.
 // A change meant to change words or screens: run with --save, read the diff, and say why in the commit.
@@ -267,7 +268,7 @@ const WIDTH = 844,
       profile: JSON.parse(localStorage.getItem('rb-profile') || 'null'),
     }));
   const state = () =>
-    page.evaluate(() => JSON.stringify(run) + document.getElementById('app').innerText);
+    page.evaluate(() => JSON.stringify(wheelTools.run) + document.getElementById('app').innerText);
   // The test browser writes storage to disk in batches, so a reload can come back before the save landed.
   // Retry only while storage is really empty after the reload; a save that is in storage but not loaded is a real failure.
   const reload = async (what) => {
@@ -287,7 +288,7 @@ const WIDTH = 844,
   // the panel's own button (Next, Got it) is drawn not ready for a moment after its panel appears, then live
   const OWN = '.sil [data-a=ok],.sil [data-a=real]',
     LIVE = '.sil button.tgo:not([disabled])',
-    at = () => page.evaluate(() => run.tutorial.at);
+    at = () => page.evaluate(() => wheelTools.run.tutorial.at);
   const guided = async (tag, beats = 200) => {
     for (
       let step = 0;
@@ -397,7 +398,7 @@ const WIDTH = 844,
   await guided('how to play, ', 9);
   {
     const was = await page.evaluate(() => [
-      run.tutorial.at,
+      wheelTools.run.tutorial.at,
       document.querySelector('.sil .st0 span').innerText,
     ]);
     await reload('tutorial reload');
@@ -407,7 +408,7 @@ const WIDTH = 844,
     await click('[data-a=resume]');
     await snap('tutorial run resumed');
     const now = await page.evaluate(() => [
-      run.tutorial.at,
+      wheelTools.run.tutorial.at,
       (document.querySelector('.sil .st0 span') || {}).innerText,
     ]);
     if (JSON.stringify(was) !== JSON.stringify(now))
@@ -419,7 +420,7 @@ const WIDTH = 844,
     {
       const box = await page.evaluate(() => {
         const rect = document.querySelector('.sil .lk').getBoundingClientRect(),
-          scale = +app.style.getPropertyValue('--k') || 1;
+          scale = +document.getElementById('app').style.getPropertyValue('--k') || 1;
         return [rect.width / scale, rect.height / scale];
       });
       if (Math.min(...box) < 39.5)
@@ -427,13 +428,13 @@ const WIDTH = 844,
     }
     await click('[data-a=tutskip]');
     await snap('skip the rest, asked');
-    if (!(await page.evaluate(() => RB.walk.on(run))))
+    if (!(await page.evaluate(() => wheelTools.rules.walk.on(wheelTools.run))))
       errors.push('Skip the rest ended the guiding on the first tap');
     await page.mouse.click(WIDTH / 2, 4);
     await snap('skip the rest, put back');
     if (
       (await page.locator('.sil .lk.on').count()) ||
-      !(await page.evaluate(() => RB.walk.on(run)))
+      !(await page.evaluate(() => wheelTools.rules.walk.on(wheelTools.run)))
     )
       errors.push('a tap elsewhere did not put Skip the rest back');
     await click('[data-a=tutskip]');
@@ -452,7 +453,10 @@ const WIDTH = 844,
         'Skip the rest did not leave the run going with no panel: ' +
           JSON.stringify(savedRun && savedRun.tutorial),
       );
-    if (savedRun && savedRun.pouch.length !== (await page.evaluate(() => RB.CFG.pouch.length)))
+    if (
+      savedRun &&
+      savedRun.pouch.length !== (await page.evaluate(() => wheelTools.rules.CFG.pouch.length))
+    )
       errors.push(
         'a skipped tutorial run kept its extra chip: ' + savedRun.pouch.length + ' chips',
       );
@@ -460,8 +464,9 @@ const WIDTH = 844,
   // a run on easy targets with spare cash, so every shop flow, all three floors and the win screen show up. The skipped tutorial run waits on the start screen: New run asks before it drops it
   await reload('skipped reload');
   await page.evaluate(() => {
-    RB.CFG.targets = RB.CFG.targets.map((floorTargets) => floorTargets.map(() => 1));
-    RB.CFG.cash.start = 25;
+    const CFG = wheelTools.rules.CFG;
+    CFG.targets = CFG.targets.map((floorTargets) => floorTargets.map(() => 1));
+    CFG.cash.start = 25;
   });
   await snap('long start');
   await click('[data-a=char][data-v=sheriff]');
@@ -470,8 +475,8 @@ const WIDTH = 844,
   await play('long ');
   // the same with everything unlocked, as the Sharpshooter on a harder challenge
   await page.evaluate(() => {
-    profile = RB.fullProfile();
-    RB.CFG.offers.bundle.rareChance = 0.6;
+    wheelTools.useProfile(wheelTools.rules.fullProfile());
+    wheelTools.rules.CFG.offers.bundle.rareChance = 0.6;
   }); // more rare bundles, so pick 2 of 5 shows up
   await click('[data-a=again]');
   await snap('offer, a profile that was never asked');

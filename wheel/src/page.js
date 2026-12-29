@@ -3,66 +3,162 @@ const engine = RB,
   app = document.getElementById('app');
 /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 const BUILD = '{{build}}';
-let run = null,
-  runId = null,
-  started = null,
-  selected = null,
-  roll = null,
-  timer = null,
-  buys = [],
-  lastPlaced = [];
-/* progress between runs: what is unlocked and the counts toward the rest */
-let profile = engine.newProfile();
-let fresh = []; /* what the run that just ended unlocked */
-let pickChar = null,
-  pickChallenge = 0; /* the start screen's choices */
-/* buying: the shop offer being bought and the picks made so far. The picks it needs come from engine.asks(offer, picks) */
-let buying = null;
-/* in the shop, what of yours is open over the shelves: null, 'chamber', 'pouch' or 'wheel' */
-let own = null;
-/* in the shop, the offer whose card is on the counter (its place in run.offers), or null */
-let card = null;
-/* moving a chamber modifier: null, {} while picking which one, { from, k } while picking where to */
-let moving = null;
-let selling = null; /* the chip whose Remove button was tapped once */
-/* the Posseman whose card is open (its place in the posse), and the one whose Sell button was tapped once */
-let posseOpen = null,
-  posseSell = null;
-let tally = false; /* the result screen is being shown for the first time: its tally plays, once. Any later draw of the same result shows it finished */
-let playing = null; /* the tally being played (playTally), or null */
-let turned = false; /* the table is being shown right after a result: the chamber turns to its next slot, once */
-/* at the table: the whole chamber is shown over the wheel; a folded boss rule is shown in full there; which card lay over the wheel at the last draw */
-let chamberOpen = false,
-  bossOpen = false,
-  overlayKey = null;
-/* the outcome row tapped: its pockets light up on the wheel. Any other tap clears it */
-let outcomeRow = null;
-let howAsk = false; /* How to play was tapped once while a saved run waits: the tutorial run would take its place */
-let skipAsk = false; /* Skip the rest was tapped once: the next tap on it ends the guiding, a tap anywhere else puts it back */
-/* the beat whose panel is up, and when it came up: the panel's own button waits a moment (CFG.pace.beat), so a double tap cannot pass a beat unread */
-let beatKey = null,
-  beatAt = 0,
-  readyTimer = null;
+/* state: everything the screen code changes while the page is open, in one object. Every function below reads and sets it by field (state.run, state.selected and so on).
+   A new variable that gets a new value later goes here, with its starting value and a line saying what it is and who sets it. A value that never changes is a const beside the code that uses it.
+   None of this is saved as it stands: keep() writes the run to storage and keepProfile() the profile. The rules never see this object; they are handed state.run or state.profile.
+   "The tap handler" below is the one click listener near the end of this file */
+const state = {
+  /* THE GAME'S DATA: the run being played, the progress between runs, and where they are kept */
+  /* the run being played, the one object the rules work on; null on the start screen. Set by the tap handler (New run, Play again), startTutorial() and pickUp() */
+  run: null,
+  /* the run's id: the name of its row in the log. Set wherever run is */
+  runId: null,
+  /* when the run began, as text, for the log. Set wherever run is */
+  started: null,
+  /* every purchase, sale and move of the run, by round, for the log. Added to by the tap handler and tryBuy(); started again wherever run is set */
+  buys: [],
+  /* the bets of the last spin, saved with the run (as lp). Set by animate() when the ball has landed, and wherever run is set */
+  lastPlaced: [],
+  /* progress between runs: what is unlocked and the counts toward the rest. Set when the page loads a saved one (and by wheelTools.useProfile); the rules change it in place */
+  profile: engine.newProfile(),
+  /* what the run that just ended unlocked. Set by bankRun(); emptied wherever run is set */
+  fresh: [],
+  /* a run found saved when the page opened, waiting on the start screen, as it was saved. Set when the page loads; cleared by pickUp(), startTutorial() and the tap handler (New run) */
+  held: null,
+  /* a run from an older build was found and kept aside (rb-run-old): the start screen says so. Set when the page loads */
+  oldSave: false,
+  /* the artifact's database once it has opened, or null. Set when it opens, just below */
+  database: null,
+  /* a row is being written to the database. Set by save() */
+  saving: false,
+  /* the run changed while a row was being written, so save() writes once more. Set by save() */
+  dirty: false,
+
+  /* WHAT IS OPEN OR PICKED on the screen. Set by the tap handler unless a line says more */
+  /* at the table, the chip picked up from the hand (its id), or null. Also cleared by startTutorial() */
+  selected: null,
+  /* the start screen's choice of character. Also set by startScreen(), when the one chosen is not open */
+  pickChar: null,
+  /* the start screen's choice of difficulty. Also set by startScreen(), when the one chosen is not open */
+  pickChallenge: 0,
+  /* the shop offer being bought and the picks made so far: { i, a }. The picks it needs come from engine.asks(offer, picks). Also set by tryBuy(), shopScreen() and startTutorial() */
+  buying: null,
+  /* in the shop, what of yours is open over the shelves: null, 'chamber', 'pouch' or 'wheel'. Also cleared by shopScreen() and startTutorial() */
+  own: null,
+  /* in the shop, the offer whose card is on the counter (its place in run.offers), or null. Also cleared by shopScreen() and startTutorial() */
+  card: null,
+  /* moving a chamber modifier: null, {} while picking which one, { from, k } while picking where to. Also cleared by startTutorial() */
+  moving: null,
+  /* the Posseman whose card is open (its place in the posse), or null */
+  posseOpen: null,
+  /* at the table: the whole chamber is shown over the wheel */
+  chamberOpen: false,
+  /* at the table: a folded boss rule is shown in full over the wheel */
+  bossOpen: false,
+  /* the outcome row tapped: its pockets light up on the wheel. Any other tap clears it */
+  outcomeRow: null,
+
+  /* BUTTONS TAPPED ONCE that ask before they act: the second tap does it, a tap elsewhere puts the button back. All set by the tap handler */
+  /* the chip whose Remove button was tapped once. Also cleared by startTutorial() */
+  selling: null,
+  /* the Posseman whose Sell button was tapped once */
+  posseSell: null,
+  /* How to play was tapped once while a saved run waits: the tutorial run would take its place */
+  howAsk: false,
+  /* Skip the rest was tapped once: the next tap on it ends the guiding */
+  skipAsk: false,
+  /* New run was tapped once while a saved run waits: the new run would take its place */
+  dropAsk: false,
+  /* Reset unlocks was tapped once */
+  resetAsk: false,
+
+  /* WHAT IS PLAYING, and the timers behind it */
+  /* the ball being shown rolling: the table as it stood before the spin, where each ball ends, and skip() to end it now; null when no ball is rolling. Set by animate() */
+  roll: null,
+  /* the timeout that ends the ball's roll when no frame is being drawn. Set by animate() */
+  timer: null,
+  /* the result screen is about to be shown for the first time: its tally plays, once. Any later draw of the same result shows it finished. Set by animate(), cleared by render() */
+  tally: false,
+  /* the tally being played, or null. Set by playTally() */
+  playing: null,
+  /* the table is being shown right after a result: the chamber turns to its next slot, once. Set by the tap handler, cleared by render() */
+  turned: false,
+  /* the tutorial beat whose panel is up. Set by render() */
+  beatKey: null,
+  /* when that panel came up: its own button waits a moment (CFG.pace.beat), so a double tap cannot pass a beat unread. Set by render(), and by playTally() when the tally ends */
+  beatAt: 0,
+  /* the timeout that makes the panel's own button ready. Set by panelReady() */
+  readyTimer: null,
+
+  /* WHAT THE LAST DRAW SHOWED, so the next one can tell what is new */
+  /* which card lay over the wheel at the last draw of the table. Set by placeScreen() */
+  overlayKey: null,
+  /* the offer whose card was on the counter at the last draw of the shop. Set by counterHTML() */
+  cardWas: null,
+  /* which screen the last draw was: each scrolling part keeps its place while it stays the same. Set by render() */
+  screenKey: null,
+  /* the chip that was picked up at the last draw: one just picked starts its spots from the top. Set by render() */
+  selWas: null,
+
+  /* THE STAGE, and things drawn once */
+  /* the stage's width at scale 1. Set by fit() */
+  stageWidth: 640,
+  /* the stage's height at scale 1. Set by fit() */
+  stageHeight: 360,
+  /* the saloon's picture, made the first time it is needed. Set by sceneSVG() */
+  SCENE: null,
+  /* how many of Silas's faces have been drawn, so each gets its own id. Set by silasSVG() */
+  silasCount: 0,
+
+  /* THE FAULT FINDER (see debugShow) */
+  /* the fault finder is on. Set when the page loads (?debug in the address, or rb-debug in storage) and by a tap on the build number */
+  DEBUG: false,
+  /* where the browser says the last tap landed. Set by the fault finder's own click listener */
+  debugTap: '',
+};
+/* wheelTools: the page's one handle for scripts that drive it from outside: pagecheck.js, tools/fit, a tester's script inside page.evaluate. Nothing in the game reads it.
+   It is for looking. run and profile are copies made when asked for, so changing one changes nothing in the game; the stage's size is two numbers.
+   rules is the rules object itself (the same one the screen code calls `engine`): a script that changes rules.CFG, or calls rules.setRandom, changes the game's numbers and its chance on purpose.
+   useProfile is the one way in: the page check hands the game a profile with everything unlocked. It is used from the next draw and saved the next time the game saves the profile */
+window.wheelTools = Object.freeze({
+  get run() {
+    return JSON.parse(JSON.stringify(state.run));
+  },
+  get profile() {
+    return JSON.parse(JSON.stringify(state.profile));
+  },
+  get stageWidth() {
+    return state.stageWidth;
+  },
+  get stageHeight() {
+    return state.stageHeight;
+  },
+  rules: engine,
+  useProfile(profile) {
+    state.profile = profile;
+  },
+});
 /* a tutorial run is a real run whose first floor is guided (engine.walk; where the guiding has got to is in the run, run.tutorial). guiding: is this run being guided right now.
    ui: what is open on the screen, so the guiding can tell which tap comes next: the chip picked up, the card on the counter, the offer whose slot is being picked, the chip whose Remove was tapped once,
    what of yours is open in the shop */
-const guiding = () => engine.walk.on(run),
-  ui = () => ({ sel: selected, card, buying: buying ? buying.i : null, selling, own });
-let stageWidth = 640,
-  stageHeight = 360; /* the stage's size at scale 1, set by fit() */
+const guiding = () => engine.walk.on(state.run),
+  ui = () => ({
+    sel: state.selected,
+    card: state.card,
+    buying: state.buying ? state.buying.i : null,
+    selling: state.selling,
+    own: state.own,
+  });
 const SILAS_ART = '{{silas}}'; /* Silas, inlined by build.js from art/silas.png */
 const teach = engine.teach;
 /* the player asked for less motion: nothing plays, results show finished */
 const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-let database = null,
-  saving = false,
-  dirty = false;
 try {
   if (window.claude && claude.use)
     claude
       .use('db')
       .then((opened) => {
-        database = opened;
+        state.database = opened;
         save();
       })
       .catch(() => {});
@@ -72,24 +168,24 @@ const chipTag = (chip) =>
 const modTag = (mod) => CFG.mods[mod.id].name;
 /* the run, as one row: what the artifact's database gets, and what Copy run copies */
 const runRow = () => ({
-  id: runId,
-  started,
+  id: state.runId,
+  started: state.started,
   updated: new Date().toISOString(),
   build: 'wheel-' + BUILD,
-  over: run.over,
-  round: run.round,
-  cash: run.cash,
-  char: run.char,
-  tutorial: !!run.tutorial,
-  challenge: CFG.challenges[run.challenge].name,
-  bosses: run.bosses.join(' '),
-  unlocked: run.unlocked.join(' '),
-  pouch: run.pouch.map(chipTag).join(', '),
-  posse: run.posse
+  over: state.run.over,
+  round: state.run.round,
+  cash: state.run.cash,
+  char: state.run.char,
+  tutorial: !!state.run.tutorial,
+  challenge: CFG.challenges[state.run.challenge].name,
+  bosses: state.run.bosses.join(' '),
+  unlocked: state.run.unlocked.join(' '),
+  pouch: state.run.pouch.map(chipTag).join(', '),
+  posse: state.run.posse
     .map((posseman) => CFG.posse[posseman.id].name + (posseman.v ? ' ' + posseman.v : ''))
     .join(', '),
-  chamber: run.chamber.map((slot) => slot.mods.map(modTag).join('+') || '-').join(' | '),
-  wheel: run.wheel
+  chamber: state.run.chamber.map((slot) => slot.mods.map(modTag).join('+') || '-').join(' | '),
+  wheel: state.run.wheel
     .filter((pocket) => pocketKinds(pocket).length)
     .map(
       (pocket) =>
@@ -102,35 +198,35 @@ const runRow = () => ({
     .join(', '),
   counts: (() => {
     const counts = {};
-    run.wheel.forEach((pocket) => (counts[pocket.num] = (counts[pocket.num] || 0) + 1));
+    state.run.wheel.forEach((pocket) => (counts[pocket.num] = (counts[pocket.num] || 0) + 1));
     return Object.keys(counts)
       .filter((num) => counts[num] > 1)
       .map((num) => num + 'x' + counts[num])
       .join(' ');
   })(),
-  best: run.stats.max.bestSpin,
-  buys: buys.join(' | '),
-  spins: JSON.parse(JSON.stringify(run.log)),
+  best: state.run.stats.max.bestSpin,
+  buys: state.buys.join(' | '),
+  spins: JSON.parse(JSON.stringify(state.run.log)),
 });
 function save() {
-  if (!database || !run || !runId) return;
-  if (saving) {
-    dirty = true;
+  if (!state.database || !state.run || !state.runId) return;
+  if (state.saving) {
+    state.dirty = true;
     return;
   }
-  saving = true;
+  state.saving = true;
   let pending;
   try {
-    pending = database.doc('runs/' + runId).set(runRow());
+    pending = state.database.doc('runs/' + state.runId).set(runRow());
   } catch (error) {
     pending = Promise.resolve();
   }
   Promise.resolve(pending)
     .catch(() => {})
     .then(() => {
-      saving = false;
-      if (dirty) {
-        dirty = false;
+      state.saving = false;
+      if (state.dirty) {
+        state.dirty = false;
         save();
       }
     });
@@ -146,41 +242,46 @@ function warn(message) {
   );
 }
 window.onerror = (message) => {
-  warn('Something went wrong: ' + message + '. Build ' + BUILD + (runId ? ', ' + runId : '') + '.');
+  warn(
+    'Something went wrong: ' +
+      message +
+      '. Build ' +
+      BUILD +
+      (state.runId ? ', ' + state.runId : '') +
+      '.',
+  );
 };
 /* save the run. A spin is saved the moment it resolves, before the ball animation, so closing the page mid-roll cannot undo it */
 /* every draw saves the run, so it is saved after every action. A run found saved when the page opens waits on the start screen (held): Resume picks it up, a new run replaces it.
    A finished run is not held: it opens on its own last screen */
-let held = null,
-  dropAsk = false,
-  resetAsk = false;
 function pickUp(saved) {
-  run = saved.R;
-  runId = saved.runId;
-  started = saved.started;
-  buys = saved.buys || [];
-  fresh = saved.fresh || [];
-  lastPlaced = saved.lp || [];
-  held = null;
+  state.run = saved.R;
+  state.runId = saved.runId;
+  state.started = saved.started;
+  state.buys = saved.buys || [];
+  state.fresh = saved.fresh || [];
+  state.lastPlaced = saved.lp || [];
+  state.held = null;
 }
 function keep() {
   try {
-    if (!run) {
-      if (!held) localStorage.removeItem('rb-run');
-    } else if (!roll || !roll.kept) {
+    if (!state.run) {
+      if (!state.held) localStorage.removeItem('rb-run');
+    } else if (!state.roll || !state.roll.kept) {
       localStorage.setItem(
         'rb-run',
         JSON.stringify({
-          R: run,
-          runId,
-          started,
-          buys,
-          fresh,
-          lp: roll ? roll.placed : lastPlaced,
+          R: state.run,
+          runId: state.runId,
+          started: state.started,
+          buys: state.buys,
+          fresh: state.fresh,
+          lp: state.roll ? state.roll.placed : state.lastPlaced,
         }),
       );
-      if (roll) roll.kept = true;
-      if (CFG.playtest && run.log.length) localStorage.setItem('rb-last', JSON.stringify(runRow()));
+      if (state.roll) state.roll.kept = true;
+      if (CFG.playtest && state.run.log.length)
+        localStorage.setItem('rb-last', JSON.stringify(runRow()));
     }
   } catch (error) {
     warn("This browser isn't saving your run. If you close the page, you'll lose it.");
@@ -195,7 +296,7 @@ const lastRun = () => {
   }
 };
 function copyRun(button) {
-  const text = run ? JSON.stringify(runRow()) : lastRun();
+  const text = state.run ? JSON.stringify(runRow()) : lastRun();
   if (!text) return;
   if (!button.dataset.l) button.dataset.l = button.textContent;
   const done = (ok) => {
@@ -230,14 +331,14 @@ function copyRun(button) {
 }
 const keepProfile = () => {
   try {
-    localStorage.setItem('rb-profile', JSON.stringify(profile));
+    localStorage.setItem('rb-profile', JSON.stringify(state.profile));
   } catch (error) {}
 };
 /* a finished run's counts go into the profile, once; what it unlocked is kept to show */
 function bankRun() {
-  if (!run || !run.over) return;
-  const got = engine.bank(profile, run, runId);
-  if (got.length) fresh = got;
+  if (!state.run || !state.run.over) return;
+  const got = engine.bank(state.profile, state.run, state.runId);
+  if (got.length) state.fresh = got;
   keepProfile();
 }
 const formatNumber = (value) => value.toLocaleString('en-US');
@@ -328,10 +429,12 @@ function cylinderHTML(mode, upSlot, options) {
   const flat =
       options.flat != null
         ? options.flat
-        : run.phase === 'place' && engine.bossNow(run) && engine.BOSSES[engine.bossNow(run)].flat,
-    slotCount = run.chamber.length,
-    top = upSlot == null ? run.slot : upSlot,
-    live = run.phase !== 'over' && !options.fired;
+        : state.run.phase === 'place' &&
+          engine.bossNow(state.run) &&
+          engine.BOSSES[engine.bossNow(state.run)].flat,
+    slotCount = state.run.chamber.length,
+    top = upSlot == null ? state.run.slot : upSlot,
+    live = state.run.phase !== 'over' && !options.fired;
   return (
     '<div class="cyl' +
     (mode === 'pick' || mode === 'to' ? ' xl' : '') +
@@ -339,15 +442,15 @@ function cylinderHTML(mode, upSlot, options) {
     (options.fire ? ' fire' : '') +
     '"><div class="ring">' +
     cylinderBody(slotCount) +
-    run.chamber
+    state.run.chamber
       .map((slot, index) => {
-        const face = '<b>x' + engine.slotMult(run, index, !!flat) + '</b>' + modDots(slot),
+        const face = '<b>x' + engine.slotMult(state.run, index, !!flat) + '</b>' + modDots(slot),
           isUp = index === top,
-          full = engine.slotRoom(run, index) <= 0,
+          full = engine.slotRoom(state.run, index) <= 0,
           style = ' style="--a:' + ((index - top) * 360) / slotCount + 'deg"',
           slotNumber = '<i class="sn"' + style + '>' + (index + 1) + '</i>';
         if (mode === 'pick' || mode === 'to') {
-          const ok = mode === 'to' ? !full && index !== moving.from : pickOk({ s: index });
+          const ok = mode === 'to' ? !full && index !== state.moving.from : pickOk({ s: index });
           return (
             '<button class="slot" data-a="' +
             (mode === 'to' ? 'moveto' : 'pick') +
@@ -379,7 +482,7 @@ function cylinderHTML(mode, upSlot, options) {
           );
         return (
           '<div class="slot' +
-          (isUp && run.phase !== 'over' ? ' up' : '') +
+          (isUp && state.run.phase !== 'over' ? ' up' : '') +
           '"' +
           style +
           '>' +
@@ -391,14 +494,14 @@ function cylinderHTML(mode, upSlot, options) {
       .join('') +
     '</div>' +
     (live && mode !== 'pick' && mode !== 'to'
-      ? '<em class="nx">' + engine.say.slotTag(run.phase === 'place') + '</em>'
+      ? '<em class="nx">' + engine.say.slotTag(state.run.phase === 'place') + '</em>'
       : '') +
     '</div>'
   );
 }
 /* the chamber as a small mark: its slots in a ring, the one that fires on this spin lit at the top, and a dot in each slot that carries a modifier */
 function miniCylinder(top, turn) {
-  const slotCount = run.chamber.length;
+  const slotCount = state.run.chamber.length;
   let svg =
     '<svg class="mcyl' +
     (turn ? ' turn' : '') +
@@ -407,7 +510,7 @@ function miniCylinder(top, turn) {
     const angle = (index * 2 * Math.PI) / slotCount,
       x = (11.6 * Math.sin(angle)).toFixed(1),
       y = (-11.6 * Math.cos(angle)).toFixed(1),
-      mod = run.chamber[(top + index) % slotCount].mods[0];
+      mod = state.run.chamber[(top + index) % slotCount].mods[0];
     svg +=
       '<circle cx="' +
       x +
@@ -432,8 +535,8 @@ function miniCylinder(top, turn) {
 function chamberLine(options) {
   options = options || {};
   const roll = options.slot != null,
-    top = roll ? options.slot : run.slot,
-    slotNow = engine.slotNow(run, top, !!options.flat),
+    top = roll ? options.slot : state.run.slot,
+    slotNow = engine.slotNow(state.run, top, !!options.flat),
     tag = roll ? 'div' : 'button';
   return (
     '<' +
@@ -445,7 +548,7 @@ function chamberLine(options) {
     '"' +
     (roll ? '' : ' data-a="cham"') +
     '>' +
-    miniCylinder(top, !roll && turned) +
+    miniCylinder(top, !roll && state.turned) +
     '<span><b class="sg">' +
     engine.say.slotHead(slotNow.slot) +
     '</b> · <span class="sg m">' +
@@ -474,7 +577,7 @@ function chamberCard(act, fresh) {
     '<div class="chcard u' +
     (fresh ? ' in' : '') +
     '">' +
-    cylinderHTML(act === 'slot' ? 'act' : null, null, { turn: turned }) +
+    cylinderHTML(act === 'slot' ? 'act' : null, null, { turn: state.turned }) +
     (act === 'slot' ? '<p class="hint gold">' + engine.say.actSlot() + '</p>' : '') +
     modLegend() +
     '</div>'
@@ -484,7 +587,7 @@ function chamberCard(act, fresh) {
 function modLegend() {
   const seen = {},
     rows = [];
-  run.chamber.forEach((slot) =>
+  state.run.chamber.forEach((slot) =>
     slot.mods.forEach((mod) => {
       if (!seen[mod.id]) {
         seen[mod.id] = 1;
@@ -516,7 +619,7 @@ const ballAt = (degrees, radius) =>
   'deg)'; /* turned back at the end so its shine stays toward the lamp */
 function wheelSVG(options) {
   options = options || {};
-  const pockets = options.wheel || run.wheel,
+  const pockets = options.wheel || state.run.wheel,
     pocketCount = pockets.length,
     pocketAngle = 360 / pocketCount,
     land = options.land == null ? [] : [].concat(options.land),
@@ -600,7 +703,7 @@ function wheelSVG(options) {
       flip = mid > 90.01 && mid < 269.99;
     const off =
       ((dimOff && !bets.some((bet) => engine.covers(bet.type, bet.where, pocket.num))) ||
-        (fate.length && !fate.includes(engine.arcOf(run, index)))) &&
+        (fate.length && !fate.includes(engine.arcOf(state.run, index)))) &&
       !hot;
     svg +=
       '<path class="pk" d="' +
@@ -729,7 +832,9 @@ function wheelSVG(options) {
     nums.join('') +
     over.join('');
   fate.forEach((part) => {
-    const indexes = pockets.map((pocket, i) => i).filter((i) => engine.arcOf(run, i) === part),
+    const indexes = pockets
+        .map((pocket, i) => i)
+        .filter((i) => engine.arcOf(state.run, i) === part),
       path = arc(
         ring0 - 5,
         indexes[0] * pocketAngle + 1,
@@ -791,7 +896,7 @@ function wheelSVG(options) {
 }
 /* a wheel's bonus pockets as tiles under it, for a wheel drawn too small to read the bonuses on */
 const pocketTiles = () => {
-  const bonusPockets = run.wheel.filter((pocket) => pocketKinds(pocket).length);
+  const bonusPockets = state.run.wheel.filter((pocket) => pocketKinds(pocket).length);
   return bonusPockets.length
     ? '<div class="ptiles">' +
         bonusPockets
@@ -801,7 +906,8 @@ const pocketTiles = () => {
     : '';
 };
 /* the bets on the table right now, as { type, where }, for the wheel's pips */
-const betsNow = () => engine.table(run).map((bet) => ({ type: bet.chip.type, where: bet.where }));
+const betsNow = () =>
+  engine.table(state.run).map((bet) => ({ type: bet.chip.type, where: bet.where }));
 /* the Score gauge: how far this round's Score is toward its target, and the target at its end. It fills in the Score color and turns green when the target is reached */
 const targetSVG = (done) =>
   '<svg class="tgt" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11" fill="' +
@@ -823,22 +929,22 @@ const barIn = (score, target) =>
   '</span></div>' +
   targetSVG(score >= target);
 function bar() {
-  return barIn(roll ? roll.score : run.score, engine.target(run));
+  return barIn(state.roll ? state.roll.score : state.run.score, engine.target(state.run));
 }
 /* a spot button: live odds from the engine (engine.odds), what the chip wins there (engine.stakes), and the best bonus of each kind the spot covers */
 function spotBtn(chip, where, before) {
-  const odds = engine.odds(run, chip.type, where),
-    comboGain = engine.comboGain(run, chip.id, where, run.placed, before),
-    stake = engine.stakes(run, chip, undefined, undefined, where),
+  const odds = engine.odds(state.run, chip.type, where),
+    comboGain = engine.comboGain(state.run, chip.id, where, state.run.placed, before),
+    stake = engine.stakes(state.run, chip, undefined, undefined, where),
     tight = CFG.types[chip.type].covers === 1,
     kinds = Object.keys(CFG.kinds).filter((kind) => odds.top[kind]),
     chipsHere =
-      run.placed.filter(
+      state.run.placed.filter(
         (placement) =>
           placement.where === where &&
-          run.hand.find((candidate) => candidate.id === placement.id).type === chip.type,
+          state.run.hand.find((candidate) => candidate.id === placement.id).type === chip.type,
       ).length +
-      run.held.filter(
+      state.run.held.filter(
         (heldBet) => !heldBet.locked && heldBet.where === where && heldBet.chip.type === chip.type,
       ).length;
   return (
@@ -861,7 +967,7 @@ function spotBtn(chip, where, before) {
     (chipsHere
       ? '<small class="od">' + chipsHere + (chipsHere > 1 ? ' chips' : ' chip') + ' here</small>'
       : '') +
-    (engine.betLast(run, chip.type, where)
+    (engine.betLast(state.run, chip.type, where)
       ? '<small class="lastb">' + engine.say.betLast() + '</small>'
       : '') +
     (kinds.length
@@ -903,8 +1009,8 @@ const rangeText = (range, prefix) =>
       prefix +
       formatNumber(range[1]); /* a range in the box: 5-10, x1-x3 (a plain hyphen) */
 function outcomeBox() {
-  const balls = engine.ballsOf(run, run.slot),
-    fates = run.fate.slice(0, balls),
+  const balls = engine.ballsOf(state.run, state.run.slot),
+    fates = state.run.fate.slice(0, balls),
     split = new Set(fates).size > 1,
     list = split ? fates.map((part, ballIndex) => ballIndex) : [0];
   return (
@@ -919,11 +1025,11 @@ function outcomeBox() {
               : 'This spin can score') +
           '</small><div class="ob"><span></span><small>Score</small><small>Mult</small>' +
           engine
-            .outcomes(run, run.placed, 4, ballIndex)
+            .outcomes(state.run, state.run.placed, 4, ballIndex)
             .map(
               (row, index) =>
                 '<span class="or' +
-                (outcomeRow === ballIndex + ':' + index ? ' on' : '') +
+                (state.outcomeRow === ballIndex + ':' + index ? ' on' : '') +
                 '" data-a="orow" data-i="' +
                 ballIndex +
                 ':' +
@@ -951,13 +1057,13 @@ function outcomeBox() {
     engine.say.tapRow() +
     '</small>' +
     engine
-      .comboHints(run)
+      .comboHints(state.run)
       .map(
         (hint) =>
           '<small class="cb" style="display:block;margin-top:4px;color:' +
           CFG.combos[hint.id].color +
           '">' +
-          engine.say.comboHint(hint, run) +
+          engine.say.comboHint(hint, state.run) +
           '</small>',
       )
       .join('') +
@@ -968,8 +1074,8 @@ function outcomeBox() {
 }
 /* the combo strip: every combo your chips can make, in its color. Lit when the chips down can make it */
 function comboStrip() {
-  const can = engine.combosCan(run),
-    ids = engine.combosOwned(run);
+  const can = engine.combosCan(state.run),
+    ids = engine.combosOwned(state.run);
   if (!ids.length) return '';
   return (
     '<div class="cstrip">' +
@@ -983,7 +1089,7 @@ function comboStrip() {
           '"><b>' +
           engine.say.comboTag(comboId) +
           '</b>' +
-          engine.say.comboShape(comboId, run) +
+          engine.say.comboShape(comboId, state.run) +
           '</span>',
       )
       .join('') +
@@ -992,7 +1098,7 @@ function comboStrip() {
 }
 /* the betting layout for the chip picked: one cell per spot it can go on */
 function picker() {
-  const chip = run.hand.find((candidate) => candidate.id === selected);
+  const chip = state.run.hand.find((candidate) => candidate.id === state.selected);
   if (!chip) return '';
   const spots = engine.spots(chip.type),
     spotCount = spots.length,
@@ -1022,15 +1128,15 @@ function picker() {
     (spotCount > +gridClass.slice(1) ? ' rows' : '') +
     '">' +
     ((canCombo) => spots.map((where) => spotBtn(chip, where, canCombo)).join(''))(
-      engine.combosCan(run),
+      engine.combosCan(state.run),
     ) +
     '</div></div>'
   );
 }
 /* a chip in your hand: the chip on its card, what it is, and once it is down, where it sits and what it wins or loses. More chips than fit on one row take two */
 function handHTML() {
-  const handCount = run.hand.length,
-    perRow = stageWidth >= 760 ? 7 : 5,
+  const handCount = state.run.hand.length,
+    perRow = state.stageWidth >= 760 ? 7 : 5,
     cols = handCount > perRow ? Math.ceil(handCount / 2) : Math.max(handCount, CFG.hand);
   return (
     '<div class="hand u' +
@@ -1038,12 +1144,12 @@ function handHTML() {
     '" style="grid-template-columns:repeat(' +
     cols +
     ',1fr)">' +
-    run.hand
+    state.run.hand
       .map((chip) => {
-        const placement = run.placed.find((other) => other.id === chip.id),
-          full = engine.room(run) <= 0 && !placement,
+        const placement = state.run.placed.find((other) => other.id === chip.id),
+          full = engine.room(state.run) <= 0 && !placement,
           stake = engine.stakes(
-            run,
+            state.run,
             chip,
             undefined,
             undefined,
@@ -1052,7 +1158,7 @@ function handHTML() {
         return (
           '<button class="chipc' +
           (placement ? ' on' : '') +
-          (selected === chip.id ? ' sel' : '') +
+          (state.selected === chip.id ? ' sel' : '') +
           (full ? ' dim' : '') +
           '" data-a="chip" data-id="' +
           chip.id +
@@ -1084,8 +1190,8 @@ function handHTML() {
 }
 /* chips kept on the table from the last spin: locked by the boss's zero, or kept there by a Posseman */
 function heldHTML() {
-  const lock = run.held.filter((heldBet) => heldBet.locked),
-    kept = run.held.filter((heldBet) => !heldBet.locked),
+  const lock = state.run.held.filter((heldBet) => heldBet.locked),
+    kept = state.run.held.filter((heldBet) => !heldBet.locked),
     names = (list) =>
       list.map((heldBet) => engine.betName(heldBet.chip.type, heldBet.where)).join(', ');
   return (
@@ -1102,7 +1208,7 @@ function heldHTML() {
               engine.betName(heldBet.chip.type, heldBet.where) +
               ' (' +
               engine.say.winLose(
-                engine.stakes(run, heldBet.chip, undefined, undefined, heldBet.where),
+                engine.stakes(state.run, heldBet.chip, undefined, undefined, heldBet.where),
               ) +
               ')',
           )
@@ -1113,14 +1219,14 @@ function heldHTML() {
 }
 /* the boss rule for this round, under its label, and whether this spin is kept clear of it. It stays in view the whole time you bet. full: the card that shows all of a folded rule over the wheel */
 function bossLine(full, fresh) {
-  if (!engine.isBossRound(run.round)) return '';
-  const boss = engine.bossOf(run, engine.floorOf(run.round)),
-    safe = run.phase === 'place' && !engine.bossNow(run),
-    turn = engine.bossTurn(run),
+  if (!engine.isBossRound(state.run.round)) return '';
+  const boss = engine.bossOf(state.run, engine.floorOf(state.run.round)),
+    safe = state.run.phase === 'place' && !engine.bossNow(state.run),
+    turn = engine.bossTurn(state.run),
     shieldNote = safe ? '<small>' + engine.say.shielded() + '</small>' : '';
   if (turn) {
     /* the final boss: the rule of the coming spin; a tap lays every spin's rule over the wheel */
-    const all = run.bosses.filter((id) => !engine.BOSSES[id].final);
+    const all = state.run.bosses.filter((id) => !engine.BOSSES[id].final);
     if (full)
       return (
         '<div class="boss fin u' +
@@ -1179,7 +1285,7 @@ const rarityColor = (rarity) => (CFG.rarity[rarity] || CFG.rarity.common).color,
    options.slots: also show the empty places. options.cap: the empty places as one cell holding this (the shop's title and hint). options.ids: show these instead (the posse as it was). options.bare: names only, no taps. options.gave: what each added to the spin, by place */
 function posseRow(options) {
   options = options || {};
-  const ids = options.ids || run.posse.map((posseman) => posseman.id),
+  const ids = options.ids || state.run.posse.map((posseman) => posseman.id),
     count = options.cap ? ids.length : options.slots ? CFG.posseMax : ids.length;
   if (!count && !options.cap) return '';
   let html =
@@ -1195,10 +1301,10 @@ function posseRow(options) {
       continue;
     }
     const gave = options.gave && options.gave[position],
-      value = options.bare ? '' : engine.posseValue(run, position);
+      value = options.bare ? '' : engine.posseValue(state.run, position);
     html +=
       '<button class="pm' +
-      (posseOpen === position && !options.bare ? ' sel' : '') +
+      (state.posseOpen === position && !options.bare ? ' sel' : '') +
       (/^\S{11,}$/.test(CFG.posse[id].name) ? ' lg' : '') +
       '" style="--rc:' +
       rarityColor(CFG.posse[id].rarity) +
@@ -1223,14 +1329,14 @@ function posseRow(options) {
 }
 /* the open Posseman's card, a poster: rarity, name, what it does, what it stands at. In the shop and while placing it can be moved; in the shop it can be sold (two taps) */
 function posseCard(fresh) {
-  const posseman = posseOpen == null ? null : run.posse[posseOpen];
+  const posseman = state.posseOpen == null ? null : state.run.posse[state.posseOpen];
   if (!posseman) return '';
   const numbers = CFG.posse[posseman.id],
-    value = engine.posseValue(run, posseOpen),
-    can = run.phase === 'shop' || run.phase === 'place';
+    value = engine.posseValue(state.run, state.posseOpen),
+    can = state.run.phase === 'shop' || state.run.phase === 'place';
   return (
     '<div class="pcard paper' +
-    (run.phase === 'shop' ? '' : ' u') +
+    (state.run.phase === 'shop' ? '' : ' u') +
     (fresh ? ' in' : '') +
     '" style="--rc:' +
     rarityColor(numbers.rarity) +
@@ -1244,15 +1350,15 @@ function posseCard(fresh) {
     (value ? '<br><small class="sv">' + value + '</small>' : '') +
     (can
       ? '<div class="row"><button class="b" data-a="posl"' +
-        (posseOpen > 0 ? '' : ' disabled') +
+        (state.posseOpen > 0 ? '' : ' disabled') +
         '>◀ Move left</button><button class="b" data-a="posr"' +
-        (posseOpen < run.posse.length - 1 ? '' : ' disabled') +
+        (state.posseOpen < state.run.posse.length - 1 ? '' : ' disabled') +
         '>Move right ▶</button>' +
-        (run.phase === 'shop'
+        (state.run.phase === 'shop'
           ? '<button class="b' +
-            (posseSell === posseOpen ? ' on' : '') +
+            (state.posseSell === state.posseOpen ? ' on' : '') +
             '" data-a="possell">' +
-            (posseSell === posseOpen ? 'Sure? · +$' : 'Sell · +$') +
+            (state.posseSell === state.posseOpen ? 'Sure? · +$' : 'Sell · +$') +
             engine.sellPrice(posseman) +
             '</button>'
           : '') +
@@ -1264,7 +1370,7 @@ function posseCard(fresh) {
 /* the pouch, like chips together: [{ c: one chip of the group, n: how many }], widest bets first */
 const pouchGroups = () => {
   const groups = {};
-  run.pouch.forEach((chip) => {
+  state.run.pouch.forEach((chip) => {
     const key = chip.type + '|' + (chip.ability || '');
     (groups[key] = groups[key] || { c: chip, n: 0 }).n++;
   });
@@ -1296,8 +1402,8 @@ const chipRow = (chip, count, button) =>
   '</div>';
 /* would the offer being bought take this pick? Asked of the engine, so the page never decides what fits */
 const pickOk = (more) => {
-  const offer = run.offers[buying.i];
-  return engine.OFFERS[offer.cat].ok(run, offer, Object.assign({}, buying.a, more));
+  const offer = state.run.offers[state.buying.i];
+  return engine.OFFERS[offer.cat].ok(state.run, offer, Object.assign({}, state.buying.a, more));
 };
 const SHELF = {
   main: 'Main shelf: Possemen to hire',
@@ -1328,13 +1434,13 @@ const tileW = (text) =>
 function offerTile(offer, index) {
   const text = engine.offerText(offer),
     opens = engine.OFFERS[offer.cat].opens,
-    cant = !offer.sold && !engine.buyLine(run, offer).ok;
+    cant = !offer.sold && !engine.buyLine(state.run, offer).ok;
   return (
     '<button class="tile' +
     (opens ? ' bun' : offer.cat === 'mod' ? ' tmod' : '') +
     (offer.sold ? ' sold' : '') +
     (cant ? ' cant' : '') +
-    (card === index ? ' sel' : '') +
+    (state.card === index ? ' sel' : '') +
     '" style="--w:' +
     tileW(text) +
     ';--rc:' +
@@ -1342,7 +1448,7 @@ function offerTile(offer, index) {
     '" data-a="offer" data-i="' +
     index +
     '" aria-expanded="' +
-    (card === index) +
+    (state.card === index) +
     '"><span class="tag">' +
     (offer.sold ? 'Bought' : (opens ? 'Open · $' : '$') + offer.cost) +
     '</span><b>' +
@@ -1353,7 +1459,7 @@ function offerTile(offer, index) {
 /* the shelves: one per section, its tiles side by side on a plank that carries the shelf's name. New offers refreshes the main shelf */
 function shelfHTML() {
   const shelves = Object.keys(CFG.shelves),
-    offersOn = (shelf) => run.offers.filter((offer) => offer.shelf === shelf),
+    offersOn = (shelf) => state.run.offers.filter((offer) => offer.shelf === shelf),
     widthOf = (shelf) =>
       offersOn(shelf).reduce((total, offer) => total + tileW(engine.offerText(offer)), 0) || 1;
   return (
@@ -1369,12 +1475,12 @@ function shelfHTML() {
           '<div class="shelf' +
           (index ? '' : ' s-main') +
           ' u"><div class="tiles">' +
-          run.offers
+          state.run.offers
             .map((offer, i) => (offer.shelf === shelf ? offerTile(offer, i) : ''))
             .join('') +
           (shelf === 'main'
             ? '<button class="b rr" data-a="reroll"' +
-              (run.cash < CFG.shop.reroll ? ' disabled' : '') +
+              (state.run.cash < CFG.shop.reroll ? ' disabled' : '') +
               '>New offers on this shelf · $' +
               CFG.shop.reroll +
               '</button>'
@@ -1389,16 +1495,15 @@ function shelfHTML() {
 }
 /* the counter, beside or under the shelves: the card of the tile that was tapped, or a line saying tiles open.
    The card is the offer's rarity, name and own text from the engine, and one button that takes it; when it can't be taken the button is off and the engine's reason shows above it. A bought offer shows its stamp */
-let cardWas = null;
 function counterHTML() {
-  const offer = card != null && run.offers[card],
-    isNew = card !== cardWas;
-  cardWas = card;
+  const offer = state.card != null && state.run.offers[state.card],
+    isNew = state.card !== state.cardWas;
+  state.cardWas = state.card;
   if (!offer)
     return '<div class="counter u"><p class="cempty">' + engine.say.shelfEmpty() + '</p></div>';
   const text = engine.offerText(offer),
     opens = engine.OFFERS[offer.cat].opens,
-    buyLine = engine.buyLine(run, offer);
+    buyLine = engine.buyLine(state.run, offer);
   return (
     '<div class="counter u"><div class="ocard paper' +
     (text.line.length > LONG ? ' long' : '') +
@@ -1421,7 +1526,7 @@ function counterHTML() {
     (offer.sold
       ? '<span class="stamp">Bought</span>'
       : '<button class="b big buy" data-a="buy" data-i="' +
-        card +
+        state.card +
         '"' +
         (buyLine.ok ? '' : ' disabled') +
         '>' +
@@ -1577,13 +1682,15 @@ const ownPanel = (title, body, className) =>
 /* the next pick an offer still needs, or null when it has them all */
 const ASKKEY = { at: 'at', slot: 's', item: 'item' };
 const nextAsk = () =>
-  engine.asks(run.offers[buying.i], buying.a).find((ask) => !(ASKKEY[ask] in buying.a));
+  engine
+    .asks(state.run.offers[state.buying.i], state.buying.a)
+    .find((ask) => !(ASKKEY[ask] in state.buying.a));
 /* one step of buying, in the shelves' place: show only what this step needs. A bundle first asks which item, then whatever that item asks */
 function pickerShop() {
-  const offer = run.offers[buying.i],
+  const offer = state.run.offers[state.buying.i],
     text = engine.offerText(offer),
     ask = nextAsk(),
-    picks = buying.a,
+    picks = state.buying.a,
     item = offer.items && picks.item != null ? offer.items[picks.item] : offer,
     itemText = engine.offerText(item);
   let body = '',
@@ -1621,7 +1728,7 @@ function pickerShop() {
       ' replace? Shown in wheel order.';
     body =
       '<div class="grid gw">' +
-      run.wheel
+      state.run.wheel
         .map((pocket, index) =>
           engine.isZero(pocket.num)
             ? '<button class="' +
@@ -1684,28 +1791,28 @@ function pickerShop() {
 /* buy once every pick is in */
 function tryBuy() {
   if (nextAsk()) return;
-  const offer = run.offers[buying.i],
+  const offer = state.run.offers[state.buying.i],
     text = engine.offerText(offer),
-    item = offer.items ? offer.items[buying.a.item] : null;
-  if (engine.buy(run, buying.i, buying.a)) {
-    buys.push(
+    item = offer.items ? offer.items[state.buying.a.item] : null;
+  if (engine.buy(state.run, state.buying.i, state.buying.a)) {
+    state.buys.push(
       'R' +
-        run.round +
+        state.run.round +
         ' ' +
         text.name +
         (item ? ' took ' + engine.offerText(item).name : '') +
-        (buying.a.s != null ? ' on slot ' + (buying.a.s + 1) : ''),
+        (state.buying.a.s != null ? ' on slot ' + (state.buying.a.s + 1) : ''),
     );
     save();
   }
-  buying = null;
+  state.buying = null;
 }
 /* your chamber, opened: the cylinder, what its modifiers do, and moving a modifier from one slot to another */
 function chamberPanel() {
   let body;
   const stop = '<div class="row"><button class="b" data-a="movecancel">Cancel</button></div>';
-  if (moving && moving.from != null) {
-    const mod = run.chamber[moving.from].mods[moving.k];
+  if (state.moving && state.moving.from != null) {
+    const mod = state.run.chamber[state.moving.from].mods[state.moving.k];
     body =
       '<p class="msg">Which slot gets the ' +
       CFG.mods[mod.id].name +
@@ -1714,10 +1821,10 @@ function chamberPanel() {
       '<div>' +
       stop +
       '</div></div>';
-  } else if (moving) {
+  } else if (state.moving) {
     body =
       '<p class="msg">Pick a modifier to move</p><div class="pg">' +
-      run.chamber
+      state.run.chamber
         .map((slot, slotIndex) =>
           slot.mods
             .map(
@@ -1742,7 +1849,7 @@ function chamberPanel() {
       '</div>' +
       stop;
   } else {
-    const any = run.chamber.some((slot) => slot.mods.length);
+    const any = state.run.chamber.some((slot) => slot.mods.length);
     body =
       '<div class="two">' +
       cylinderHTML() +
@@ -1750,14 +1857,14 @@ function chamberPanel() {
       modLegend() +
       (any
         ? '<div class="row"><button class="b" data-a="move"' +
-          (run.cash < CFG.shop.move ? ' disabled' : '') +
+          (state.run.cash < CFG.shop.move ? ' disabled' : '') +
           '>Move a modifier · $' +
           CFG.shop.move +
           '</button></div>'
         : '') +
       '</div></div>';
   }
-  return ownPanel('Your chamber · slot ' + (run.slot + 1) + ' fires first next round', body);
+  return ownPanel('Your chamber · slot ' + (state.run.slot + 1) + ' fires first next round', body);
 }
 /* your wheel at the end of a run, with its bonus pockets listed under it */
 const wheelSeat = () =>
@@ -1765,7 +1872,7 @@ const wheelSeat = () =>
 /* your wheel, opened in the shop: as big as the screen lets it be, its bonus pockets listed beside it */
 const wheelPanel = () =>
   '<div class="seat own wv' +
-  (run.wheel.some((pocket) => pocketKinds(pocket).length) ? '' : ' bare') +
+  (state.run.wheel.some((pocket) => pocketKinds(pocket).length) ? '' : ' bare') +
   ' u"><div class="ww">' +
   wheelSVG() +
   '</div><div class="wc"><div class="oh"><small>Your wheel</small>' +
@@ -1775,11 +1882,15 @@ const wheelPanel = () =>
   '</div></div>';
 /* your pouch, opened in the shop: like chips on one row, with a Remove button that asks once more before it takes one out for good */
 function pouchPanel() {
-  const can = engine.canCut(run),
-    cost = engine.cutCost(run),
+  const can = engine.canCut(state.run),
+    cost = engine.cutCost(state.run),
     tag = cost ? ' · $' + cost : ' · free';
   return ownPanel(
-    'Your pouch · ' + run.pouch.length + ' chips · you draw ' + engine.handSize(run) + ' each spin',
+    'Your pouch · ' +
+      state.run.pouch.length +
+      ' chips · you draw ' +
+      engine.handSize(state.run) +
+      ' each spin',
     '<div class="pg">' +
       pouchGroups()
         .map((group) =>
@@ -1787,20 +1898,20 @@ function pouchPanel() {
             group.c,
             group.n,
             '<button class="b' +
-              (selling === group.c.id ? ' on' : '') +
+              (state.selling === group.c.id ? ' on' : '') +
               '" data-a="cut" data-id="' +
               group.c.id +
               '"' +
               (can ? '' : ' disabled') +
               '>' +
-              (selling === group.c.id ? 'Sure?' : 'Remove 1') +
+              (state.selling === group.c.id ? 'Sure?' : 'Remove 1') +
               tag +
               '</button>',
           ),
         )
         .join('') +
       '</div><p class="hint">' +
-      engine.say.cutRule(run) +
+      engine.say.cutRule(state.run) +
       '</p>',
     'roomy',
   );
@@ -1808,9 +1919,9 @@ function pouchPanel() {
 /* the build, for the end of a run: posse, chamber, pouch and wheel */
 function buildHTML() {
   return (
-    (run.posse.length
+    (state.run.posse.length
       ? '<div class="seat"><small>' +
-        engine.say.posseTitle(run) +
+        engine.say.posseTitle(state.run) +
         '</small>' +
         posseRow({ in: 1 }) +
         posseCard() +
@@ -1820,7 +1931,7 @@ function buildHTML() {
     cylinderHTML() +
     modLegend() +
     '</div><div class="seat"><small>Your pouch · ' +
-    run.pouch.length +
+    state.run.pouch.length +
     ' chips</small>' +
     pouchGroups()
       .map((group) => chipRow(group.c, group.n))
@@ -1851,7 +1962,7 @@ function goalRows(locked) {
     const words = engine.say.unlock(unlock);
     (groups[words.how] = groups[words.how] || {
       how: words.how,
-      p: engine.progress(profile, unlock),
+      p: engine.progress(state.profile, unlock),
       acute: CFG.unlocks[unlock].acute,
       names: [],
     }).names.push(words.name);
@@ -1871,9 +1982,9 @@ function goalRows(locked) {
     .join('');
 }
 function freshHTML() {
-  return fresh.length
+  return state.fresh.length
     ? '<div class="seat gold"><b class="gold">New unlocks</b>' +
-        fresh.map((unlock) => unlockRow(unlock)).join('') +
+        state.fresh.map((unlock) => unlockRow(unlock)).join('') +
         '</div>'
     : '';
 }
@@ -1905,9 +2016,9 @@ const silasIn = () =>
   ).join('') +
   '</g>';
 /* his face in a brass ring, beside his lines where the saloon is not on screen */
-let silasCount = 0; /* each face has its own clip id: an id inside the hidden turn-your-phone notice would not clip */
+/* each face has its own clip id: an id inside the hidden turn-your-phone notice would not clip */
 function silasSVG() {
-  const id = 'silc' + silasCount++;
+  const id = 'silc' + state.silasCount++;
   return (
     '<svg class="silf" viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="' +
     id +
@@ -1922,9 +2033,8 @@ function silasSVG() {
    Back to front: the wall (paper above, boards below) and the back bar's shelves; Silas and the shadow he throws on the wall; the table's far rail and its felt, with what stands on it;
    the lamp and its light; the dark at the edges. The lamp is up and to his left as you look, so everything is lit from there.
    It is 1200 by 480, pinned to the stage's bottom left corner and never scaled: a wider or taller stage shows more wall, and Silas stays where he is. No sign, no words */
-let SCENE = null;
 function sceneSVG() {
-  if (SCENE) return SCENE;
+  if (state.SCENE) return state.SCENE;
   const sceneWidth = 1200,
     sceneHeight = 480,
     tableY = 318,
@@ -2362,7 +2472,7 @@ function sceneSVG() {
     'Z" fill="#8a6418" stroke="' +
     ink +
     '" stroke-width="1.3"/>';
-  return (SCENE =
+  return (state.SCENE =
     svg +
     '<rect width="' +
     sceneWidth +
@@ -2395,16 +2505,16 @@ function offerScreen() {
 }
 /* start a tutorial run: a real run, saved and logged like any other, whose first floor is guided. It takes the place of a saved run that was waiting */
 function startTutorial() {
-  profile.tut.offered = true;
+  state.profile.tut.offered = true;
   keepProfile();
-  held = null;
-  run = engine.walk.start(profile);
-  runId = 'run' + Date.now();
-  started = new Date().toISOString();
-  selected = buying = moving = card = own = selling = null;
-  buys = [];
-  fresh = [];
-  lastPlaced = [];
+  state.held = null;
+  state.run = engine.walk.start(state.profile);
+  state.runId = 'run' + Date.now();
+  state.started = new Date().toISOString();
+  state.selected = state.buying = state.moving = state.card = state.own = state.selling = null;
+  state.buys = [];
+  state.fresh = [];
+  state.lastPlaced = [];
   save();
 }
 /* a button as the tap the guiding is asked about */
@@ -2418,16 +2528,16 @@ const tapOf = (button) => ({
 });
 /* the guiding's panel: the step, Silas's line, the plain line, what to tap, and its own button when the beat has one */
 function walkPanel() {
-  const beat = engine.walk.beat(run, ui());
+  const beat = engine.walk.beat(state.run, ui());
   return (
     '<div class="sil"><div class="in">' +
     silasSVG() +
     '<div class="tx"><div class="st0"><span>' +
     teach.stepOf(beat.step, beat.steps) +
     '</span><button class="lk' +
-    (skipAsk ? ' on' : '') +
+    (state.skipAsk ? ' on' : '') +
     '" data-a="tutskip">' +
-    (skipAsk ? teach.leaveSure() : teach.leave()) +
+    (state.skipAsk ? teach.leaveSure() : teach.leave()) +
     '</button></div>' +
     (beat.silas ? '<div class="q">"' + beat.silas + '"</div>' : '') +
     (beat.plain ? '<div class="pl">' + beat.plain + '</div>' : '') +
@@ -2445,7 +2555,7 @@ function walkPanel() {
 /* one of the tutorial's two cards (engine.cards), in the shelves' place: every chip type with what it covers, what it pays and the combos it is part of, over every combo's shape; or every chip ability with what it does.
    The ones this profile has not unlocked yet come last, dimmed, under a line that says so */
 function guideCard(kind) {
-  const cardData = engine.cards[kind](run),
+  const cardData = engine.cards[kind](state.run),
     two = !!cardData.combos;
   const cell = (row) =>
     '<div class="gc' +
@@ -2532,7 +2642,7 @@ const litSelector = (beat) =>
 /* after a guided screen is drawn: the buttons this beat allows are marked, what it points at is lit, and everything else is dimmed.
    The screen's parts are the elements marked u */
 function tutorialMark() {
-  const beat = engine.walk.beat(run, ui()),
+  const beat = engine.walk.beat(state.run, ui()),
     lit = beat.lit
       .map((name) => LIT[name])
       .filter(Boolean)
@@ -2546,7 +2656,7 @@ function tutorialMark() {
     const buttons = [...element.querySelectorAll('[data-a]')];
     if (element.dataset.a) buttons.push(element);
     const ok = buttons.filter(
-        (button) => !button.disabled && engine.walk.can(run, tapOf(button), now),
+        (button) => !button.disabled && engine.walk.can(state.run, tapOf(button), now),
       ),
       litEls = lit
         ? [...element.querySelectorAll(lit)].concat(element.matches(lit) ? [element] : [])
@@ -2568,13 +2678,13 @@ function tutorialMark() {
 }
 /* the panel's own button (Next, Got it) is not ready for a moment after its panel comes up: until then it is drawn as any button that cannot be tapped, then it is marked like every tap a beat allows */
 function panelReady() {
-  clearTimeout(readyTimer);
+  clearTimeout(state.readyTimer);
   const button = app.querySelector('.sil [data-a=ok],.sil [data-a=real]');
   if (!button) return;
-  const left = playing ? CFG.pace.beat : CFG.pace.beat - (Date.now() - beatAt);
+  const left = state.playing ? CFG.pace.beat : CFG.pace.beat - (Date.now() - state.beatAt);
   button.disabled = left > 0;
   button.classList.toggle('tgo', left <= 0);
-  if (left > 0 && !playing) readyTimer = setTimeout(panelReady, left);
+  if (left > 0 && !state.playing) state.readyTimer = setTimeout(panelReady, left);
 }
 /* Silas's panel never lies over what its beat lights, shows or asks for. It sits at the foot of its column; when something of the beat's is there (the cylinder and the landed pocket after a spin,
    the Your pouch button in the shop), it moves to the free part of the column, the lowest one that holds it, and is no taller than that part.
@@ -2583,7 +2693,7 @@ function panelClear() {
   const panel = app.querySelector('.sil');
   if (!panel || !guiding()) return;
   const column = panel.parentElement,
-    selector = litSelector(engine.walk.beat(run, ui()));
+    selector = litSelector(engine.walk.beat(state.run, ui()));
   panel.style.bottom = panel.style.maxHeight = '';
   const scale = +app.style.getPropertyValue('--k') || 1,
     columnRect = column.getBoundingClientRect(),
@@ -2645,13 +2755,13 @@ function fit() {
   if (!width || !height) return;
   const baseScale = Math.min(height / 360, width / 640),
     scale = Math.min(baseScale, Math.max(1.5, height / 480, width / 1200));
-  stageWidth = Math.min(width / scale, 1200);
-  stageHeight = Math.min(height / scale, 480);
+  state.stageWidth = Math.min(width / scale, 1200);
+  state.stageHeight = Math.min(height / scale, 480);
   app.style.setProperty('--k', scale);
-  app.style.setProperty('--sw', stageWidth);
-  app.style.setProperty('--sh', stageHeight);
-  app.classList.toggle('wide', stageWidth >= 1000);
-  app.classList.toggle('tall', stageHeight >= 440);
+  app.style.setProperty('--sw', state.stageWidth);
+  app.style.setProperty('--sh', state.stageHeight);
+  app.classList.toggle('wide', state.stageWidth >= 1000);
+  app.classList.toggle('tall', state.stageHeight >= 440);
 } /* wide: a stage with width to spare sets its words larger. tall: one with height to spare gives the shop's tiles and card more room */
 addEventListener('resize', fit);
 fit();
@@ -2659,17 +2769,17 @@ fit();
    after it has loaded, and is handed stale sizes when it is turned or brought back from another app, with no resize sent. The page is also put back at its top: a stray scroll there leaves taps landing beside what is drawn */
 function refit() {
   const scale = app.style.getPropertyValue('--k'),
-    width = stageWidth,
-    height = stageHeight;
+    width = state.stageWidth,
+    height = state.stageHeight;
   if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
   fit();
   debugShow();
   if (
     (scale !== app.style.getPropertyValue('--k') ||
-      width !== stageWidth ||
-      height !== stageHeight) &&
-    !roll &&
-    !playing
+      width !== state.stageWidth ||
+      height !== state.stageHeight) &&
+    !state.roll &&
+    !state.playing
   )
     render();
 }
@@ -2683,14 +2793,12 @@ document.addEventListener('visibilitychange', () => {
 });
 if (window.visualViewport) visualViewport.addEventListener('resize', refit);
 /* a fault finder, turned on and off by tapping the build number on the start screen (or ?debug in the address): a strip of what the browser says the screen is, and a dot where it says each tap landed */
-let DEBUG = false,
-  debugTap = '';
 try {
-  DEBUG = /[?&]debug\b/.test(location.search) || localStorage.getItem('rb-debug') === '1';
+  state.DEBUG = /[?&]debug\b/.test(location.search) || localStorage.getItem('rb-debug') === '1';
 } catch (error) {}
 function debugShow() {
   let box = document.getElementById('dbg');
-  if (!DEBUG) {
+  if (!state.DEBUG) {
     if (box) box.remove();
     return;
   }
@@ -2733,15 +2841,15 @@ function debugShow() {
     ' | stage ' +
     [appRect.left, appRect.top, appRect.right, appRect.bottom].map(round).join(',') +
     ' (' +
-    round(stageWidth) +
+    round(state.stageWidth) +
     'x' +
-    round(stageHeight) +
+    round(state.stageHeight) +
     ')' +
     ' | ' +
     (navigator.standalone ? 'home screen' : 'browser') +
-    (roll ? ' | rolling' : '') +
-    (playing ? ' | tally' : '') +
-    (debugTap ? ' | tap ' + debugTap : '');
+    (state.roll ? ' | rolling' : '') +
+    (state.playing ? ' | tally' : '') +
+    (state.debugTap ? ' | tap ' + state.debugTap : '');
 }
 function debugDot(x, y, color) {
   const dotEl = document.createElement('i');
@@ -2759,7 +2867,7 @@ function debugDot(x, y, color) {
 addEventListener(
   'touchstart',
   (event) => {
-    if (!DEBUG) return;
+    if (!state.DEBUG) return;
     const touch = event.touches[0];
     debugDot(touch.clientX, touch.clientY, '#e33');
   },
@@ -2768,10 +2876,10 @@ addEventListener(
 addEventListener(
   'click',
   (event) => {
-    if (!DEBUG) return;
+    if (!state.DEBUG) return;
     const button = event.target.closest && event.target.closest('[data-a]');
     debugDot(event.clientX, event.clientY, '#3c6');
-    debugTap =
+    state.debugTap =
       Math.round(event.clientX) +
       ',' +
       Math.round(event.clientY) +
@@ -2784,17 +2892,18 @@ addEventListener(
 /* ---------- screens ---------- */
 function startScreen() {
   const chars = Object.keys(engine.CHARS).filter((char) => CFG.chars[char]),
-    open = (char) => engine.openWith(profile.unlocked, 'char', char);
-  if (!pickChar || !open(pickChar)) pickChar = chars.find(open);
+    open = (char) => engine.openWith(state.profile.unlocked, 'char', char);
+  if (!state.pickChar || !open(state.pickChar)) state.pickChar = chars.find(open);
   const chals = CFG.challenges
     .map((challenge, level) => level)
-    .filter((level) => engine.openWith(profile.unlocked, 'challenge', level));
-  if (!chals.includes(pickChallenge)) pickChallenge = 0;
+    .filter((level) => engine.openWith(state.profile.unlocked, 'challenge', level));
+  if (!chals.includes(state.pickChallenge)) state.pickChallenge = 0;
   /* a goal for a challenge that is not open yet stays out of the list */
   const locked = Object.keys(CFG.unlocks).filter(
-    (unlock) => !profile.unlocked.includes(unlock) && chals.includes(engine.needsLevel(unlock)),
+    (unlock) =>
+      !state.profile.unlocked.includes(unlock) && chals.includes(engine.needsLevel(unlock)),
   );
-  let html = oldSave
+  let html = state.oldSave
     ? '<div class="paper oldrun"><p class="bad">Your last run is from an older version of the game, so it can\'t be continued.</p></div>'
     : ''; /* on paper, like the rules under it, so it reads against the shelf */
   html +=
@@ -2803,7 +2912,7 @@ function startScreen() {
       .map(
         (char) =>
           '<button class="b who' +
-          (pickChar === char ? ' on' : '') +
+          (state.pickChar === char ? ' on' : '') +
           '" data-a="char" data-v="' +
           char +
           '"' +
@@ -2828,7 +2937,7 @@ function startScreen() {
         .map(
           (level) =>
             '<button class="b' +
-            (pickChallenge === level ? ' on' : '') +
+            (state.pickChallenge === level ? ' on' : '') +
             '" data-a="chal" data-v="' +
             level +
             '">' +
@@ -2864,7 +2973,7 @@ function startScreen() {
     '</p></div>';
   html +=
     '<div class="seat"><small>Unlocks · ' +
-    profile.unlocked.length +
+    state.profile.unlocked.length +
     ' of ' +
     Object.keys(CFG.unlocks).length +
     ' · reach goals to unlock more</small>' +
@@ -2875,28 +2984,28 @@ function startScreen() {
     l:
       titleHTML() +
       '<button class="b how' +
-      (howAsk ? ' on' : '') +
+      (state.howAsk ? ' on' : '') +
       '" data-a="how">' +
-      (howAsk ? teach.howSure() : teach.how()) +
+      (state.howAsk ? teach.howSure() : teach.how()) +
       '</button>' +
       (lastRun()
         ? '<button class="b how" data-a="copy">' + engine.say.copyLast() + '</button>'
         : '') +
       (CFG.playtest
         ? '<button class="b how' +
-          (resetAsk ? ' on' : '') +
+          (state.resetAsk ? ' on' : '') +
           '" data-a="resetp">' +
-          (resetAsk ? engine.say.resetSure() : engine.say.resetAll()) +
+          (state.resetAsk ? engine.say.resetSure() : engine.say.resetAll()) +
           '</button>'
         : ''),
     r: html,
-    foot: held
+    foot: state.held
       ? '<div class="svd"><small>' +
-        engine.say.savedRun(held.R) +
+        engine.say.savedRun(state.held.R) +
         '</small><div class="row"><button class="b' +
-        (dropAsk ? ' on' : '') +
+        (state.dropAsk ? ' on' : '') +
         '" data-a="new">' +
-        (dropAsk ? engine.say.newRunSure() : engine.say.newRun()) +
+        (state.dropAsk ? engine.say.newRunSure() : engine.say.newRun()) +
         '</button><button class="b big" data-a="resume">' +
         engine.say.resumeRun() +
         '</button></div></div>'
@@ -2905,8 +3014,8 @@ function startScreen() {
 }
 /* the floor's bill, posted where you can read it before you play: every round's target, and the boss with its rule */
 function floorScreen() {
-  const floor = engine.floorOf(run.round),
-    plan = engine.floorPlan(run);
+  const floor = engine.floorOf(state.run.round),
+    plan = engine.floorPlan(state.run);
   return {
     k: 'scn',
     cls: 'flr',
@@ -2935,9 +3044,9 @@ function floorScreen() {
       '<p class="hint">' +
       engine.say.floorRule() +
       '</p><p class="hint"><b>' +
-      CFG.chars[run.char].name +
+      CFG.chars[state.run.char].name +
       ':</b> ' +
-      engine.charText(run.char) +
+      engine.charText(state.run.char) +
       '</p></div>',
     foot: '<button class="b big" data-a="enter">Start floor ' + floor + '</button>',
   };
@@ -2996,7 +3105,7 @@ function ballHTML(ball, ballIndex, ballCount, stepCounter) {
       last.left.some((gone) => gone.k === effect.k)
         ? ''
         : 'p' + (effect.k - last.left.filter((gone) => gone.k < effect.k).length),
-    last = run.last,
+    last = state.run.last,
     pocketKey = 'pk' + ballIndex;
   let html =
     '<div class="lb"><div class="bh st"' +
@@ -3070,7 +3179,7 @@ function ballHTML(ball, ballIndex, ballCount, stepCounter) {
     });
   if (ball.floorBy) {
     score = ball.chips;
-    const floorIndex = run.posse.findIndex((posseman) => posseman.id === ball.floorBy);
+    const floorIndex = state.run.posse.findIndex((posseman) => posseman.id === ball.floorBy);
     html += row(
       iconTag('pst', rarityColor(CFG.posse[ball.floorBy].rarity)),
       CFG.posse[ball.floorBy].name,
@@ -3116,7 +3225,7 @@ function ballHTML(ball, ballIndex, ballCount, stepCounter) {
     if (ball.abilityMult)
       html += multRow(iconTag('', kindColor('mult')), 'Chip abilities', ball.abilityMult);
     if (ball.heroMult)
-      html += multRow('<i class="ic star"></i>', CFG.chars[run.char].name, ball.heroMult);
+      html += multRow('<i class="ic star"></i>', CFG.chars[state.run.char].name, ball.heroMult);
     ball.posseBy
       .filter((effect) => effect.mult)
       .forEach((effect) => {
@@ -3260,8 +3369,8 @@ function gaveNow(result) {
 }
 /* after a spin, at Silas's table: your posse on the wall, the slate with every row of the tally, the chamber on the felt with the slot that fired at the top, the counters and the way on */
 function resultScreen() {
-  const result = run.last,
-    done = run.score >= engine.target(run),
+  const result = state.run.last,
+    done = state.run.score >= engine.target(state.run),
     ballCount = result.balls.length,
     firstBall = result.balls[0],
     stepCounter = { k: 0 };
@@ -3308,10 +3417,10 @@ function resultScreen() {
       sum +
       '<button class="b big u" data-a="next">' +
       (done
-        ? run.round >= engine.roundsInRun()
+        ? state.run.round >= engine.roundsInRun()
           ? 'Target reached. See your win'
           : 'Target reached. Go to the shop'
-        : run.spinsLeft
+        : state.run.spinsLeft
           ? 'Next spin'
           : 'Out of spins. See results') +
       '</button>',
@@ -3325,9 +3434,9 @@ function playTally() {
   if (!root) return;
   const steps = [...root.querySelectorAll('[data-st]')],
     stepCount = steps.length,
-    result = run.last,
-    target = engine.target(run),
-    scoreBefore = run.score - result.total;
+    result = state.run.last,
+    target = engine.target(state.run),
+    scoreBefore = state.run.score - result.total;
   const calc = root.querySelector('.calc'),
     scoreValue = calc.querySelector('.vs'),
     multValue = calc.querySelector('.vm'),
@@ -3347,11 +3456,11 @@ function playTally() {
     },
     pace = CFG.pace.tally,
     duration = Math.max(pace.min, Math.min(pace.max, pace.whole / (stepCount + 1)));
-  const tallyRun = (playing = { i: 0, timers: [], ghost: null, finish });
+  const tallyRun = (state.playing = { i: 0, timers: [], ghost: null, finish });
   const later = (action, delay) =>
     tallyRun.timers.push(
       setTimeout(() => {
-        if (playing === tallyRun) action();
+        if (state.playing === tallyRun) action();
       }, delay),
     );
   const again = (element, className) => {
@@ -3380,7 +3489,7 @@ function playTally() {
       element.textContent = to;
     }, duration * 0.54);
   };
-  let cash = run.cash - result.cash;
+  let cash = state.run.cash - result.cash;
   root.classList.add('play');
   app.dataset.playing = '1';
   scoreBox.innerHTML =
@@ -3479,9 +3588,9 @@ function playTally() {
     later(finish, 430);
   }
   function finish() {
-    if (playing !== tallyRun) return;
-    playing = null;
-    beatAt = Date.now();
+    if (state.playing !== tallyRun) return;
+    state.playing = null;
+    state.beatAt = Date.now();
     panelReady();
     tallyRun.timers.forEach(clearTimeout);
     if (tallyRun.ghost) tallyRun.ghost.remove();
@@ -3502,7 +3611,7 @@ function playTally() {
       void fill.offsetWidth;
       barEl.style.setProperty('--p', percent);
       again(barEl, 'bump');
-      if (run.score >= target && scoreBefore < target)
+      if (state.run.score >= target && scoreBefore < target)
         again(scoreBox.querySelector('.tgt'), 'bump');
     }
     delete app.dataset.playing;
@@ -3515,52 +3624,53 @@ function playTally() {
    A beat that only keeps the cylinder in view (the spin after it) keeps it where the stage is wide enough for the slate and the spot picker beside it (roomy); there it stays beside the picker too.
    On a narrower stage the table has its usual layout and the chamber strip above it shows the slot */
 function placeScreen() {
-  const placedCount = run.placed.length,
-    act = engine.canAct(run),
-    balls = engine.ballsOf(run, run.slot),
-    fate = run.fate.slice(0, balls),
-    flat = !!(engine.bossNow(run) && engine.BOSSES[engine.bossNow(run)].flat);
+  const placedCount = state.run.placed.length,
+    act = engine.canAct(state.run),
+    balls = engine.ballsOf(state.run, state.run.slot),
+    fate = state.run.fate.slice(0, balls),
+    flat = !!(engine.bossNow(state.run) && engine.BOSSES[engine.bossNow(state.run)].flat);
   const openRow =
-      outcomeRow == null || !(placedCount || run.held.some((heldBet) => !heldBet.locked))
+      state.outcomeRow == null ||
+      !(placedCount || state.run.held.some((heldBet) => !heldBet.locked))
         ? null
-        : outcomeRow.split(':'),
+        : state.outcomeRow.split(':'),
     lit = openRow
-      ? (engine.outcomes(run, run.placed, 4, +openRow[0])[+openRow[1]] || {}).pockets
+      ? (engine.outcomes(state.run, state.run.placed, 4, +openRow[0])[+openRow[1]] || {}).pockets
       : null;
   const wheelBox =
     '<div class="wbox">' +
     wheelSVG({
       bets: betsNow(),
-      combos: engine.combosAt(run),
+      combos: engine.combosAt(state.run),
       fate,
       land: lit || undefined,
       hub2: balls > 1 ? balls + ' balls' : '',
     }) +
     '</div>' +
     (fate.length ? '<p class="hint gold">' + engine.say.fate(fate.length) + '</p>' : '');
-  const pick = selected != null && run.hand.some((chip) => chip.id === selected),
-    guideBeat = guiding() ? engine.walk.beat(run, ui()) : null,
-    roomy = stageWidth >= 760,
+  const pick = state.selected != null && state.run.hand.some((chip) => chip.id === state.selected),
+    guideBeat = guiding() ? engine.walk.beat(state.run, ui()) : null,
+    roomy = state.stageWidth >= 760,
     shown =
       !!guideBeat && (guideBeat.lit.includes('gun') || (roomy && guideBeat.show.includes('gun'))),
-    big = (stageHeight >= 440 && roomy) || shown,
-    cham = chamberOpen;
+    big = (state.stageHeight >= 440 && roomy) || shown,
+    cham = state.chamberOpen;
   const key =
-      posseOpen != null && run.posse[posseOpen]
+      state.posseOpen != null && state.run.posse[state.posseOpen]
         ? 'p'
-        : bossOpen && engine.isBossRound(run.round)
+        : state.bossOpen && engine.isBossRound(state.run.round)
           ? 'b'
           : cham
             ? 'c'
             : null,
-    fresh = key !== overlayKey;
-  overlayKey = key;
+    fresh = key !== state.overlayKey;
+  state.overlayKey = key;
   const slate =
     '<div class="slate u" data-sk="s">' +
     (act === 'slot'
       ? '<p class="hint gold" style="margin-top:0">' + engine.say.actSlot() + '</p>'
       : '') +
-    (placedCount || run.held.some((heldBet) => !heldBet.locked)
+    (placedCount || state.run.held.some((heldBet) => !heldBet.locked)
       ? outcomeBox()
       : '<p class="msg">' + engine.say.tapChip() + '</p>') +
     heldHTML() +
@@ -3568,7 +3678,7 @@ function placeScreen() {
     '<p class="hint" style="margin-bottom:0">Tap a chip you placed to take it back.</p></div>';
   return {
     k: 'tbl',
-    cls: 'bet' + (pick ? ' pick' : '') + (engine.isBossRound(run.round) ? ' bossr' : ''),
+    cls: 'bet' + (pick ? ' pick' : '') + (engine.isBossRound(state.run.round) ? ' bossr' : ''),
     head: chamberLine({ act, flat, open: key === 'c' }),
     l: wheelBox,
     over:
@@ -3589,7 +3699,7 @@ function placeScreen() {
         : '<div class="plan">' +
           (big
             ? '<div class="gunc u">' +
-              cylinderHTML(act === 'slot' ? 'act' : null, null, { turn: turned }) +
+              cylinderHTML(act === 'slot' ? 'act' : null, null, { turn: state.turned }) +
               '</div>'
             : '') +
           '<div class="pcol">' +
@@ -3600,7 +3710,7 @@ function placeScreen() {
       '<div class="fh">' +
       handHTML() +
       '<button class="b big u" data-a="spin"' +
-      (placedCount || run.held.length ? '' : ' disabled') +
+      (placedCount || state.run.held.length ? '' : ' disabled') +
       '>Spin</button></div>',
   };
 }
@@ -3608,16 +3718,17 @@ function placeScreen() {
    along the bottom your posse, the way in to your pouch and your wheel, and the way on. The round's pay is the slip on the top rail, beside your cash.
    A buying step, your chamber, your pouch or your wheel opens in the whole right side with its way back; a Posseman's card opens in the shelves' place */
 function shopScreen() {
-  const cleared = run.cleared,
-    nextRound = run.round + 1,
+  const cleared = state.run.cleared,
+    nextRound = state.run.round + 1,
     nextFloor = engine.floorOf(nextRound),
     bossIn = nextFloor * (CFG.house.rounds + 1) - nextRound,
-    newFloor = nextFloor !== engine.floorOf(run.round);
-  if (!buying && engine.opened(run) >= 0) buying = { i: engine.opened(run), a: {} };
-  if (buying) own = null;
-  if (buying || (card != null && !run.offers[card])) card = null;
-  const guideBeat = guiding() ? engine.walk.beat(run, ui()) : null;
-  const open = moving || own === 'chamber';
+    newFloor = nextFloor !== engine.floorOf(state.run.round);
+  if (!state.buying && engine.opened(state.run) >= 0)
+    state.buying = { i: engine.opened(state.run), a: {} };
+  if (state.buying) state.own = null;
+  if (state.buying || (state.card != null && !state.run.offers[state.card])) state.card = null;
+  const guideBeat = guiding() ? engine.walk.beat(state.run, ui()) : null;
+  const open = state.moving || state.own === 'chamber';
   const under =
     '<div class="under"><button class="chb u" data-a="own" data-v="chamber" aria-label="Your chamber">' +
     cylinderHTML() +
@@ -3627,7 +3738,7 @@ function shopScreen() {
       .map(
         (name) =>
           '<button class="b' +
-          ((name === 'chamber' ? open : own === name) ? ' on' : '') +
+          ((name === 'chamber' ? open : state.own === name) ? ' on' : '') +
           '" data-a="own" data-v="' +
           name +
           '"><span>Your ' +
@@ -3643,28 +3754,33 @@ function shopScreen() {
       .map((part, j) => (j ? '<i>' + part + '</i>' : part))
       .join(' ') +
     '</small><p>' +
-    engine.bossText(engine.bossOf(run, nextFloor)) +
+    engine.bossText(engine.bossOf(state.run, nextFloor)) +
     '</p></div></div>';
   if (guideBeat && guideBeat.card)
     return { k: 'scn', cls: 'shp pick', l: under, r: guideCard(guideBeat.card) };
-  if (buying) return { k: 'scn', cls: 'shp pick', l: under, r: pickerShop() };
+  if (state.buying) return { k: 'scn', cls: 'shp pick', l: under, r: pickerShop() };
   if (open) return { k: 'scn', cls: 'shp', l: under, r: chamberPanel() };
-  if (own)
-    return { k: 'scn', cls: 'shp', l: under, r: own === 'pouch' ? pouchPanel() : wheelPanel() };
-  const posseman = posseOpen != null && run.posse[posseOpen];
+  if (state.own)
+    return {
+      k: 'scn',
+      cls: 'shp',
+      l: under,
+      r: state.own === 'pouch' ? pouchPanel() : wheelPanel(),
+    };
+  const posseman = state.posseOpen != null && state.run.posse[state.posseOpen];
   const band =
     '<div class="band"><div class="pz u">' +
     posseRow({
       slots: true,
       cap:
         '<small>' +
-        engine.say.posseTitle(run) +
+        engine.say.posseTitle(state.run) +
         '</small><span class="hint">' +
-        (run.posse.length ? engine.say.posseOrder() : engine.say.posseEmpty()) +
+        (state.run.posse.length ? engine.say.posseOrder() : engine.say.posseEmpty()) +
         '</span>',
     }) +
-    (run.posse.length >= CFG.posseMax
-      ? '<small class="ptab">' + engine.say.posseTitle(run) + '</small>'
+    (state.run.posse.length >= CFG.posseMax
+      ? '<small class="ptab">' + engine.say.posseTitle(state.run) + '</small>'
       : '') +
     '</div>' +
     '<button class="b big u" data-a="round">' +
@@ -3681,7 +3797,7 @@ function shopScreen() {
         posseCard() +
         '</div>'
       : '<div class="shop2' +
-        (run.posse.length >= CFG.posseMax ? ' full' : '') +
+        (state.run.posse.length >= CFG.posseMax ? ' full' : '') +
         '">' +
         shelfHTML() +
         counterHTML() +
@@ -3690,23 +3806,23 @@ function shopScreen() {
   };
 }
 function overScreen() {
-  const won = run.over === 'won',
-    best = run.stats.max.bestSpin;
+  const won = state.run.over === 'won',
+    best = state.run.stats.max.bestSpin;
   let html = won
     ? '<div class="paper bill"><h1 style="text-align:center">You beat the house</h1><p class="msg good" style="text-align:center">You cleared all ' +
       CFG.house.floors +
       ' floors as ' +
-      CFG.chars[run.char].name +
-      (run.challenge ? ', on ' + CFG.challenges[run.challenge].name : '') +
+      CFG.chars[state.run.char].name +
+      (state.run.challenge ? ', on ' + CFG.challenges[state.run.challenge].name : '') +
       '.</p></div>'
     : '<div class="paper bill"><p class="msg bad" style="margin:0">Out of spins on ' +
-      (engine.isBossRound(run.round)
-        ? 'the boss of floor ' + engine.floorOf(run.round)
-        : 'round ' + run.round) +
+      (engine.isBossRound(state.run.round)
+        ? 'the boss of floor ' + engine.floorOf(state.run.round)
+        : 'round ' + state.run.round) +
       '. You scored ' +
-      formatNumber(run.score) +
+      formatNumber(state.run.score) +
       ' (target ' +
-      formatNumber(engine.target(run)) +
+      formatNumber(engine.target(state.run)) +
       ').</p></div>';
   html +=
     '<div class="seat' +
@@ -3727,7 +3843,7 @@ function overScreen() {
       html +
       summary +
       '<div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Bets</th><th>Landed</th><th>Score</th><th>Mult</th><th>Total</th></tr>' +
-      run.log
+      state.run.log
         .map(
           (logged) =>
             '<tr><td>' +
@@ -3751,21 +3867,21 @@ function overScreen() {
 /* the rail across the top: the round, the Score gauge while there is a target to fill, spins left (a cartridge each) and cash. In the shop the round's pay is a slip on the rail, beside the cash it added to, and the next target has a plate of its own */
 function topStrip() {
   const showBar =
-      roll ||
-      run.phase === 'place' ||
-      run.phase === 'result' ||
-      (run.phase === 'over' && run.over !== 'won'),
-    boss = engine.isBossRound(run.round),
-    left = roll ? roll.spins : run.spinsLeft;
+      state.roll ||
+      state.run.phase === 'place' ||
+      state.run.phase === 'result' ||
+      (state.run.phase === 'over' && state.run.over !== 'won'),
+    boss = engine.isBossRound(state.run.round),
+    left = state.roll ? state.roll.spins : state.run.spinsLeft;
   return (
     '<div class="top u' +
-    (run.phase === 'shop' ? ' shp' : '') +
+    (state.run.phase === 'shop' ? ' shp' : '') +
     '"><span class="rnd' +
     (boss ? ' boss' : '') +
     '">' +
     (boss ? '<b class="bad">Boss</b> · round' : 'Round') +
     ' <b>' +
-    run.round +
+    state.run.round +
     '</b> of ' +
     engine.roundsInRun() +
     '</span>' +
@@ -3775,25 +3891,27 @@ function topStrip() {
         '</span>' +
         bar() +
         '</span>'
-      : run.phase === 'shop'
+      : state.run.phase === 'shop'
         ? '<span class="payline paper">' +
-          (run.cleared.boss ? 'Boss beaten' : 'Round ' + run.cleared.round + ' cleared') +
+          (state.run.cleared.boss
+            ? 'Boss beaten'
+            : 'Round ' + state.run.cleared.round + ' cleared') +
           ' with ' +
-          formatNumber(run.cleared.score) +
+          formatNumber(state.run.cleared.score) +
           ' (target ' +
-          formatNumber(run.cleared.target) +
+          formatNumber(state.run.cleared.target) +
           '). ' +
-          engine.say.clearedPay(run.cleared) +
-          (run.cleared.off ? ' ' + engine.say.bossOff(run.cleared.off) : '') +
+          engine.say.clearedPay(state.run.cleared) +
+          (state.run.cleared.off ? ' ' + engine.say.bossOff(state.run.cleared.off) : '') +
           '</span><span class="nxt">Next target: <b>' +
           formatNumber(
-            engine.floorOf(run.round + 1) !== engine.floorOf(run.round)
-              ? engine.targetOf(run.round + 1, run.challenge)
-              : engine.targetFor(run, run.round + 1),
+            engine.floorOf(state.run.round + 1) !== engine.floorOf(state.run.round)
+              ? engine.targetOf(state.run.round + 1, state.run.challenge)
+              : engine.targetFor(state.run, state.run.round + 1),
           ) +
           '</b></span>'
         : '<span class="sp"></span>') +
-    (run.phase === 'shop' || run.phase === 'floor' || run.phase === 'over'
+    (state.run.phase === 'shop' || state.run.phase === 'floor' || state.run.phase === 'over'
       ? ''
       : '<span class="spl"><span>Spins left <b>' +
         left +
@@ -3804,7 +3922,7 @@ function topStrip() {
         ).join('') +
         '</span></span>') +
     '<span class="cashv"><i class="coin"></i><span>Cash <b>$' +
-    (roll ? roll.cash : run.cash) +
+    (state.roll ? state.roll.cash : state.run.cash) +
     '</b></span></span></div>'
   );
 }
@@ -3857,21 +3975,26 @@ function view(options, panel) {
 /* the ball rolling: the wheel with its ball and over it the slot that is firing, in words; the chamber with that slot at the top; and the posse as it was */
 const rollScreen = () => ({
   k: 'tbl',
-  head: chamberLine({ slot: roll.slot, flat: roll.flat }),
+  head: chamberLine({ slot: state.roll.slot, flat: state.roll.flat }),
   l:
     '<div class="wbox">' +
-    wheelSVG({ wheel: roll.wheel, bets: roll.placed, fate: roll.fate, balls: roll.ends }) +
+    wheelSVG({
+      wheel: state.roll.wheel,
+      bets: state.roll.placed,
+      fate: state.roll.fate,
+      balls: state.roll.ends,
+    }) +
     '</div>',
   r:
-    posseRow({ ids: roll.crew, bare: true }) +
+    posseRow({ ids: state.roll.crew, bare: true }) +
     '<div class="plan"><div class="gunc">' +
-    cylinderHTML(null, roll.slot, { fired: true, fire: true, flat: roll.flat }) +
+    cylinderHTML(null, state.roll.slot, { fired: true, fire: true, flat: state.roll.flat }) +
     '</div><div class="pcol"><div class="slate"><p class="msg">The ball is rolling.</p></div></div></div>',
   foot:
     '<div class="fh"><div class="hand" style="grid-template-columns:repeat(' +
-    Math.max(roll.placed.length, CFG.hand) +
+    Math.max(state.roll.placed.length, CFG.hand) +
     ',1fr)">' +
-    roll.placed
+    state.roll.placed
       .map(
         (bet) =>
           '<div class="chipc on" style="' +
@@ -3886,48 +4009,46 @@ const rollScreen = () => ({
     '</div><button class="b big" disabled>Spin</button></div>',
 });
 /* each scrolling part keeps its place from one draw to the next while the screen stays the same; a chip just picked starts its spots from the top */
-let screenKey = null,
-  selWas = null;
 function render() {
   keep();
   const key =
-      (run ? run.phase : '') +
+      (state.run ? state.run.phase : '') +
       (guiding() ? 't' : '') +
-      (buying ? 'b' : '') +
-      (moving ? 'm' : '') +
-      (own || '') +
-      (roll ? 'r' : ''),
+      (state.buying ? 'b' : '') +
+      (state.moving ? 'm' : '') +
+      (state.own || '') +
+      (state.roll ? 'r' : ''),
     was = {};
-  if (key === screenKey)
+  if (key === state.screenKey)
     app.querySelectorAll('[data-sk]').forEach((scrolled) => {
       was[scrolled.dataset.sk] = scrolled.scrollTop;
     });
-  if (selected != null && selected !== selWas) {
+  if (state.selected != null && state.selected !== state.selWas) {
     delete was.r;
     delete was.p;
   }
-  selWas = selected;
-  screenKey = key;
-  if (!run) app.innerHTML = view(profile.tut.offered ? startScreen() : offerScreen());
-  else if (roll) app.innerHTML = topStrip() + view(rollScreen());
+  state.selWas = state.selected;
+  state.screenKey = key;
+  if (!state.run) app.innerHTML = view(state.profile.tut.offered ? startScreen() : offerScreen());
+  else if (state.roll) app.innerHTML = topStrip() + view(rollScreen());
   else {
     app.innerHTML =
       topStrip() +
       view(
-        run.phase === 'floor'
+        state.run.phase === 'floor'
           ? floorScreen()
-          : run.phase === 'place'
+          : state.run.phase === 'place'
             ? placeScreen()
-            : run.phase === 'result'
+            : state.run.phase === 'result'
               ? resultScreen()
-              : run.phase === 'shop'
+              : state.run.phase === 'shop'
                 ? shopScreen()
                 : overScreen(),
         guiding() ? walkPanel() : '',
       );
-    const play = tally && run.phase === 'result' && !calm();
-    tally = false;
-    turned = false;
+    const play = state.tally && state.run.phase === 'result' && !calm();
+    state.tally = false;
+    state.turned = false;
     if (guiding()) tutorialMark();
     if (play) playTally();
   }
@@ -3935,11 +4056,11 @@ function render() {
     if (was[scrolled.dataset.sk]) scrolled.scrollTop = was[scrolled.dataset.sk];
   });
   if (guiding()) {
-    if (run.tutorial.at !== beatKey) {
-      beatKey = run.tutorial.at;
-      beatAt = Date.now();
+    if (state.run.tutorial.at !== state.beatKey) {
+      state.beatKey = state.run.tutorial.at;
+      state.beatAt = Date.now();
     }
-  } else beatKey = null;
+  } else state.beatKey = null;
   panelReady();
   fitNames();
   fitShop();
@@ -3990,7 +4111,7 @@ function animate(result, placed, was) {
     turnDegrees =
       (CFG.pace.spin.wheelTurns + (tEnd > CFG.pace.spin.settle + 2 ? 1 : 0)) *
       360; /* the wheel comes to rest a little after the last ball has settled */
-  roll = {
+  state.roll = {
     ends: result.balls.map((ball) => ball.index),
     placed,
     score: was.score,
@@ -4082,9 +4203,9 @@ function animate(result, placed, was) {
     start = 0,
     ended = false;
   const done = () => {
-    roll = null;
-    lastPlaced = placed;
-    tally = true;
+    state.roll = null;
+    state.lastPlaced = placed;
+    state.tally = true;
     save();
     render();
   };
@@ -4092,9 +4213,9 @@ function animate(result, placed, was) {
     if (ended) return;
     ended = true;
     cancelAnimationFrame(frameId);
-    clearTimeout(timer);
+    clearTimeout(state.timer);
     draw(tEnd);
-    timer = setTimeout(done, still ? 900 : 450);
+    state.timer = setTimeout(done, still ? 900 : 450);
   };
   const frame = (now) => {
     if (ended) return;
@@ -4107,73 +4228,73 @@ function animate(result, placed, was) {
     draw(time);
     frameId = requestAnimationFrame(frame);
   };
-  roll.skip = end;
+  state.roll.skip = end;
   if (still) {
     end();
     return;
   }
   draw(0);
   frameId = requestAnimationFrame(frame);
-  timer = setTimeout(end, tEnd * 1000 + 150);
+  state.timer = setTimeout(end, tEnd * 1000 + 150);
 }
 /* the table as it stands before a spin, for the ball animation */
 const wasNow = () => {
-  const flat = !!(engine.bossNow(run) && engine.BOSSES[engine.bossNow(run)].flat);
+  const flat = !!(engine.bossNow(state.run) && engine.BOSSES[engine.bossNow(state.run)].flat);
   return {
-    score: run.score,
-    spins: run.spinsLeft,
-    slot: run.slot,
-    cash: run.cash,
+    score: state.run.score,
+    spins: state.run.spinsLeft,
+    slot: state.run.slot,
+    cash: state.run.cash,
     flat,
-    wheel: JSON.parse(JSON.stringify(run.wheel)),
-    crew: run.posse.map((posseman) => posseman.id),
+    wheel: JSON.parse(JSON.stringify(state.run.wheel)),
+    crew: state.run.posse.map((posseman) => posseman.id),
   };
 };
 document.addEventListener('click', (event) => {
-  if (playing) {
-    playing.finish();
+  if (state.playing) {
+    state.playing.finish();
     return;
   } /* a tap anywhere while the tally plays skips to its end */
-  if (roll) {
-    if (roll.skip) roll.skip();
+  if (state.roll) {
+    if (state.roll.skip) state.roll.skip();
     return;
   } /* a tap while the ball rolls shows it landed */
   const button = event.target.closest('[data-a]'),
-    asked = skipAsk;
+    asked = state.skipAsk;
   if (asked && (!button || button.disabled || button.dataset.a !== 'tutskip'))
-    skipAsk = false; /* a tap anywhere but on Sure? puts Skip the rest back */
+    state.skipAsk = false; /* a tap anywhere but on Sure? puts Skip the rest back */
   if (!button || button.disabled) {
-    if (asked || howAsk || selling != null) {
-      howAsk = false;
-      selling = null;
+    if (asked || state.howAsk || state.selling != null) {
+      state.howAsk = false;
+      state.selling = null;
       render();
     }
     return;
   } /* and so it does How to play and a chip's Remove */
   const action = button.dataset.a,
-    phase = run && run.phase;
+    phase = state.run && state.run.phase;
   if (action === 'copy') {
     copyRun(button);
     return;
   }
   if (action === 'debug') {
-    DEBUG = !DEBUG;
+    state.DEBUG = !state.DEBUG;
     try {
-      localStorage.setItem('rb-debug', DEBUG ? '1' : '0');
+      localStorage.setItem('rb-debug', state.DEBUG ? '1' : '0');
     } catch (error) {}
     debugShow();
     return;
   }
   /* the tutorial's own buttons. Learn to play and How to play start a tutorial run; How to play asks first when a saved run would be replaced. Skip (on the offer) goes to the start screen;
      Skip the rest (in a guided run) asks first, then ends the guiding: the run goes on as a normal run (the tutorial takes back its extra chip) */
-  if (action !== 'how') howAsk = false;
-  if (action === 'how' && held && !howAsk) {
-    howAsk = true;
+  if (action !== 'how') state.howAsk = false;
+  if (action === 'how' && state.held && !state.howAsk) {
+    state.howAsk = true;
     render();
     return;
   }
   if (action === 'learn' || action === 'how') {
-    howAsk = false;
+    state.howAsk = false;
     startTutorial();
     window.scrollTo(0, 0);
     render();
@@ -4181,17 +4302,17 @@ document.addEventListener('click', (event) => {
   }
   if (action === 'tutskip') {
     if (guiding()) {
-      if (!skipAsk) {
-        skipAsk = true;
+      if (!state.skipAsk) {
+        state.skipAsk = true;
         render();
         return;
       }
-      skipAsk = false;
-      engine.walk.skip(run);
-      own = card = null;
+      state.skipAsk = false;
+      engine.walk.skip(state.run);
+      state.own = state.card = null;
       save();
     } else {
-      profile.tut.offered = true;
+      state.profile.tut.offered = true;
       keepProfile();
     }
     window.scrollTo(0, 0);
@@ -4202,150 +4323,154 @@ document.addEventListener('click', (event) => {
      The panel's own buttons do nothing but move the guiding on */
   const guided = guiding(),
     tap = guided ? tapOf(button) : null,
-    beatBefore = guided ? run.tutorial.at : null;
+    beatBefore = guided ? state.run.tutorial.at : null;
   if (guided) {
-    if (!engine.walk.can(run, tap, ui())) {
+    if (!engine.walk.can(state.run, tap, ui())) {
       if (asked) render();
       return;
     }
     if (action === 'ok' || action === 'real') {
-      if (Date.now() - beatAt < CFG.pace.beat) return;
-      engine.walk.after(run, tap);
+      if (Date.now() - state.beatAt < CFG.pace.beat) return;
+      engine.walk.after(state.run, tap);
       render();
       return;
     }
   }
-  if (action !== 'cut') selling = null;
-  if (action !== 'possell') posseSell = null;
-  if (!/^pos/.test(action)) posseOpen = null;
-  if (action !== 'cham' && action !== 'act') chamberOpen = false;
-  if (action !== 'boss') bossOpen = false;
+  if (action !== 'cut') state.selling = null;
+  if (action !== 'possell') state.posseSell = null;
+  if (!/^pos/.test(action)) state.posseOpen = null;
+  if (action !== 'cham' && action !== 'act') state.chamberOpen = false;
+  if (action !== 'boss') state.bossOpen = false;
   if (!/^(own|cut|move|movefrom|moveto|movecancel)$/.test(action))
-    own = null; /* what is open over the shelves closes on any tap but its own */
-  if (action !== 'orow') outcomeRow = null;
+    state.own = null; /* what is open over the shelves closes on any tap but its own */
+  if (action !== 'orow') state.outcomeRow = null;
   if (action !== 'offer')
-    card = null; /* a card on the counter is put away by any tap but one on a tile */
-  if (action !== 'new') dropAsk = false;
+    state.card = null; /* a card on the counter is put away by any tap but one on a tile */
+  if (action !== 'new') state.dropAsk = false;
   if (action === 'resetp') {
-    if (resetAsk) {
-      engine.resetProgress(profile);
+    if (state.resetAsk) {
+      engine.resetProgress(state.profile);
       keepProfile();
     }
-    resetAsk = !resetAsk;
+    state.resetAsk = !state.resetAsk;
     render();
     return;
   }
-  resetAsk = false;
+  state.resetAsk = false;
   if (action === 'char') {
-    pickChar = button.dataset.v;
+    state.pickChar = button.dataset.v;
   } else if (action === 'chal') {
-    pickChallenge = +button.dataset.v;
+    state.pickChallenge = +button.dataset.v;
   } else if (action === 'again') {
-    run = null;
-    buying = moving = selected = null;
+    state.run = null;
+    state.buying = state.moving = state.selected = null;
   } else if (action === 'resume') {
-    if (held) {
-      pickUp(held);
-      selected = buying = moving = null;
+    if (state.held) {
+      pickUp(state.held);
+      state.selected = state.buying = state.moving = null;
       save();
     }
-  } else if (action === 'new' && held && !dropAsk) {
-    dropAsk = true;
+  } else if (action === 'new' && state.held && !state.dropAsk) {
+    state.dropAsk = true;
   } else if (action === 'new') {
-    held = null;
-    dropAsk = false;
-    run = engine.newRun({ char: pickChar, challenge: pickChallenge, profile: profile });
-    runId = 'run' + Date.now();
-    started = new Date().toISOString();
-    selected = buying = moving = null;
-    buys = [];
-    fresh = [];
-    lastPlaced = [];
+    state.held = null;
+    state.dropAsk = false;
+    state.run = engine.newRun({
+      char: state.pickChar,
+      challenge: state.pickChallenge,
+      profile: state.profile,
+    });
+    state.runId = 'run' + Date.now();
+    state.started = new Date().toISOString();
+    state.selected = state.buying = state.moving = null;
+    state.buys = [];
+    state.fresh = [];
+    state.lastPlaced = [];
     save();
-  } else if (!run) return;
+  } else if (!state.run) return;
   else if (action === 'enter') {
-    engine.enter(run);
+    engine.enter(state.run);
   } else if (action === 'orow') {
-    outcomeRow = outcomeRow === button.dataset.i ? null : button.dataset.i;
+    state.outcomeRow = state.outcomeRow === button.dataset.i ? null : button.dataset.i;
   } else if (action === 'cham') {
-    chamberOpen = !chamberOpen;
+    state.chamberOpen = !state.chamberOpen;
   } /* the chamber strip: the whole chamber over the wheel, and away again. A tap on the card, or on anything else, puts it away (shut does nothing more) */
   else if (action === 'boss') {
-    bossOpen = !bossOpen;
+    state.bossOpen = !state.bossOpen;
   } /* a folded boss rule: all of it over the wheel */
   else if (action === 'pos') {
     const position = +button.dataset.k;
-    posseOpen = posseOpen === position ? null : position;
-    if (posseOpen != null) selected = null;
-    moving = null;
+    state.posseOpen = state.posseOpen === position ? null : position;
+    if (state.posseOpen != null) state.selected = null;
+    state.moving = null;
   } else if (action === 'own') {
     const value = button.dataset.v;
-    own = own === value || (value === 'chamber' && moving) ? null : value;
-    moving = null;
+    state.own = state.own === value || (value === 'chamber' && state.moving) ? null : value;
+    state.moving = null;
   } else if (action === 'shopback') {
-    moving = null;
+    state.moving = null;
   } else if (action === 'posl' || action === 'posr') {
-    const to = posseOpen + (action === 'posl' ? -1 : 1);
-    if (engine.movePosse(run, posseOpen, to)) {
-      posseOpen = to;
+    const to = state.posseOpen + (action === 'posl' ? -1 : 1);
+    if (engine.movePosse(state.run, state.posseOpen, to)) {
+      state.posseOpen = to;
       save();
     }
   } else if (action === 'possell') {
-    if (posseSell !== posseOpen) posseSell = posseOpen;
+    if (state.posseSell !== state.posseOpen) state.posseSell = state.posseOpen;
     else {
-      const posseman = run.posse[posseOpen];
-      if (posseman && engine.sell(run, posseOpen)) {
-        buys.push('R' + run.round + ' sold ' + CFG.posse[posseman.id].name);
+      const posseman = state.run.posse[state.posseOpen];
+      if (posseman && engine.sell(state.run, state.posseOpen)) {
+        state.buys.push('R' + state.run.round + ' sold ' + CFG.posse[posseman.id].name);
         save();
       }
-      posseSell = posseOpen = null;
+      state.posseSell = state.posseOpen = null;
     }
   } else if (action === 'act') {
-    engine.act(run, { s: +button.dataset.v });
+    engine.act(state.run, { s: +button.dataset.v });
   } else if (action === 'chip') {
     const id = +button.dataset.id;
-    if (run.placed.some((placement) => placement.id === id)) {
-      engine.unplace(run, id);
-      selected = null;
-    } else if (engine.room(run) > 0) selected = selected === id ? null : id;
+    if (state.run.placed.some((placement) => placement.id === id)) {
+      engine.unplace(state.run, id);
+      state.selected = null;
+    } else if (engine.room(state.run) > 0) state.selected = state.selected === id ? null : id;
   } else if (action === 'spot') {
-    const chip = run.hand.find((candidate) => candidate.id === selected),
+    const chip = state.run.hand.find((candidate) => candidate.id === state.selected),
       where = chip && engine.spots(chip.type).find((spot) => String(spot) === button.dataset.w);
-    if (chip && engine.place(run, selected, where)) selected = null;
+    if (chip && engine.place(state.run, state.selected, where)) state.selected = null;
   } else if (action === 'spin') {
     const placed = betsNow(),
       was = wasNow();
-    const result = engine.spin(run, guided ? engine.walk.land(run) : undefined);
+    const result = engine.spin(state.run, guided ? engine.walk.land(state.run) : undefined);
     if (result) {
-      selected = null;
-      if (guided) engine.walk.after(run, tap);
+      state.selected = null;
+      if (guided) engine.walk.after(state.run, tap);
       save();
       animate(result, placed, was);
       return;
     }
   } /* a guided spin lands where its beat says */
   else if (action === 'next') {
-    engine.next(run);
-    buying = moving = null;
-    if (run.over) bankRun();
-    if (run.phase === 'shop' || run.phase === 'over') save();
+    engine.next(state.run);
+    state.buying = state.moving = null;
+    if (state.run.over) bankRun();
+    if (state.run.phase === 'shop' || state.run.phase === 'over') save();
   } else if (action === 'offer') {
     const i = +button.dataset.i;
-    card = card === i ? null : i;
-    moving = null;
+    state.card = state.card === i ? null : i;
+    state.moving = null;
   } /* a tile: its card goes on the counter, or comes off it */
   else if (action === 'buy') {
-    moving = null;
+    state.moving = null;
     const index = +button.dataset.i,
-      offer = run.offers[index];
+      offer = state.run.offers[index];
     if (engine.OFFERS[offer.cat].opens && !offer.open) {
-      if (!engine.open(run, index)) {
+      if (!engine.open(state.run, index)) {
         render();
         return;
       }
-      buys.push(
+      state.buys.push(
         'R' +
-          run.round +
+          state.run.round +
           ' opened ' +
           engine.offerText(offer).name +
           ': ' +
@@ -4353,64 +4478,64 @@ document.addEventListener('click', (event) => {
       );
       save();
     }
-    buying = { i: index, a: {} };
+    state.buying = { i: index, a: {} };
     tryBuy();
-  } else if (action === 'back' && buying) {
-    buying.a = {};
-  } else if (action === 'pick' && buying) {
-    buying.a[button.dataset.k] = +button.dataset.v;
+  } else if (action === 'back' && state.buying) {
+    state.buying.a = {};
+  } else if (action === 'pick' && state.buying) {
+    state.buying.a[button.dataset.k] = +button.dataset.v;
     tryBuy();
   } else if (action === 'cancel') {
-    if (buying) card = buying.i;
-    buying = null;
+    if (state.buying) state.card = state.buying.i;
+    state.buying = null;
   } /* back to the shelves, with the card you were buying from still on the counter */
   else if (action === 'move') {
-    moving = {};
-    own = 'chamber';
-  } else if (action === 'movefrom') moving = { from: +button.dataset.s, k: +button.dataset.k };
-  else if (action === 'moveto' && moving) {
-    const mod = run.chamber[moving.from].mods[moving.k];
-    if (engine.moveMod(run, moving.from, moving.k, +button.dataset.v)) {
-      buys.push(
+    state.moving = {};
+    state.own = 'chamber';
+  } else if (action === 'movefrom')
+    state.moving = { from: +button.dataset.s, k: +button.dataset.k };
+  else if (action === 'moveto' && state.moving) {
+    const mod = state.run.chamber[state.moving.from].mods[state.moving.k];
+    if (engine.moveMod(state.run, state.moving.from, state.moving.k, +button.dataset.v)) {
+      state.buys.push(
         'R' +
-          run.round +
+          state.run.round +
           ' moved ' +
           CFG.mods[mod.id].name +
           ' from slot ' +
-          (moving.from + 1) +
+          (state.moving.from + 1) +
           ' to ' +
           (+button.dataset.v + 1),
       );
       save();
     }
-    moving = null;
-  } else if (action === 'movecancel') moving = null;
+    state.moving = null;
+  } else if (action === 'movecancel') state.moving = null;
   else if (action === 'cut') {
     const id = +button.dataset.id,
-      chip = run.pouch.find((candidate) => candidate.id === id);
-    if (selling !== id) selling = id;
+      chip = state.run.pouch.find((candidate) => candidate.id === id);
+    if (state.selling !== id) state.selling = id;
     else {
-      if (chip && engine.cut(run, id)) {
-        buys.push('R' + run.round + ' removed ' + chipTag(chip));
+      if (chip && engine.cut(state.run, id)) {
+        state.buys.push('R' + state.run.round + ' removed ' + chipTag(chip));
         save();
       }
-      selling = null;
+      state.selling = null;
     }
   } else if (action === 'reroll') {
-    if (engine.reroll(run)) buys.push('R' + run.round + ' new offers');
+    if (engine.reroll(state.run)) state.buys.push('R' + state.run.round + ' new offers');
   } else if (action === 'round') {
-    engine.nextRound(run);
-    buying = moving = selected = null;
+    engine.nextRound(state.run);
+    state.buying = state.moving = state.selected = null;
   }
   if (guided) {
-    engine.walk.after(run, tap);
-    if (run.tutorial.at !== beatBefore) own = null;
+    engine.walk.after(state.run, tap);
+    if (state.run.tutorial.at !== beatBefore) state.own = null;
   } /* when the beat moves on, what of yours was open is put away */
-  turned = phase === 'result' && !!run && run.phase === 'place';
+  state.turned = phase === 'result' && !!state.run && state.run.phase === 'place';
   render();
 });
 /* load the profile, then the saved run. A run from an older build cannot be continued: it is kept aside under rb-run-old and the start screen says so, unless that run had already ended */
-let oldSave = false;
 try {
   const raw = localStorage.getItem('rb-profile');
   if (raw) {
@@ -4419,8 +4544,8 @@ try {
       saved = JSON.parse(raw);
     } catch (error) {}
     if (engine.canLoadProfile(saved)) {
-      profile = saved;
-      engine.settle(profile);
+      state.profile = saved;
+      engine.settle(state.profile);
     }
   }
 } catch (error) {} /* settle: a profile from an older build gets everything its counts already earn */
@@ -4435,19 +4560,19 @@ try {
       if (saved.R.over) {
         pickUp(saved);
         bankRun();
-      } else held = saved;
+      } else state.held = saved;
     } else {
       localStorage.setItem('rb-run-old', raw);
-      oldSave = !(saved && saved.R && saved.R.over);
+      state.oldSave = !(saved && saved.R && saved.R.over);
     }
   }
 } catch (error) {}
-if (held && !profile.tut.offered) {
-  profile.tut.offered = true;
+if (state.held && !state.profile.tut.offered) {
+  state.profile.tut.offered = true;
   keepProfile();
 } /* a save with a run in progress is not a new one: it gets the start screen, where the run waits, not the tutorial's offer */
 document.getElementById('rot').insertAdjacentHTML('afterbegin', silasSVG());
 addEventListener('resize', () => {
-  if (!roll && !playing) render();
+  if (!state.roll && !state.playing) render();
 });
 render();
