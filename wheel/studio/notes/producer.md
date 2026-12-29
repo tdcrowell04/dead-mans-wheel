@@ -110,3 +110,15 @@ I showed Triston `spin` before and after. He is learning to read the code; a bef
 
 Old docs still say `R` and `P`. I left the history alone and pointed it at the glossary.
 
+### 2026-12-29, readability pass, step 4a (rules as modules)
+
+Triston: "go ahead and finish all the steps". Engineer in a worktree, four commits; a fresh QA agent after (the old one had done three long tasks; a new one reads the notebook and starts clean, and the notebook was enough).
+
+The first commit made every script an ES module with the built page byte-identical, before any split. A provable step first, then the risky one, is the pattern to ask for.
+
+Asking QA to import each module first, alone, was worth it: a cycle that only works in one load order is the bug a contractor would hit, not a player.
+
+Missed in my brief: the bundler strips comments from the built page. Triston's worry was the code people can see on itch. I should have asked what the built page would look like, not only whether it behaved the same. Told him.
+
+QA lists what it did not reach. Carry that list into the next task's brief every time, or it is never reached.
+

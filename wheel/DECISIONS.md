@@ -597,4 +597,11 @@ Structure
   - 4c. The screen code becomes modules, one file per screen or job, importing the rules.
   - 5. The guide for someone new to the code.
   - Flagged for him: from 4a on, building the page needs `npm install` once (the bundler), where it needed nothing before. Tests and bots still read the source directly. The built page stays readable, not minified; a minified copy for itch is still his call.
+- 2026-12-29 Readability pass, step 4a, shipped (402f619, a21deae, a390c0d, aa139c3). No play change. Build b35d844.
+  - The rules are 19 ES modules in `src/engine/` (config, basics, profile, run, bets, landing, abilities, bosses, characters, posse, chamber, placing, combos, scoring, spin, shop, words, lessons, tutorial). `src/engine.js` is the front door: the same 115 exports in the same order. Each module is one unbroken slice of the old file; 175 of 178 declarations are identical and three differ in comment lines only.
+  - esbuild 0.28.2, pinned, joins them into the one page: readable, not minified. Every script in the package is an ES module (one rule, not two).
+  - Proof: 113 tests; golden run and 3,249 screens' text identical, nothing re-saved; fit check 0 failures; 561 screenshots identical. QA: the rules compared as a program (same trees and bindings), every exported value deep-compared (1,835 values), each of the 19 files imported first in a fresh process and 18 shuffled orders, then 4,212 side-by-side steps at four sizes with storage, the live run, 326 log rows and 101 save swaps identical. Verdict: identical.
+  - Calls made without him: building needs `npm ci` once (the bundler); node 22.18 or newer; the tutorial is two files (`lessons`, `tutorial`) to stay under about 600 lines each.
+  - Known, for him: the bundler drops most comments from the built page, so the page a player's browser gets is clean code without the explanations; the commented source is on GitHub. Bears on the open call about what itch gets.
+  - Left for 4b: before `npm ci`, `node test.js` fails with a stack trace and no pass count; a newcomer would read it as broken tests. QA never reached five button names (`act`, `boss`, `back`, `movecancel`, `orow`); the next QA pass must.
 - open (for Triston): the Home Screen fixes and the new pace are not yet seen on a real phone. If taps die again, a screenshot with the fault finder on will show why.
