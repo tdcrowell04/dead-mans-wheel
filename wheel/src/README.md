@@ -1,14 +1,16 @@
 # Roulette builder source
 
-- `engine.js` the rules, and the progress kept between runs. Every number lives in `CFG`. Each kind of thing is one entry in a table: shop offers (`OFFERS`), chamber modifiers (`MODS`), chip abilities (`ABILITIES`), Possemen (`POSSE`), bosses (`BOSSES`), characters (`CHARS`), and in `CFG` the bet types, combos, pocket bonuses, rarities and unlocks. Shared by the page, the tests and the bots.
-- The page's source, one file per language. `build.js` joins them with the engine into one page.
-  - `page.html` the shell: the head and the two fixed elements. Its `/*{{styles}}*/`, `/*{{engine}}*/` and `/*{{screen}}*/` lines are replaced with `page.css`, `engine.js` and `page.js` at build time.
+- The rules, and the progress kept between runs. Every number lives in `CFG`. Each kind of thing is one entry in a table: shop offers (`OFFERS`), chamber modifiers (`MODS`), chip abilities (`ABILITIES`), Possemen (`POSSE`), bosses (`BOSSES`), characters (`CHARS`), and in `CFG` the bet types, combos, pocket bonuses, rarities and unlocks. Shared by the page, the tests and the bots.
+  - `engine.js` the front door. It gathers what the rest of the code may use into one object: `import engine from './engine.js'` in a script, the global `RB` in the built page.
+  - `engine/` the rules themselves, one file per topic (the list is under "The rules, file by file"). Each file opens with what it holds, imports what it uses from the others and exports what they use.
+- The page's source, one file per language. `build.js` joins them with the rules into one page.
+  - `page.html` the shell: the head and the two fixed elements. Its `/*{{styles}}*/`, `/*{{engine}}*/` and `/*{{screen}}*/` lines are replaced with `page.css`, the rules as one script, and `page.js` at build time.
   - `page.css` the styles. The typefaces go in at `{{alfa}}`, `{{besley}}`, `{{fell}}` and `{{rye}}`.
-  - `page.js` the screen code: what is drawn and what a tap does. `{{silas}}` is replaced with the portrait and `{{build}}` with the build's stamp.
+  - `page.js` the screen code: what is drawn and what a tap does. `{{silas}}` is replaced with the portrait and `{{build}}` with the build's stamp. It is not a module yet: it is the page's own script, and reads the rules as the global `RB`.
 - `art/silas.png` Silas's portrait, Triston's drawing, shrunk. Shown in the saloon scene and beside his lines at the table, with the eye layer on top. It is the only picture; everything else is drawn in SVG and CSS in `page.js` and `page.css`.
 - `art/*.woff2` the four typefaces (Alfa Slab One, Besley, IM Fell English italic, Rye; open-licensed), inlined by `build.js` as `{{alfa}}`, `{{besley}}`, `{{fell}}`, `{{rye}}`.
-- The tutorial is the last section of `engine.js` (`SILAS`, `LINES`, `cards`, `WALK`, `walk`) and the section of the same name in `page.js`. It is the guided first floor of a real run; there are no hints in a run. Every Silas line is in `SILAS`. The plan and the steps as built: `../TUTORIAL.md`.
-- `build.js` run `node build.js` to write `../index.html`, the playable page.
+- The tutorial is `engine/lessons.js` (its words: `SILAS`, `LINES`, `cards`), `engine/tutorial.js` (its beats and what guides the run: `WALK`, `walk`) and the section called "the tutorial" in `page.js`. It is the guided first floor of a real run; there are no hints in a run. Every Silas line is in `SILAS`. The plan and the steps as built: `../TUTORIAL.md`.
+- `build.js` run `node build.js` to write `../index.html`, the playable page. It needs `npm ci` in `wheel/` once (see "Installing"); without it, it stops and says so.
 - `test.js` run `node test.js`. Rule checks; all must pass before shipping.
 - `bots.js` run `node bots.js 300` (add `--seed N` to repeat a read exactly). Simulated runs, for rough balance reads only.
 - `golden.txt` the bots on fixed seeds, one line per spin and shop. `node test.js` fails if it changes. Meant to change: `node bots.js --save-golden` and log why in `GOLDEN.md`.
@@ -17,7 +19,47 @@
 
 The gate before shipping: `node test.js`, `node build.js`, `node pagecheck.js`. All three must pass.
 
-Formatting: all of the code is formatted with Prettier (the settings are in `../.prettierrc.json`, what it skips in `../.prettierignore`). From `wheel/`: `npm install` once, then `npm run format` after editing code. `npm run format:check` says whether anything is off. Only the formatter needs the install: the build, the tests and the bots run with plain `node`.
+Installing: from `wheel/`, `npm ci` once. It installs two tools at the exact versions `../package.json` names, and nothing else: Prettier (the formatter) and esbuild (the bundler `build.js` uses). Only building the page and formatting need them. The tests, the bots and the tools load the rules from the source with plain `node`; without the install, `node test.js` runs every rule check and then fails at the one check that needs a build, with a line saying to run `npm ci`. Node 22.18 or newer.
+
+Formatting: all of the code is formatted with Prettier (the settings are in `../.prettierrc.json`, what it skips in `../.prettierignore`). From `wheel/`: `npm run format` after editing code. `npm run format:check` says whether anything is off.
+
+## The rules, file by file
+
+Each of these is in `engine/`. To find something, look for its topic here, or search `engine/` for its name: a name is declared in exactly one file.
+
+| File | What it holds |
+| --- | --- |
+| `config.js` | `CFG`: every number, and the name and color of each thing that has numbers |
+| `basics.js` | the wheel's pockets in order, the zeros, `SAVE_V` and `PROFILE_V`, the source of chance (`setRandom`, `seeded`), small helpers |
+| `profile.js` | progress between runs: the profile, the unlock goals, banking a finished run |
+| `run.js` | the run: rounds, floors and targets, `newRun`, `canLoad`, the boss rule in force (`bossNow`) |
+| `bets.js` | the spots of each bet type, what a spot covers, what a bet is called |
+| `landing.js` | where the ball lands: `weights`, `chances`, `odds`, `foresee` |
+| `abilities.js` | chip abilities: `ABILITIES` |
+| `bosses.js` | boss rules: `BOSSES` |
+| `characters.js` | characters: `CHARS`, the hand size, the once-a-round action |
+| `posse.js` | Possemen: `POSSE`, `actors`, selling and moving one |
+| `chamber.js` | chamber modifiers: `MODS`, a slot's Mult, balls and rolls, moving a modifier |
+| `placing.js` | dealing the hand, placing a chip, the bets on the table, `stakes` |
+| `combos.js` | `combosOf`, and the combo previews on the betting screen |
+| `scoring.js` | `scoreAt` (one ball on one pocket), `outcomes`, `expect` |
+| `spin.js` | `spin`, then `next`, `nextRound`, `enter`, `floorPlan` |
+| `shop.js` | shop offers: `OFFERS`, stocking the shelves, `buy`, `open`, `reroll`, `cut` |
+| `words.js` | `say`: every sentence on screen that states a rule |
+| `lessons.js` | what the tutorial says: `SILAS`, `LINES`, `teach`, `cards` |
+| `tutorial.js` | the tutorial's beats and what guides the run: `WALK`, `walk` |
+
+## Modules
+
+Every script in this package is a standard ES module (`"type": "module"` in `../package.json`): `import` and `export`, never `require`. `page.js` is the one exception until the screen code is split.
+
+- Something another file of the rules needs: `export` it where it is declared and `import` it by name where it is used.
+- Something the page, the tests or the bots need: also import it in `engine.js` and add its name to the list there. The page sees only that list.
+- `random` (the source of chance) is the one variable that is assigned after it is declared. Only `setRandom`, beside it in `basics.js`, assigns it; every file that imports `random` gets the current one.
+- The rules import each other in circles (a table's text uses `say`, and `say` reads the tables). That works because nothing is used across files while they load, only later, inside functions. One exception: `posse.js` reads `NUMS` from `basics.js` as it loads. Keep it that way: do not call a function from another file at the top level of a file.
+- `build.js` hands `engine.js` to esbuild, which follows the imports and writes one script, not minified, with the object left in the global `RB`. In the built page that script has lost most of its comments and its line breaks: read the source, not the built page.
+- In a script, `import.meta.dirname` is the script's folder and `import.meta.main` is true when the script is the one being run.
+- Playwright is not one of this package's dependencies. `pagecheck.js` and `../tools/fit/lab.js` load it with `createRequire`, which finds a global install; a plain `import` would not.
 
 ## Names
 

@@ -18,7 +18,7 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 
 ## Where things are
 
-- Source: `wheel/src/` (`engine.js` rules; the UI in three files, `page.html` the shell, `page.css` the styles, `page.js` the screen code; `test.js`, `bots.js`, `build.js`). See `wheel/src/README.md`.
+- Source: `wheel/src/` (the rules: `engine.js` is the front door and each topic is a file in `engine/`; the UI in three files, `page.html` the shell, `page.css` the styles, `page.js` the screen code; `test.js`, `bots.js`, `build.js`). See `wheel/src/README.md`.
 - Playable page: `wheel/index.html`, built from the source. Live at https://tdcrowell04.github.io/dead-mans-wheel/wheel/
 - Wording review: `wheel/WORDING.md` (the brief for the plain-English reviewer, and the words the game uses).
 - Decisions log: `wheel/DECISIONS.md`. Standing rule: every decision made in a session is logged there in the same change. Read it before proposing anything.
@@ -44,13 +44,15 @@ Work is run as a studio (Triston, 2026-12-28): named roles, the same workflow fo
 ```
 cd wheel/src
 node test.js              # all checks must pass before shipping (113 today, including the golden run and a stale-build check)
-node build.js             # writes ../index.html and stamps the build
+node build.js             # writes ../index.html and stamps the build (needs `npm ci` in wheel/ once: see below)
 node pagecheck.js         # plays the built page at 844x390 (a phone held sideways) on a fixed seed, the walkthrough and hints included; every screen's text must match page_ref.txt
 node bots.js 300 --seed 1 # rough balance read only (about two minutes); never tune to bots alone
 node probe.js             # what each offer, modifier, character and Posseman is worth to a bot (about 20 minutes)
 ```
 
-The code is formatted with Prettier (since 2026-12-29). From `wheel/`: `npm install` once, then `npm run format` after editing code and before the checks. `npm run format:check` says whether anything is off. Nothing else needs the install.
+The code is formatted with Prettier (since 2026-12-29). From `wheel/`: `npm ci` once, then `npm run format` after editing code and before the checks. `npm run format:check` says whether anything is off.
+
+The code is ES modules (since 2026-12-29): every script uses `import` and `export`, and needs Node 22.18 or newer. `npm ci` installs two pinned tools: the formatter, and the bundler (esbuild) that `build.js` uses to make the rules into one script for the page. Without it `node build.js` stops and says so, and the stale-build check in `node test.js` fails with the same line. The tests, the bots and the tools load the rules from the source and need no install.
 
 What each file is: `wheel/src/README.md`. When the golden run or page text should change, see `GOLDEN.md` and the top of `pagecheck.js`.
 
@@ -62,8 +64,8 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size, held s
 **The design loop.** Pitch in a few lines. Triston OKs it. Build that one thing. Ship it. He plays it on the artifact. Read his run from the log before suggesting the next change. Log the decision in `DECISIONS.md`. Anything he directly asks for can be built without a pitch, but flag every call made along the way.
 
 **Shipping one change, in order.**
-1. Edit the source in `wheel/src`. Rules go in `engine.js`, the screen in `page.js` (its styles in `page.css`, the page shell in `page.html`).
-2. If it adds a new kind of thing (offer, chamber modifier, chip ability, Posseman, combo, boss, character, bet type, pocket kind, unlock), add its data entry and make sure the made-up-entry test still covers that table. It must explain itself on its own card or on the screen where it applies; there are no hints (2026-12-29), and a test fails until every offer type, modifier, ability, combo, boss, character and bet type does. A thing the tutorial teaches also gets its line in `LINES` and Silas's in `SILAS` in `engine.js`.
+1. Edit the source in `wheel/src`. Rules go in the file for their topic in `engine/` (`engine.js` lists what the rest of the code may use), the screen in `page.js` (its styles in `page.css`, the page shell in `page.html`).
+2. If it adds a new kind of thing (offer, chamber modifier, chip ability, Posseman, combo, boss, character, bet type, pocket kind, unlock), add its data entry and make sure the made-up-entry test still covers that table. It must explain itself on its own card or on the screen where it applies; there are no hints (2026-12-29), and a test fails until every offer type, modifier, ability, combo, boss, character and bet type does. A thing the tutorial teaches also gets its line in `LINES` and Silas's in `SILAS` in `engine/lessons.js`.
 3. The build name is automatic: `build.js` stamps a short hash, shown on the start screen and logged with every run as `wheel-<hash>`. Note the hash of each build Triston plays in `DECISIONS.md`.
 4. If the run's shape changed, bump `SAVE_V`, add the field to `newRun`, and run `node saves/make.js`. If the profile's shape changed (progress between runs), bump `PROFILE_V`; an older profile is then started over.
 5. `node test.js` must print all checks passed. Add a check for the new rule first if none exists. A meant change to the golden run: `node bots.js --save-golden` and a line in `GOLDEN.md`.
@@ -294,7 +296,7 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 2. The wording review of all new player text (`WORDING.md`), then his approval of the calls listed in `DECISIONS.md`.
 3. Tune: targets, combo numbers (Stack looks strongest), prices, rarity odds, the unlock list. Playtest first, bots second.
 4. Tutorial: built 2026-12-21.
-5. `ARCHITECTURE.md` step 12, the module split, still waits.
+5. `ARCHITECTURE.md` step 12, the module split: the engine half was done on 2026-12-29 (readability pass, step 4a). The screen code is steps 4b and 4c.
 
 ## The bar for an itch listing
 
@@ -312,7 +314,7 @@ Not part of the bar: Hard and Harder being balanced (label them rough), more ite
 
 ## Before a public release (itch, Steam)
 
-- Set `CFG.playtest` to `false` in `src/engine.js`. That removes the Copy run and Copy last run buttons (Triston, 2026-12-23: "ensure we take it out before deploying"). Rebuild and run the gate with `pagecheck.js --save`: the two labels leave `page_ref.txt`.
+- Set `CFG.playtest` to `false` in `src/engine/config.js`. That removes the Copy run and Copy last run buttons (Triston, 2026-12-23: "ensure we take it out before deploying"). Rebuild and run the gate with `pagecheck.js --save`: the two labels leave `page_ref.txt`.
 - The same switch removes Reset unlocks on the start screen (a playtest tool, 2026-12-23).
 - Ask Triston whether the fault finder (tap the build number on the start screen) ships.
 

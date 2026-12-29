@@ -50,7 +50,7 @@ Rewritten 2026-12-16 for the five core systems. Each layer: what it teaches, and
 
 ## Silas teaches it
 
-- Every lesson is a line of text from Silas, written in his way of talking. There is no voice acting and no sound for his lines (Triston, 2026-12-21). His lines are Triston's to write. Until he does, Claude writes temporary lines (Triston, 2026-12-21), each with the plain rule text underneath. All of them are in one place: `SILAS` in `src/engine.js`.
+- Every lesson is a line of text from Silas, written in his way of talking. There is no voice acting and no sound for his lines (Triston, 2026-12-21). His lines are Triston's to write. Until he does, Claude writes temporary lines (Triston, 2026-12-21), each with the plain rule text underneath. All of them are in one place: `SILAS` in `src/engine/lessons.js`.
 - How he talks (Triston, 2026-12-21, from the first game): a skeleton dealer who works for the House. Dry, short and wry, a little cold. He watches you. He calls the player "stranger", drops his g's, says "don't" for "doesn't" and "ain't". Never cheerful, never a mascot. A line is about 12 words at most, never carries a rule the player needs, and adds no lore.
 - The plain rule text (built from the game's numbers) always shows with his line, so a player never has to decode flavor to learn a rule.
 
@@ -224,7 +224,7 @@ Also as built:
 - Silas's panel moves to the free part of its column, so what a step lights or teaches is never under it.
 - "How to play" with a saved run waiting asks "Sure? This starts a new run and erases your saved one".
 - The run carries `tutorial` (null in a normal run). The save version is 11; a saved run from before is refused with a note on the start screen. Profiles keep their unlocks; the old list of hints seen is dropped.
-- Where it lives: `SILAS`, `LINES`, `teach`, `cards`, `WALK_RUN`, `WALK` and `walk` in the tutorial section of `src/engine.js`; `guideCard` and the guided-tap check (`E.walk.can`, then the normal handler, then `E.walk.after`) in `src/page.js`. `LESSONS`, `moments` and the hint state are gone.
+- Where it lives: `SILAS`, `LINES`, `teach` and `cards` in `src/engine/lessons.js`; `WALK_RUN`, `WALK` and `walk` in `src/engine/tutorial.js`; `guideCard` and the guided-tap check (`E.walk.can`, then the normal handler, then `E.walk.after`) in `src/page.js`. `LESSONS`, `moments` and the hint state are gone.
 - Silas's lines `mult`, `hand`, `cancel`, `box`, `modshelf`, `chamber`, `zero`, `stack`, `bundle`, `types`, `abilities`, `cut`, `boss` and `end` are stand-ins for Triston to rewrite.
 
 ### What no longer gets a hint, and where it is explained instead

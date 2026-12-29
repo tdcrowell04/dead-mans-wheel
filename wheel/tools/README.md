@@ -1,6 +1,6 @@
 # Measuring tools
 
-Bot runs and screen checks the studio uses. None of them change the game: they read `../src/engine.js` and `../src/bots.js`, or the built `../index.html`. Run them from this folder.
+Bot runs and screen checks the studio uses. None of them change the game: they load the rules from the source (`../src/engine.js`, which gathers the files in `../src/engine/`) and `../src/bots.js`, or open the built `../index.html`. Run them from this folder. Like every script in the package they are ES modules; the bot tools need nothing installed, and the screen-fit check needs Playwright.
 
 They are reads for finding weak or dominant things. A bot is not a player. See `../studio/notes/balance-designer.md` for what the bot can and cannot judge.
 

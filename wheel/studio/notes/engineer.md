@@ -6,24 +6,27 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 
 ### The shape of the code
 
-- `wheel/src/engine.js` is the rules. The screen is three files in `wheel/src`, one per language: `page.html` (the shell), `page.css` (the styles), `page.js` (the screen code). `build.js` puts them together with the engine into `wheel/index.html` and stamps the build: it replaces the shell's `/*{{styles}}*/`, `/*{{engine}}*/` and `/*{{screen}}*/` lines (comments, so a formatter leaves them alone), then fills in `{{silas}}`, the typefaces and `{{build}}`.
+- The rules are ES modules (since 2026-12-29, step 4a). `wheel/src/engine.js` is the front door: it imports from the 19 files in `wheel/src/engine/` (one per topic; the table is in `wheel/src/README.md`) and exports one object, whose list of names and their order is what the page, the tests and the bots see. A new rule goes in its topic's file; `export` it there, `import` it where it is used, and add it to the door's list only if the page, a test or a bot needs it.
+- Every script in the package is an ES module (`"type": "module"` in `wheel/package.json`): `import`, `export`, `import.meta.dirname`, `import.meta.main`. Node 22.18 or newer. `page.js` is the one classic script left (step 4c).
+- The screen is three files in `wheel/src`, one per language: `page.html` (the shell), `page.css` (the styles), `page.js` (the screen code). `build.js` puts them together with the rules into `wheel/index.html` and stamps the build: it replaces the shell's `/*{{styles}}*/`, `/*{{engine}}*/` and `/*{{screen}}*/` lines (comments, so a formatter leaves them alone), then fills in `{{silas}}`, the typefaces and `{{build}}`. The `engine` part is `engine.js` bundled by esbuild 0.28.2 (pinned in `package.json`): one script, not minified, `var RB = (...)(); RB = RB.default;`. `build.js` refuses to build without esbuild or with another version, in one line.
+- The rules load in the order the imports need, not the order of the old file. That is safe because nothing is used across files while they load: every table is a literal whose functions run later. The one read at load across files is `posse.js` taking `NUMS` from `basics.js`. `random` is assigned only by `setRandom` beside it in `basics.js`; importers see the current one (a live binding).
 - Every number is in `CFG`. Each kind of thing is one entry in a table (`OFFERS`, `MODS`, `ABILITIES`, `POSSE`, `BOSSES`, `CHARS`, and in `CFG` the bet types, combos, pocket kinds, rarities, unlocks, challenges).
 - Text comes from the `say.*` builders, which read `CFG`. A test proves changing a number changes the words.
 - One route for every calculation. `stakes` is what a chip bets, wins and loses; `scoreAt` is one ball on one pocket; `bossNow(run)` is the boss rule in force this spin.
 - Names (since 2026-12-29): variables are whole words and one thing has one name in every file. `engine`, `CFG`, `run`, `profile`, `chip`, `bet`, `pocket`, `slot`, `posseman`, `actor`, `ball`, `result`. An id is the bare word (`type`, `boss`, `char`, `unlock`, `ability`); its row in a table is `typeEntry`, `bossEntry` and so on; a Posseman's numbers in `CFG.posse` are `numbers`. The list of old short names is under "Names" in `wheel/src/README.md`. Fields of saved or logged data kept their short names (`ball.R`, `ball.p`, `actor.me`, `actor.N`, `actor.k`, a tap's `a`, `w`, `i`, `k`, `v`): they are data, not variables.
-- The page's top-level variables are read by name from outside: `pagecheck.js`, `tools/fit/lab.js` and QA's scripts read `run`, `profile`, `stageWidth`, `stageHeight` and `RB` inside `page.evaluate`. Renaming one, or wrapping the page in a module, breaks them.
+- The page's top-level variables are read by name from outside: `pagecheck.js`, `tools/fit/lab.js` and QA's scripts read `run`, `profile`, `stageWidth`, `stageHeight` and `RB` inside `page.evaluate`. Renaming one, or wrapping the page in a module, breaks them. `RB` is still a global (a `var` the bundle declares).
 - The rest of the contract is "What must remain true" in `wheel/ARCHITECTURE.md`.
 
 ### The checks
 
-- Order: `node build.js`, `node test.js`, then the golden run if play changed, then `node pagecheck.js`.
+- Order: `node build.js`, `node test.js`, then the golden run if play changed, then `node pagecheck.js`. The build needs `npm ci` in `wheel/` once (esbuild and Prettier, both pinned). Tests, bots and tools need no install: they import the rules from the source.
 - `test.js` stops at the first failure and prints `FAILED: name`. Fix them one at a time. Read the exit code, not just the last line.
-- `test.js` fails with "index.html is stale" if the build is older than the source.
+- `test.js` fails with "index.html is stale" if the build is older than the source. That check is the last one and the only one that needs the bundler; with no `node_modules` it fails with "The bundler (esbuild) is not installed. In wheel/, run: npm ci" after every other check has run.
 - The golden-run test fails whenever play changes. That is expected for a meant change: `node bots.js --save-golden` and a line in `GOLDEN.md`.
 - `pagecheck.js --save` after a meant change to words or to which screens show, then run it again without `--save`.
 - Never edit `src/` while a check runs. All of it takes about twelve minutes since 2026-12-29: `pagecheck.js` alone is close to six (it now plays a whole tutorial run as well), so give it a long timeout or run it in the background. `--save` and the check after it do not fit in one ten-minute command.
 - `tools/fit/matrix.js` (betting screen fit at each phone size) writes `<tag>.json` beside itself. Delete it after. Two runs give the same measurements with the sizes in a different order in the file: compare them as data, not with `cmp`.
-- The code is formatted with Prettier 3.10.3 (since 2026-12-29). From `wheel/`: `npm install` once, then `npm run format` after editing code and before the checks; `npm run format:check` must come back clean. It covers every `.js` file in `src/` and `tools/`, `page.css` and `page.html`. Docs, the built page, the golden run, the page reference and the saves are in `.prettierignore`. The build, the tests and the bots need no install.
+- The code is formatted with Prettier 3.10.3 (since 2026-12-29). From `wheel/`: `npm ci` once, then `npm run format` after editing code and before the checks; `npm run format:check` must come back clean. It covers every `.js` file in `src/` and `tools/`, `page.css` and `page.html`. Docs, the built page, the golden run, the page reference and the saves are in `.prettierignore`.
 
 ### The tutorial (since 2026-12-29)
 
@@ -54,6 +57,10 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 - A comment after a statement on the same line (`let own = null; /* ... */`) makes the formatter break the statement in odd places when the comment is long. Put a long comment on its own line above.
 - A function handed to `page.evaluate`, `$$eval`, `addInitScript` or `waitForFunction` runs in the page, not in Node. A name inside it means the page's variable of that name, even when the Node script has its own variable of the same name in scope around it. So never give a Node-side variable in `pagecheck.js` or `tools/fit` the name of a page variable (`run`, `profile`): the saved run read back in `pagecheck.js` is `savedRun` for that reason. A tool that renames by scope gets this wrong in both directions.
 - `page.reload()` in Playwright runs the init script again: the seed, the stand-in database and any `RB.CFG` change made by `page.evaluate` are reset.
+- `import` does not look on `NODE_PATH`, and Playwright here is a global install found only that way. `pagecheck.js` and `tools/fit/lab.js` load it with `createRequire(import.meta.url)('playwright')`. A scratch script outside `wheel/` is still CommonJS and can `require` it as before; to load the rules from one, use `await import('<path>/src/engine.js')` and take `.default`.
+- The built page's rules are esbuild's writing, not ours: top-level `const` and `let` become `var`, most comments are dropped, a number like 1000 is printed `1e3`, and the files come in import order. The tests run the source, the page runs the bundle. The page check is what proves the bundle; to prove it harder, run the golden run on the bundle (see the 4a log entry).
+- The source of the rules is strict mode (every module is). The bundle in the page is not, as before. Nothing in the rules behaves differently between the two today (no `this`, `arguments`, or write to an undeclared name). Keep it so.
+- Three tests read the rules' source text: the `say` block (`engine/words.js`, `export const say = {` to the first `};` at the start of a line, entries at two spaces), the dash check (every file in `ENGINE_FILES`), and `teach.locked()`. Moving `say` or reindenting it breaks the first one loudly.
 
 ### Before a public release
 
@@ -224,3 +231,44 @@ What the next person should know:
 - Docs outside `src/README.md` and this notebook still use the old short names in places (`ARCHITECTURE.md`, `HANDOFF.md`, `DECISIONS.md`, and the QA tester's notebook, which says the page's `R` and `P` can be read inside `page.evaluate`; they are `run` and `profile` now). I did not edit them. Told the producer.
 - Left for step 4 (structure): the long functions (`ballHTML`, `wheelSVG`, `playTally`, `animate`, the click handler), block comments that trail a closing brace in `page.js` and now sit oddly after formatting, redundant `type: type` properties left by the rename, and the cryptic CSS class names (`.sil`, `.scr`, `.ovl`, `.cyl`, `.pm`...), which are read by `pagecheck.js`, the fit tools and QA's scripts as well as by `page.js`.
 - Checks: tests 113 passed after each part; golden run unchanged; page check 3249 screens identical after each part; format clean; fit matrix 0 failures of 183 at seven sizes with every measurement equal to before; 262 screenshots at 734x372 and 262 at 640x360 pixel-identical to the build before; a run saved by either build resumes and plays to its end in the other with the same screens and the same banked profile, and the save has the same 138 key paths.
+
+### 2026-12-29, the readability pass, step 4a: the rules are standard modules
+
+Task: `engine.js` (3,731 lines) becomes a folder of ES modules, one per topic, bundled for the page by a pinned esbuild; no play change; the screen code untouched. Triston chose standard modules over joined files.
+
+What I changed, in two local commits:
+
+- `402f619`: every script is an ES module. `"type": "module"` in `package.json`; `require`, `module.exports`, `__dirname` and `require.main === module` became `import`, `export`, `import.meta.dirname` and `import.meta.main` in `test.js`, `bots.js`, `probe.js`, `pagecheck.js`, `build.js`, `saves/make.js` and the five tools. `engine.js` was still one file. The built page was byte-identical (c2a4e63).
+- `a21deae`: the split. `engine.js` is the front door and `engine/` has 19 files: config, basics, profile, run, bets, landing, abilities, bosses, characters, posse, chamber, placing, combos, scoring, spin, shop, words, lessons, tutorial. Each is one unbroken slice of the old file, in the old order. `build.js` bundles with esbuild 0.28.2. The build is b35d844, 589,922 bytes (was 623,415).
+- Then docs, and one change to `test.js`: the stale-build check moved to the very end, after the golden run, so a checkout with no install still runs every other check.
+
+The calls I made:
+
+- ES modules for the whole package, not CommonJS scripts that `require` an ES module. One rule ("this package is ES modules") is less to explain than two module systems and Node's rules for mixing them. The cost is the `createRequire` line for Playwright.
+- `engine.js` stayed as the door, with the folder beside it, so no import path in any script changed.
+- The door is `export default { ... }`, a plain object, because a module's own namespace lists its names in alphabetical order and cannot be added to; the page and the tests have always had a plain object in a set order.
+- esbuild's `globalName: 'RB'` plus a footer `RB = RB.default;`. So `RB` is a `var` now, where it was a `const`.
+- The tutorial is two files (its words, and its beats and driver) because one would be 720 lines.
+- `engines: node >= 22.18` in `package.json`, for `import.meta.main`.
+
+How it was done, for whoever splits `page.js`:
+
+- Not by hand. A script parsed the old file, took each top-level statement's text with the comments above it and after it on its line, took two spaces of indent off (not inside a multi-line template literal), wrote it to its module, worked out from the scopes who reads what, and wrote the `import` and `export` lines from that. Prettier then formatted.
+- A second script with a different parser proved it: each of the 178 declarations is in exactly one module, its parsed code is equal, and its tokens and comments are equal in order. It lists what differs: nine comment lines that said "below", "above" or "this section" and now name the file. It was shown to fail on a changed number, a changed string, a declaration planted twice, one removed, and the door's list reordered.
+- Both scripts were scratch files (`gen.js`, `moved.js`) and are not in the repo.
+
+What tripped me up:
+
+- esbuild writes the path of each file in a comment, relative to where the build is run from. Set `absWorkingDir` or the stamp depends on the folder you typed the command in.
+- The test for a `say` entry written twice finds the block by its indent. The block lost two spaces of indent in the move, so the test's three patterns changed with it.
+- The no-install run of `test.js` stopped at the stale-build check with the golden run still to come. Moved that check last.
+- I first wrote "This file and tutorial.js only: holds the words". Read a changed comment aloud.
+
+Checks: 113 tests; golden run byte-identical from the source and from the bundled rules taken out of the built page; page check 3249 screens identical, no save; format clean; fit matrix 0 failures of 183 at seven sizes, every measurement equal; `RB` has the same 115 names in the same order and `CFG` and each of the 22 tables and values written out in full are equal; 299 screenshots at 734x372 and 262 at 640x360 pixel-identical to c2a4e63; a run saved by either build plays to its end in the other with the same screens and the same banked profile; `bots.js`, `curve.js`, `career.js`, `one.js` print the same output on a seed; a fresh clone with no install runs the bots, the tools and the tests (failing only the build check, with the line that says what to run), and after `npm ci` builds the committed page byte for byte.
+
+What the next person should know:
+
+- For 4b and 4c. `page.js` is a classic script in the same `<script>` as the bundle and is not strict; a module is. When it becomes modules the bundle's entry becomes the page, `globalName` and the footer go, and everything read from outside by name (`run`, `profile`, `stageWidth`, `stageHeight`, `RB`, in `pagecheck.js`, `tools/fit/lab.js` and QA's scripts) has to be put on `window` on purpose or those scripts changed. `page.js` has many reassigned top-level variables: a module cannot assign another module's variable, which is why 4b (one state object) comes first. The rules had exactly one, `random`.
+- Seen and left: `pagecheck.js`'s and `README.md`'s descriptions still mention hints; `KINDS` and `RARITIES` are functions with constant-style names; `chip` and `pocket` in `basics.js` are makers named like the things they make; `SHARES`, `TIMES` and `PARTS` live in `bosses.js` but are words used by `words.js` and `posse.js`; `kindSay` and `kindLine` are words that live in `shop.js`; the long functions (`scoreAt`, `spin`, `walk.beat`) are as long as they were; there is no `npm test` or `npm run build`.
+- Not mine to edit and now out of date: `.claude/agents/engineer.md` (rules "go in `engine.js`"; "`npm install` once"), `.claude/skills/ship/SKILL.md` ("The game itself needs no install; only the formatter does": the build needs it too), `.claude/agents/qa-tester.md` and QA's notebook (`require('./src/build.js').make().html` is now an `import`, and needs the install), and `DECISIONS.md` has no entry for this step yet.
+
