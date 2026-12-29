@@ -56,3 +56,15 @@ What to know next time: a full QA pass on a ladder change took about 40 minutes.
 
 Triston: "Leave profiles alone". Logged in the decisions log; nothing built. The role agents now load by name in this session (balance-designer, engineer, qa-tester, ui-designer, wording-reviewer), and so do the `studio-task` and `ship` skills.
 
+### 2026-12-29, the tutorial rebuild: build step
+
+Triston asked for the tutorial to cover everything, leave no hint boxes in a run, and feed into a real run; then chip types and abilities in, bosses as one general lesson; then an extra chip the player removes.
+
+The engineer built it in its own worktree (`isolation: worktree`), in about 65 minutes. That kept the live page untouched while a long build was half done, and let me end my turn without pushing unfinished source to main. Do this for any build longer than a few minutes.
+
+A change of plan mid-build (the extra chip) went to the engineer as a message and was picked up without a restart.
+
+QA and the wording reviewer were pointed at the worktree, not the main checkout, so nothing ships before they pass. Each role's notebook entry is written in the worktree copy and comes over with the merge.
+
+What to know: a worktree lives under `.claude/worktrees/`, which is now in `.gitignore`. The engineer left the docs that describe the old tutorial alone, as told; they are mine to update at step 6.
+
