@@ -178,7 +178,7 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .wide .ownb .b{font-size:13px;min-height:44px;flex:1 1 auto;white-space:nowrap}
 .wide .shp .own:not(.wv):not(.cardp){zoom:1.1;min-height:calc(100%/1.1)}.wide .shp .own.roomy{zoom:1.3;min-height:calc(100%/1.3)}.wide .two .hint{font-size:15px}.wide .two>.cyl{margin-right:16px}.wide .cardp .pcard{font-size:15px;padding:12px 14px 8px}.wide .cardp .pcard small{font-size:15px}.wide .cardp .oh{position:absolute;right:6px;top:8px;z-index:2;margin:0}.wide .cardp{position:relative}.wide .wv .oh small{font-size:17px}.wide .wv .oh .bk{font-size:15px;min-height:46px}.wide .wv .ww{width:min(296px,50%)}
 /* the shop. Under Silas, on the felt: your chamber (tap it to open it) and the note about what comes next. His panel sits over them when he speaks, so they step out */
-.under{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cyl note" "own own";align-items:end;gap:5px 7px}.under .chb{grid-area:cyl}.under .note{grid-area:note}.under .ownb{grid-area:own}.shp.wp .under{visibility:hidden}.shp.pick .under{filter:brightness(.45) saturate(.6);pointer-events:none}
+.under{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cyl note" "own own";align-items:end;gap:5px 7px}.under .chb{grid-area:cyl}.under .note{grid-area:note}.under .ownb{grid-area:own}.shp.wp .under{visibility:hidden}.shp.wp .under .tgo{visibility:visible}.shp.pick .under{filter:brightness(.45) saturate(.6);pointer-events:none}
 .chb{flex:none;border:0;background:none;padding:10px 0 0;margin:0;cursor:pointer;display:block}.chb .cyl{width:96px;height:96px;margin:0 auto}.chb .slot{font-size:14px;gap:2px}
 .chb .cap{display:block;margin:5px auto 0;font:12px/1 var(--disp);letter-spacing:.2px;color:var(--bone);background:linear-gradient(#70472b,#4a2c19 60%,#3a2012);border-radius:5px;padding:4px 2px;box-shadow:inset 0 1px 0 #e6ac6c66,inset 0 -2px 0 #0005,0 0 0 1px var(--ink),0 2px 0 #000b}.chb.on .cap{background:linear-gradient(#f6d688,#cf9a36);color:#2a1505}
 .under .note{flex:1;min-width:0;padding:6px 7px;font-size:11px;line-height:1.2;transform:rotate(-1deg)}.under .note p{margin:0}.under .note .bh{display:block;margin:0 0 3px;padding-bottom:2px;border-bottom:1px solid #8a1f1855;font:800 10px/1.15 var(--txt);letter-spacing:.5px;text-transform:uppercase;color:#8a1f18}.under .note .bh i{display:block;font:italic 600 10px/1.15 var(--txt);letter-spacing:0;text-transform:none}.wide .under .note .bh{font-size:12px}.wide .under .note .bh i{font-size:12px}
@@ -261,6 +261,8 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 .ledger{padding:6px 9px 8px;margin:0}.ledger .lb+.lb{border-top:2px solid #ffffff2e;margin-top:6px;padding-top:6px}
 .bh{display:flex;align-items:center;gap:8px;margin-bottom:3px}.bh small{font-size:13px;color:#efebdd;font-weight:700}.bh .ptile{min-width:38px;min-height:34px;font-size:20px}
 .ledger .it{border-top:1px dashed #ffffff22;box-shadow:none;padding:2px 0;gap:7px;justify-content:flex-start;font-size:13px;line-height:1.25}.ledger .it>div{flex:1}.ledger .it b{font:15px/1.2 var(--disp);font-weight:400;white-space:nowrap}.ledger .bad{font-weight:700}.ledger .hint{margin:5px 0 0}
+.ledger.tight{padding:4px 9px}.ledger.tight .it{padding:0;font-size:12px;line-height:1.15}.ledger.tight .it b{font-size:13px;line-height:1.15}.ledger.tight .hint{margin:2px 0 0}
+.oldrun{padding:7px 11px;margin:0 0 8px}.oldrun p.bad{margin:0;font-size:13px;font-weight:700;color:#8a1f18} /* the dark red of the paper notes: 4.5 to 1 or better on every part of the paper */
 .ic{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c,#fff);box-shadow:0 0 0 1px #000}.ic.chip{width:13px;height:13px;background:radial-gradient(circle,var(--c) 0 38%,#0000 40%),repeating-conic-gradient(var(--ci) 0 22deg,var(--c) 22deg 45deg)}.ic.dia{border-radius:2px;transform:rotate(45deg) scale(.85)}.ic.pst{border-radius:1px;height:13px;background:linear-gradient(var(--c) 0 4px,#ead9b2 4px)}.ic.star{border-radius:0;box-shadow:none;background:var(--brass);clip-path:polygon(50% 0,63% 36%,100% 38%,71% 60%,81% 98%,50% 76%,19% 98%,29% 60%,0 38%,37% 36%)}.ic.sk{background:#c79be8}
 .calc{text-align:center;font:17px/1.15 var(--disp);margin:0;padding:7px 8px 6px;background:linear-gradient(#1c1014,#0c0709);border-radius:6px;border:1px solid var(--ink);box-shadow:inset 0 2px 6px #000,0 0 0 2px var(--brass2),0 3px 6px #0009;color:var(--bone)}
 .calc b{font-size:26px;font-weight:400;display:inline-block}.calc .t{color:#fff;font-size:30px;display:inline-block;text-shadow:0 0 12px #ffd97a88}.calc .gold b,.calc .gold{font-size:20px}
@@ -278,14 +280,20 @@ table{width:100%;border-collapse:collapse;font-size:11px}td,th{border-bottom:1px
 @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.32)}100%{transform:scale(1)}}@keyframes ppop{0%{transform:none}35%{transform:translateY(-7px) scale(1.14) rotate(-2deg)}100%{transform:none}}@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
 .slot.pop{animation:none}.zl .sil{transition:opacity .25s}
 .ghost{position:fixed;left:0;top:0;z-index:20;font-family:var(--disp);color:#fff;text-shadow:0 0 10px var(--sc),0 2px 0 #000;pointer-events:none;transition:transform .42s cubic-bezier(.5,0,.6,1),opacity .42s}
-/* ---------- Silas speaks: the walkthrough's steps, and hints in a normal run. The House's purple ---------- */
-.sil{position:absolute;left:6px;right:6px;bottom:6px;z-index:5;max-height:66%;overflow-y:auto;background:linear-gradient(#412550,#25122d);border:1.5px solid var(--house);border-radius:8px;padding:7px 9px 8px;box-shadow:0 0 0 1px var(--ink),0 6px 16px #000d}
+/* ---------- Silas speaks: the beats of the tutorial's guided floor. The House's purple ---------- */
+.sil{position:absolute;left:6px;right:6px;bottom:6px;z-index:5;max-height:82%;overflow-y:auto;background:linear-gradient(#412550,#25122d);border:1.5px solid var(--house);border-radius:8px;padding:7px 9px 8px;box-shadow:0 0 0 1px var(--ink),0 6px 16px #000d}
 .sil .in{display:flex;gap:8px;align-items:flex-start}.sil .tx{flex:1;min-width:0;font-size:13px;line-height:1.28}
-.silf{width:48px;height:48px;flex:none;display:block}.sil.hintp .silf{width:42px;height:42px}.scn .sil .silf{display:none}
+.silf{width:48px;height:48px;flex:none;display:block}.scn .sil .silf{display:none}
 .sil .q{font:italic 17px/1.12 var(--voice);color:#f0e0ff}.sil .pl{margin-top:3px}.sil .cue{margin-top:4px;font-weight:800;color:var(--good)}
 .sil .st0{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#c9b3dd;margin-bottom:2px}
-.sil .lk{font:inherit;font-size:11px;color:#c9b3dd;background:none;border:0;text-decoration:underline;cursor:pointer;padding:6px 0 6px 12px;margin:-6px 0}
-.sil button.b{min-height:40px;margin-top:6px;padding:4px 18px}.sil button.big{font-size:16px}.sil.hintp button.b{display:block;margin:6px 0 0 auto}
+.sil .st0{position:relative}.sil .lk{position:absolute;right:-9px;top:-7px;height:40px;min-width:40px;display:flex;align-items:flex-start;font:inherit;font-size:11px;color:#c9b3dd;background:none;border:0;text-decoration:underline;cursor:pointer;padding:8px 9px 0 12px;margin:0} /* a full-size tap target that reaches past its words */
+.sil .lk.on{color:#ffe08a;font-weight:800}
+.sil button.b{min-height:40px;margin-top:6px;padding:4px 18px}.sil button.big{font-size:16px}
+/* the tutorial's two cards: every chip type, two to a row, over the combos; every chip ability, one to a row */
+.gcard .oh{min-height:0;margin:0 0 3px}.gg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.gg.one{grid-template-columns:1fr}
+.gc{display:flex;gap:6px;align-items:flex-start;min-width:0;padding:1px 0;border-top:1px solid #0005;box-shadow:inset 0 1px 0 #ffffff0d}.gc>.ic{margin-top:3px}.gc>div{min-width:0}.gc b{font-size:13px;line-height:1.15}.gc small{display:block;font-size:11px;line-height:1.18;color:var(--bone)}
+.glk{font-size:11px;font-weight:700;color:var(--brass);padding-top:2px;border-top:1px solid #0005;box-shadow:inset 0 1px 0 #ffffff0d}.glk+.gg>.gc:nth-child(-n+2),.glk+.gg.one>.gc{border-top:0;box-shadow:none}.gc.lk{opacity:.62}
+.gg.one .gc{padding:6px 0}.gg.one .gc b{font-size:15px}.gg.one .gc small{font-size:13px}.gcard .cstrip{margin:3px 0 0}
 .tdim{filter:brightness(.36) saturate(.55);pointer-events:none}.top .tlit{outline-offset:1px}.tlit{outline:2px solid #ffe394;outline-offset:2px;border-radius:6px;box-shadow:0 0 12px #ffe394aa}
 .tgo{outline:3px solid #fff;outline-offset:2px;animation:tgo 1.2s ease-in-out infinite}@keyframes tgo{50%{outline-color:#ffe394}}
 /* Silas's eyes: the pupils look left, then right, and the lids blink */
@@ -322,8 +330,13 @@ let playing=null; /* the tally being played (playTally), or null */
 let turned=false; /* the table is being shown right after a result: the chamber turns to its next slot, once */
 let chamOpen=false,bossOpen=false,ovKey=null; /* at the table: the whole chamber is shown over the wheel; a folded boss rule is shown in full there; which card lay over the wheel at the last draw */
 let orow=null; /* the outcome row tapped: its pockets light up on the wheel. Any other tap clears it */
-let tut=null; /* the walkthrough being played (E.walk), or null. Its run is R while it lasts; it is never saved, logged or banked */
-let hint=null; /* the lesson whose hint is showing in a normal run (its id) */
+let howAsk=false; /* How to play was tapped once while a saved run waits: the tutorial run would take its place */
+let skipAsk=false; /* Skip the rest was tapped once: the next tap on it ends the guiding, a tap anywhere else puts it back */
+let beatKey=null,beatAt=0,readyT=null; /* the beat whose panel is up, and when it came up: the panel's own button waits a moment (CFG.pace.beat), so a double tap cannot pass a beat unread */
+/* a tutorial run is a real run whose first floor is guided (E.walk; where the guiding has got to is in the run, R.tutorial). guiding: is this run being guided right now.
+   ui: what is open on the screen, so the guiding can tell which tap comes next: the chip picked up, the card on the counter, the offer whose slot is being picked, the chip whose Remove was tapped once,
+   what of yours is open in the shop */
+const guiding=()=>E.walk.on(R),ui=()=>({sel,card,buying:buying?buying.i:null,selling,own});
 let SW=640,SH=360; /* the stage's size at scale 1, set by fit() */
 const SILAS_ART='{{silas}}'; /* Silas, inlined by build.js from art/silas.png */
 const TS=E.teach;
@@ -334,13 +347,13 @@ const chipTag=c=>C.types[c.type].name+(c.ability?' ('+C.abilities[c.ability].nam
 const modTag=m=>C.mods[m.id].name;
 /* the run, as one row: what the artifact's database gets, and what Copy run copies */
 const runRow=()=>({id:runId,started,updated:new Date().toISOString(),build:'wheel-'+BUILD,over:R.over,round:R.round,cash:R.cash,
-    char:R.char,challenge:C.challenges[R.challenge].name,bosses:R.bosses.join(' '),unlocked:R.unlocked.join(' '),
+    char:R.char,tutorial:!!R.tutorial,challenge:C.challenges[R.challenge].name,bosses:R.bosses.join(' '),unlocked:R.unlocked.join(' '),
     pouch:R.pouch.map(chipTag).join(', '),posse:R.posse.map(m=>C.posse[m.id].name+(m.v?' '+m.v:'')).join(', '),
     chamber:R.chamber.map(s=>s.mods.map(modTag).join('+')||'-').join(' | '),
     wheel:R.wheel.filter(p=>pks(p).length).map(p=>p.num+' '+pks(p).map(k=>k+p[k]).join('/')).join(', '),
     counts:(()=>{const c={};R.wheel.forEach(p=>c[p.num]=(c[p.num]||0)+1);return Object.keys(c).filter(k=>c[k]>1).map(k=>k+'x'+c[k]).join(' ')})(),
     best:R.stats.max.bestSpin,buys:buys.join(' | '),spins:JSON.parse(JSON.stringify(R.log))});
-function save(){if(tut||!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
+function save(){if(!DB||!R||!runId)return;if(saving){dirty=true;return;}saving=true;let p;
   try{p=DB.doc('runs/'+runId).set(runRow());}catch(e){p=Promise.resolve();}
   Promise.resolve(p).catch(()=>{}).then(()=>{saving=false;if(dirty){dirty=false;save();}});}
 /* a one-line notice across the top, shown once: a crash, or a browser that will not save */
@@ -351,16 +364,16 @@ window.onerror=m=>{warn('Something went wrong: '+m+'. Build '+BUILD+(runId?', '+
    A finished run is not held: it opens on its own last screen */
 let held=null,dropAsk=false,resetAsk=false;
 function pickUp(k){R=k.R;runId=k.runId;started=k.started;buys=k.buys||[];fresh=k.fresh||[];lastPlaced=k.lp||[];held=null;}
-function keep(){if(tut)return;try{if(!R){if(!held)localStorage.removeItem('rb-run');}else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,fresh,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;if(C.playtest&&R.log.length)localStorage.setItem('rb-last',JSON.stringify(runRow()));}}catch(e){warn('This browser isn\'t saving your run. If you close the page, you\'ll lose it.');}}
+function keep(){try{if(!R){if(!held)localStorage.removeItem('rb-run');}else if(!roll||!roll.kept){localStorage.setItem('rb-run',JSON.stringify({R,runId,started,buys,fresh,lp:roll?roll.placed:lastPlaced}));if(roll)roll.kept=true;if(C.playtest&&R.log.length)localStorage.setItem('rb-last',JSON.stringify(runRow()));}}catch(e){warn('This browser isn\'t saving your run. If you close the page, you\'ll lose it.');}}
 /* playtest only (CFG.playtest): the run as text on the clipboard, to paste in a message. In a run it is that run; on the start screen it is the last run that had a spin (rb-last) */
 const lastRun=()=>{try{return C.playtest?localStorage.getItem('rb-last'):null;}catch(e){return null;}};
-function copyRun(b){const t=R&&!tut?JSON.stringify(runRow()):lastRun();if(!t)return;if(!b.dataset.l)b.dataset.l=b.textContent;
+function copyRun(b){const t=R?JSON.stringify(runRow()):lastRun();if(!t)return;if(!b.dataset.l)b.dataset.l=b.textContent;
   const done=ok=>{b.textContent=ok?E.say.copyDone():E.say.copyFail();setTimeout(()=>{if(b.isConnected)b.textContent=b.dataset.l;},1600);};
   const old=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();done(ok);}catch(e){done(false);}};
   try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>done(true),old);else old();}catch(e){old();}}
 const keepProfile=()=>{try{localStorage.setItem('rb-profile',JSON.stringify(P));}catch(e){}};
 /* a finished run's counts go into the profile, once; what it unlocked is kept to show */
-function bankRun(){if(tut||!R||!R.over)return;const got=E.bank(P,R,runId);if(got.length)fresh=got;keepProfile();}
+function bankRun(){if(!R||!R.over)return;const got=E.bank(P,R,runId);if(got.length)fresh=got;keepProfile();}
 const num=n=>n.toLocaleString('en-US');
 /* colors come from CFG: each pocket kind and each chamber modifier carries its own, so the page names none of them. Score, Mult and cash are the three pocket kinds */
 const KC=k=>C.kinds[k].color,MC=m=>(C.mods[m]&&C.mods[m].color)||'#fff';
@@ -535,6 +548,8 @@ function counterHTML(){const o=card!=null&&R.offers[card],isNew=card!==cardWas;c
 /* after the shop is drawn, words that don't fit are set smaller, a step at a time and never under 11px:
    a tile's name, until its longest word fits across and it takes no more lines than its shelf allows (--lines);
    then the open card, until it fits the counter. A card that still doesn't fit scrolls inside the counter. A Posseman's name too wide for its poster is squeezed */
+/* a spin's ledger with more lines than its part of the screen holds is set tighter, so its first line is not pushed out of view under the posse */
+function fitLedger(){const sc=app.querySelector('.res .zr>.scr'),lg=sc&&sc.querySelector('.ledger');if(lg&&sc.scrollHeight>sc.clientHeight+1)lg.classList.add('tight');}
 function fitSil(){const s=app.querySelector('.sil');if(!s)return;let z=parseFloat(getComputedStyle(s).zoom)||1;while(z>1&&s.scrollHeight>s.clientHeight+1){z=Math.max(1,z-.05);s.style.zoom=z;}} /* Silas's panel is set larger on a wide stage; when its words would not fit it steps back down until they do, so the last line (what to tap) is never cut off */
 /* after the betting screen is drawn it is made to fit with nothing to scroll, a step at a time and only as far as needed.
    What must show (cut(1)): the slate's first row; or the question and the first row of spots, and every spot of a bet with up to 6.
@@ -663,35 +678,50 @@ function sceneSVG(){if(SCENE)return SCENE;const W=1200,H=480,TY=318,LX=182,ink='
 /* the game's name, painted over the wall on the screens before a run */
 const titleHTML=()=>'<div class="ttlw"><h1>Roulette builder</h1><p class="hint" data-a="debug" style="cursor:pointer">Build '+BUILD+'</p></div>';
 /* ---------- the tutorial ---------- */
-/* a new save is offered the walkthrough before the start screen */
+/* a new save is offered the tutorial before the start screen */
 function offerScreen(){return {k:'scn',l:titleHTML(),r:'<div class="seat"><p class="msg">'+TS.offer()+'</p><button class="b big" data-a="learn">'+TS.learn()+'</button><div class="row"><button class="b" data-a="tutskip">'+TS.skip()+'</button></div><p class="hint">'+TS.offerNote()+'</p></div>'};}
-/* start the walkthrough. again: from How to play, so every hint shows again too */
-function startTut(again){if(again)E.lessonsReset(P);P.tut.offered=true;keepProfile();tut=E.walk.start();R=tut.R;runId=null;sel=buying=moving=hint=null;lastPlaced=[];}
-/* leave the walkthrough for the start screen. Nothing of its run is kept */
-function endTut(){tut=null;R=null;sel=buying=moving=null;lastPlaced=[];}
-/* a button as the tap the walkthrough is asked about */
-const tapOf=b=>({a:b.dataset.a,id:+b.dataset.id,w:b.dataset.w,i:+b.dataset.i});
-/* the walkthrough's panel: the step, Silas's line, the plain line, what to tap, and its own button when the step has one */
-function walkPanel(){const B=E.walk.beat(tut),L=E.WALK[tut.at].lesson;if(L&&!P.tut.seen.includes(L)){E.lessonSeen(P,L);keepProfile();}
-  return '<div class="sil"><div class="in">'+silasSVG()+'<div class="tx"><div class="st0"><span>'+TS.stepOf(B.step,B.steps)+'</span><button class="lk" data-a="tutskip">'+TS.leave()+'</button></div>'+(B.silas?'<div class="q">"'+B.silas+'"</div>':'')+(B.plain?'<div class="pl">'+B.plain+'</div>':'')+(B.cue?'<div class="cue">'+B.cue+'</div>':'')+(B.button?'<button class="b big" data-a="'+(tut.at===E.WALK.length-1?'real':'ok')+'">'+B.button+'</button>':'')+'</div></div></div>';}
-/* what the walkthrough lights up, by the names its beats use */
-const LIT={bar:'.bar',cash:'.cashv',down:'.chipc.on',calc:'.calc',pay:'.payline',posse:'.posse',wheel:'.wheel',result:'.ledger',card:'.tile.sel'};
-/* after a walkthrough screen is drawn: the buttons this beat allows are marked, what it points at is lit, and everything else is dimmed.
+/* start a tutorial run: a real run, saved and logged like any other, whose first floor is guided. It takes the place of a saved run that was waiting */
+function startTut(){P.tut.offered=true;keepProfile();held=null;R=E.walk.start(P);runId='run'+Date.now();started=new Date().toISOString();sel=buying=moving=card=own=selling=null;buys=[];fresh=[];lastPlaced=[];save();}
+/* a button as the tap the guiding is asked about */
+const tapOf=b=>({a:b.dataset.a,id:+b.dataset.id,w:b.dataset.w,i:+b.dataset.i,k:b.dataset.k,v:b.dataset.v});
+/* the guiding's panel: the step, Silas's line, the plain line, what to tap, and its own button when the beat has one */
+function walkPanel(){const B=E.walk.beat(R,ui());
+  return '<div class="sil"><div class="in">'+silasSVG()+'<div class="tx"><div class="st0"><span>'+TS.stepOf(B.step,B.steps)+'</span><button class="lk'+(skipAsk?' on':'')+'" data-a="tutskip">'+(skipAsk?TS.leaveSure():TS.leave())+'</button></div>'+(B.silas?'<div class="q">"'+B.silas+'"</div>':'')+(B.plain?'<div class="pl">'+B.plain+'</div>':'')+(B.cue?'<div class="cue">'+B.cue+'</div>':'')+(B.button?'<button class="b big" data-a="'+(B.real?'real':'ok')+'">'+B.button+'</button>':'')+'</div></div></div>';}
+/* one of the tutorial's two cards (E.cards), in the shelves' place: every chip type with what it covers, what it pays and the combos it is part of, over every combo's shape; or every chip ability with what it does.
+   The ones this profile has not unlocked yet come last, dimmed, under a line that says so */
+function guideCard(kind){const K=E.cards[kind](R),two=!!K.combos;
+  const cell=r=>'<div class="gc'+(r.locked?' lk':'')+'">'+(two?'<i class="ic chip" style="'+chipVar(r.id)+'"></i>':'')+'<div><b'+(two?'':' class="gold"')+'>'+r.name+'</b><small>'+r.line+(r.combos&&r.combos.length?' '+K.combosWord+': '+r.combos.map(k=>'<span class="cb" style="color:'+C.combos[k].color+'">'+C.combos[k].name+'</span>').join(', ')+'.':'')+'</small></div></div>';
+  const grid=rows=>rows.length?'<div class="gg'+(two?'':' one')+'">'+rows.map(cell).join('')+'</div>':'',open=K.rows.filter(r=>!r.locked),locked=K.rows.filter(r=>r.locked);
+  return '<div class="seat own gcard u"><div class="oh"><small>'+K.title+'</small></div>'+grid(open)+(locked.length?'<div class="glk">'+K.lockedTag+'</div>'+grid(locked):'')
+    +(two?'<div class="cstrip">'+K.combos.map(c=>'<span class="cpill on" style="--cc:'+C.combos[c.id].color+'"><b>'+c.tag+'</b>'+c.shape+'</span>').join('')+'</div>':'')+'</div>';}
+/* what the guiding lights up, by the names its beats use */
+const LIT={bar:'.bar',spins:'.spl',cash:'.cashv',down:'.chipc.on',box:'.slate',calc:'.calc',pay:'.payline',posse:'.posse',wheel:'.wheel,.zl .gun',result:'.ledger',card:'.tile.sel',gun:'.gunc',cham:'.cham',boss:'.boss'};
+const litSel=B=>B.lit.concat(B.show).map(k=>LIT[k]).filter(Boolean).join(',');
+/* after a guided screen is drawn: the buttons this beat allows are marked, what it points at is lit, and everything else is dimmed.
    The screen's parts are the elements marked u */
-function tutMark(){const B=E.walk.beat(tut),lit=B.lit.map(k=>LIT[k]).filter(Boolean).join(','),show=B.show.map(k=>LIT[k]).filter(Boolean).join(',');
-  app.querySelectorAll('.sil [data-a=ok],.sil [data-a=real]').forEach(b=>b.classList.add('tgo'));
+function tutMark(){const B=E.walk.beat(R,ui()),lit=B.lit.map(k=>LIT[k]).filter(Boolean).join(','),show=B.show.map(k=>LIT[k]).filter(Boolean).join(','),now=ui();
   for(const el of app.querySelectorAll('.u')){
     const bs=[...el.querySelectorAll('[data-a]')];if(el.dataset.a)bs.push(el);
-    const ok=bs.filter(b=>!b.disabled&&E.walk.can(tut,tapOf(b))),on=lit?[...el.querySelectorAll(lit)].concat(el.matches(lit)?[el]:[]):[];
+    const ok=bs.filter(b=>!b.disabled&&E.walk.can(R,tapOf(b),now)),on=lit?[...el.querySelectorAll(lit)].concat(el.matches(lit)?[el]:[]):[];
     on.forEach(x=>x.classList.add('tlit'));ok.forEach(b=>b.classList.add('tgo'));
-    if(!ok.length&&!on.length&&!(show&&(el.matches(show)||el.querySelector(show))))el.classList.add('tdim');else bs.forEach(b=>{if(!ok.includes(b)&&!b.closest('.tlit'))b.classList.add('tdim');});}}
-/* the hint for the moment a normal run is in, if this save has not seen it. A hint whose moment has passed counts as seen */
-function hintNow(){const ms=E.moments(R);if(hint&&!E.lessonDue(E.lessonOf(hint),ms)){E.lessonSeen(P,hint);hint=null;keepProfile();}
-  if(!hint){const L=E.lessonNow(P,R);hint=L?L.id:null;}return hint;}
-function hintPanel(){const id=hintNow();if(!id)return '';const T=E.lessonText(id,R,true);
-  return '<div class="sil hintp"><div class="in">'+silasSVG()+'<div class="tx">'+(T.silas?'<div class="q">"'+T.silas+'"</div>':'')+'<div class="pl">'+T.plain+'</div><button class="b" data-a="gotit">'+TS.gotIt()+'</button></div></div></div>';}
-/* in the walkthrough, what to tap (or what is lit) is scrolled into view in its own scrolling part. The stage is scaled, and on a wide stage so is the column, so screen pixels are divided by both */
-function panelRoom(){if(!tut)return;const el=[...app.querySelectorAll('.tgo')].find(x=>!x.closest('.sil'))||app.querySelector('.tlit'),sc=el&&el.closest('.scr');if(!sc)return;
+    if(!ok.length&&!on.length&&!(show&&(el.matches(show)||el.querySelector(show)))&&!el.classList.contains('gcard'))el.classList.add('tdim');else bs.forEach(b=>{if(!ok.includes(b)&&!b.closest('.tlit'))b.classList.add('tdim');});}}
+/* the panel's own button (Next, Got it) is not ready for a moment after its panel comes up: until then it is drawn as any button that cannot be tapped, then it is marked like every tap a beat allows */
+function panelReady(){clearTimeout(readyT);const b=app.querySelector('.sil [data-a=ok],.sil [data-a=real]');if(!b)return;const left=playing?C.pace.beat:C.pace.beat-(Date.now()-beatAt);
+  b.disabled=left>0;b.classList.toggle('tgo',left<=0);if(left>0&&!playing)readyT=setTimeout(panelReady,left);}
+/* Silas's panel never lies over what its beat lights, shows or asks for. It sits at the foot of its column; when something of the beat's is there (the cylinder and the landed pocket after a spin,
+   the Your pouch button in the shop), it moves to the free part of the column, the lowest one that holds it, and is no taller than that part.
+   Lengths set on the panel are in its own pixels: the stage is scaled (--k) and on a wide stage the panel is too (zoom) */
+function panelClear(){const s=app.querySelector('.sil');if(!s||!guiding())return;const col=s.parentElement,sel=litSel(E.walk.beat(R,ui()));
+  s.style.bottom=s.style.maxHeight='';const k=+app.style.getPropertyValue('--k')||1,cr=col.getBoundingClientRect(),gap=6*k;
+  const keep=[...col.querySelectorAll((sel?sel+',':'')+'.tgo')].filter(x=>!s.contains(x)&&getComputedStyle(x).visibility!=='hidden').map(x=>x.getBoundingClientRect()).filter(r=>r.height>0).sort((p,q)=>p.top-q.top);
+  if(!keep.length)return;
+  const bands=[];let top=cr.top;for(const r of keep){if(r.top-top>gap*2)bands.push([top,r.top]);top=Math.max(top,r.bottom);}if(cr.bottom-top>gap*2)bands.push([top,cr.bottom]);
+  if(!bands.length)return;
+  const put=()=>{const z=parseFloat(getComputedStyle(s).zoom)||1,h=s.getBoundingClientRect().height,band=bands.slice().reverse().find(q=>q[1]-q[0]-gap*2>=h)||bands.slice().sort((p,q)=>(q[1]-q[0])-(p[1]-p[0]))[0];
+    s.style.bottom=(cr.bottom-band[1]+gap)/k/z+'px';s.style.maxHeight=(band[1]-band[0]-gap*2)/k/z+'px';};
+  put();fitSil();put();}
+/* while a run is guided, what to tap (or what is lit) is scrolled into view in its own scrolling part. The stage is scaled, and on a wide stage so is the column, so screen pixels are divided by both */
+function panelRoom(){if(!guiding())return;const el=[...app.querySelectorAll('.tgo')].find(x=>!x.closest('.sil'))||app.querySelector('.tlit'),sc=el&&el.closest('.scr');if(!sc)return;
   const k=(+app.style.getPropertyValue('--k')||1)*(+getComputedStyle(sc.closest('.zr,.rc')||sc).zoom||1),r=el.getBoundingClientRect(),s=sc.getBoundingClientRect(),t=(r.top-s.top)/k,b=(r.bottom-s.top)/k;
   if(b>sc.clientHeight)sc.scrollTop+=b-sc.clientHeight+8;else if(t<0)sc.scrollTop+=t-8;}
 /* the stage fills the screen: 640 by 360 scaled up or down to fit, wider or taller where the screen is (up to 1200 by 480: a phone inside an app can be over three times as wide as it is tall).
@@ -725,12 +755,12 @@ function startScreen(){
   const chals=C.challenges.map((x,k)=>k).filter(k=>E.openWith(P.unlocked,'challenge',k));
   if(!chals.includes(pickChal))pickChal=0;
   const locked=Object.keys(C.unlocks).filter(u=>!P.unlocked.includes(u)&&chals.includes(E.needsLevel(u))); /* a goal for a challenge that is not open yet stays out of the list */
-  let h=(oldSave?'<p class="hint bad">Your last run is from an older version of the game, so it can\'t be continued.</p>':'');
+  let h=(oldSave?'<div class="paper oldrun"><p class="bad">Your last run is from an older version of the game, so it can\'t be continued.</p></div>':''); /* on paper, like the rules under it, so it reads against the shelf */
   h+='<div class="seat whos"><small>Who do you play as?</small>'+chars.map(c=>'<button class="b who'+(pickChar===c?' on':'')+'" data-a="char" data-v="'+c+'"'+(open(c)?'':' disabled')+'><b>'+C.chars[c].name+'</b><small>'+E.charText(c)+(open(c)?'':' Unlock: '+E.say.unlock(E.lockOf('char',c)).how+'.')+'</small></button>').join('')+'</div>';
   if(chals.length>1)h+='<div class="seat"><small>Challenge</small><div class="grid g'+Math.min(4,chals.length)+'">'+chals.map(k=>'<button class="b'+(pickChal===k?' on':'')+'" data-a="chal" data-v="'+k+'">'+C.challenges[k].name+(k?'<small>targets x'+C.challenges[k].targets+'</small>':'')+'</button>').join('')+'</div></div>';
   h+='<div class="paper rules"><p><b>Betting:</b> '+E.say.betRule()+'</p><p><b>Scoring:</b> '+E.say.scoreRule()+'</p><p><b>Combos:</b> '+Object.keys(C.combos).map(k=>'<span class="m">'+C.combos[k].name+'.</span> '+E.say.comboRule(k)).join(' ')+'</p><p><b>The chamber:</b> '+E.say.chamberRule()+'</p><p><b>The posse:</b> '+E.say.posseRule()+'</p><p><b>The zeros:</b> '+E.say.zeroRule()+'</p><p><b>The run:</b> '+E.say.runRule()+'</p></div>';
   h+='<div class="seat"><small>Unlocks · '+P.unlocked.length+' of '+Object.keys(C.unlocks).length+' · reach goals to unlock more</small>'+(locked.length?goalRows(locked):'<p class="hint">Everything is unlocked.</p>')+'</div>';
-  return {k:'scn',l:titleHTML()+'<button class="b how" data-a="how">'+TS.how()+'</button>'+(lastRun()?'<button class="b how" data-a="copy">'+E.say.copyLast()+'</button>':'')+(C.playtest?'<button class="b how'+(resetAsk?' on':'')+'" data-a="resetp">'+(resetAsk?E.say.resetSure():E.say.resetAll())+'</button>':''),r:h,foot:held?'<div class="svd"><small>'+E.say.savedRun(held.R)+'</small><div class="row"><button class="b'+(dropAsk?' on':'')+'" data-a="new">'+(dropAsk?E.say.newRunSure():E.say.newRun())+'</button><button class="b big" data-a="resume">'+E.say.resumeRun()+'</button></div></div>':'<button class="b big" data-a="new">Sit down</button>'};}
+  return {k:'scn',l:titleHTML()+'<button class="b how'+(howAsk?' on':'')+'" data-a="how">'+(howAsk?TS.howSure():TS.how())+'</button>'+(lastRun()?'<button class="b how" data-a="copy">'+E.say.copyLast()+'</button>':'')+(C.playtest?'<button class="b how'+(resetAsk?' on':'')+'" data-a="resetp">'+(resetAsk?E.say.resetSure():E.say.resetAll())+'</button>':''),r:h,foot:held?'<div class="svd"><small>'+E.say.savedRun(held.R)+'</small><div class="row"><button class="b'+(dropAsk?' on':'')+'" data-a="new">'+(dropAsk?E.say.newRunSure():E.say.newRun())+'</button><button class="b big" data-a="resume">'+E.say.resumeRun()+'</button></div></div>':'<button class="b big" data-a="new">Sit down</button>'};}
 /* the floor's bill, posted where you can read it before you play: every round's target, and the boss with its rule */
 function floorScreen(){const f=E.floorOf(R.round),plan=E.floorPlan(R);
   return {k:'scn',cls:'flr',r:'<div class="paper bill u"><h1>'+E.say.floorTitle(f)+'</h1>'+plan.map(p=>'<div class="it'+(p.boss?' bossr':'')+'"><div>'+(p.boss?'<b class="bad">'+E.say.bossName(p.boss)+'</b><br><small>'+E.bossText(p.boss)+'</small>':'Round '+p.round)+'</div><b>'+num(p.target)+'</b></div>').join('')
@@ -825,7 +855,7 @@ function playTally(){const root=app.querySelector('.res');if(!root)return;const 
     if(!L.total||!from.width){finish();return;}
     const g=me.ghost=document.createElement('div');g.className='ghost';g.textContent='+'+num(L.total);g.style.fontSize=24*k+'px';g.style.transform='translate('+from.left+'px,'+from.top+'px)';document.body.appendChild(g);
     void g.offsetWidth;g.style.transform='translate('+(to.left+to.width/2-from.width/2)+'px,'+(to.top-2*k)+'px) scale(.6)';g.style.opacity='.4';later(finish,430);}
-  function finish(){if(playing!==me)return;playing=null;me.timers.forEach(clearTimeout);if(me.ghost)me.ghost.remove();
+  function finish(){if(playing!==me)return;playing=null;beatAt=Date.now();panelReady();me.timers.forEach(clearTimeout);if(me.ghost)me.ghost.remove();
     root.classList.remove('play');vs.textContent=fin.s;vm.textContent=fin.m;vt.textContent=fin.t;tl.classList.add('on');if(aft)aft.classList.add('on');cashB.textContent=fin.cash;
     const was=scw.querySelector('.bar i');scw.innerHTML=fin.scw;const b=scw.querySelector('.bar'),i=b.querySelector('i'),p=b.style.getPropertyValue('--p');
     if(L.total&&was){b.style.setProperty('--p',Math.min(1,pre/tg));void i.offsetWidth;b.style.setProperty('--p',p);again(b,'bump');if(R.score>=tg&&pre<tg)again(scw.querySelector('.tgt'),'bump');}
@@ -833,16 +863,18 @@ function playTally(){const root=app.querySelector('.res');if(!root)return;const 
   later(step,calm()?0:180);}
 /* the table: the wheel on the felt, and over it the slot that fires on this spin; beside it your posse, the boss rule, and the slate of what this spin can score; your hand and Spin on the near rail.
    Picking a spot for a chip takes the slate's place until it is done. A Posseman's card, the whole chamber and a folded boss rule are read over the wheel (o.over), so the column beside it stays as it is.
-   A stage with room for it keeps the cylinder beside the slate as well (big), and so does any stage while the hint about the chamber is up: the hint points at it */
+   A stage with room for it keeps the cylinder beside the slate as well (big). So does any stage for the tutorial beat that lights the cylinder (nothing is bet in that beat).
+   A beat that only keeps the cylinder in view (the spin after it) keeps it where the stage is wide enough for the slate and the spot picker beside it (roomy); there it stays beside the picker too.
+   On a narrower stage the table has its usual layout and the chamber strip above it shows the slot */
 function placeScreen(){const k=R.placed.length,act=E.canAct(R),balls=E.ballsOf(R,R.slot),fate=R.fate.slice(0,balls),flat=!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat);
   const ow=orow==null||!(k||R.held.some(x=>!x.locked))?null:orow.split(':'),lit=ow?(E.outcomes(R,R.placed,4,+ow[0])[+ow[1]]||{}).pockets:null;
   const w='<div class="wbox">'+wheelSVG({bets:betsNow(),combos:E.combosAt(R),fate,land:lit||undefined,hub2:balls>1?balls+' balls':''})+'</div>'
     +(fate.length?'<p class="hint gold">'+E.say.fate(fate.length)+'</p>':'');
-  const pick=sel!=null&&R.hand.some(x=>x.id===sel),big=(SH>=440&&SW>=760)||(!tut&&hintNow()==='chamber'),cham=chamOpen;
+  const pick=sel!=null&&R.hand.some(x=>x.id===sel),gb=guiding()?E.walk.beat(R,ui()):null,roomy=SW>=760,shown=!!gb&&(gb.lit.includes('gun')||(roomy&&gb.show.includes('gun'))),big=(SH>=440&&roomy)||shown,cham=chamOpen;
   const key=posOpen!=null&&R.posse[posOpen]?'p':bossOpen&&E.isBossRound(R.round)?'b':cham?'c':null,fresh=key!==ovKey;ovKey=key;
   const slate='<div class="slate u" data-sk="s">'+(act==='slot'?'<p class="hint gold" style="margin-top:0">'+E.say.actSlot()+'</p>':'')+(k||R.held.some(x=>!x.locked)?outBox():'<p class="msg">'+E.say.tapChip()+'</p>')+heldHTML()+comboStrip()+'<p class="hint" style="margin-bottom:0">Tap a chip you placed to take it back.</p></div>';
   return {k:'tbl',cls:'bet'+(pick?' pick':'')+(E.isBossRound(R.round)?' bossr':''),head:chamLine({act,flat,open:key==='c'}),l:w,over:key==='p'?posCard(fresh):key==='b'?bossLine(true,fresh):key==='c'?chamCard(act,fresh):'',
-    r:'<div class="ctx">'+posseRow()+bossLine()+'</div><div class="work">'+(pick?picker():'<div class="plan">'+(big?'<div class="gunc u">'+cylHTML(act==='slot'?'act':null,null,{turn:turned})+'</div>':'')+'<div class="pcol">'+slate+'</div></div>')+'</div>',
+    r:'<div class="ctx">'+posseRow()+bossLine()+'</div><div class="work">'+(pick&&!shown?picker():'<div class="plan">'+(big?'<div class="gunc u">'+cylHTML(act==='slot'?'act':null,null,{turn:turned})+'</div>':'')+'<div class="pcol">'+(pick?picker():slate)+'</div></div>')+'</div>',
     foot:'<div class="fh">'+handHTML()+'<button class="b big u" data-a="spin"'+(k||R.held.length?'':' disabled')+'>Spin</button></div>'};}
 /* the shop, in the saloon. Silas on the left with your chamber and the note about what comes next under him; the shelves fill the right, every offer a card;
    along the bottom your posse, the way in to your pouch and your wheel, and the way on. The round's pay is the slip on the top rail, beside your cash.
@@ -851,10 +883,12 @@ function shopScreen(){const cl=R.cleared,nextR=R.round+1,nf=E.floorOf(nextR),bos
   if(!buying&&E.opened(R)>=0)buying={i:E.opened(R),a:{}};
   if(buying)own=null;
   if(buying||card!=null&&!R.offers[card])card=null;
+  const tb=guiding()?E.walk.beat(R,ui()):null;
   const open=moving||own==='chamber';
   const under='<div class="under"><button class="chb u" data-a="own" data-v="chamber" aria-label="Your chamber">'+cylHTML()+'</button>'
     +'<div class="ownb u">'+['chamber','pouch','wheel'].map(v=>'<button class="b'+((v==='chamber'?open:own===v)?' on':'')+'" data-a="own" data-v="'+v+'"><span>Your '+v+'</span></button>').join('')+'</div>'
     +'<div class="note paper u"><small class="bh">'+E.say.bossAhead(bossIn).split(' · ').map((x,j)=>j?'<i>'+x+'</i>':x).join(' ')+'</small><p>'+E.bossText(E.bossOf(R,nf))+'</p></div></div>';
+  if(tb&&tb.card)return {k:'scn',cls:'shp pick',l:under,r:guideCard(tb.card)};
   if(buying)return {k:'scn',cls:'shp pick',l:under,r:pickerShop()};
   if(open)return {k:'scn',cls:'shp',l:under,r:chamberPanel()};
   if(own)return {k:'scn',cls:'shp',l:under,r:own==='pouch'?pouchPanel():wheelPanel()};
@@ -875,7 +909,7 @@ function topStrip(){const b=roll||R.phase==='place'||R.phase==='result'||(R.phas
     +'<span class="cashv"><i class="coin"></i><span>Cash <b>$'+(roll?roll.cash:R.cash)+'</b></span></span></div>';}
 /* a screen under the rail. o.k 'tbl': the table, with the wheel (o.l) on the left, the rest (o.r) on the right and the near rail (o.foot) under it.
    o.k 'scn': the saloon behind everything, Silas's side on the left (o.l), then o.m when there is a middle part, then o.top pinned over o.r, and o.foot under it.
-   panel: Silas's panel (a walkthrough step or a hint), on the left over the wheel or under Silas */
+   panel: Silas's panel (a beat of the tutorial's guided floor), on the left over the wheel or under Silas */
 function view(o,panel){
   if(o.k==='tbl')return '<div class="view tbl'+(o.cls?' '+o.cls:'')+'"><div class="lc">'+(o.head||'')+'<div class="wz"><div class="whl u">'+o.l+'</div>'+(o.over?'<div class="ovl'+(panel?' hp':'')+'" data-a="shut">'+o.over+'</div>':'')+'</div>'+(panel||'')+'</div><div class="rc"><div class="scr main" data-sk="r">'+o.r+'</div>'+(o.foot!=null?'<div class="foot rail">'+o.foot+'</div>':'')+'</div></div>';
   return '<div class="view scn '+(o.cls||'')+(panel?' wp':'')+'">'+sceneSVG()+'<div class="zl">'+(o.l||'')+(panel||'')+'</div>'+(o.m?'<div class="zm"><div class="scr" data-sk="m">'+o.m+'</div></div>':'')+'<div class="zr">'+(o.top||'')+'<div class="scr" data-sk="r">'+(o.r||'')+'</div>'+(o.foot?'<div class="foot">'+o.foot+'</div>':'')+'</div></div>';}
@@ -884,15 +918,16 @@ const rollScreen=()=>({k:'tbl',head:chamLine({slot:roll.slot,flat:roll.flat}),l:
   foot:'<div class="fh"><div class="hand" style="grid-template-columns:repeat('+Math.max(roll.placed.length,C.hand)+',1fr)">'+roll.placed.map(b=>'<div class="chipc on" style="'+chipVar(b.type)+'"><i class="tok"></i><b>'+C.types[b.type].name+'</b><span class="w">'+E.spotName(b.type,b.where)+'</span></div>').join('')+'</div><button class="b big" disabled>Spin</button></div>'});
 /* each scrolling part keeps its place from one draw to the next while the screen stays the same; a chip just picked starts its spots from the top */
 let scrKey=null,selWas=null;
-function render(){keep();const key=(R?R.phase:'')+(tut?'t':'')+(buying?'b':'')+(moving?'m':'')+(own||'')+(roll?'r':''),was={};
+function render(){keep();const key=(R?R.phase:'')+(guiding()?'t':'')+(buying?'b':'')+(moving?'m':'')+(own||'')+(roll?'r':''),was={};
   if(key===scrKey)app.querySelectorAll('[data-sk]').forEach(x=>{was[x.dataset.sk]=x.scrollTop;});
   if(sel!=null&&sel!==selWas){delete was.r;delete was.p;}selWas=sel;scrKey=key;
   if(!R)app.innerHTML=view(P.tut.offered?startScreen():offerScreen());
   else if(roll)app.innerHTML=topStrip()+view(rollScreen());
-  else{app.innerHTML=topStrip()+view(R.phase==='floor'?floorScreen():R.phase==='place'?placeScreen():R.phase==='result'?resultScreen():R.phase==='shop'?shopScreen():overScreen(),tut?walkPanel():hintPanel());
-    const play=tally&&R.phase==='result'&&!calm();tally=false;turned=false;if(tut)tutMark();if(play)playTally();}
+  else{app.innerHTML=topStrip()+view(R.phase==='floor'?floorScreen():R.phase==='place'?placeScreen():R.phase==='result'?resultScreen():R.phase==='shop'?shopScreen():overScreen(),guiding()?walkPanel():'');
+    const play=tally&&R.phase==='result'&&!calm();tally=false;turned=false;if(guiding())tutMark();if(play)playTally();}
   app.querySelectorAll('[data-sk]').forEach(x=>{if(was[x.dataset.sk])x.scrollTop=was[x.dataset.sk];});
-  fitNames();fitShop();fitSil();fitTable();
+  if(guiding()){if(R.tutorial.at!==beatKey){beatKey=R.tutorial.at;beatAt=Date.now();}}else beatKey=null;
+  panelReady();fitNames();fitShop();fitSil();fitTable();panelClear();fitLedger();
   const pc=app.querySelector('.scr .pcard'),ps=pc&&pc.closest('.scr');if(ps){const b=pc.offsetTop+pc.offsetHeight+8;if(b>ps.scrollTop+ps.clientHeight)ps.scrollTop=b-ps.clientHeight;} /* an open Posseman's card is scrolled into view */
   panelRoom();}
 /* The spin, shown: the wheel turns one way and slows; the ball runs the track the other way, loses speed, spirals in, hops once and settles in the pocket the engine chose, then rides the wheel as it coasts to rest.
@@ -936,16 +971,22 @@ function animate(res,placed,was){const n=was.wheel.length,deg=360/n,still=calm()
 const wasNow=()=>{const flat=!!(E.bossNow(R)&&E.BOSSES[E.bossNow(R)].flat);return {score:R.score,spins:R.spinsLeft,slot:R.slot,cash:R.cash,flat,wheel:JSON.parse(JSON.stringify(R.wheel)),crew:R.posse.map(m=>m.id)};};
 document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a tap anywhere while the tally plays skips to its end */
   if(roll){if(roll.skip)roll.skip();return;} /* a tap while the ball rolls shows it landed */
-  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,ph=R&&R.phase;
-  /* the tutorial's own buttons, then the walkthrough: only the tap its beat asks for does anything, and the walkthrough does it (E.walk.tap) */
+  const b=e.target.closest('[data-a]'),asked=skipAsk;if(asked&&(!b||b.disabled||b.dataset.a!=='tutskip'))skipAsk=false; /* a tap anywhere but on Sure? puts Skip the rest back */
+  if(!b||b.disabled){if(asked||howAsk||selling!=null){howAsk=false;selling=null;render();}return;} /* and so it does How to play and a chip's Remove */
+  const a=b.dataset.a,ph=R&&R.phase;
   if(a==='copy'){copyRun(b);return;}
   if(a==='debug'){DBG=!DBG;try{localStorage.setItem('rb-debug',DBG?'1':'0');}catch(e){}dbgShow();return;}
-  if(a==='gotit'){if(hint){E.lessonSeen(P,hint);hint=null;keepProfile();}render();return;}
-  if(a==='learn'||a==='how'){startTut(a==='how');window.scrollTo(0,0);render();return;}
-  if(a==='tutskip'){if(tut)endTut();else{P.tut.offered=true;keepProfile();}window.scrollTo(0,0);render();return;}
-  if(tut){const tap=tapOf(b);if(!E.walk.can(tut,tap))return;
-    if(a==='spin'){const placed=betsNow(),was=wasNow(),res=E.walk.tap(tut,tap);sel=null;animate(res,placed,was);return;}
-    E.walk.tap(tut,tap);sel=tut.sel;card=tut.card;if(tut.done){endTut();window.scrollTo(0,0);}turned=ph==='result'&&!!R&&R.phase==='place';render();return;}
+  /* the tutorial's own buttons. Learn to play and How to play start a tutorial run; How to play asks first when a saved run would be replaced. Skip (on the offer) goes to the start screen;
+     Skip the rest (in a guided run) asks first, then ends the guiding: the run goes on as a normal run (the tutorial takes back its extra chip) */
+  if(a!=='how')howAsk=false;
+  if(a==='how'&&held&&!howAsk){howAsk=true;render();return;}
+  if(a==='learn'||a==='how'){howAsk=false;startTut();window.scrollTo(0,0);render();return;}
+  if(a==='tutskip'){if(guiding()){if(!skipAsk){skipAsk=true;render();return;}skipAsk=false;E.walk.skip(R);own=card=null;save();}else{P.tut.offered=true;keepProfile();}window.scrollTo(0,0);render();return;}
+  /* a guided run: only the tap its beat waits for does anything. That tap is then done below, through the same actions as in any run, and the guiding is told (E.walk.after).
+     The panel's own buttons do nothing but move the guiding on */
+  const g=guiding(),tap=g?tapOf(b):null,at0=g?R.tutorial.at:null;
+  if(g){if(!E.walk.can(R,tap,ui())){if(asked)render();return;}
+    if(a==='ok'||a==='real'){if(Date.now()-beatAt<C.pace.beat)return;E.walk.after(R,tap);render();return;}}
   if(a!=='cut')selling=null;
   if(a!=='possell')posSell=null;
   if(!/^pos/.test(a))posOpen=null;
@@ -958,7 +999,7 @@ document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a
   if(a==='resetp'){if(resetAsk){E.resetProgress(P);keepProfile();}resetAsk=!resetAsk;render();return;}resetAsk=false;
   if(a==='char'){pickChar=b.dataset.v;}
   else if(a==='chal'){pickChal=+b.dataset.v;}
-  else if(a==='again'){R=null;buying=moving=sel=null;if(hint){E.lessonSeen(P,hint);hint=null;keepProfile();}}
+  else if(a==='again'){R=null;buying=moving=sel=null;}
   else if(a==='resume'){if(held){pickUp(held);sel=buying=moving=null;save();}}
   else if(a==='new'&&held&&!dropAsk){dropAsk=true;}
   else if(a==='new'){held=null;dropAsk=false;R=E.newRun({char:pickChar,challenge:pickChal,profile:P});runId='run'+Date.now();started=new Date().toISOString();sel=buying=moving=null;buys=[];fresh=[];lastPlaced=[];save();}
@@ -975,7 +1016,7 @@ document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a
   else if(a==='act'){E.act(R,{s:+b.dataset.v});}
   else if(a==='chip'){const id=+b.dataset.id;if(R.placed.some(p=>p.id===id)){E.unplace(R,id);sel=null;}else if(E.room(R)>0)sel=sel===id?null:id;}
   else if(a==='spot'){const c=R.hand.find(x=>x.id===sel),w=c&&E.spots(c.type).find(x=>String(x)===b.dataset.w);if(c&&E.place(R,sel,w))sel=null;}
-  else if(a==='spin'){const placed=betsNow(),was=wasNow();const res=E.spin(R);if(res){sel=null;save();animate(res,placed,was);return;}}
+  else if(a==='spin'){const placed=betsNow(),was=wasNow();const res=E.spin(R,g?E.walk.land(R):undefined);if(res){sel=null;if(g)E.walk.after(R,tap);save();animate(res,placed,was);return;}} /* a guided spin lands where its beat says */
   else if(a==='next'){E.next(R);buying=moving=null;if(R.over)bankRun();if(R.phase==='shop'||R.phase==='over')save();}
   else if(a==='offer'){const i=+b.dataset.i;card=card===i?null:i;moving=null;} /* a tile: its card goes on the counter, or comes off it */
   else if(a==='buy'){moving=null;const i=+b.dataset.i,o=R.offers[i];if(E.OFFERS[o.cat].opens&&!o.open){if(!E.open(R,i)){render();return;}buys.push('R'+R.round+' opened '+E.offerText(o).name+': '+o.items.map(x=>E.offerText(x).name).join(', '));save();}buying={i,a:{}};tryBuy();}
@@ -989,12 +1030,14 @@ document.addEventListener('click',e=>{if(playing){playing.finish();return;} /* a
   else if(a==='cut'){const id=+b.dataset.id,c=R.pouch.find(x=>x.id===id);if(selling!==id)selling=id;else{if(c&&E.cut(R,id)){buys.push('R'+R.round+' removed '+chipTag(c));save();}selling=null;}}
   else if(a==='reroll'){if(E.reroll(R))buys.push('R'+R.round+' new offers');}
   else if(a==='round'){E.nextRound(R);buying=moving=sel=null;}
+  if(g){E.walk.after(R,tap);if(R.tutorial.at!==at0)own=null;} /* when the beat moves on, what of yours was open is put away */
   turned=ph==='result'&&!!R&&R.phase==='place';
   render();});
-/* load the profile, then the saved run. A run from an older build cannot be continued: it is kept aside under rb-run-old and the start screen says so */
+/* load the profile, then the saved run. A run from an older build cannot be continued: it is kept aside under rb-run-old and the start screen says so, unless that run had already ended */
 let oldSave=false;
 try{const raw=localStorage.getItem('rb-profile');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(E.canLoadProfile(k)){P=k;E.settle(P);}}}catch(e){} /* settle: a profile from an older build gets everything its counts already earn */
-try{const raw=localStorage.getItem('rb-run');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(k&&E.canLoad(k.R)){if(k.R.over){pickUp(k);bankRun();}else held=k;}else{localStorage.setItem('rb-run-old',raw);oldSave=true;}}}catch(e){}
+try{const raw=localStorage.getItem('rb-run');if(raw){let k=null;try{k=JSON.parse(raw);}catch(e){}if(k&&E.canLoad(k.R)){if(k.R.over){pickUp(k);bankRun();}else held=k;}else{localStorage.setItem('rb-run-old',raw);oldSave=!(k&&k.R&&k.R.over);}}}catch(e){}
+if(held&&!P.tut.offered){P.tut.offered=true;keepProfile();} /* a save with a run in progress is not a new one: it gets the start screen, where the run waits, not the tutorial's offer */
 document.getElementById('rot').insertAdjacentHTML('afterbegin',silasSVG());
 addEventListener('resize',()=>{if(!roll&&!playing)render();});
 render();

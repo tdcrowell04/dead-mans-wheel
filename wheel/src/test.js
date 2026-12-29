@@ -390,7 +390,7 @@ t('Wild: when its chip hits, it counts as any bet type a combo needs; a chip of 
   R = withHand(['evens', 'evens', 'dozen']); R.hand[2].ability = 'wild'; E.place(R, 900, 'red'); E.place(R, 901, 'red'); E.place(R, 902, 2);
   assert.deepEqual(at(R, 16).combos.map((c) => c.id), ['pair']);
   assert.deepEqual(E.combosAt(R)[idx(R, 16)], ['pair'], 'the preview sees the Wild chip too');
-  assert.equal(C.abilities.wild.rarity, 'rare'); assert.match(E.abilityText('wild'), /any kind of chip a combo needs/);
+  assert.equal(C.abilities.wild.rarity, 'rare'); assert.match(E.abilityText('wild'), /any chip type a combo needs/);
   R = withHand(['evens']); R.pouch = [{ id: 1, type: 'evens', ability: 'wild' }]; R.hand = R.pouch.slice(); assert(E.combosOwned(R).includes('pair'), 'the combo strip counts a Wild chip');
 });
 t('Squatter: each spin the first chips you placed that miss stay for the next spin as free extra chips, then go', () => {
@@ -893,8 +893,8 @@ t('winning opens the next challenge; each harder challenge has a batch of its ow
   // which level a goal belongs to, so the page can keep a later level's goals out of sight
   assert.equal(E.needsLevel('street'), 0); assert.equal(E.needsLevel('hard'), 0); assert.equal(E.needsLevel('stranger'), 1); assert.equal(E.needsLevel('harder'), 1); assert.equal(E.needsLevel('quickhand'), 1); assert.equal(E.needsLevel('accountant'), 2);
   assert.equal(E.say.unlock('stranger').how, 'Clear ' + U.stranger.at + ' rounds in total on Hard or higher'); assert.equal(E.say.unlock('accountant').how, 'Clear ' + U.accountant.at + ' rounds in total on Harder'); assert.equal(E.say.unlock('quickhand').how, 'Win a run on Hard'); assert.equal(E.say.unlock('hard').how, E.say.unlock('sharpshooter').how, 'one line on the start screen for the first win');
-  // the playtest tool: everything locked again, every count forgotten, the hints already seen kept
-  E.lessonSeen(P, 'chamber'); E.resetProgress(P); assert.deepEqual([P.sum, P.max, P.unlocked, P.banked], [{}, {}, [], null]); assert.deepEqual(P.tut.seen, ['chamber']); assert.deepEqual(play(0, 'lost').includes('bounce'), true);
+  // the playtest tool: everything locked again, every count forgotten. Whether the tutorial was offered is kept
+  P.tut.offered = true; E.resetProgress(P); assert.deepEqual([P.sum, P.max, P.unlocked, P.banked], [{}, {}, [], null]); assert.deepEqual(P.tut, { offered: true }); assert.deepEqual(play(0, 'lost').includes('bounce'), true);
   const R = E.newRun({ profile: E.fullProfile(), challenge: 2 }); assert.equal(E.target(R), Math.round((C.targets[0][0] * C.challenges[2].targets) / C.targetStep) * C.targetStep); assert(E.targetOf(12, 1) > E.targetOf(12, 0));
 });
 t('every unlock names something real, has a goal it can count, and reads from its numbers', () => {
@@ -1051,7 +1051,7 @@ t('text comes from the numbers: change a number and the words change with it', (
   assert.equal(E.say.clearedPay({ pay: 6, spare: 0 }), 'You get $6.');
   assert.equal(E.say.clearedPay({ pay: 12, spare: 2, perSpare: 2, extra: [{ id: 'cook', cash: 3 }, { id: 'taxman', cash: 1 }] }), 'You get $12: $4 for clearing, plus $4 for the 2 spins left, $3 from Cook and $1 from Tax Man.');
   assert.equal(E.say.winLose({ win: 20, lose: 10 }), 'win 20 / lose 10');
-  assert.match(E.say.zeroRule(), /0 and a 00.*unless you have a Straight chip on that exact number/);
+  assert.match(E.say.zeroRule(), /0 and a 00.*except a Straight chip \(a bet on one number\) on that zero\./);
   assert.match(E.say.scoreRule(), /bonus Score/); assert.equal(E.kindSay('chips'), '+30 Score'); assert.equal(E.kindLine('chips'), 'Score pocket: +30 Score when the ball lands there, if any of your chips hit');
 });
 t('every Posseman\'s words come from its numbers: change any number in its entry and its text changes', () => {
@@ -1128,167 +1128,362 @@ t('the line by the chamber: which slot fires on this spin, its Mult and what eac
   E.MODS.test = { rolls: (k) => k, text: () => 'test' }; C.mods.test = { name: 'Test', color: '#fff', rarity: 'common', cost: 1 };
   try { mods(4, ['test']); assert.deepEqual(E.slotNow(R, 4).mods, [{ id: 'test', n: 1, text: 'Test' }], 'a modifier with no short line is told by its name'); } finally { delete E.MODS.test; delete C.mods.test; }
   assert.equal(E.say.slotHead(3), 'This spin: slot 3'); assert.equal(E.say.slotMult(3), 'x3 Mult'); assert.equal(E.say.slotMultFlat(1), 'x1 Mult (boss rule)'); assert.equal(E.say.slotBare(), 'no modifiers'); assert.equal(E.say.ruleMore(), 'more');
-  assert.equal(E.say.slotTag(true), 'this spin'); assert.equal(E.say.slotTag(false), 'next'); assert(E.lessonText('chamber', R, true).plain.includes('the slot marked "' + E.say.slotTag(true) + '" fires'), 'the hint names the tag the cylinder wears at the table');
+  assert.equal(E.say.slotTag(true), 'this spin'); assert.equal(E.say.slotTag(false), 'next'); assert(E.LINES.chamber(R).includes('The slot marked "' + E.say.slotTag(true) + '" fires'), 'the tutorial names the tag the cylinder wears at the table');
 });
 /* ---------- the tutorial ---------- */
-t('the walkthrough: nine steps played with scripted taps, and each step shows its case', () => {
+// The tutorial run, played the way the page plays it. The guiding only says which taps may happen (E.walk.can), where a guided ball lands (E.walk.land)
+// and what the coming beats need (E.walk.after); every tap is done through the same actions as in any run.
+// ui: what is open on the screen (the chip picked up, the card on the counter, the offer whose slot is being picked, the chip whose Remove was tapped once, what of yours is open in the shop)
+const guide = (P = E.newProfile(), R = E.walk.start(P)) => {
+  const ui = { sel: null, card: null, buying: null, selling: null, own: null };
+  const G = {
+    R, ui,
+    beat: () => E.walk.beat(R, ui),
+    tap(tap) {
+      if (!E.walk.can(R, tap, ui)) return false;
+      const a = tap.a; let out = true;
+      if (a !== 'own' && a !== 'cut') ui.own = null; // what of yours is open closes on any tap but its own, as on the page
+      if (a === 'own') ui.own = ui.own === tap.v ? null : tap.v;
+      else if (a === 'chip') ui.sel = tap.id;
+      else if (a === 'spot') { const c = R.hand.find((x) => x.id === ui.sel); assert(E.place(R, c.id, E.spots(c.type).find((x) => String(x) === String(tap.w)))); ui.sel = null; }
+      else if (a === 'spin') { out = E.spin(R, E.walk.land(R)); assert(out); }
+      else if (a === 'next') assert(E.next(R));
+      else if (a === 'round') assert(E.nextRound(R));
+      else if (a === 'offer') ui.card = tap.i;
+      else if (a === 'buy') { const o = R.offers[tap.i]; ui.card = null; if (E.OFFERS[o.cat].opens) assert(E.open(R, tap.i)); else if (E.asks(o).length) ui.buying = tap.i; else assert(E.buy(R, tap.i)); }
+      else if (a === 'pick') { assert(E.buy(R, ui.buying != null ? ui.buying : E.opened(R), tap.k === 's' ? { s: +tap.v } : { item: +tap.v })); ui.buying = null; }
+      else if (a === 'cut') { if (ui.selling !== tap.id) ui.selling = tap.id; else { assert(E.cut(R, tap.id)); ui.selling = null; } }
+      E.walk.after(R, tap);
+      return out;
+    },
+    // every tap a screen could offer right now
+    taps() {
+      const o = R.offers || [], c = R.hand.find((x) => x.id === ui.sel), ob = o[E.opened(R)];
+      return [{ a: 'ok' }, { a: 'real' }, { a: 'next' }, { a: 'round' }, { a: 'spin' }, { a: 'shopback' }, { a: 'own', v: 'chamber' }, { a: 'own', v: 'pouch' }, { a: 'own', v: 'wheel' }].concat(
+        R.hand.map((x) => ({ a: 'chip', id: x.id })), c ? E.spots(c.type).map((w) => ({ a: 'spot', w: String(w) })) : [],
+        o.map((x, i) => ({ a: 'offer', i })), o.map((x, i) => ({ a: 'buy', i })), R.chamber.map((s, i) => ({ a: 'pick', k: 's', v: String(i) })),
+        ob ? ob.items.map((x, k) => k).filter((k) => !ob.taken.includes(k)).map((k) => ({ a: 'pick', k: 'item', v: String(k) })) : [], R.pouch.map((x) => ({ a: 'cut', id: x.id })));
+    },
+    // play on to the end of the guiding, taking at each step one of the taps the beat allows (pick chooses among them)
+    finish(pick = (xs) => xs[0], each = () => {}) {
+      for (let g = 0; g < 400 && E.walk.on(R); g++) { each(G); const ok = G.taps().filter((x) => E.walk.can(R, x, ui)); assert(ok.length, 'stuck at beat ' + R.tutorial.at); assert(G.tap(pick(ok)), 'beat ' + R.tutorial.at); }
+      assert(!E.walk.on(R)); return G;
+    },
+  };
+  return G;
+};
+const plainOf = (R, type) => R.pouch.filter((c) => c.type === type && !c.ability).length;
+t('the tutorial is the guided first floor of a real run: each beat shows its case, and only its tap does anything', () => {
   for (const seed of [1, 2, 3]) {
     E.setRandom(E.seeded(seed));
-    const W = E.walk.start(), R = W.R, seenSteps = [], seenLessons = [];
-    const beat = () => { const b = E.walk.beat(W); if (seenSteps[seenSteps.length - 1] !== b.step) seenSteps.push(b.step); if (b.lesson && !seenLessons.includes(b.lesson)) seenLessons.push(b.lesson); return b; };
+    const P = E.newProfile(), G = guide(P), R = G.R, ui = G.ui, steps = [], lessons = [];
+    const beat = () => { const b = G.beat(); if (steps[steps.length - 1] !== b.step) steps.push(b.step); if (b.lesson && !lessons.includes(b.lesson)) lessons.push(b.lesson); return b; };
+    const refused = (...taps) => { for (const x of taps) { const was = JSON.stringify([R, ui]); assert.equal(G.tap(x), false, 'should refuse ' + JSON.stringify(x) + ' at beat ' + R.tutorial.at); assert.equal(JSON.stringify([R, ui]), was); } };
+    const tap = (x) => { const r = G.tap(x); assert(r, 'should take ' + JSON.stringify(x) + ' at beat ' + R.tutorial.at); return r; };
     const chipOf = (type) => R.hand.find((c) => c.type === type && !R.placed.some((p) => p.id === c.id));
-    // a tap that is not this beat's does nothing at all
-    const refused = (tap) => { const was = JSON.stringify(W); assert.equal(E.walk.tap(W, tap), false, 'should refuse ' + JSON.stringify(tap)); assert.equal(JSON.stringify(W), was); };
-    const tap = (x) => { const r = E.walk.tap(W, x); assert(r, 'should take ' + JSON.stringify(x) + ' at beat ' + W.at); return r; };
     const bet = (type, where) => { tap({ a: 'chip', id: chipOf(type).id }); tap({ a: 'spot', w: String(where) }); };
-    assert.equal(R.char, null, 'no character, so no ability'); assert.equal(R.phase, 'place'); assert.deepEqual(R.hand.map((c) => c.type), ['evens', 'dozen', 'evens', 'dozen', 'evens']);
-    // step 1: nothing to do but read; the score bar is lit
-    let b = beat(); assert.equal(b.step, 1); assert.equal(b.lesson, 'w1'); assert(b.lit.includes('bar')); assert(b.plain.includes(String(E.target(R))) && b.plain.includes(C.spins + ' spins'));
-    refused({ a: 'chip', id: R.hand[0].id }); refused({ a: 'spin' }); refused({ a: 'next' }); tap({ a: 'ok' });
-    // step 2: only an Even Money chip, then only Red; the chip shows win 10 / lose 10
-    b = beat(); assert.equal(b.step, 2); assert.equal(b.lesson, 'w2'); assert.equal(b.cue, 'Tap an Even Money chip, then Red.');
-    refused({ a: 'chip', id: chipOf('dozen').id }); refused({ a: 'spin' }); refused({ a: 'ok' });
-    const c2 = chipOf('evens'); tap({ a: 'chip', id: c2.id }); assert.equal(E.walk.beat(W).cue, 'Now tap Red.'); refused({ a: 'spot', w: 'black' }); tap({ a: 'spot', w: 'red' });
-    assert.equal(E.say.winLose(E.stakes(R, c2)), 'win ' + C.bet + ' / lose ' + C.bet); assert.equal(E.walk.beat(W).cue, 'Now tap Spin.'); refused({ a: 'chip', id: chipOf('evens').id });
-    // step 3: lands on red: 10 Score x 1 Mult = 10, and the cash has not moved
+    const on = (shelf) => R.offers.map((o, i) => i).filter((i) => R.offers[i].shelf === shelf);
+    const base = C.chamber.baseMult, ev = C.bet * C.types.evens.odds, dz = C.bet * C.types.dozen.odds, hero = C.chars.sheriff.mult, band = C.posse.redbandana.mult;
+    // a real run: the Sheriff on Normal, sat down at round 1, with one Even Money chip more than the usual pouch
+    assert.equal(R.char, 'sheriff'); assert.equal(R.challenge, 0); assert.equal(R.v, E.SAVE_V); assert.equal(R.phase, 'place'); assert.equal(R.round, 1); assert.equal(R.cash, C.cash.start);
+    assert.deepEqual(R.tutorial, { at: 0, done: false, extra: E.WALK_RUN.extra }); assert(E.walk.on(R)); assert.deepEqual(E.WALK_RUN.extra, ['evens']);
+    assert.deepEqual(R.pouch.map((c) => c.type).sort(), C.pouch.concat(E.WALK_RUN.extra).sort()); assert.equal(new Set(R.pouch.map((c) => c.id)).size, R.pouch.length); assert(R.pouch.every((c) => !c.ability));
+    assert.deepEqual(R.hand.map((c) => c.type), ['evens', 'dozen', 'evens', 'dozen', 'evens']); conserved(R, R.pouch.map((c) => c.id));
+    // beat 1: nothing to do but read; the Score bar and the spins are lit
+    let b = beat(); assert.equal(b.step, 1); assert.equal(b.lesson, 'bar'); assert(b.lit.includes('bar') && b.lit.includes('spins')); assert(b.plain.includes(String(E.target(R))) && b.plain.includes(C.spins + ' spins')); assert.equal(b.button, 'Next'); assert.equal(b.silas, E.SILAS.bar);
+    refused({ a: 'chip', id: R.hand[0].id }, { a: 'spin' }, { a: 'next' }, { a: 'real' }); tap({ a: 'ok' });
+    // beat 2: only an Even Money chip, then only Red. The spot's % and the chip's win and lose each get their line as they come up
+    b = beat(); assert.equal(b.step, 2); assert.equal(b.lesson, 'chip'); assert.equal(b.cue, 'Tap an Even Money chip, then Red.'); assert.equal(b.plain, E.LINES.chip(R)); assert(b.plain.includes('bets ' + C.bet + ' Score, never cash'));
+    refused({ a: 'chip', id: chipOf('dozen').id }, { a: 'spin' }, { a: 'ok' });
+    const c2 = chipOf('evens'); tap({ a: 'chip', id: c2.id }); b = beat(); assert.equal(b.cue, 'Now tap Red.'); assert.equal(b.plain, '', 'the spot says its own chance'); assert.equal(b.silas, E.SILAS.chip); refused({ a: 'spot', w: 'black' }); tap({ a: 'spot', w: 'red' });
+    b = beat(); assert.equal(b.cue, 'Now tap Spin.'); assert.equal(b.plain, E.LINES.stakes(R)); assert(b.lit.includes('down')); assert.equal(E.say.winLose(E.stakes(R, c2)), 'win ' + ev + ' / lose ' + C.bet); refused({ a: 'chip', id: chipOf('evens').id }, { a: 'chip', id: c2.id });
+    // beats 3 and 4: it lands on red. The win went into the bar, the cash did not move, and the Sheriff's Mult multiplied it
     let res = tap({ a: 'spin' }); b = beat();
-    assert.equal(b.step, 3); assert.equal(b.lesson, 'w3'); assert(b.lit.includes('cash') && b.lit.includes('bar'));
-    assert.equal(res.balls.length, 1); assert(res.balls[0].pocket.red); assert.equal(res.balls[0].chips, C.bet); assert.equal(res.balls[0].mult, 1); assert.equal(res.total, C.bet); assert.equal(R.score, C.bet); assert.equal(R.cash, C.cash.start, 'cash unchanged');
-    assert.equal(C.bet, 10, 'Silas says "Ten in the bar"'); refused({ a: 'spin' }); tap({ a: 'next' });
-    // step 4: any chip, anywhere, and it misses: the spin scores 0 and takes nothing out of the bar
-    b = beat(); assert.equal(b.step, 4); assert.equal(b.lesson, null);
-    const any = R.hand[seed % R.hand.length], sp = E.spots(any.type); tap({ a: 'chip', id: any.id }); tap({ a: 'spot', w: String(sp[seed % sp.length]) }); refused({ a: 'chip', id: R.hand.find((c) => c.id !== any.id).id });
-    res = tap({ a: 'spin' }); b = beat(); assert.equal(b.lesson, 'w4'); assert.equal(res.total, 0); assert.equal(res.balls[0].hits.length, 0); assert(!E.isZero(res.balls[0].pocket.num)); assert.equal(R.score, C.bet); assert.equal(R.cash, C.cash.start);
+    assert.equal(b.step, 3); assert.equal(b.lesson, 'hit'); assert(b.lit.includes('cash') && b.lit.includes('bar')); assert.equal(b.button, 'Next');
+    assert.equal(res.balls.length, 1); assert(res.balls[0].pocket.red); assert.equal(res.balls[0].chips, ev); assert.equal(res.balls[0].mult, base + hero); assert.equal(res.total, ev * (base + hero)); assert.equal(R.score, res.total); assert.equal(R.cash, C.cash.start, 'cash unchanged');
+    refused({ a: 'spin' }, { a: 'next' }); tap({ a: 'ok' });
+    b = beat(); assert.equal(b.step, 4); assert.equal(b.lesson, 'mult'); assert(b.plain.endsWith(C.chars.sheriff.name + ': the first spin of every round gets +' + hero + ' Mult.')); assert(!/boss/.test(b.plain), 'the boss half of his text is for the boss round'); assert.equal(b.cue, 'Tap Next spin.'); refused({ a: 'ok' }); tap({ a: 'next' });
+    assert.deepEqual(R.hand.map((c) => c.type), ['evens', 'dozen', 'evens', 'dozen', 'evens'], 'a guided spin has a set hand');
+    // beat 5: any chip, anywhere, and it misses: the spin scores 0 and takes nothing out of the bar
+    b = beat(); assert.equal(b.step, 5); assert.equal(b.lesson, null); assert.equal(b.cue, 'Tap any chip, then pick where it goes.');
+    let scoreWas = R.score; const any = R.hand[seed % R.hand.length], sp = E.spots(any.type); tap({ a: 'chip', id: any.id }); assert.equal(beat().cue, 'Now pick where it goes.'); tap({ a: 'spot', w: String(sp[seed % sp.length]) }); refused({ a: 'chip', id: R.hand.find((c) => c.id !== any.id).id });
+    res = tap({ a: 'spin' }); b = beat(); assert.equal(b.lesson, 'miss'); assert.equal(res.total, 0); assert.equal(res.balls[0].hits.length, 0); assert(!E.isZero(res.balls[0].pocket.num)); assert.equal(R.score, scoreWas); assert.equal(R.cash, C.cash.start);
     tap({ a: 'next' });
-    // step 5: Even Money on Red and Dozen on 1 to 12 both hit: a Pair, x2 Mult, and the target is reached
-    b = beat(); assert.equal(b.step, 5); assert.equal(b.cue, 'Tap an Even Money chip, then Red. Then tap a Dozen chip, then 1 to 12.');
-    bet('dozen', 1); refused({ a: 'chip', id: chipOf('dozen').id }); refused({ a: 'spin' }); bet('evens', 'red');
-    res = tap({ a: 'spin' }); b = beat(); assert.equal(b.lesson, 'w5');
-    assert.deepEqual(res.balls[0].combos.map((k) => k.id), ['pair']); assert.equal(res.balls[0].hits.length, 2); assert.equal(res.balls[0].mult, 1 + C.combos.pair.mult); assert.equal(res.total, (C.bet * C.types.evens.odds + C.bet * C.types.dozen.odds) * (1 + C.combos.pair.mult));
-    assert(res.balls[0].pocket.red && res.balls[0].pocket.num <= 12); assert(R.score >= E.target(R), 'the round is cleared'); assert(R.spinsLeft > 0, 'with spins left'); assert.equal(b.cue, 'Tap Go to the shop.');
-    // step 6: the shop: the pay line counts the spins left, and the main shelf is set
-    tap({ a: 'next' }); b = beat(); assert.equal(b.step, 6); assert.equal(b.lesson, 'w6'); assert.equal(R.phase, 'shop'); assert(b.lit.includes('pay'));
+    // beat 6: two chips, one hits and one misses: the miss comes off the win
+    b = beat(); assert.equal(b.step, 6); assert.equal(b.cue, 'Tap a Dozen chip, then 1 to 12. Then tap an Even Money chip, then Red.'); assert.equal(b.lesson, 'hand'); assert.equal(b.plain, E.say.drawRule()); assert(E.say.betRule().startsWith(b.plain), 'the start screen says it with the same words');
+    bet('dozen', 1); refused({ a: 'chip', id: chipOf('dozen').id }, { a: 'spin' }); assert.equal(beat().cue, 'Tap an Even Money chip, then Red.'); bet('evens', 'red');
+    scoreWas = R.score; res = tap({ a: 'spin' }); b = beat(); assert.equal(b.lesson, 'cancel'); assert(b.plain.includes('loses ' + C.bet));
+    assert.deepEqual(res.balls[0].hits.map((h) => h.type), ['dozen']); assert.deepEqual(res.balls[0].misses.map((h) => h.type), ['evens']); assert(!res.balls[0].pocket.red && res.balls[0].pocket.num <= 12); assert.equal(res.balls[0].combos.length, 0);
+    assert.equal(res.balls[0].chips, dz - C.bet); assert.equal(res.total, (dz - C.bet) * base); assert.equal(R.score, scoreWas + res.total); assert(R.score < E.target(R), 'the round is still open for the combo');
+    tap({ a: 'next' });
+    // beat 7: the same two chips both hit: a Pair. With both down, the box that says what the spin can score gets its line
+    b = beat(); assert.equal(b.step, 7); assert.equal(b.cue, 'Tap an Even Money chip, then Red. Then tap a Dozen chip, then 1 to 12.'); assert.equal(b.lesson, null);
+    bet('evens', 'red'); refused({ a: 'spin' }); bet('dozen', 1); b = beat(); assert.equal(b.lesson, 'box'); assert.equal(b.plain, E.LINES.box(R)); assert(b.lit.includes('box')); assert.equal(b.cue, 'Now tap Spin.');
+    res = tap({ a: 'spin' }); b = beat(); assert.equal(b.lesson, 'combo'); assert(b.plain.includes(C.combos.pair.name + ': ' + E.say.comboRule('pair')));
+    assert.deepEqual(res.balls[0].combos.map((k) => k.id), ['pair']); assert.equal(res.balls[0].hits.length, 2); assert.equal(res.balls[0].mult, base + C.combos.pair.mult); assert.equal(res.total, (ev + dz) * (base + C.combos.pair.mult));
+    assert(res.balls[0].pocket.red && res.balls[0].pocket.num <= 12); assert(R.score >= E.target(R), 'round 1 is cleared by its guided spins'); assert(R.spinsLeft > 0, 'with spins left'); assert.equal(b.cue, 'Tap Go to the shop.');
+    // beat 8: the shop. The pay line counts the spins left, and cash is only for the shop. The guided shelves are set, full, and priced within the cash
+    tap({ a: 'next' }); b = beat(); assert.equal(b.step, 8); assert.equal(b.lesson, 'pay'); assert.equal(R.phase, 'shop'); assert(b.lit.includes('pay') && b.lit.includes('cash')); assert(b.plain.endsWith('Cash is only for the shop.'));
     assert.equal(R.cleared.pay, C.cash.perRound + C.cash.perSpare * R.cleared.spare); assert(R.cleared.spare > 0); assert.equal(R.cash, C.cash.start + R.cleared.pay);
-    const main = R.offers.filter((o) => o.shelf === 'main'); assert.equal(main.length, 1); assert.equal(main[0].posse, 'redbandana'); assert(main[0].cost <= R.cash, 'priced so the cash covers him'); assert.equal(E.offerText(main[0]).name, 'Red Bandana');
-    refused({ a: 'offer', i: 0 }); refused({ a: 'round' }); tap({ a: 'ok' });
-    // step 7: hire Red Bandana, and nothing else
-    b = beat(); assert.equal(b.step, 7); assert.equal(b.lesson, 'w7'); assert.match(b.plain, /hire from the main shelf. You can have up to 5 at once/); assert.equal(b.cue, 'Tap Red Bandana on the main shelf.');
-    refused({ a: 'offer', i: 1 }); refused({ a: 'round' }); refused({ a: 'buy', i: 0 }); const cashWas = R.cash; tap({ a: 'offer', i: 0 }); assert.equal(R.cash, cashWas, 'opening his card buys nothing'); assert.equal(R.posse.length, 0);
-    b = beat(); assert.equal(b.step, 7); assert.equal(b.cue, 'Now tap Hire.'); assert(b.lit.includes('card')); assert.equal(E.buyLine(R, main[0]).label, 'Hire · $' + main[0].cost); assert.equal(E.buyLine(R, main[0]).why, '');
-    refused({ a: 'offer', i: 0 }); refused({ a: 'buy', i: 1 }); refused({ a: 'round' }); tap({ a: 'buy', i: 0 }); assert.deepEqual(R.posse.map((m) => m.id), ['redbandana']); assert.equal(R.cash, cashWas - main[0].cost); assert.equal(W.card, null);
-    // step 8: the next round, a chip on Red, and Red Bandana gives his +3 Mult
-    b = beat(); assert.equal(b.step, 8); assert.equal(b.cue, 'Tap Start round 2.'); refused({ a: 'offer', i: 1 }); tap({ a: 'round' }); assert.equal(R.round, 2); assert.equal(R.phase, 'place');
-    bet('evens', 'red'); res = tap({ a: 'spin' }); b = beat(); assert.equal(b.lesson, 'w8'); assert(b.lit.includes('posse'));
-    assert.deepEqual(res.balls[0].posseBy.map((e) => [e.id, e.mult]), [['redbandana', C.posse.redbandana.mult]]); assert.equal(res.balls[0].mult, 1 + C.posse.redbandana.mult); assert.equal(C.posse.redbandana.mult, 3);
-    // step 9: Play for real ends it
-    tap({ a: 'ok' }); b = beat(); assert.equal(b.step, 9); assert.equal(b.lesson, 'w9'); assert.equal(b.button, 'Play for real'); refused({ a: 'next' }); refused({ a: 'ok' }); tap({ a: 'real' }); assert(W.done); refused({ a: 'real' });
-    assert.deepEqual(seenSteps, [1, 2, 3, 4, 5, 6, 7, 8, 9]); assert.deepEqual(seenLessons, ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9']);
-    // it is not a real run: it never ends, banks nothing, unlocks nothing, and counts toward no goal
-    const P = E.newProfile(); assert.equal(R.over, null); assert.deepEqual(E.bank(P, R, 'walk'), []); assert.deepEqual(P.sum, {}); assert.deepEqual(P.unlocked, []); assert.equal(P.banked, null);
+    for (const sh of Object.keys(C.shelves)) assert.equal(on(sh).length, C.shelves[sh], 'the ' + sh + ' shelf is full');
+    const him = R.offers.findIndex((o) => o.posse === 'redbandana'), part = R.offers.findIndex((o) => o.mod === 'cash');
+    assert.equal(him, on('main')[0]); assert.equal(part, on('chamber')[0]); assert.equal(R.offers.filter((o) => o.posse === 'redbandana').length, 1); assert.equal(E.offerText(R.offers[him]).name, 'Red Bandana');
+    assert.equal(R.offers[him].cost, C.rarity[C.posse.redbandana.rarity].cost, 'the usual price, since the cash covers it'); assert.equal(R.offers[part].cost, C.mods.cash.cost); assert(R.offers[him].cost + R.offers[part].cost <= R.cash);
+    refused({ a: 'offer', i: him }, { a: 'round' }); tap({ a: 'ok' });
+    // beat 9: hire Red Bandana, and nothing else: his tile, then the card's button
+    b = beat(); assert.equal(b.step, 9); assert.equal(b.lesson, 'hire'); assert(b.plain.startsWith('You hire Possemen from the main shelf.') && b.plain.endsWith('You can have up to ' + C.posseMax + '.')); assert.equal(b.cue, 'Tap Red Bandana on the main shelf.');
+    refused({ a: 'offer', i: on('main')[1] }, { a: 'offer', i: part }, { a: 'round' }, { a: 'buy', i: him }); let cashWas = R.cash; tap({ a: 'offer', i: him }); assert.equal(R.cash, cashWas, 'opening his card buys nothing'); assert.equal(R.posse.length, 0);
+    b = beat(); assert.equal(b.step, 9); assert.equal(b.cue, 'Now tap Hire.'); assert(b.lit.includes('card')); assert.equal(E.buyLine(R, R.offers[him]).label, 'Hire · $' + R.offers[him].cost); assert.equal(E.buyLine(R, R.offers[him]).why, '');
+    refused({ a: 'offer', i: him }, { a: 'buy', i: part }, { a: 'round' }); tap({ a: 'buy', i: him }); assert.deepEqual(R.posse.map((m) => m.id), ['redbandana']); assert.equal(R.cash, cashWas - R.offers[him].cost);
+    // beat 10: the chamber shelf: the modifier's tile, Buy, then the slot that fires next
+    b = beat(); assert.equal(b.step, 10); assert.equal(b.lesson, 'modshelf'); assert.equal(b.cue, 'Tap the Cash modifier on the chamber shelf.'); assert(b.plain.startsWith('The chamber has ' + C.chamber.slots + ' slots. One fires each spin, in order.'));
+    refused({ a: 'offer', i: on('chamber')[1] }, { a: 'buy', i: part }, { a: 'round' }); tap({ a: 'offer', i: part }); assert.equal(beat().cue, 'Now tap Buy.'); cashWas = R.cash; tap({ a: 'buy', i: part });
+    assert.equal(R.cash, cashWas, 'nothing is paid before the slot is picked'); b = beat(); assert.equal(b.cue, 'Now tap slot ' + (R.slot + 1) + ', the one that fires next.');
+    refused({ a: 'pick', k: 's', v: String((R.slot + 1) % C.chamber.slots) }, { a: 'cancel' }, { a: 'round' }); tap({ a: 'pick', k: 's', v: String(R.slot) });
+    assert.deepEqual(R.chamber[R.slot].mods, [{ id: 'cash' }]); assert.equal(R.cash, cashWas - C.mods.cash.cost); assert.equal(R.chamber.filter((s) => s.mods.length).length, 1);
+    b = beat(); assert.equal(b.cue, 'Tap Start round 2.'); refused({ a: 'offer', i: on('main')[1] }, { a: 'offer', i: on('bundles')[0] }); cashWas = R.cash; tap({ a: 'round' }); assert.equal(R.round, 2); assert.equal(R.phase, 'place');
+    // beat 11: the chamber, with the cylinder shown. Beat 12: a chip on Red hits, the slot's modifier pays, and Red Bandana lights up
+    b = beat(); assert.equal(b.step, 11); assert.equal(b.lesson, 'chamber'); assert(b.lit.includes('gun') && b.lit.includes('cham')); assert(b.plain.startsWith('The slot marked "' + E.say.slotTag(true) + '" fires now')); assert.equal(b.silas, 'Every slot gets its turn.'); refused({ a: 'chip', id: R.hand[0].id }); tap({ a: 'ok' });
+    b = beat(); assert.equal(b.step, 12); assert.equal(b.cue, 'Tap an Even Money chip, then Red.'); assert(b.show.includes('gun'), 'the cylinder stays in view for the spin after the chamber beat'); const fired = R.slot; bet('evens', 'red'); res = tap({ a: 'spin' }); b = beat(); assert.equal(b.lesson, 'posse'); assert(b.lit.includes('posse')); assert.equal(b.plain, 'When a Posseman adds to a spin, it lights up and shows how much.');
+    assert.deepEqual(res.balls[0].posseBy.map((e) => [e.id, e.mult]), [['redbandana', band]]); assert.equal(res.balls[0].mult, base + hero + band); assert.equal(res.total, ev * (base + hero + band));
+    assert.equal(res.slot, fired); assert.deepEqual(res.balls[0].slotBy.map((e) => [e.mod, e.cash]), [['cash', C.mods.cash.add]]); assert.equal(R.cash, cashWas + C.mods.cash.add); assert(R.score < E.target(R));
+    tap({ a: 'next' });
+    // beat 13: a zero: every chip loses there
+    b = beat(); assert.equal(b.step, 13); assert.equal(b.cue, 'Tap any chip, then pick where it goes.'); scoreWas = R.score; const z = R.hand[(seed + 1) % R.hand.length]; tap({ a: 'chip', id: z.id }); tap({ a: 'spot', w: String(E.spots(z.type)[seed % E.spots(z.type).length]) });
+    res = tap({ a: 'spin' }); b = beat(); assert.equal(b.lesson, 'zero'); assert.equal(b.plain, E.say.zeroRule()); assert(E.isZero(res.balls[0].pocket.num)); assert.equal(res.total, 0); assert.equal(R.score, scoreWas);
+    tap({ a: 'next' });
+    // beat 14: three Even Money chips on Red: a Stack, and the round is cleared
+    b = beat(); assert.equal(b.step, 14); assert.equal(b.lesson, 'stack'); assert(b.plain.includes(C.combos.stack.name + ': +' + C.combos.stack.mult + ' Mult')); assert.equal(b.cue, 'Tap an Even Money chip, then Red. ' + C.combos.stack.same + ' chips to place.');
+    assert(R.hand.filter((c) => c.type === 'evens').length >= C.combos.stack.same); bet('evens', 'red'); assert.equal(beat().cue, 'Tap an Even Money chip, then Red. ' + (C.combos.stack.same - 1) + ' chips to place.'); refused({ a: 'spin' }, { a: 'chip', id: chipOf('dozen').id });
+    for (let k = 1; k < C.combos.stack.same; k++) bet('evens', 'red'); assert.equal(beat().cue, 'Now tap Spin.');
+    res = tap({ a: 'spin' }); b = beat(); assert.equal(b.step, 14); assert.equal(b.lesson, null); assert.equal(b.cue, 'Tap Go to the shop.');
+    assert.deepEqual(res.balls[0].combos.map((k) => k.id), ['stack']); assert.equal(res.balls[0].hits.length, C.combos.stack.same); assert.equal(res.balls[0].mult, base + C.combos.stack.mult + band * C.combos.stack.same);
+    assert(R.score >= E.target(R), 'round 2 is cleared by its guided spins'); assert(R.spinsLeft > 0);
+    // the second shop: two chip bundles on the bundles shelf, priced so the cash also covers removing a chip
+    tap({ a: 'next' }); assert.equal(R.phase, 'shop'); const [b1, b2] = on('bundles'), N = C.offers.bundle.common;
+    for (const i of [b1, b2]) { const o = R.offers[i]; assert.equal(o.cat, 'bundle'); assert.equal(o.of, 'chip'); assert.equal(o.items.length, N.choices); assert.equal(o.picks, N.pick); assert.equal(o.cost, N.cost); assert.equal(E.offerText(o).name, 'Chip bundle'); assert(o.items.every((x) => E.has(R, 'type', x.type))); assert.equal(new Set(o.items.map((x) => E.offerText(x).name)).size, o.items.length, 'no two the same'); }
+    assert(R.offers[b1].items.every((x) => !x.ability)); assert(R.offers[b1].items.some((x) => !C.pouch.includes(x.type)), 'the first holds a kind of chip you do not have'); assert(R.offers[b1].items.every((x) => !E.WALK_RUN.extra.includes(x.type)));
+    assert(R.offers[b2].items.every((x) => x.ability && E.has(R, 'ability', x.ability)), 'the second holds ability chips');
+    assert(R.offers[b1].cost + R.offers[b2].cost + E.cutCost(R) <= R.cash);
+    // beat 15: open the first bundle: its tile, then Open
+    b = beat(); assert.equal(b.step, 15); assert.equal(b.lesson, 'bundle'); assert.equal(b.cue, 'Tap the first Chip bundle on the bundles shelf.'); refused({ a: 'offer', i: b2 }, { a: 'round' }, { a: 'buy', i: b1 });
+    tap({ a: 'offer', i: b1 }); assert.equal(beat().cue, 'Now tap Open.'); cashWas = R.cash; tap({ a: 'buy', i: b1 }); assert(R.offers[b1].open); assert.equal(R.cash, cashWas - N.cost); assert.equal(E.opened(R), b1);
+    // beat 16: the card of every chip type, then pick any one chip
+    b = beat(); assert.equal(b.step, 16); assert.equal(b.lesson, 'types'); assert.equal(b.card, 'types'); assert.equal(b.button, 'Next'); assert(b.plain.includes(String(Object.keys(C.types).length))); refused({ a: 'pick', k: 'item', v: '0' }, { a: 'round' }); tap({ a: 'ok' });
+    b = beat(); assert.equal(b.step, 16); assert.equal(b.card, null); assert.equal(b.cue, 'Tap Pick on the chip you want.'); let size = R.pouch.length; const k1 = seed % N.choices, got1 = R.offers[b1].items[k1]; refused({ a: 'round' }, { a: 'offer', i: b2 }); tap({ a: 'pick', k: 'item', v: String(k1) });
+    assert.equal(R.pouch.length, size + 1); assert.deepEqual([R.pouch[size].type, R.pouch[size].ability], [got1.type, null]); assert(R.offers[b1].sold); assert.equal(E.opened(R), -1);
+    // beat 17: the other bundle, the card of every chip ability, then pick any one ability chip
+    b = beat(); assert.equal(b.step, 17); assert.equal(b.cue, 'Now tap the other Chip bundle.'); refused({ a: 'offer', i: b1 }, { a: 'round' }); tap({ a: 'offer', i: b2 }); tap({ a: 'buy', i: b2 });
+    b = beat(); assert.equal(b.lesson, 'abilities'); assert.equal(b.card, 'abilities'); tap({ a: 'ok' });
+    b = beat(); assert.equal(b.cue, 'Tap Pick on the chip you want.'); size = R.pouch.length; const k2 = (seed + 1) % N.choices, got2 = R.offers[b2].items[k2]; tap({ a: 'pick', k: 'item', v: String(k2) });
+    assert.equal(R.pouch.length, size + 1); assert.deepEqual([R.pouch[size].type, R.pouch[size].ability], [got2.type, got2.ability]); assert(got2.ability);
+    // beat 18: the player opens the pouch, then removes the extra Even Money chip there, at the usual price. Only the plain Even Money row works
+    b = beat(); assert.equal(b.step, 18); assert.equal(b.lesson, 'cut'); assert.equal(b.plain, ''); assert.equal(b.cue, 'Tap Your pouch.'); assert.equal(b.silas, E.SILAS.cut);
+    const extra = R.pouch.find((c) => c.type === 'evens' && !c.ability), other = R.pouch.find((c) => c.type === 'dozen'), abil = R.pouch.find((c) => c.ability);
+    assert.equal(plainOf(R, 'evens'), C.pouch.filter((x) => x === 'evens').length + 1); assert(E.canCut(R)); assert.equal(E.cutCost(R), C.shop.cut); assert.deepEqual(R.tutorial.extra, ['evens']);
+    refused({ a: 'cut', id: extra.id }, { a: 'own', v: 'wheel' }, { a: 'own', v: 'chamber' }, { a: 'round' }, { a: 'ok' }); tap({ a: 'own', v: 'pouch' }); assert.equal(ui.own, 'pouch');
+    b = beat(); assert.equal(b.step, 18); assert.equal(b.plain, 'Your pouch holds all your chips, and you draw ' + E.handSize(R) + ' each spin. ' + E.say.cutRule(R));
+    assert.equal(b.cue, 'Tap Remove 1 next to Even Money x' + plainOf(R, 'evens') + '.', 'the row as the pouch names it: the plain chips, counted');
+    refused({ a: 'cut', id: other.id }, { a: 'cut', id: abil.id }, { a: 'own', v: 'pouch' }, { a: 'shopback' }, { a: 'round' }, { a: 'ok' }); size = R.pouch.length; cashWas = R.cash; tap({ a: 'cut', id: extra.id }); assert.equal(R.pouch.length, size, 'the first tap only asks'); assert.equal(beat().cue, 'Now tap Sure? to remove it.'); assert.equal(ui.own, 'pouch');
+    tap({ a: 'cut', id: extra.id }); assert.equal(R.pouch.length, size - 1); assert.equal(R.cash, cashWas - C.shop.cut, 'removing costs what it always costs'); assert(R.cash >= 0); assert.deepEqual(R.tutorial.extra, []);
+    assert.equal(plainOf(R, 'evens'), C.pouch.filter((x) => x === 'evens').length); assert.equal(R.pouch.length, C.pouch.length + 2, 'the usual pouch plus the two picks');
+    b = beat(); assert.equal(b.step, 18); assert.equal(b.cue, 'Tap Start round 3.'); refused({ a: 'cut', id: R.pouch[0].id }); tap({ a: 'round' });
+    // beat 19: the boss round. Bosses in general, then Silas's last line, and the run is the player's
+    assert.equal(R.round, 3); assert(E.isBossRound(R.round)); assert.equal(R.phase, 'place'); assert.equal(R.hand.length, C.hand); assert.equal(R.spinsLeft, C.spins); assert.equal(R.score, 0);
+    b = beat(); assert.equal(b.step, 19); assert.equal(b.lesson, 'boss'); assert(b.lit.includes('boss')); assert(b.plain.startsWith('A floor is ' + C.targets[0].length + ' rounds, and the last is a boss round.')); assert.equal(b.plain.split('. ').length, 3); refused({ a: 'chip', id: R.hand[0].id }, { a: 'boss' }); tap({ a: 'ok' });
+    b = beat(); assert.equal(b.step, 19); assert.equal(b.lesson, 'end'); assert.equal(b.plain, ''); assert.equal(b.button, 'Got it'); assert(b.real); refused({ a: 'ok' }, { a: 'spin' }, { a: 'chip', id: R.hand[0].id }); tap({ a: 'real' });
+    assert(!E.walk.on(R)); assert.equal(R.tutorial.done, true, 'the run stays marked as a tutorial run'); refused({ a: 'real' }, { a: 'ok' });
+    assert.deepEqual(steps, Array.from({ length: 19 }, (x, k) => k + 1)); assert.deepEqual(lessons, ['bar', 'chip', 'stakes', 'hit', 'mult', 'miss', 'hand', 'cancel', 'box', 'combo', 'pay', 'hire', 'modshelf', 'chamber', 'posse', 'zero', 'stack', 'bundle', 'types', 'abilities', 'cut', 'boss', 'end']);
+    // the same run carries on: its Score, cash, chips, posse and chamber are what the guided floor left, and it plays like any run from here
+    assert.deepEqual(R.posse.map((m) => m.id), ['redbandana']); assert.equal(R.chamber.filter((s) => s.mods.length).length, 1); assert.deepEqual(R.log.map((l) => l.round), [1, 1, 1, 1, 2, 2, 2]); conserved(R, R.pouch.map((c) => c.id));
+    const handWas = JSON.stringify(R.hand); E.walk.after(R, { a: 'spin' }); assert.equal(JSON.stringify(R.hand), handWas, 'nothing is set once the guiding is over');
+    const c = R.hand[0]; assert(E.place(R, c.id, E.spots(c.type)[0])); assert(E.spin(R)); assert(E.next(R));
+    // and it banks like any run: its counts go toward the unlocks
+    R.over = 'lost'; R.phase = 'over'; const opened = E.bank(P, R, 'tut' + seed); assert.equal(P.sum.runs, 1); assert.equal(P.sum.roundsCleared, 2); assert(P.sum.combos >= 2); assert(opened.includes('bounce'), 'a first run always opens something');
   }
 });
-t('the walkthrough\'s script: every beat has one kind of target, steps run 1 to 9, and every step\'s lesson has Silas\'s line and a plain line', () => {
-  const kinds = ['ok', 'next', 'round', 'real', 'hire', 'bets'];
-  let step = 1;
-  for (const B of E.WALK) { assert.equal(kinds.filter((k) => B[k]).length, 1, JSON.stringify(B)); assert(B.step === step || B.step === step + 1); step = B.step; if (B.lesson) assert(E.lessonOf(B.lesson) && E.lessonOf(B.lesson).when === 'walk:' + B.step, B.lesson); }
-  assert.equal(step, 9); assert.equal(E.WALK.filter((B) => B.lesson).length, 9);
-  const R = E.walk.start().R;
-  for (let k = 1; k <= 9; k++) { const T = E.lessonText('w' + k, R); assert(T.silas, 'w' + k); assert(k === 9 ? T.plain === '' : T.plain.length > 20, 'w' + k); }
-  assert.equal(E.SILAS.w1, 'Evenin\', stranger. Sit. I\'ll show you how this table works.');
+t('the tutorial run under any taps its beats allow: rounds 1 and 2 are always cleared, the cash always covers, and the pouch ends as the usual one plus the two picks', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const rng = E.seeded(seed * 7); E.setRandom(E.seeded(seed));
+    const G = guide(seed % 2 ? E.newProfile() : FULL()), R = G.R;
+    G.finish((xs) => xs[Math.floor(rng() * xs.length)], () => { assert(R.cash >= 0); assert.equal(R.over, null); assert(R.round <= C.house.rounds + 1); });
+    assert.equal(R.over, null); assert.equal(R.round, C.house.rounds + 1); assert.equal(R.phase, 'place'); assert.equal(R.spinsLeft, C.spins, 'the boss round is all the player\'s own');
+    assert.equal(R.stats.sum.roundsCleared, C.house.rounds); assert.deepEqual(R.posse.map((m) => m.id), ['redbandana']); assert.equal(R.pouch.length, C.pouch.length + 2); assert(R.cash >= 0);
+    for (const tp of new Set(C.pouch)) assert(plainOf(R, tp) >= C.pouch.filter((x) => x === tp).length);
+    assert.equal(R.tutorial.done, true); assert.equal(R.log.length, R.log.filter((l) => l.round <= C.house.rounds).length);
+  }
 });
-t('every system has a lesson: every offer type, modifier, ability, combo, boss, character and bet type, and the four Possemen that change the screen', () => {
-  const taught = new Set(E.LESSONS.flatMap((L) => E.lessonCovers(L)));
-  const need = [].concat(Object.keys(E.OFFERS).map((k) => 'offer:' + k), Object.keys(E.MODS).map((k) => 'mod:' + k), Object.keys(E.ABILITIES).map((k) => 'ability:' + k), Object.keys(C.combos).map((k) => 'combo:' + k),
-    Object.keys(E.BOSSES).map((k) => 'boss:' + k), Object.keys(E.CHARS).map((k) => 'char:' + k), Object.keys(C.types).filter((k) => !C.pouch.includes(k)).map((k) => 'type:' + k), ['twinguns', 'stranger', 'squatter', 'copycat'].map((k) => 'posse:' + k));
-  for (const x of need) assert(taught.has(x), 'nothing teaches ' + x + ': add a lesson to LESSONS in engine.js (and its line to SILAS)');
-  // and it can fail: something made up is not taught
-  assert(!taught.has('mod:madeup'));
-  // every lesson is whole: its own id, a moment, Silas's line, and nothing it claims to teach is made up
-  const ids = E.LESSONS.map((L) => L.id); assert.equal(new Set(ids).size, ids.length);
-  const real = { offer: E.OFFERS, mod: E.MODS, ability: E.ABILITIES, combo: C.combos, boss: E.BOSSES, char: E.CHARS, type: C.types, posse: E.POSSE };
-  for (const L of E.LESSONS) { assert(L.when && typeof L.plain === 'function', L.id); assert(E.SILAS[L.id], L.id + ' has no line of its own in SILAS'); for (const x of E.lessonCovers(L)) { const [k, id] = x.split(':'); assert(real[k] && real[k][id], L.id + ' covers ' + x); } }
-  for (const k in E.SILAS) assert(E.lessonOf(k) || (/^w\dh$/.test(k) && E.lessonOf(k.slice(0, 2))) || k === 'type' || k === 'bossRound', 'SILAS.' + k + ' belongs to no lesson');
+t('Skip the rest at any point leaves a normal run: the tutorial takes back its extra chip, free, unless the player already removed it', () => {
+  E.setRandom(E.seeded(9));
+  const G = guide(), R = G.R, base = (tp) => C.pouch.filter((x) => x === tp).length; let before = 0, after = 0;
+  G.finish(undefined, () => {
+    const X = JSON.parse(JSON.stringify(R)), owed = X.tutorial.extra.length, size = X.pouch.length, cash = X.cash, hand = X.hand.map((c) => c.id), placed = X.placed.map((p) => p.id);
+    E.walk.skip(X);
+    assert(!E.walk.on(X)); assert.deepEqual(X.tutorial, { at: R.tutorial.at, done: true, extra: [] }); assert.equal(X.pouch.length, size - owed); assert.equal(X.cash, cash, 'taking it back costs nothing');
+    assert(plainOf(X, 'dozen') >= base('dozen') && plainOf(X, 'dozen') <= base('dozen') + 1, 'the usual Dozen chips, and one more if it was picked from the bundle');
+    assert.equal(plainOf(X, 'evens'), plainOf(R, 'evens') - owed, 'the chip taken back is a plain Even Money chip'); assert.equal(plainOf(X, 'evens'), base('evens')); if (owed) before++; else after++;
+    // the chips on the table and in the hand are left as they were, and the run plays on like any other
+    if (X.phase === 'place' || X.phase === 'result') { conserved(X, X.pouch.map((c) => c.id)); assert.deepEqual(X.hand.map((c) => c.id), hand); assert.deepEqual(X.placed.map((p) => p.id), placed); }
+    if (X.phase === 'result') assert(E.next(X));
+    if (X.phase === 'shop') { assert(E.opened(X) < 0 || E.buy(X, E.opened(X), { item: 0 })); assert(E.nextRound(X)); }
+    assert.equal(X.phase, 'place'); conserved(X, X.pouch.map((c) => c.id)); assert.equal(X.hand.length, E.handSize(X));
+    if (!X.placed.length) { const c = X.hand[0]; assert(E.place(X, c.id, E.spots(c.type)[0])); } assert(E.spin(X)); E.walk.after(X, { a: 'spin' }); assert.equal(X.tutorial.done, true);
+  });
+  assert(before > 40 && after >= 2, 'skipped both before and after the extra chip was removed');
+  // a run that ends while it is still guided hands its extra chip back the same way
+  const O = guide().R; O.over = 'lost'; O.phase = 'over'; E.walk.after(O, { a: 'ok' }); assert.equal(O.tutorial.done, true); assert.equal(O.pouch.length, C.pouch.length);
 });
-// a save that played the walkthrough has seen its lessons, so they don't come back as hints
-const walked = (P) => { for (const L of E.LESSONS) if (/^w\d$/.test(L.id)) E.lessonSeen(P, L.id); return P; };
-t('skipped the walkthrough: its lessons show as hints at the same moments in a normal run, once, before the other hints', () => {
-  const P = E.newProfile(), due = (R) => { const L = E.lessonNow(P, R); return L ? L.id : null; }, got = (R) => { const id = due(R); E.lessonSeen(P, id); return id; };
-  const R = E.newRun({ profile: P }); E.enter(R);
-  assert.equal(got(R), 'w1'); assert(/Fill the bar/.test(E.lessonText('w1', R, true).plain)); assert.equal(got(R), 'w2'); assert.equal(due(R), 'hand');
-  const H = withHand(['evens', 'evens'], { profile: E.newProfile() }); E.place(H, 900, 'red'); E.spin(H, idx(H, 9)); assert(E.moments(H).includes('result:hit'));
-  assert.equal(due(H), 'w3'); assert.equal(E.lessonText('w3', H, true).silas, E.SILAS.w3h); assert.equal(E.lessonText('w3', H).silas, E.SILAS.w3);
-  const N = withHand(['evens', 'evens'], { profile: E.newProfile() }); E.place(N, 900, 'red'); E.spin(N, idx(N, 2)); assert(E.moments(N).includes('result:nohit')); assert.equal(due(N), 'w4');
-  const C = withHand(['evens', 'dozen'], { profile: E.newProfile() }); E.place(C, 900, 'red'); E.place(C, 901, 1); E.spin(C, idx(C, 9)); assert(E.moments(C).includes('result:combo'));
-  E.lessonSeen(P, 'w3'); assert.equal(due(C), 'w5'); assert.equal(E.lessonText('w5', C, true).silas, E.SILAS.w5h);
-  const S = E.newRun({ profile: E.newProfile() }); E.enter(S); S.score = 1e6; S.phase = 'result'; E.next(S); assert.equal(due(S), 'w6'); E.lessonSeen(P, 'w6'); assert.equal(due(S), 'w7'); E.lessonSeen(P, 'w7'); assert.equal(due(S), 'modshelf');
-  const B = withHand(['evens'], { profile: E.newProfile(), posse: ['redbandana'] }); E.place(B, 900, 'red'); E.spin(B, idx(B, 9)); assert(E.moments(B).includes('result:posse'));
-  for (const id of ['w4', 'w5', 'cancel']) E.lessonSeen(P, id); assert.equal(due(B), 'w8');
-  // a save that played the walkthrough gets none of them
-  const W = walked(E.newProfile()); assert.equal(E.lessonNow(W, R).id, 'hand'); assert.equal(E.lessonNow(W, H), null);
-  // no hint text has a dash or a hole in it
-  for (const k of ['w3h', 'w5h', 'w6h']) assert(!/\d|\$|[\u2013\u2014]/.test(E.SILAS[k]), k);
+t('a tutorial run is saved like any run: at every beat it comes back from a save with its guiding and plays on to the same end', () => {
+  E.setRandom(E.seeded(5));
+  const G = guide(), R = G.R; let n = 0;
+  G.finish(undefined, () => {
+    const back = JSON.parse(JSON.stringify(R)); assert(E.canLoad(back)); assert.deepEqual(back.tutorial, R.tutorial); assert(E.walk.on(back));
+    // what was open on the screen is not saved: the beat's first tap is asked for again, and nothing is lost
+    const H = guide(null, back); assert.equal(H.beat().step, G.beat().step); H.finish();
+    assert.equal(back.round, C.house.rounds + 1); assert.deepEqual(back.posse.map((m) => m.id), ['redbandana']); assert.equal(back.pouch.length, C.pouch.length + 2); n++;
+  });
+  assert(n >= E.WALK.length);
+  // a run that is not a tutorial run carries the field, empty
+  const X = E.newRun(); assert.equal(X.tutorial, null); assert('tutorial' in X); assert(!E.walk.on(X)); assert(!E.walk.on(null));
+  // Skip the rest: the guiding ends where it stands, and the run goes on as it is
+  const S = guide(); S.tap({ a: 'ok' }); E.walk.skip(S.R); assert(!E.walk.on(S.R)); assert.equal(S.R.tutorial.done, true); assert.equal(S.R.pouch.length, C.pouch.length); assert.equal(S.R.phase, 'place'); assert.equal(S.R.over, null);
 });
-t('moments: the game names the moment it is in, and a hint shows once, in order, at its moment', () => {
-  const P = walked(E.newProfile()), R = E.newRun({ profile: P });
-  assert.deepEqual(E.moments(null), []); assert(E.moments(R).includes('floor'));
-  const due = () => { const L = E.lessonNow(P, R); return L ? L.id : null; }, got = () => { const id = due(); E.lessonSeen(P, id); return id; };
-  assert.equal(got(), 'char'); assert.equal(E.lessonText('char', R).plain, 'The Sheriff: ' + E.charText('sheriff')); assert.equal(got(), 'boss'); assert.equal(due(), null, 'nothing else on the floor menu');
-  E.enter(R); assert(E.moments(R).includes('place') && !E.moments(R).includes('place:down'));
-  assert.equal(got(), 'hand'); assert.equal(got(), 'chamber'); assert.equal(got(), 'stack', 'a hand of 5 from two bet types always holds three alike'); assert.equal(due(), null);
-  E.place(R, R.hand[0].id, E.spots(R.hand[0].type)[0]); assert(E.moments(R).includes('place:down')); assert.equal(got(), 'box'); assert.equal(due(), null);
-  // seen lessons never come back, and they are kept in the profile
-  const P2 = JSON.parse(JSON.stringify(P)); assert.deepEqual(P2.tut.seen.filter((id) => !/^w\d$/.test(id)), ['char', 'boss', 'hand', 'chamber', 'stack', 'box']); assert.equal(E.lessonNow(P2, R), null);
-  // How to play: every hint shows again
-  E.lessonsReset(P2); walked(P2); assert.equal(E.lessonNow(P2, R).id, 'hand');
-  // a zero, and a spin with a hit and a miss
-  const Z = withHand(['evens', 'evens'], { profile: E.newProfile() }); E.place(Z, 900, 'red'); E.spin(Z, idx(Z, '0')); assert(E.moments(Z).includes('landed:zero')); assert.equal(E.lessonNow(P, Z).id, 'zero'); assert.equal(E.lessonText('zero', Z).plain, E.say.zeroRule());
-  const M = withHand(['evens', 'evens']); E.place(M, 900, 'red'); E.place(M, 901, 'black'); E.spin(M, idx(M, 9)); assert(E.moments(M).includes('result:mixed') && !E.moments(M).includes('landed:zero')); assert.equal(E.lessonNow(P, M).id, 'cancel');
-  // the shop: the chamber shelf, removing a chip, then what is on the shelves
-  const S = E.newRun({ profile: FULL() }); E.enter(S); S.score = 1e6; S.phase = 'result'; E.next(S); assert.equal(S.phase, 'shop');
-  const PS = walked(E.newProfile()), order = []; for (let g = 0; g < 20; g++) { const L = E.lessonNow(PS, S); if (!L) break; order.push(L.id); E.lessonSeen(PS, L.id); }
-  assert.deepEqual(order.slice(0, 2), ['modshelf', 'cut']); assert(!order.includes('card') && !order.includes('movemod') && !order.includes('bundle'));
-  S.offers = [{ cat: 'mod', shelf: 'chamber', tier: 'uncommon', sold: false, mod: 'bounce', cost: 3 }, { cat: 'posse', shelf: 'main', tier: 'rare', sold: false, posse: 'copycat', cost: 8 }, { cat: 'bundle', shelf: 'bundles', tier: 'common', of: 'chip', cost: 0, picks: 1, taken: [], items: [{ cat: 'chip', tier: 'rare', type: 'street', ability: 'wild' }, { cat: 'chip', tier: 'common', type: 'dozen', ability: null }], sold: false }];
-  let ms = E.moments(S); for (const m of ['see:mod:bounce', 'see:rarer', 'see:posse:copycat', 'see:bundle']) assert(ms.includes(m), m); assert(!ms.includes('see:type:street') && !ms.includes('bundle:open'), 'a closed bundle shows nothing');
-  S.cash = 50; E.buy(S, 1); E.buy(S, 0, { s: 0 }); E.open(S, 2); ms = E.moments(S);
-  for (const m of ['hired:copycat', 'shop:posse', 'shop:mods', 'bundle:open', 'see:type:street', 'see:ability', 'see:ability:wild', 'see:chip']) assert(ms.includes(m), m);
-  const later = []; for (let g = 0; g < 20; g++) { const L = E.lessonNow(PS, S); if (!L) break; later.push(L.id); E.lessonSeen(PS, L.id); }
-  for (const id of ['card', 'movemod', 'bundle', 'copycat']) assert(later.includes(id), id); for (const id of ['abilitychip', 'bounce', 'rarity', 'type-street', 'wild']) assert(order.concat(later).includes(id), id);
-  // the end of a run
-  const O = E.newRun(); O.phase = 'over'; O.over = 'lost'; assert.equal(E.lessonNow(E.newProfile(), O).id, 'lost'); O.over = 'won'; assert.deepEqual(E.moments(O), ['over', 'over:won']);
-  // unlocked characters and a boss round
-  const Q = E.newRun({ profile: FULL(), char: 'quickhand' }); E.enter(Q); assert(E.moments(Q).includes('hand:extra')); assert.equal(E.lessonText('quickhand', Q).plain, 'You draw 6 chips from your pouch each spin, not 5.');
-  const H = E.newRun({ profile: FULL(), char: 'sharpshooter' }); E.enter(H); assert(E.moments(H).includes('act:slot')); H.round = C.house.rounds + 1; assert(E.moments(H).includes('boss:' + H.bosses[0])); assert.equal(E.lessonText('boss-' + H.bosses[0], H).plain, 'Boss round: ' + E.bossText(H.bosses[0]));
+t('a tutorial state with a part missing or broken never locks the run: no extra list means no chip is owed, a beat that is not in the script ends the guiding, and Skip the rest always works', () => {
+  E.setRandom(E.seeded(11));
+  const G = guide(), R = G.R, copy = (x) => JSON.parse(JSON.stringify(x)); let n = 0, cuts = 0;
+  // every part of the guiding, asked the way the page asks it, and every tap a screen could send
+  const poke = (X) => {
+    if (!E.walk.on(X)) return;
+    const H = guide(null, X), may = [];
+    for (const ui of [{}, { sel: X.hand[0] && X.hand[0].id }, { card: 0 }, { buying: 0 }, { selling: X.pouch[0].id, own: 'pouch' }, { own: 'pouch' }]) {
+      const B = E.walk.beat(X, ui); assert.equal(typeof B.cue, 'string'); assert.equal(typeof B.plain, 'string');
+      for (const x of H.taps()) if (E.walk.can(X, x, ui)) may.push(x);
+    }
+    E.walk.needs(X); E.walk.offer(X); if (E.WALK[X.tutorial.at].bets) E.walk.land(X);
+    // the page tells the guiding of every tap it let through, whether or not the tap then did anything
+    for (const x of may) { const Y = copy(X); E.walk.after(Y, x); if (E.walk.on(Y)) E.walk.beat(Y, {}); }
+  };
+  const skips = (X) => { const Y = copy(X); E.walk.skip(Y); assert(!E.walk.on(Y)); assert(!E.walk.can(Y, { a: 'spin' }, {})); return Y; };
+  G.finish(undefined, () => {
+    const at = R.tutorial.at; n++;
+    // no list of extra chips, as a save from before the extra chip has it: nothing is owed, nothing is taken back, and the run plays on to the end of the guiding
+    { const X = copy(R); delete X.tutorial.extra; assert(E.canLoad(X)); assert(E.walk.on(X)); poke(X);
+      const S = skips(X); assert.equal(S.pouch.length, X.pouch.length, 'nothing owed, nothing taken back'); assert.equal(S.cash, X.cash);
+      const size = X.pouch.length, picks = E.WALK.slice(at).filter((b) => b.take).length;
+      if (E.WALK[at].cut) cuts++;
+      guide(null, X).finish(undefined, (H) => assert(!E.WALK[X.tutorial.at].cut, 'a beat that asks for a chip to be removed is passed over when none is owed'));
+      assert.equal(X.tutorial.done, true); assert.equal(X.round, C.house.rounds + 1); assert.equal(X.pouch.length, size + picks); }
+    // an extra list that is not a list of bet types: whatever in it is not one is not owed
+    for (const bad of [null, 'evens', {}, 5, true, [null], ['nope'], [['evens']], [7]]) { const X = copy(R); X.tutorial.extra = bad; assert(E.walk.on(X)); poke(X); const S = skips(X); assert.equal(S.pouch.length, X.pouch.length); assert.deepEqual(S.tutorial.extra, []); }
+    { const X = copy(R); X.tutorial.extra = ['nope'].concat(R.tutorial.extra); poke(X); assert.equal(skips(X).pouch.length, X.pouch.length - R.tutorial.extra.length, 'a real one among them is still owed'); }
+    // a beat that is not one of the script's: the guiding is over, what was owed is taken back, and the run is a normal run
+    for (const bad of [undefined, null, -1, 2.5, '3', E.WALK.length, 1e9, {}, [], true]) {
+      const X = copy(R); if (bad === undefined) delete X.tutorial.at; else X.tutorial.at = bad;
+      assert(!E.walk.on(X)); assert.equal(X.tutorial.done, true); assert.equal(X.pouch.length, R.pouch.length - R.tutorial.extra.length); assert(!E.walk.can(X, { a: 'ok' }, {})); E.walk.after(X, { a: 'ok' }); E.walk.skip(X);
+    }
+    // a state that is not a state at all: the run is not guided
+    for (const bad of [true, 'x', 7, [], {}]) { const X = copy(R); X.tutorial = bad; assert(!E.walk.on(X)); assert(!E.walk.can(X, { a: 'ok' }, {})); E.walk.after(X, { a: 'ok' }); E.walk.skip(X); assert(!E.walk.on(X)); assert.equal(X.pouch.length, R.pouch.length); }
+    // a beat of the script that is not the one this run is at: nothing throws, and Skip the rest still ends the guiding
+    for (let k = 0; k < E.WALK.length; k++) { const X = copy(R); X.tutorial.at = k; poke(X); skips(X); const Z = copy(R); Z.tutorial.at = k; delete Z.tutorial.extra; poke(Z); skips(Z); }
+  });
+  assert(n >= E.WALK.length); assert(cuts > 0, 'a save taken at the remove beat was among them');
 });
-t('seen lessons live in the profile: a profile from before the tutorial keeps working, and another lesson version shows every hint again', () => {
-  const fresh = E.newProfile(); assert.deepEqual(fresh.tut, { v: E.LESSON_V, offered: false, seen: [] }); assert.equal(E.PROFILE_V, 1, 'the profile version did not change');
+t('the tutorial\'s script: every beat has one kind of target, steps run 1 to 19, every lesson has its plain line, and Silas\'s lines are short and carry no number', () => {
+  const kinds = ['ok', 'next', 'round', 'real', 'buy', 'open', 'take', 'cut', 'bets'];
+  let step = 1; const used = new Set();
+  for (const B of E.WALK) {
+    assert.equal(kinds.filter((k) => B[k]).length, 1, JSON.stringify(B)); assert(B.step === step || B.step === step + 1, JSON.stringify(B)); step = B.step;
+    for (const id of [B.lesson, B.picking, B.down].filter(Boolean)) { used.add(id); assert.equal(typeof E.LINES[id], 'function', id + ' has no plain line in LINES'); }
+    if (B.lesson) assert(E.SILAS[B.lesson], B.lesson + ' has no line in SILAS');
+    if (B.shop) for (const sh in B.shop) assert(C.shelves[sh], sh);
+  }
+  assert.equal(step, 19); assert(E.WALK[E.WALK.length - 1].real); assert.equal(E.WALK.filter((B) => B.real).length, 1);
+  for (const k in E.SILAS) assert(used.has(k), 'SILAS.' + k + ' belongs to no beat'); for (const k in E.LINES) assert(used.has(k), 'LINES.' + k + ' belongs to no beat');
+  for (const k in E.SILAS) { assert(E.SILAS[k].split(/\s+/).length <= 15, k + ' is too long: ' + E.SILAS[k]); assert(!/\d|\$|[\u2013\u2014]/.test(E.SILAS[k]), k + ' carries a number'); }
+  assert.equal(E.SILAS.bar, 'Evenin\', stranger. Sit. I\'ll show you how this table works.');
+  // every item the script names is real
+  for (const B of E.WALK) { if (B.buy && B.buy.posse) assert(C.posse[B.buy.posse] && !E.lockOf('posse', B.buy.posse)); if (B.buy && B.buy.mod) assert(C.mods[B.buy.mod] && !E.lockOf('mod', B.buy.mod)); if (Array.isArray(B.bets)) for (const [tp, w] of B.bets) assert(E.spots(tp).includes(w)); }
+  assert(C.chars[E.WALK_RUN.char] && !E.lockOf('char', E.WALK_RUN.char)); for (const tp of E.WALK_RUN.extra) assert(C.pouch.includes(tp), 'the extra chip is one more of a starting kind');
+});
+t('the profile only keeps whether the tutorial was offered: older profiles keep working and keep their progress', () => {
+  const fresh = E.newProfile(); assert.deepEqual(fresh.tut, { offered: false }); assert.equal(E.PROFILE_V, 1, 'the profile version did not change');
   const old = { v: E.PROFILE_V, sum: { runs: 3, roundsCleared: 4 }, max: { bestSpin: 90 }, unlocked: ['bounce'], banked: 'run1' }; // as saved before the tutorial
-  assert(E.canLoadProfile(old)); E.settle(old);
-  assert.deepEqual(old.tut, { v: E.LESSON_V, offered: false, seen: [] }, 'it is offered the walkthrough and sees every hint'); assert(old.unlocked.includes('bounce') && old.sum.runs === 3, 'and keeps its progress');
-  old.tut.offered = true; E.lessonSeen(old, 'chamber'); E.lessonSeen(old, 'chamber'); assert.deepEqual(old.tut.seen, ['chamber']); E.settle(old); assert.deepEqual(old.tut.seen, ['chamber'], 'settling again changes nothing');
-  const back = JSON.parse(JSON.stringify(old)); assert(E.canLoadProfile(back)); E.settle(back); assert.deepEqual(back.tut, old.tut);
-  back.tut.v = E.LESSON_V - 1; E.settle(back); assert.deepEqual(back.tut, { v: E.LESSON_V, offered: true, seen: [] }, 'new lessons: hints again, the offer not');
-  const bare = { v: E.PROFILE_V, sum: {}, max: {}, unlocked: [], banked: null }; E.lessonSeen(bare, 'zero'); assert.deepEqual(bare.tut.seen, ['zero']);
-  // a finished real run still banks as before
-  const R = E.newRun({ profile: old }); R.over = 'lost'; E.bank(old, R, 'r9'); assert.equal(old.sum.runs, 4); assert.deepEqual(old.tut.seen, ['chamber']);
+  assert(E.canLoadProfile(old)); E.settle(old); assert.deepEqual(old.tut, { offered: false }, 'it is offered the tutorial'); assert(old.unlocked.includes('bounce') && old.sum.runs === 3, 'and keeps its progress');
+  const hinted = { v: E.PROFILE_V, sum: { runs: 2 }, max: {}, unlocked: [], banked: 'r', tut: { v: 1, offered: true, seen: ['w1', 'chamber'] } }; // as saved while the game had hints
+  assert(E.canLoadProfile(hinted)); E.settle(hinted); assert.deepEqual(hinted.tut, { offered: true }, 'the offer is not made twice, and the list of seen hints is gone'); assert.equal(hinted.sum.runs, 2);
+  E.settle(hinted); assert.deepEqual(hinted.tut, { offered: true }, 'settling again changes nothing');
+  const back = JSON.parse(JSON.stringify(hinted)); assert(E.canLoadProfile(back)); E.settle(back); assert.deepEqual(back, hinted);
+  // a finished run still banks as before, and a tutorial run starts from a profile like any run
+  const R = E.newRun({ profile: hinted }); R.over = 'lost'; E.bank(hinted, R, 'r9'); assert.equal(hinted.sum.runs, 3); assert.deepEqual(hinted.tut, { offered: true });
+  const T = E.walk.start(FULL()); assert.deepEqual(T.unlocked, Object.keys(C.unlocks)); assert.equal(T.char, E.WALK_RUN.char);
 });
-t('lesson text comes from the numbers and the game\'s own text, with no dashes: change a number and the plain line changes', () => {
-  const R = E.newRun({ profile: FULL(), posse: ['copycat'] }); E.enter(R);
-  const plain = (id) => E.lessonText(id, R).plain;
-  const follows = (id, obj, key, val, re) => { const was = obj[key]; try { obj[key] = val; assert(re.test(plain(id)), id + ': ' + plain(id)); } finally { obj[key] = was; } };
-  follows('w1', C, 'spins', 9, /within 9 spins/); follows('w6', C.cash, 'perRound', 8, /pays \$8,/); follows('w6', C.cash, 'perSpare', 2, /plus \$2 for each/); follows('w7', C, 'posseMax', 4, /up to 4 at once/);
-  follows('chamber', C.chamber, 'slots', 8, /The 8 circles numbered 1 to 8/); follows('modshelf', C.chamber, 'maxMods', 4, /holds up to 4 modifiers\./); follows('movemod', C.shop, 'move', 5, /for \$5\./); follows('cut', C.shop, 'cut', 3, /for \$3,/);
-  follows('stack', C.combos.stack, 'mult', 5, /Stack: \+5 Mult/); follows('type-street', C.types.street, 'odds', 12, /pays 12:1\./); follows('type-street', C.combos.nest, 'mult', 4, /Nest: \+4 Mult/); follows('type-column', C.combos.cross, 'mult', 4, /Cross: \+4 Mult/);
-  follows('type-line', C.combos.bullseye, 'mult', 7, /Bullseye: \+7 Mult/); follows('bounce', C.mods.bounce, 'rolls', 2, /up to 2 times/); follows('magnet', C.mods.magnet, 'pull', 2, /three times as likely/); follows('twinguns', C.posse.twinguns, 'balls', 2, /has 3 balls/);
-  follows('card', C.sell, 'share', 0.25, /for a quarter what it cost/); follows('rarity', C.rarity.rare, 'name', 'Scarce', /Scarce/); follows('boss-crowd', C.bosses.crowd, 'cap', 3, /go over 3\./);
-  assert.equal(plain('copycat'), 'Copycat: ' + E.posseText('copycat') + ' Open its card to move it left or right.'); assert.equal(plain('stranger'), 'Stranger: ' + E.posseText('stranger')); assert.equal(plain('squatter'), 'Squatter: ' + E.posseText('squatter'));
-  assert.equal(plain('wild'), 'Wild: ' + E.abilityText('wild')); assert.equal(plain('sharpshooter'), E.say.actSlot()); assert.equal(plain('type-quad'), 'Quad chip: covers 4 numbers, pays 8:1.'); assert.equal(plain('type-straight'), 'Straight chip: covers 1 number, pays 35:1. If it hits along with a Street chip, that\'s a Nest: +' + C.combos.nest.mult + ' Mult.');
+t('tutorial text comes from the numbers and the game\'s own text, with no dashes: change a number and the plain line changes', () => {
+  const R = E.walk.start(E.newProfile());
+  const K = withHand(['evens', 'dozen']); E.place(K, 900, 'red'); E.place(K, 901, 1); E.spin(K, idx(K, 9));
+  const follows = (id, obj, key, val, re, X = R) => { const was = obj[key]; try { obj[key] = val; assert(re.test(E.LINES[id](X)), id + ': ' + E.LINES[id](X)); } finally { obj[key] = was; } };
+  follows('bar', C, 'spins', 9, /within 9 spins/); follows('chip', C, 'bet', 20, /bets 20 Score/); follows('cancel', C, 'bet', 20, /loses 20,/);
+  follows('pay', C.cash, 'perRound', 8, /pays \$8,/); follows('pay', C.cash, 'perSpare', 2, /plus \$2 for each/); follows('hire', C, 'posseMax', 4, /up to 4\.$/); follows('hand', C, 'place', 2, /place up to 2\.$/); follows('bundle', C.offers.bundle.common, 'pick', 2, /pick 2 from it/); follows('cut', C, 'hand', 6, /you draw 6 each spin/); follows('mult', C.chars.sheriff, 'mult', 4, /gets \+4 Mult/);
+  follows('modshelf', C.chamber, 'slots', 8, /The chamber has 8 slots\./); follows('stack', C.combos.stack, 'mult', 5, /Stack: \+5 Mult/); follows('combo', C.combos.pair, 'mult', 4, /Pair: \+4 Mult/, K);
+  follows('cut', C.shop, 'cut', 3, /costs \$3\./); follows('cut', C.shop, 'minPouch', 6, /below 6 chips/); follows('zero', C.types.straight, 'name', 'Single', /a Single chip/);
+  assert.equal(E.LINES.bar(R), 'This round\'s target is ' + C.targets[0][0] + ' Score. Fill the bar within ' + C.spins + ' spins to clear the round.');
+  assert.equal(E.teach.offer(), 'New here? Play the first ' + C.targets[0].length + ' rounds of a real run with a guide.');
+  assert.equal(E.charText('sheriff'), E.CHARS.sheriff.brief() + ', and the boss rule doesn\'t apply to it.', 'the Sheriff\'s short line is the first half of his text, not a second copy');
+  assert.equal(E.LINES.cut(R), 'Your pouch holds all your chips, and you draw ' + E.handSize(R) + ' each spin. ' + E.say.cutRule(R)); assert.equal(E.LINES.zero(R), E.say.zeroRule()); assert.equal(E.LINES.end(R), '');
+  // the more numbers a chip covers, the less it pays: the chip types line says so, so the table must keep it true
+  const ts = Object.keys(C.types).map((k) => C.types[k]); for (const a of ts) for (const b of ts) if (a.covers > b.covers) assert(a.odds < b.odds, a.name + ' and ' + b.name);
+  assert(E.LINES.types(R).includes('There are ' + ts.length + ' chip types.'));
+  // every word the tutorial shows, on a new profile and on a full one
   const all = Object.values(E.SILAS).concat(Object.keys(E.teach).map((k) => E.teach[k](2, 9)));
-  for (const ch of Object.keys(E.CHARS)) { const X = E.newRun({ profile: FULL(), char: ch }); for (const L of E.LESSONS) all.push(E.lessonText(L.id, X).plain); assert.equal(E.lessonText('char', X).plain, C.chars[ch].name + ': ' + E.charText(ch)); }
-  const W = E.walk.start(); for (let g = 0; g < 60 && !W.done; g++) { const b = E.walk.beat(W); all.push(b.cue, b.button, b.plain); const taps = [{ a: 'ok' }, { a: 'real' }, { a: 'next' }, { a: 'round' }, { a: 'spin' }].concat(W.R.hand.map((c) => ({ a: 'chip', id: c.id })), ['red', '1'].map((w) => ({ a: 'spot', w })), (W.R.offers || []).map((o, i) => ({ a: 'offer', i })), (W.R.offers || []).map((o, i) => ({ a: 'buy', i }))); assert(taps.some((x) => E.walk.tap(W, x)), 'stuck at beat ' + W.at); }
-  assert(W.done);
-  for (const s of all) assert(typeof s === 'string' && !/[\u2013\u2014]|undefined|NaN/.test(s), s);
-  // Silas's lines are short, and are text only: none carries a number a rule could change (the walkthrough's "Ten" is pinned by its test)
-  for (const k in E.SILAS) { assert(E.SILAS[k].split(/\s+/).length <= 15, k + ' is too long: ' + E.SILAS[k]); if (!/^w\d$/.test(k)) assert(!/\d|\$/.test(E.SILAS[k]), k); }
+  for (const P of [E.newProfile(), FULL()]) {
+    const G = guide(P); G.finish(undefined, () => { const b = G.beat(); all.push(b.cue, b.button, b.plain, b.silas); });
+    for (const kind of Object.keys(E.cards)) { const Kc = E.cards[kind](G.R); all.push(Kc.title, Kc.lockedTag); for (const r of Kc.rows) all.push(r.name, r.line); for (const c of Kc.combos || []) all.push(c.tag, c.shape); }
+  }
+  all.push(E.abilityText('wild'));
+  for (const s of all) assert(typeof s === 'string' && !/[\u2013\u2014]|undefined|NaN|kinds? of chip/.test(s), s); // and a chip type is always called a chip type
+});
+t('everything explains itself where it lives, now that no hint does: every offer type, modifier, ability, combo, boss, character and bet type has its own text, and the page shows it', () => {
+  const R = E.newRun({ profile: FULL() }); E.enter(R);
+  const page = fs.readFileSync(__dirname + '/page.html', 'utf8'), eng = fs.readFileSync(__dirname + '/engine.js', 'utf8');
+  const rolled = (k) => { const o = { cat: k, shelf: 'main', tier: 'common', sold: false }; for (let g = 0; g < 50; g++) if (E.OFFERS[k].roll(R, o, C.odds[C.offers[k].odds] || C.odds.item) !== false) break; return o; };
+  const card = (o) => { const T = E.offerText(o); return T.name + '. ' + T.kind + ' ' + T.line; };
+  // kind: the table it lives in, its own text from the game's builder, and where a player reads that text: the builder's call in the page, or the offer card that carries it
+  const explains = {
+    offer: { table: E.OFFERS, text: (k) => card(rolled(k)), shown: () => page.includes('E.offerText(o)') && /function counterHTML\(\)[\s\S]{0,400}E\.offerText\(o\)/.test(page) },
+    mod: { table: E.MODS, text: (k) => E.modText(k), shown: (k) => page.includes('E.modText(m.id)') && card({ cat: 'mod', tier: 'common', mod: k, cost: 1 }).includes(E.modText(k)) },
+    ability: { table: E.ABILITIES, text: (k) => E.abilityText(k), shown: (k) => page.includes('E.abilityText(c.ability)') && card({ cat: 'chip', tier: 'common', type: 'evens', ability: k }).includes(E.abilityText(k)) && E.cards.abilities(R).rows.some((r) => r.id === k && r.line === E.abilityText(k)) },
+    combo: { table: C.combos, text: (k) => E.say.comboRule(k), shown: (k) => page.includes('E.say.comboRule(k)') && page.includes('E.say.comboTag(k)') && E.cards.types(R).combos.some((c) => c.id === k) },
+    boss: { table: E.BOSSES, text: (k) => E.bossText(k), shown: () => /function bossLine\([\s\S]{0,1500}E\.bossText\(/.test(page) && /function floorScreen\(\)[\s\S]{0,600}E\.bossText\(/.test(page) },
+    char: { table: E.CHARS, text: (k) => E.charText(k), shown: () => /function startScreen\(\)[\s\S]{0,2000}E\.charText\(c\)/.test(page) && page.includes('E.charText(R.char)') },
+    type: { table: C.types, text: (k) => E.say.typeLine(k), shown: (k) => card({ cat: 'chip', tier: 'common', type: k, ability: null }).includes(E.say.typeLine(k)) && page.includes('E.say.odds(C.types[c.type].odds)') && E.cards.types(R).rows.some((r) => r.id === k && r.line === E.say.typeLine(k)) },
+  };
+  const told = (kind, id) => { try { const s = explains[kind].text(id); return typeof s === 'string' && s.length > 10 && !/undefined|NaN/.test(s) && explains[kind].shown(id) === true; } catch (e) { return false; } };
+  for (const kind in explains) for (const id of Object.keys(explains[kind].table)) assert(told(kind, id), 'nothing explains ' + kind + ':' + id + ': give it its text in its table (engine.js), shown on its card');
+  // and it can fail: something made up, with no text of its own, explains nothing
+  E.MODS.madeup = {}; C.mods.madeup = { name: 'Made up', color: '#fff', rarity: 'common', cost: 1 };
+  try { assert(!told('mod', 'madeup')); } finally { delete E.MODS.madeup; delete C.mods.madeup; }
+  C.types.madeup = { name: 'Made up', covers: 5, odds: 6, rarity: 'common' };
+  try { assert(E.cards.types(R).rows.some((r) => r.id === 'madeup'), 'a new bet type is on the chip types card with no more work'); } finally { delete C.types.madeup; }
+  // the tutorial's two cards: every bet type and every ability, from the tables, with the ones this profile has not unlocked marked
+  for (const P of [E.newProfile(), FULL()]) {
+    const X = E.newRun({ profile: P }), T = E.cards.types(X), A = E.cards.abilities(X);
+    assert.deepEqual(T.rows.map((r) => r.id), Object.keys(C.types)); assert.deepEqual(A.rows.map((r) => r.id), Object.keys(E.ABILITIES)); assert(T.title && A.title && T.title !== A.title); assert.equal(T.lockedTag, E.teach.locked()); assert.equal(A.lockedTag, E.teach.locked());
+    for (const r of T.rows) { assert.equal(r.name, C.types[r.id].name); assert.equal(r.line, E.say.typeLine(r.id)); assert.equal(r.locked, !E.has(X, 'type', r.id)); assert.deepEqual(r.combos, Object.keys(C.combos).filter((k) => (C.combos[k].needs || []).includes(r.id))); }
+    for (const r of A.rows) { assert.equal(r.name, C.abilities[r.id].name); assert.equal(r.line, E.abilityText(r.id)); assert.equal(r.locked, !E.has(X, 'ability', r.id)); }
+    assert.deepEqual(T.combos.map((c) => [c.id, c.tag, c.shape]), Object.keys(C.combos).map((k) => [k, E.say.comboTag(k), E.say.comboShape(k, X)]));
+    const locked = T.rows.concat(A.rows).filter((r) => r.locked).map((r) => r.id);
+    if (P.unlocked.length) assert.deepEqual(locked, []); else assert.deepEqual(locked.sort(), Object.keys(C.unlocks).filter((u) => ['type', 'ability'].includes(C.unlocks[u].kind)).map((u) => C.unlocks[u].id).sort());
+  }
+  assert(page.includes('E.cards[') && !/E\.cards\.(types|abilities)/.test(page), 'the page draws whichever card the beat names');
+  assert(eng.includes('teach.locked()'));
+});
+t('no hints: a run that is not being guided has no tutorial panel, and nothing in it is gated', () => {
+  const R = E.newRun({ profile: FULL() }); E.enter(R);
+  assert.equal(R.tutorial, null); assert(!E.walk.on(R)); assert(!E.walk.can(R, { a: 'spin' }, {})); const was = JSON.stringify(R); E.walk.after(R, { a: 'next' }); assert.equal(JSON.stringify(R), was);
+  for (const k of ['moments', 'LESSONS', 'LESSON_V', 'lessonNow', 'lessonSeen', 'lessonsReset', 'lessonText']) assert(!(k in E), k + ' is back in the engine');
+  const page = fs.readFileSync(__dirname + '/page.html', 'utf8');
+  for (const w of ['hintPanel', 'hintNow', 'gotit', 'lessonNow', 'lessonSeen', 'E.moments']) assert(!page.includes(w), 'page.html still has ' + w);
+  assert(/tutorial:!!R\.tutorial/.test(page), 'the run row says whether it is a tutorial run');
+  assert(page.includes('guiding()?walkPanel():\'\''), 'Silas\'s panel shows only while a run is being guided');
 });
 // a bot-ish player for the structural tests: enters floors, places the first chip, buys what it can
 const autoplay = (R, steps, rich) => {

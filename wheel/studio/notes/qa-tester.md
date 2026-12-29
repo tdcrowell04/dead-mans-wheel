@@ -11,8 +11,8 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 
 ### What the automatic checks already cover
 
-- `node test.js`: the rules, 110 checks, and the golden run (seeded bots, every spin and shop).
-- `node pagecheck.js`: plays the built page on a fixed seed and compares the text of every screen with a saved copy. It catches changed words and page errors. It does not look at the screen.
+- `node test.js`: the rules, 112 checks since the tutorial's second pass on 2026-12-29, and the golden run (seeded bots, every spin and shop).
+- `node pagecheck.js`: plays the built page on a fixed seed and compares the text of every screen with a saved copy (3,249 screens, close to six minutes, so run it in the background). Since 2026-12-29 it also plays a whole tutorial run, reloads in the middle of it, checks a double tap on Next, the "Sure?" on Skip the rest, the pouch size after a skip and the old-run notice, and fails if Silas's panel shows in a run that is not guided. It catches changed words and page errors. It does not look at the screen.
 - `tools/fit/matrix.js`: the betting screen only, every state at seven sizes.
 
 So the gaps are mine: how a screen looks, screens other than the betting screen, saving and reloading, a new profile against a full one, and anything that takes more than one step to reach.
@@ -20,9 +20,11 @@ So the gaps are mine: how a screen looks, screens other than the betting screen,
 ### Getting around the page
 
 - Open `wheel/index.html` as a `file://` page with Playwright.
-- A new save is offered the walkthrough. `button:has-text("Skip")` skips it. Then `[data-a=new]` starts a run and `[data-a=enter]` enters the floor.
+- A new save is offered the tutorial: `[data-a=learn]` starts a tutorial run, `[data-a=tutskip]` skips to the start screen. There `[data-a=new]` starts a run and `[data-a=enter]` enters the floor; `[data-a=how]` starts a tutorial run (it asks first when a saved run waits: tap it twice).
+- The tutorial (since 2026-12-29) is a real run whose first floor is guided. `R.tutorial` is `{ at, done, extra }` (`extra`: the bet types of the tutorial's extra chips not removed yet); `null` in any other run. Silas's panel is `.sil`. The one thing a beat lets you tap carries the class `.tgo`, so "tap the first `.tgo` until `.sil` is gone" plays it: 19 steps, 60 taps, ending at the round 3 table with $6, 14 chips, Red Bandana and a Cash modifier on slot 5. The same every time, whatever the seed. The panel's own button (Next, Got it) is drawn dimmed and `disabled`, without `.tgo`, for 400ms after its panel appears or a tally ends, and `Date.now` is not sped up by instant timers: before each tap wait for an enabled `.tgo` (`waitForFunction`), or the loop finds nothing to tap and stalls at step 1. A layout check that runs sooner than 400ms after a tap will say "nothing tappable" on those beats; that is the wait, not a defect. `.sil [data-a=tutskip]` is Skip the rest: it reads "Sure?" after one tap and skips on the second. Tap 54 is "Tap Your pouch", 55 and 56 the Remove and its "Sure?". There are no hints any more: `.sil` in a run that is not guided is a defect.
+- To test "only that can be tapped": on every screen call `.click()` on every `[data-a]` that is not `.tgo` (with `disabled` lifted) and compare `JSON.stringify(R)` and the screen's text before and after.
 - Buttons carry a `data-a` name. Use those, not positions.
-- Make the page repeatable by replacing `Math.random` with a seeded one in an init script. `tools/fit/lab.js` shows how, and can force the betting screen into a given state.
+- Make the page repeatable by replacing `Math.random` with a seeded one in an init script. The engine takes `Math.random` when the page loads, so replacing it later does nothing: to make a spin land where you want in a live page, call `RB.setRandom(() => (i + 0.5) / R.wheel.length)` with `i` the pocket's place on the wheel. `tools/fit/lab.js` shows how, and can force the betting screen into a given state.
 - The start screen has playtest buttons: Copy last run, and Reset unlocks (which asks first).
 - Progress between runs is a profile kept in the browser's storage. A fresh browser context is a new profile.
 - Inside `page.evaluate` the page's own `R` (the run), `P` (the profile) and `RB` (the engine) can be read by name. Storage keys: `rb-profile`, `rb-run` (the saved run, with `runId` and `fresh`), `rb-last`.
@@ -31,13 +33,19 @@ So the gaps are mine: how a screen looks, screens other than the betting screen,
 - Spin is off until a chip is down. To lose on purpose, raise `RB.CFG.targets` to a huge number and play normally.
 - An older build to make an honest old profile or old saved run with: `git show <commit>:wheel/index.html > scratch/old.html`, play it, read its localStorage, and put that into today's page. Check the build stamp on screen first: HEAD moves while you work.
 - Putting storage into a page: open the page, `localStorage.setItem`, wait about 400ms, reload, then check it took. Two traps cost me an hour on 2026-12-28. Headless Chromium sometimes hands a reloaded `file://` page an empty sessionStorage, so never use a sessionStorage flag to mean "already seeded". And a `setItem` followed at once by reload is sometimes not seen by the reloaded page. Both are the browser here, not the game: the same flow with a pause passes every time.
-- A play loop that seems to hang is on a screen it does not know. Wrap it in a timeout that prints the buttons on screen.
+- A play loop that seems to hang is on a screen it does not know. Wrap it in a timeout that prints the buttons on screen. Two that caught mine: the pouch screen needs `[data-a=shopback]`, and tapping a chip that is already picked up puts it down again.
+- Screenshots: wait about 350ms after a tap. With timers made instant, a shot taken at once catches the result screen half drawn (the panel faint, the cylinder showing through it) and looks like a defect that is not there. `page.reload()` runs the init script again, so the seed and any `RB.CFG` knob are reset.
+- To look at 60 screenshots, lay six to a sheet: write an HTML file of `<img>` tags beside them, open it as a `file://` page and screenshot the body. (`setContent` cannot load `file://` pictures.)
+- A real click on a `disabled` button never reaches the page (no click event), in Chromium and on a phone alike. So "a tap elsewhere cancels" has three cases to try: bare background, another live button, and a greyed button. `el.click()` in the page skips disabled buttons too.
+- To see that nothing else moved between two builds, play the same seed and diff the transcripts (`diff` on the text of every screen). Screenshot bytes differ too often to compare.
+- Real timers are slow: the ball rolls 4.7 seconds and the tally can take 5 more. A tutorial run at real speed is over a minute, so anything that needs many of them goes in the background. Silas's panel is not in the page while the ball rolls and is hidden while the tally plays, and a tap then only ends the roll or the tally. A helper that waits for the spin to end (my `settle`) hides all of that: to tap in the middle of a spin, click with the mouse and do not wait. To reach a late beat at real speed, play to it with instant timers in one page, copy `rb-run` and `rb-profile` into a page with real timers, and Resume.
+- Check that the page you tested is the page the source builds, before you report: `require('./src/build.js').make().html` against `index.html`. Other roles work in the same folder at the same time.
 
 ### Defects found before, worth trying again on any change near them
 
 - A chip kept on the table showed the wrong win under the same-spot boss.
 - Two start-screen goals said the same thing in different words ("Win a run" and "Win a run on Normal").
-- A hint's "Got it" button did nothing on his iPhone, and taps froze. The cause was never confirmed. Report anything that could block a tap: an invisible layer over a button, a button under another.
+- A hint's "Got it" button did nothing on his iPhone, and taps froze. The cause was never confirmed. Hints are gone since 2026-12-29, but Silas's panel is the same kind of layer, so still report anything that could block a tap: an invisible layer over a button, a button under another. (For each target, `document.elementFromPoint` at its centre must be the target.)
 - Closing and reopening once left the stage drawn too big. Saving on every action and a main menu with Resume came out of that.
 - Moving something that was open from the start behind a goal takes it away from every existing profile whose counts do not meet the goal (2026-12-28: Gambler, Horseshoe, Squatter, Wrangler, Doc). Nothing on screen says so. Check an older profile on any change to `CFG.unlocks`.
 - A run takes its list of unlocks when it starts. So Reset unlocks does not touch a saved run (Resume still offers everything), and a run saved by an older build keeps its hired Possemen and its shelf but its next shelves follow the new table.
@@ -75,3 +83,100 @@ Everything else passed. No page errors anywhere.
 Not checked: a real iPhone; Hard and Harder on the page; the six highest goals met by real play (engine and old-profile checks only); whether a first run now stalls (the balance designer's call); the fit matrix (the betting screen was not touched).
 
 Tricks: all added under "Getting around the page" above.
+
+### 2026-12-29, the tutorial as the guided first floor of a real run (build 14d8c11, not committed)
+
+Task: the tutorial rebuilt as a real run guided through floor 1, two new cards (chip types, chip abilities), one extra chip to remove, hints taken out of every other run, save version 11.
+
+What I tried:
+
+- The whole tutorial from a new save by real mouse taps at 734x372, 844x390, 640x360, and also 568x320, 1280x720 and 1180x820. A screenshot of every one of the 61 screens: all looked at at 734x372 and 640x360, 36 of them at 844x390, a handful at the other sizes. Measured on every screen: page scroll, panel scroll, panel over the target, target off screen, target under another element.
+- On every screen, every button the beat does not allow, at three sizes. Double taps on every target. A turn of the phone to upright and back at nine beats.
+- Every line read against what the game did: target, bets, wins, the Sheriff's Mult, the pay ($4 + $1 a spin), prices ($4 hire, $2 modifier, $4 bundles, $1 remove), the slot that fires, Pair, Stack, the zero.
+- Reload after each of the 60 taps (card open, slot pick, open bundle, "Sure?", last beat), and at real speed while the ball rolls and while the tally plays on all seven guided spins. Each time played on to the end and compared with a run that never reloaded.
+- Skip the rest at 22 beats, then played on; and Skip the rest followed by a reload.
+- The run after the guiding: the boss round by a plain player on three seeds, to the end of the run, the log row, the bank, a reload on the end screen, then the next run.
+- Skip on a new save: an honest run and a run with targets at 1 and $60 (the knob) through 69 shop screens, 27 bundles and boss rounds, at two sizes.
+- How to play with nothing saved, with a tutorial run waiting, with a normal run waiting; a profile with everything unlocked with Quick Hand and Harder picked.
+- An honest older profile and a save from the build at f147bb0 (its page says d592fa4, save version 10): in a shop mid-run, on the end screen, with broken text, and with the tutorial never offered.
+- The boss beat under all eight boss rules at 640x360 and 734x372.
+- `node test.js` (111 passed), `node pagecheck.js` (3,245 screens identical), `fit/matrix.js` (183 states at seven sizes, 0 failures).
+
+What I found (none stops play):
+
+1. The pouch beat opens the pouch for the player. In every shop beat the Your chamber, Your pouch and Your wheel buttons are under Silas's panel, so the tutorial never shows where the pouch is opened.
+2. Skip the rest before step 19 leaves the extra Even Money chip in the pouch for the whole run (13 chips, not 12). Nothing says so.
+3. The old-run notice is red text straight on the bottle shelf, hard to read. The version bump shows it to everyone with a saved run. It also says "can't be continued" about a run that had ended.
+4. Step 13 says "Its card shows how much". The amount is on his tile, and his card cannot be opened during that beat.
+5. Skip the rest is an 86x27 link and ends the guiding in one tap with no "Sure?".
+6. On result beats with a lesson the panel covers the chamber cylinder and the landed pocket.
+7. A double tap on Next jumps over step 9, and over Silas's last line at step 20.
+8. "You draw 5 and place up to 3" is never said in the tutorial (the engineer's own list has it). At the table the spare chips only dim.
+
+Older than this change, seen on the way: with seven or more lines the result ledger is left scrolled to its end, so "The ball lands on" is cut under the Posseman tile (step 15, and the same in a run that is not guided). A saved run from an older build is dropped without banking what it had earned.
+
+Everything else passed: no break-out, nothing stuck, every reload resumed at the same beat with nothing paid or banked twice, no page errors anywhere.
+
+Not checked: a real iPhone (touch, Home Screen app, Chrome on iOS, safe areas); the tutorial at real speed beyond the seven spins; Silas's stand-in lines as writing; whether a tutorial run's free progress matters to balance; a guided shelf priced down for low cash (the guided floor always arrives with $11 and $15, so that path cannot be reached by play).
+
+Tricks: all added under "Getting around the page" above.
+
+### 2026-12-29, re-test of the tutorial after the engineer's second pass (build c7355b5, not committed)
+
+Task: the engineer's answer to my eight findings and the wording review. Ten claims to test, plus new ways the fixes could break.
+
+What I tried:
+
+- The whole tutorial from a new save by real taps at 734x372, 640x360 and 844x390. Every screenshot looked at at 734x372 and 640x360 (62 each), 12 of 62 at 844x390. Measured on every screen: the step counter, page scroll, the panel over anything lit, shown or to be tapped, target size, the Skip link's height, every button the beat does not allow.
+- Every plain line read again against the screen. The counter runs 1 to 19, none skipped, none out of order.
+- Skip the rest (two taps) at each of the 60 taps: pouch, hand, chips on the table, cash, the piles, the save, then a reload and Resume, then played on by a plain player. With real timers: taps while the ball rolls and while the tally plays.
+- "Sure?" on Skip the rest: size, a tap on bare background, on the lit chip, on a dimmed spot, a reload with it hanging.
+- A double tap on all eight Next and Got it buttons; one tap at 150, 300, 400, 475 and 630ms after the panel appears at real speed; Next at the instant a tally ends by itself.
+- The remove beat after each of the 9 pairs of bundle choices on a new profile and on a full one (18 runs, two sizes): the row the cue names, the row that is lit, every dimmed button pressed.
+- The old-run notice with a save from the build at f147bb0: mid-run, ended, and with the tutorial never offered, at three sizes.
+- How to play with a saved run at three sizes. The offer. The locked heading on both cards.
+- A turn of the phone and four other sizes at 12 beats where the panel moves.
+- A late normal run (round 14, five Possemen, three modifiers, chips with abilities): the result ledger with 8, 12 and 14 lines at three sizes.
+- One play from a new save through the boss round and into floor 2 at 734x372 and 640x360, every screenshot looked at.
+- A save as the first-pass build wrote it (version 11, no `extra`).
+- `node test.js` (112 passed), `node pagecheck.js` (3,249 screens identical), `fit/matrix.js` (183 states at seven sizes, 0 failures). The built page is what the source builds.
+
+My eight findings: all eight fixed. 1 Your pouch is lit and clear of the panel, and nothing else works until it is tapped. 2 A skip at any beat takes the extra chip back, free, from the draw or discard pile, never the hand or the table; a skipped run has 12 chips. 3 The notice is on paper and is not shown for a run that had ended. 4 The line now says the Posseman lights up and shows how much, which is what the tile does. 5 Skip the rest is 40 to 43px tall and asks "Sure?". 6 The panel sits clear of the cylinder and the landed pocket on every result beat. 7 A double tap moves one beat. 8 Step 6 says "Each spin you draw 5 chips and place up to 3."
+
+What I found, new:
+
+1. A save made by the first-pass build (same version 11, no `extra` in its tutorial state) loads, then breaks at step 18: page errors, nothing to tap, and Skip the rest, Sure? throws too. Only a reload and New run gets out. No shipped build wrote version 11, so this only bites whoever played the first-pass build in the browser they will play this one in.
+2. 640x360, step 12 with the chip down: the cylinder kept beside the table squeezes the score box to 200px. Its heading "This spin can score" runs into the "Score" column heading, and half the box is below its edge. The four spots are 40 to 48px wide with their words on four or five lines. Readable, but the tightest screen in the tutorial. `play640/33.png`, `play640/34.png`.
+3. How to play with a saved run: "Sure? This starts a new run and erases your saved one" stays up after a tap on bare background. Only a tap on another button puts it back. Remove and Sell have always behaved this way; Skip the rest does not.
+4. The panel's button looks live during its 400ms wait. A tap then is dropped with no sign. I could not make that matter in play: nobody reads a panel that fast.
+
+Older than this change, seen on the way: with 8 or more lines the result ledger still scrolls to its end and "The ball lands on" is out of view (it fits 7 now; a late run has 12 to 14). At 640x360 the four-line "Boss beaten" banner covers the price of the first tile on the main shelf.
+
+Not checked: a real iPhone (touch, Home Screen app, Chrome on iOS, safe areas); 844x390 beyond 12 screenshots and the measurements; the whole tutorial at real speed (three spins only); Silas's lines as writing; Hard and Harder.
+
+Tricks: added under "Getting around the page" above (the 460ms wait, the two-tap skip, `RB.setRandom`, tapping in the middle of a spin).
+
+### 2026-12-29, short re-test after the engineer's third pass (build c15d4ab, not committed)
+
+Task: the four new defects from my last report. About 15 minutes.
+
+What I tried:
+
+- The chamber beat and the three screens of the spin after it at 640x360, 734x372 and 844x390: measured (cylinder in view, score box width, words running into each other, spot widths) and looked at.
+- 19 damaged tutorial states, each resumed and then both played on and skipped: `extra` missing, a string, junk values, a real type with no such chip, two owed, two types owed; `at` at 999, -3, a string, 2.5, missing; `tutorial` as a list, a string, an empty object; `done` as a string; and four states whose `at` is a real beat that does not fit where the run stands.
+- "Sure?" on How to play and on Remove (a normal run's pouch, and the tutorial's remove beat) at three sizes: a tap on bare background at two places, on a greyed button, then two taps to see it still works.
+- The panel's Next at real speed at three sizes: how it is drawn at 40, 200, 350, 480 and 700ms, a tap at 200ms and when lit; after a tally that ends by itself and one ended by a tap; the boss beat's Next and Got it under a double tap.
+- One play of the whole tutorial at 734x372: all 62 screenshots looked at, the words of every screen the same as the last build's.
+
+What I found:
+
+1. Cylinder: fixed. At 640x360 and 734x372 the spin after the chamber beat has the usual table (spots 78 and 90px, nothing overlapping). At 844x390 the cylinder stays (box 317 screen pixels, spots 71). The chamber beat keeps the cylinder at all three.
+2. Damaged states: no page error in any of the 38 runs, and Skip the rest gets out of every one. A missing or junk `extra` plays on to the end. A bad `at` ends the guiding. Five states still leave the panel up with nothing to tap until Skip the rest: `extra: ['straight']` at the remove beat (the cue reads "Tap Remove 1 next to Straight." and no such row exists), and the four where `at` does not fit the run (a shop beat at the table, a table beat in the shop, the remove beat at the table, a card beat at the table). No build writes such a save.
+3. "Sure?": fixed for bare background, on How to play and on Remove. Left over: on the start screen a tap on a locked (greyed) character leaves How to play's "Sure?" up, because a disabled button swallows the tap.
+4. Next: fixed. Dimmed (opacity 0.4, disabled) for the wait, lit by about 400ms, the same after a tally.
+
+Nothing else moved in the play at 734x372. No page errors.
+
+Not checked: a real iPhone; the whole tutorial at 640x360 and 844x390 on this build (the chamber screens only); `test.js`, `pagecheck.js` and the fit matrix (the producer ran the gate); skip at every beat again.
+
+Tricks: added under "Getting around the page" (wait for an enabled `.tgo`; a real click on a disabled button; diff the transcripts).

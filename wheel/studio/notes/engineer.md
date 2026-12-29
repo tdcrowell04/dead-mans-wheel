@@ -19,7 +19,23 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 - `test.js` fails with "index.html is stale" if the build is older than the source.
 - The golden-run test fails whenever play changes. That is expected for a meant change: `node bots.js --save-golden` and a line in `GOLDEN.md`.
 - `pagecheck.js --save` after a meant change to words or to which screens show, then run it again without `--save`.
-- Never edit `src/` while a check runs. All of it takes about ten minutes.
+- Never edit `src/` while a check runs. All of it takes about twelve minutes since 2026-12-29: `pagecheck.js` alone is close to six (it now plays a whole tutorial run as well), so give it a long timeout or run it in the background. `--save` and the check after it do not fit in one ten-minute command.
+- `tools/fit/matrix.js` (betting screen fit at each phone size) writes `<tag>.json` beside itself. Delete it after.
+
+### The tutorial (since 2026-12-29)
+
+- The tutorial is a real run: `E.walk.start(P)` makes it. Where the guiding has got to is in the run, `R.tutorial = { at, done, extra }`, so it saves and resumes with the run. `extra` is the bet types of the extra chips not yet removed. `null` in every other run. It stays (with `done: true`) after the guiding ends, and `runRow().tutorial` marks the run in the log.
+- A tutorial state comes back from a save, so nothing trusts it. `guideOf(R)` (behind `walk.on`) puts it right before anything reads it: an `extra` that is not a list of bet types means nothing is owed, a remove beat with nothing owed is passed over, and an `at` that is not a beat of `WALK` ends the guiding. Always ask `walk.on(R)` before `walk.beat`, `needs`, `offer` or `land`. If you add a field to `R.tutorial`, add its missing and broken cases to the test "a tutorial state with a part missing or broken never locks the run".
+- The engine's tutorial section only gates and sets. `walk.can(R, tap, ui)` says whether a tap may happen. `walk.land(R)` is where a guided ball stops. `walk.after(R, tap)` moves the beat on and sets the next guided hand or the guided shelves. The page does every guided tap through its normal handlers; there is no second copy of any action.
+- `WALK` is the list of beats (data). `SILAS` and `LINES` are keyed by lesson id. `cards.types` and `cards.abilities` are the two cards. A test fails if a line belongs to no beat or a beat's lesson has no line.
+- What the tutorial may set, and nothing else: where a guided ball lands, the hand of a guided spin, a guided shelf or bundle and its price (never above the usual price, lowered only when the cash would not cover it), what can be tapped, and the starting pouch (`WALK_RUN.extra`, one extra Even Money chip the player removes at the pouch beat, step 18 of 19).
+- However the guiding ends (the last beat, Skip the rest, the run ending), `endGuide` takes back any extra chip still owed, free. A skipped run is a normal run.
+- The page keeps Silas's panel off whatever its beat lights, shows or asks for: `panelClear()` moves it to the free part of its column. On a result screen that is above the cylinder and the landed pocket. `LIT` maps a beat's names to selectors; add to it and the rule follows.
+- The panel's own button is not ready for `CFG.pace.beat` ms after a new beat's panel appears (and after a tally ends): `panelReady()` draws it disabled, then lights it (`.tgo`) on a timer. Any script that taps through the tutorial waits for `.sil button.tgo:not([disabled])` before tapping Next. Skip the rest asks first (`skipAsk`).
+- The cylinder beside the table: a normal run has it only on a tall, wide stage (`SH>=440&&SW>=760`). The beat that lights it (`lit: ['gun']`, nothing is bet in it) has it at any size. A beat that only keeps it in view (`show: ['gun']`) has it only where `SW>=760` (so at 844x390, not at 734x372 or 640x360), because the slate and the spot picker do not fit beside it on a narrower stage.
+- A button that asked "Sure?" is put back by a tap on nothing for Skip the rest, How to play and a chip's Remove (first lines of the click handler). New run, Reset unlocks and a Posseman's Sell are still only put back by another button.
+- There are no hints. Nothing shows Silas's panel unless `E.walk.on(R)`. `P.tut` is only `{ offered }`.
+- To change a beat, change its entry in `WALK` and its test. The step count on the panel comes from the list. To check the look, the play-through script is described in the 2026-12-29 log entry.
 
 ### Things that have bitten
 
@@ -29,6 +45,9 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 - In the final boss's round the rule changes by spin. Use `bossNow(R)`, never the floor's boss directly.
 - When the run's shape changes, bump `SAVE_V` and run `node saves/make.js`. A save on a difficulty that no longer exists is refused by `canLoad`.
 - Unlock goals with `on: n` count only runs on difficulty n or higher. The profile keeps those counts as `stat@n`.
+- A round's target is low next to what a guided spin scores. With the Sheriff's first-spin Mult and Red Bandana, any Stack that hits clears round 2 on its own, and a Mult or Score modifier on the firing slot clears it on the first spin. Work the sums out from `CFG` before ordering guided spins.
+- Silas's panel is capped by `.sil{max-height}`. At 640x360 a long plain line plus a button ran past the old 66% cap and cut the button off. It is 82% now; measure the panel at 640x360 whenever a line gets longer.
+- `page.reload()` in Playwright runs the init script again: the seed, the stand-in database and any `RB.CFG` change made by `page.evaluate` are reset.
 
 ### Before a public release
 
@@ -39,3 +58,88 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 ### 2026-12-28, notebook started
 
 Written by the producer from the work done so far, when the studio was set up. The record of each change is in `wheel/DECISIONS.md` and the commit history.
+
+### 2026-12-29, the tutorial is the guided first floor of a real run
+
+Task: build the plan in `TUTORIAL.md` ("The plan from 2026-12-29"), remove hints from normal runs, and (added by Triston while I built) start the tutorial run with one extra chip that the player removes at beat 19.
+
+What I changed:
+- `engine.js`: `SAVE_V` 11. `newRun` declares `tutorial: null`. The hint system is gone (`LESSONS`, `moments`, `lesson*`, `LESSON_V`). New tutorial section: `SILAS`, `LINES`, `teach`, `cards`, `WALK_RUN`, `WALK`, `walk`. `P.tut` is `{ offered }`; `settle` drops an older profile's list of seen hints. `PROFILE_V` did not change.
+- `page.html`: the `tut` and `hint` state is gone. A guided tap is checked with `E.walk.can`, then runs the normal handler, then `E.walk.after`. `guideCard` draws the two cards. `runRow` has `tutorial`. How to play asks first when a saved run waits. `.sil` max-height 82%.
+- `test.js`: the seven tutorial tests became eight. `guide()` is a driver that plays the tutorial run the way the page does.
+- `pagecheck.js`: plays the guided floor, then that same run to its end, checks it is logged as a tutorial run and banked, reloads mid-tutorial and resumes, skips the rest, and fails if Silas's panel shows in a run that is not guided.
+- `saves/v11.json` from `node saves/make.js`. `tools/fit/lab.js`: took out its use of the removed `RB.LESSONS`.
+- Golden run unchanged: normal bot runs do not touch any of this.
+
+The beats as built (step, what is tapped, what is set):
+1 bar (Next). 2 Even Money on Red, lands red. 3 hit (Next). 4 Mult and the Sheriff (Next spin). 5 any chip, lands on a miss. 6 Dozen on 1 to 12 and Even Money on Red, lands black 1 to 12. 7 the same two, lands red 1 to 12: Pair, round 1 cleared. 8 pay (Next). 9 cash (Next). 10 Red Bandana, Hire. 11 Cash modifier, Buy, the slot that fires next; Start round 2. 12 chamber (Next). 13 Even Money on Red, lands red: Red Bandana and the modifier work. 14 any chip, lands on a zero. 15 three Even Money on Red, lands red: Stack, round 2 cleared. 16 first Chip bundle, Open. 17 Chip types card (Next), pick any. 18 other Chip bundle, Open, Chip abilities card (Next), pick any. 19 pouch: Remove 1 on Even Money, Sure?; Start round 3. 20 boss strip (Next), Silas's last line (Got it). The boss round is the player's own.
+
+What tripped me up:
+- The plan had the Stack (14) before the zero (15) and free spins after. A Stack that hits always clears round 2, so the zero comes first and the Stack ends the round. Plan numbers 14 and 15 are swapped.
+- A Mult or Score modifier in beat 11 cleared round 2 on its first spin, so the guided modifier is the Cash one.
+- The chip types card overflowed at 640x360 with a tag on every locked row. Locked rows now sit together under one "Unlocked by playing" line.
+- The chamber beat's Next button was cut off at 640x360 (see "Things that have bitten").
+
+Where each removed hint's fact is now (the audit):
+- hand: start screen "Betting: Each spin you draw 5 chips and place up to 3." and the pouch header. (Second pass: now the plain line of step 6, from `say.drawRule`.)
+- char: beat 4; the floor bill; the start screen. boss and each boss rule: beat 20; the boss strip at the table; the floor bill; the shop's boss note.
+- chamber: beat 12. box: beat 7. stack: beat 15 and the Stack pill. zero: beat 14. cancel: beat 6. modshelf: beat 11 and the slot picker. cut: beat 19 and the pouch panel. bundle: beat 16.
+- sharpshooter: "Once a round: tap a slot to make it fire next." on the slate and the chamber card. quickhand: his line on the start screen and floor bill; the pouch header.
+- card: "Tap a Posseman to see what it does." in the shop; "Sell" on his card. movemod: "Move a modifier" button in Your chamber.
+- type-*, abilitychip, wild: the two cards (beats 17, 18) and each chip's own card. bounce, magnet: the modifier's card. copycat, twinguns, stranger, squatter: the Posseman's card.
+- pocket: the pocket's card. (Corrected in the second pass: the wheel picker marks each zero "can't replace", so this is not a gap.)
+- rarity: the tier tag on every card. "Rarer things show up less often, and rarer Possemen cost more" is said nowhere now. Gap.
+- lost: the over screen says why. "Your next run starts over from round 1" is said nowhere now. Gap.
+- unlocks, challenge: the start screen's unlock list and the over screen's "New unlocks". The one-sentence rule for challenges is gone. Small gap.
+
+What the next person should know:
+- Silas's lines `mult`, `cash`, `bundle`, `cut` and `end` are my stand-ins. Triston writes his lines.
+- To look at the tutorial: a Playwright script that opens `index.html` on a fresh profile, taps `[data-a=learn]`, then taps the first `.tgo` until `.sil` is gone, with a screenshot each time. About 60 screens. Measure `.sil` scroll and `.gcard` overflow at 640x360, 734x372 and 844x390.
+- Docs that still describe the old tutorial and hints: `TUTORIAL.md` ("as built" parts), `HANDOFF.md`, `ARCHITECTURE.md` (the tutorial items), `src/README.md`. I did not touch them.
+
+### 2026-12-29, second pass on the tutorial after QA and the wording review
+
+Task: nine defects from QA (A1 to A9) and the wording reviewer's lines, in the same worktree.
+
+What I changed:
+- Wording: every plain line the reviewer listed, in `LINES` and `teach`. Steps 8 and 9 are one beat, so the tutorial is 19 steps. `say.zeroRule` and Wild's text changed for every screen. `say.drawRule` is the first sentence of `say.betRule`, split out so step 6 and the start screen share it. `CHARS.sheriff.brief` is the scoring half of the Sheriff's text; `text` is built from it.
+- A1: the pouch beat waits for the player's tap on Your pouch (`own` in `ui`), then the remove taps. The button is the only thing shown under the hidden shop corner (`.shp.wp .under .tgo`).
+- A2: `endGuide` (see "What I know").
+- A3: the old-run notice sits on a paper note, in the paper's dark red (4.5 to 1 or better), and does not show when the old run had already ended.
+- A5: Skip the rest is a 40px target and asks "Sure?" first.
+- A6: `panelClear`. The cylinder stays beside the table through the chamber beat and the spin after it, the spot picker included (`show: ['gun']`).
+- A7: `CFG.pace.beat`.
+- A9: a ledger that would scroll is set tighter (`fitLedger`, `.ledger.tight`). Seven lines now fit at all three phone sizes. Many more would still scroll.
+
+What tripped me up:
+- I first tracked the extra chip by id. The pouch's Remove button names whichever plain chip leads its row, not the extra one, so "owed" is a list of bet types and any plain chip of that type pays it.
+- After the remove, the pouch stayed open over the shelves and hid Start round. What of yours is open is now put away when the beat moves on.
+- A length set on Silas's panel is in the panel's own pixels: divide by the stage scale and by the panel's zoom, and set it again after `fitSil` changes the zoom.
+- With the cylinder beside the spot picker at 640x360 the four Even Money spots are 40 to 48 pixels wide. That is the floor. Another column there will not fit. (Third pass: that was already too narrow. See the next entry.)
+- My first audit called "a pocket can't replace a zero" a gap. It is on the wheel picker. Check the screen before calling something missing.
+
+What the next person should know:
+- `pagecheck.js` now waits for each panel button to be live (third pass; it was a fixed 450ms), checks a double tap, the skip confirm, the skipped pouch size and the old-run notice.
+- Silas's lines changed without Triston: `chamber` ("Every slot gets its turn.") as the coordinator asked, `types` ("A new chip type. Mind what it covers.") by my reading of "chip type everywhere", and step 6 shows the old placeholder "Not every chip makes the table." All are placeholders for him to rewrite.
+
+### 2026-12-29, third pass on the tutorial: four defects from QA's re-test
+
+Task: four defects my second pass made, and nothing else.
+
+What I changed:
+- The cylinder at the table (`placeScreen` in `page.html`). The spin after the chamber beat kept the cylinder at every size. At 640x360 that left 200px for the score box and the spot picker: the heading ran into the Score and Mult heads and spot words wrapped to five lines. At 734x372 the heading fitted but most of the box was below its edge. Now that beat keeps the cylinder only where `SW>=760`, the width half of the game's own rule for it. Narrower stages get the usual table. 844x390 keeps it: the box is 293px, the heading is clear, spots are 66px.
+- A broken tutorial state (`guideOf` in `engine.js`, and a new test). A save with no `extra` threw in `endGuide` and at the remove beat, and the page was left with nothing to tap. See "What I know".
+- "Sure?" on a bare tap: one line in the click handler clears How to play's and Remove's along with Skip the rest's.
+- The panel's Next: `panelReady()`. It is drawn disabled (the game's dimmed button) for the wait, then lit.
+- `pagecheck.js` waits for the live button, and taps each panel button the moment it is live to see that the next panel's button (when the next beat has one) is not ready. No screen text changed, so the reference was not saved again.
+
+Checks: build ok; `test.js` 113 passed, exit 0; golden unchanged; `pagecheck.js` 3249 screens identical, no save; fit matrix 0 failures of 183 at 640x360, 734x372 and 844x390; the two beats looked at in a browser at the three sizes.
+
+What tripped me up:
+- I had measured the second pass by "nothing overflows its screen". A box that is too narrow does not overflow the screen: its words wrap and its own content scrolls. Measure the width of the slate and the spots, and look at the shot.
+- `CFG.types[t]` is truthy for `t = ['evens']` (the key is turned into a string) and for names like `constructor`. To ask "is this a bet type", use `Object.keys(CFG.types).includes(t)`.
+- A check written as `node test.js | tail; echo $?` prints the exit code of `tail`. Run the test on its own line to read its code.
+
+What the next person should know:
+- The only pair of beats with a panel button one after the other is the boss beat and Silas's last line. That is where a double tap could have ended the tutorial unread, and where `pagecheck.js` checks the not-ready button without racing a clock.
+- A missing `extra` with the extra chip still in the pouch leaves the chip there: nothing owed means nothing taken back. No shipped build wrote such a save.

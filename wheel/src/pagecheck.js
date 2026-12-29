@@ -1,5 +1,5 @@
 // Plays the built page (../index.html) in a phone-sized browser held sideways (the game is landscape only) on a fixed seed and records the text of every screen:
-// the walkthrough a new save is offered, then normal runs with their hints, How to play, and Skip.
+// the tutorial run a new save is offered (its guided first floor, then the rest of that run), then normal runs, which show no hint, How to play, and Skip.
 // Needs Playwright (preinstalled in Claude Code cloud sessions). Run: node pagecheck.js   save a new reference: node pagecheck.js --save
 // Fails on any page error, on a screen whose columns are wider than the phone's (sideways scrolling), or (without --save) on any text that differs from page_ref.txt.
 // A change meant to change words or screens: run with --save, read the diff, and say why in the commit.
@@ -13,8 +13,8 @@ const W = 844, H = 390, STEPS = 1500;
   await page.addInitScript(() => {
     let s = 12345; Math.random = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const st = window.setTimeout; window.setTimeout = (f) => st(f, 0); // the ball animation runs instantly
-    // a stand-in for the artifact's database that only records what is written, so the check can tell a logged run from one that must not be
-    window.__db = []; window.claude = { use: () => Promise.resolve({ doc: (path) => ({ set: () => { window.__db.push(path); return Promise.resolve(); } }) }) };
+    // a stand-in for the artifact's database that only records what is written, so the check can tell which runs were logged, and as what
+    window.__db = []; window.__rows = {}; window.claude = { use: () => Promise.resolve({ doc: (path) => ({ set: (row) => { window.__db.push(path); window.__rows[path] = row; return Promise.resolve(); } }) }) };
   });
   await page.goto(PAGE);
   const shots = [], wide = [];
@@ -29,7 +29,7 @@ const W = 844, H = 390, STEPS = 1500;
     const tiles = (sel) => page.$$eval('[data-a=offer]' + sel, (xs) => xs.map((x) => x.dataset.i));
     const open = async (i) => { tried.add(i); if (!(await page.locator('.tile.sel[data-i="' + i + '"]').count())) await click('[data-a=offer][data-i="' + i + '"]'); }; // (a second tap on a tile whose card is up would put the card away)
     for (let k = 0; k < STEPS; k++) {
-      if (await has('[data-a=gotit]')) { await snap(tag + 'hint'); await click('[data-a=gotit]'); continue; } // a hint: read it, then Got it
+      if (await page.locator('.sil').count()) { errors.push(tag + 'Silas\'s panel showed in a run that is not being guided'); return; } // after the guided floor, no hint ever shows
       if (await has('[data-a=again]')) { await snap(tag + 'over'); return; }
       if (await has('[data-a=enter]')) { await snap(tag + 'floor'); await click('[data-a=enter]'); continue; }
       if (await has('[data-a=next]')) { await snap(tag + 'result'); await click('[data-a=next]'); buys = 0; sold = moved = card = false; tried = new Set(); continue; }
@@ -61,28 +61,67 @@ const W = 844, H = 390, STEPS = 1500;
     }
     errors.push(tag + 'run did not finish in ' + STEPS + ' steps');
   };
-  // a new save is offered the walkthrough. Play all of it by tapping what each step lights up; nothing else on the screen may take a tap
-  const logged = () => page.evaluate(() => ({ db: window.__db.length, run: localStorage.getItem('rb-run'), profile: JSON.parse(localStorage.getItem('rb-profile') || 'null') }));
-  const walkthrough = async (tag) => {
-    for (let k = 0; k < 80 && (await page.locator('.sil [data-a=tutskip]').count()); k++) {
-      await snap(tag + 'walkthrough');
-      const dead = page.locator('#app [data-a]:not(.tgo):not([disabled]):not([data-a=tutskip])');
-      if (k % 3 === 0 && (await dead.count())) { const was = await page.evaluate(() => JSON.stringify(tut)); await dead.first().click({ force: true }); if (was !== (await page.evaluate(() => JSON.stringify(tut)))) errors.push(tag + 'walkthrough: a tap off the target did something'); }
-      if (!(await click('.tgo'))) { errors.push(tag + 'walkthrough: nothing to tap'); return; }
+  // a new save is offered the tutorial: a real run whose first floor is guided. Play the guided floor by tapping what each beat lights up; nothing else on the screen may take a tap
+  const logged = () => page.evaluate(() => ({ db: window.__db.length, rows: Object.values(window.__rows).map((r) => ({ tutorial: r.tutorial, char: r.char })), run: JSON.parse(localStorage.getItem('rb-run') || 'null'), profile: JSON.parse(localStorage.getItem('rb-profile') || 'null') }));
+  const state = () => page.evaluate(() => JSON.stringify(R) + document.getElementById('app').innerText);
+  // The test browser writes storage to disk in batches, so a reload can come back before the save landed.
+  // Retry only while storage is really empty after the reload; a save that is in storage but not loaded is a real failure.
+  const reload = async (what) => {
+    const saved = await page.evaluate(() => localStorage.getItem('rb-run'));
+    for (let k = 0; k < 5; k++) {
+      await page.waitForTimeout(800); await page.reload();
+      const back = await page.evaluate(() => localStorage.getItem('rb-run'));
+      if (back === saved) break;
+      if (back) { errors.push(what + ': storage holds a different run than was saved'); break; }
     }
-    if (!(await has('[data-a=new]'))) errors.push(tag + 'walkthrough did not end at the start screen');
+    return saved;
   };
-  await snap('offer'); await click('[data-a=learn]'); await walkthrough('');
-  { const l = await logged(); if (l.db || l.run || !l.profile || !l.profile.tut.offered || Object.keys(l.profile.sum).length || l.profile.unlocked.length || l.profile.banked) errors.push('the walkthrough was logged, saved as a run or banked: ' + JSON.stringify(l)); }
-  await snap('start'); await click('[data-a=char][data-v=desperado]'); await snap('start, Desperado picked'); await click('[data-a=new]');
+  // the panel's own button (Next, Got it) is drawn not ready for a moment after its panel appears, then live
+  const OWN = '.sil [data-a=ok],.sil [data-a=real]', LIVE = '.sil button.tgo:not([disabled])', at = () => page.evaluate(() => R.tutorial.at);
+  const guided = async (tag, beats = 200) => {
+    for (let k = 0; k < beats && (await page.locator('.sil [data-a=tutskip]').count()); k++) {
+      await snap(tag + 'tutorial');
+      const dead = page.locator('#app [data-a]:not(.tgo):not([disabled]):not([data-a=tutskip]):not([data-a=copy]):not([data-a=debug])');
+      if (k % 3 === 0 && (await dead.count())) { const was = await state(); await dead.first().click({ force: true }); if (was !== (await state())) errors.push(tag + 'tutorial: a tap off the target did something at screen ' + k); }
+      if (await page.locator(OWN).count()) {
+        await page.waitForSelector(LIVE);
+        // tapped the moment it is live: when the next beat has a panel button too, that one is not ready yet (seen in the same breath as the tap, so no clock is raced)
+        const early = await page.evaluate(([own, live]) => { document.querySelector(live).click(); const b = document.querySelector(own); return !!b && (!b.disabled || b.classList.contains('tgo')); }, [OWN, LIVE]);
+        if (early) errors.push(tag + 'tutorial: the next panel\'s button was live the moment it appeared, after screen ' + k);
+      } else if (!(await click('.tgo'))) { errors.push(tag + 'tutorial: nothing to tap at screen ' + k); return; }
+    }
+  };
+  await snap('offer'); await click('[data-a=learn]'); await guided('');
+  // the guiding ended in the boss round of the same run, which is saved and logged like any run and marked as a tutorial run
+  { const l = await logged(), R = l.run && l.run.R;
+    if (!R || !R.tutorial || !R.tutorial.done || R.over || R.round !== 3 || R.phase !== 'place' || !R.posse.length) errors.push('the tutorial did not hand over its run in the boss round: ' + JSON.stringify(R && [R.tutorial, R.round, R.phase, R.over]));
+    if (!l.db || l.rows.length !== 1 || l.rows[0].tutorial !== true) errors.push('the tutorial run was not logged as a tutorial run: ' + JSON.stringify(l.rows));
+    if (!l.profile || !l.profile.tut.offered) errors.push('the profile does not know the tutorial was offered'); }
+  await snap('tutorial run, guiding over'); await play('tutorial run ');
+  { const l = await logged(); if (!l.profile.banked || l.profile.sum.runs !== 1 || !(l.profile.sum.roundsCleared >= 2)) errors.push('the tutorial run was not banked like any run: ' + JSON.stringify(l.profile)); }
+  await click('[data-a=again]'); await snap('start'); await click('[data-a=char][data-v=desperado]'); await snap('start, Desperado picked'); await click('[data-a=new]');
   await play('');
-  // a run on easy targets with spare cash, so every shop flow, all three floors and the win screen show up
-  await page.evaluate(() => { RB.CFG.targets = RB.CFG.targets.map((f) => f.map(() => 1)); RB.CFG.cash.start = 25; });
-  await click('[data-a=again]'); await snap('long start');
-  // How to play starts the walkthrough again and every hint with it; Skip the rest leaves it
-  { const before = await logged(); await click('[data-a=how]'); await snap('how to play'); await click('.tgo'); await snap('how to play, step 2'); await click('[data-a=tutskip]');
-    const l = await logged(); if (l.db !== before.db || l.run || l.profile.tut.seen.some((id) => !/^w\d$/.test(id))) errors.push('How to play: logged something or kept old hints: ' + JSON.stringify(l)); }
-  await click('[data-a=char][data-v=sheriff]'); await click('[data-a=new]');
+  { const l = await logged(); if (l.rows.length !== 2 || l.rows.filter((r) => r.tutorial).length !== 1) errors.push('a normal run was logged as a tutorial run, or not at all: ' + JSON.stringify(l.rows)); }
+  // How to play starts a tutorial run. Closed and opened again part way through, it waits on the start screen and resumes at the same beat; Skip the rest ends the guiding and the run goes on
+  await click('[data-a=again]'); await click('[data-a=how]');
+  // a double tap on the panel's button moves one beat only: the second tap lands before the next panel's button is live
+  { await page.waitForSelector(LIVE); const was = await at(); await page.locator(LIVE).dblclick(); const now = await at(); if (now !== was + 1) errors.push('a double tap on Next moved the tutorial from beat ' + was + ' to beat ' + now); }
+  await guided('how to play, ', 9);
+  { const was = await page.evaluate(() => [R.tutorial.at, document.querySelector('.sil .st0 span').innerText]); await reload('tutorial reload');
+    if (!(await page.$('[data-a=resume]'))) errors.push('tutorial reload: the start screen does not offer the tutorial run');
+    await snap('tutorial run waiting'); await click('[data-a=resume]'); await snap('tutorial run resumed');
+    const now = await page.evaluate(() => [R.tutorial.at, (document.querySelector('.sil .st0 span') || {}).innerText]); if (JSON.stringify(was) !== JSON.stringify(now)) errors.push('tutorial reload: the guiding did not resume where it was: ' + JSON.stringify([was, now]));
+    await guided('resumed, ', 4);
+    // Skip the rest asks first: a tap anywhere else puts it back, a second tap on it ends the guiding. Its tap target is a full 40 stage pixels tall
+    { const box = await page.evaluate(() => { const r = document.querySelector('.sil .lk').getBoundingClientRect(), k = +app.style.getPropertyValue('--k') || 1; return [r.width / k, r.height / k]; }); if (Math.min(...box) < 39.5) errors.push('Skip the rest is a small tap target: ' + box.map(Math.round).join('x')); }
+    await click('[data-a=tutskip]'); await snap('skip the rest, asked'); if (!(await page.evaluate(() => RB.walk.on(R)))) errors.push('Skip the rest ended the guiding on the first tap');
+    await page.mouse.click(W / 2, 4); await snap('skip the rest, put back'); if ((await page.locator('.sil .lk.on').count()) || !(await page.evaluate(() => RB.walk.on(R)))) errors.push('a tap elsewhere did not put Skip the rest back');
+    await click('[data-a=tutskip]'); await click('[data-a=tutskip]'); await snap('skipped the rest');
+    const l = await logged(), R = l.run && l.run.R; if ((await page.locator('.sil').count()) || !R || !R.tutorial || !R.tutorial.done || R.over) errors.push('Skip the rest did not leave the run going with no panel: ' + JSON.stringify(R && R.tutorial));
+    if (R && R.pouch.length !== (await page.evaluate(() => RB.CFG.pouch.length))) errors.push('a skipped tutorial run kept its extra chip: ' + R.pouch.length + ' chips'); }
+  // a run on easy targets with spare cash, so every shop flow, all three floors and the win screen show up. The skipped tutorial run waits on the start screen: New run asks before it drops it
+  await reload('skipped reload'); await page.evaluate(() => { RB.CFG.targets = RB.CFG.targets.map((f) => f.map(() => 1)); RB.CFG.cash.start = 25; });
+  await snap('long start'); await click('[data-a=char][data-v=sheriff]'); await click('[data-a=new]'); await click('[data-a=new]');
   await play('long ');
   // the same with everything unlocked, as the Sharpshooter on a harder challenge
   await page.evaluate(() => { P = RB.fullProfile(); RB.CFG.offers.bundle.rareChance = 0.6; }); // more rare bundles, so pick 2 of 5 shows up
@@ -92,23 +131,24 @@ const W = 844, H = 390, STEPS = 1500;
   // and the Quick Hand, left sitting at the table for the reload below
   await click('[data-a=again]'); await click('[data-a=char][data-v=quickhand]'); await click('[data-a=new]'); await click('[data-a=enter]'); await snap('quick hand place');
   // reload mid-run: the saved run comes back
-  // The test browser writes storage to disk in batches, so a reload can come back before the save landed.
-  // Retry only while storage is really empty after the reload; a save that is in storage but not loaded is a real failure.
-  const saved = await page.evaluate(() => localStorage.getItem('rb-run'));
-  for (let k = 0; k < 5; k++) {
-    await page.waitForTimeout(800); await page.reload();
-    const back = await page.evaluate(() => localStorage.getItem('rb-run'));
-    if (back === saved) break;
-    if (back) { errors.push('reload: storage holds a different run than was saved'); break; }
-  }
-  // a saved run waits on the start screen: New run asks before it drops the run, Resume picks it up where it was
+  const saved = await reload('reload');
+  // a saved run waits on the start screen: New run and How to play ask before they drop the run, Resume picks it up where it was
   if (!(await page.$('[data-a=resume]'))) errors.push('reload: the start screen does not offer the saved run');
   await snap('reloaded menu'); await click('[data-a=new]'); await snap('reloaded menu, new run asked'); await click('[data-a=char][data-v=quickhand]');
+  await click('[data-a=how]'); await snap('reloaded menu, how to play asked'); await click('[data-a=char][data-v=quickhand]');
   if ((await page.evaluate(() => localStorage.getItem('rb-run'))) !== saved) errors.push('reload: the saved run was lost on the start screen');
   await click('[data-a=resume]');
   if (!(await page.evaluate(() => /Round \d+ of/.test(document.getElementById('app').innerText)))) errors.push('reload: the saved run did not come back');
   await snap('reloaded');
   { const l = await logged(); if (!l.db) errors.push('the stand-in database saw no run: real runs should be logged'); }
+  // a saved run from an older version of the game cannot be continued: the start screen says so on a paper note, unless that run had already ended
+  // (the start screen clears the saved run it could not load, so each case is written fresh; one plain reload, since a write that did not land shows up as a failure below)
+  const last = await page.evaluate(() => localStorage.getItem('rb-run'));
+  for (const over of [false, true]) {
+    await page.evaluate(([last, over]) => { const k = JSON.parse(last); k.R.v = 1; if (over) { k.R.over = 'lost'; k.R.phase = 'over'; } localStorage.setItem('rb-run', JSON.stringify(k)); }, [last, over]);
+    await page.waitForTimeout(800); await page.reload(); await snap(over ? 'start, an old run that had ended' : 'start, an old run that cannot be continued');
+    if (((await page.locator('.paper.oldrun').count()) > 0) === over) errors.push('the old-run notice ' + (over ? 'shows for a run that had already ended' : 'does not show'));
+  }
   await browser.close();
   const out = shots.join('\n\n') + '\n';
   if (errors.length) { console.error('PAGE ERRORS:\n' + errors.join('\n')); process.exit(1); }

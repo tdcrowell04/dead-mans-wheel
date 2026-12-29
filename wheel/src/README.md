@@ -4,7 +4,7 @@
 - `page.html` the UI template. `{{engine}}` is replaced with the engine at build time, and `{{silas}}` with the portrait.
 - `art/silas.png` Silas's portrait, Triston's drawing, shrunk. Shown in the saloon scene and beside his lines at the table, with the eye layer on top. It is the only picture; everything else is drawn in SVG and CSS in `page.html`.
 - `art/*.woff2` the four typefaces (Alfa Slab One, Besley, IM Fell English italic, Rye; open-licensed), inlined by `build.js` as `{{alfa}}`, `{{besley}}`, `{{fell}}`, `{{rye}}`.
-- The tutorial is the last section of `engine.js` (`moments`, `SILAS`, `LESSONS`, `WALK`, `walk`) and the section of the same name in `page.html`. Every Silas line is in `SILAS`.
+- The tutorial is the last section of `engine.js` (`SILAS`, `LINES`, `cards`, `WALK`, `walk`) and the section of the same name in `page.html`. It is the guided first floor of a real run; there are no hints in a run. Every Silas line is in `SILAS`. The plan and the steps as built: `../TUTORIAL.md`.
 - `build.js` run `node build.js` to write `../index.html`, the playable page.
 - `test.js` run `node test.js`. Rule checks; all must pass before shipping.
 - `bots.js` run `node bots.js 300` (add `--seed N` to repeat a read exactly). Simulated runs, for rough balance reads only.

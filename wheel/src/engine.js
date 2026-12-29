@@ -60,7 +60,7 @@ const RB = (() => {
     /* how long the show takes; no rule reads these. spin: seconds until the first ball settles, how many times it goes round the wheel first, and how many times the wheel itself turns.
        tally: milliseconds a scoring step is held (never under min, never over max), set so a long tally lasts about `whole` */
     playtest: true, // playtest tools on the page (the Copy run buttons). Set to false for a public release: they are gone, and nothing else changes
-    pace: { spin: { settle: 3.6, ballTurns: 3.2, wheelTurns: 2 }, tally: { min: 200, max: 560, whole: 6500 } },
+    pace: { spin: { settle: 3.6, ballTurns: 3.2, wheelTurns: 2 }, tally: { min: 200, max: 560, whole: 6500 }, beat: 400 }, // beat: ms a tutorial panel's own button waits after the panel appears, so a double tap cannot pass a beat unread
     shop: { reroll: 1, minPouch: 5, move: 2, cut: 1 }, // move: what moving a modifier to another slot costs. cut: what removing a chip from your pouch costs
     // Numbers for each shop offer. What each offer does lives in OFFERS below.
     // on: the shelves it shows on, with its weight there (the main shelf is Possemen, with a 1 in 6 chance of a bundle). odds: its row in CFG.odds.
@@ -262,9 +262,8 @@ const RB = (() => {
   const isZero = (num) => ZEROS.includes(num);
   const NUMS = ORDER.filter((n) => !isZero(n)).sort((a, b) => a - b); // the numbers, 1 to 36: what bets are laid out on
   const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-  const SAVE_V = 10; // bump when the run's shape changes, and add saves/v<N>.json (test.js says how)
+  const SAVE_V = 11; // bump when the run's shape changes, and add saves/v<N>.json (test.js says how)
   const PROFILE_V = 1; // the progress kept between runs
-  const LESSON_V = 1; // the lessons a profile has seen (P.tut). Bump when the lessons change so much that every hint should show again
   let rnd = Math.random;
   const setRandom = (f) => (rnd = f);
   /* a seeded random stream (mulberry32): same seed, same numbers. The bots and the golden run use it; play uses Math.random */
@@ -290,8 +289,8 @@ const RB = (() => {
   const openWith = (unlocked, kind, id) => { const u = lockOf(kind, id); return !u || unlocked.includes(u); };
   /* is the item in this run's pool? */
   const has = (R, kind, id) => openWith(R.unlocked, kind, id);
-  /* what a profile knows of the tutorial: whether the walkthrough has been offered, and the lessons already seen (by id) */
-  const newTut = () => ({ v: LESSON_V, offered: false, seen: [] });
+  /* what a profile knows of the tutorial: whether it has been offered */
+  const newTut = () => ({ offered: false });
   const newProfile = () => ({ v: PROFILE_V, sum: {}, max: {}, unlocked: [], banked: null, tut: newTut() });
   /* a profile with everything open: the bots and the tests use it for "after many runs" */
   const fullProfile = () => ({ ...newProfile(), unlocked: Object.keys(CFG.unlocks) });
@@ -305,8 +304,8 @@ const RB = (() => {
   /* bring a profile in line with the unlock list as it is now: unlocks that no longer exist are dropped, and every goal already met is opened.
      Returns what it opened, in table order. Run after a finished run is banked, and when a profile from an older build is loaded */
   function settle(P) {
-    // a profile from before the tutorial has seen no lesson; one whose lessons are another version sees every hint again
-    if (!P.tut || P.tut.v !== LESSON_V || !Array.isArray(P.tut.seen)) P.tut = { ...newTut(), offered: !!(P.tut && P.tut.offered) };
+    // a profile from before the tutorial has not been offered it; one from when the game had hints carried a list of the hints seen, which is dropped
+    P.tut = { ...newTut(), offered: !!(P.tut && P.tut.offered) };
     P.unlocked = P.unlocked.filter((u) => CFG.unlocks[u]);
     const fresh = Object.keys(CFG.unlocks).filter((u) => !P.unlocked.includes(u) && progress(P, u).have >= CFG.unlocks[u].at);
     P.unlocked.push(...fresh);
@@ -314,7 +313,7 @@ const RB = (() => {
   }
   /* the challenge level a goal can only be worked on at: its `on`, or for "win a run on X" the level X itself. 0 is the first level, open from the start */
   const needsLevel = (u) => { const U = CFG.unlocks[u]; return U.on || (U.stat === 'bestWin' ? U.at - 1 : 0); };
-  /* lock everything again and forget every count (a playtest tool). The tutorial's hints already seen stay seen */
+  /* lock everything again and forget every count (a playtest tool). Whether the tutorial was offered is kept */
   function resetProgress(P) { P.sum = {}; P.max = {}; P.unlocked = []; P.banked = null; return P; }
   /* a finished run's counts go into the profile, once per run id. Returns the unlocks it opened, in table order */
   function bank(P, R, runId) {
@@ -347,8 +346,8 @@ const RB = (() => {
   /* a Posseman in a run: which one, the number it has saved up (v), and what was paid for it */
   const hired = (id, cost = CFG.rarity[CFG.posse[id].rarity].cost) => ({ id, v: POSSE[id].start ? POSSE[id].start() : 0, cost });
   /* a new run. opts: { char, challenge, profile, posse }. A locked character or challenge falls back to the first open one.
-     char: null is a run with no character and so no ability (the scripted walkthrough).
-     posse: Possemen to start with (for tests, the probe and a scripted walkthrough; a normal run starts with none) */
+     char: null is a run with no character and so no ability.
+     posse: Possemen to start with (for tests and the probe; a normal run starts with none) */
   /* a run's bosses, floor by floor: every boss rule but the final one, shuffled, then the final boss on the last floor */
   function bossOrder() {
     const all = Object.keys(BOSSES).filter((b) => CFG.bosses[b]), fin = all.filter((b) => BOSSES[b].final).slice(0, 1);
@@ -377,6 +376,7 @@ const RB = (() => {
       cash: CFG.cash.start, round: 1, spinsLeft: CFG.spins, score: 0, phase: 'floor', last: null, over: null, cleared: null, offers: null,
       stats: { sum: { spinsWon: 0, roundsCleared: 0, bossesBeaten: 0, combos: 0 }, max: { bestSpin: 0 } },
       log: [],
+      tutorial: null, // a tutorial run: { at: the beat of the guided first floor it is on, done: the guiding is over, extra: the extra chips still to be removed }. null in any other run. The run log tells the two apart by it
     };
     R.draw = shuffle(R.pouch.slice());
     return R;
@@ -471,7 +471,7 @@ const RB = (() => {
   const ABILITIES = {
     charm: { hit: () => ({ mult: CFG.abilities.charm.mult }), text: () => 'When this chip hits, +' + CFG.abilities.charm.mult + ' Mult.' },
     golden: { hit: () => ({ cash: CFG.abilities.golden.cash }), text: () => 'When this chip hits, +$' + CFG.abilities.golden.cash + '.' },
-    wild: { wild: true, text: () => 'When this chip hits, it counts as any kind of chip a combo needs.' },
+    wild: { wild: true, text: () => 'When this chip hits, it counts as any chip type a combo needs.' },
   };
   const abilityOf = (c) => (c.ability && ABILITIES[c.ability]) || null;
   const abilityText = (a) => ABILITIES[a].text();
@@ -518,7 +518,8 @@ const RB = (() => {
     sheriff: {
       mult: (R) => (firstSpin(R) ? CFG.chars.sheriff.mult : 0),
       shield: (R) => firstSpin(R),
-      text: () => 'The first spin of every round gets +' + CFG.chars.sheriff.mult + ' Mult, and the boss rule doesn\'t apply to it.',
+      brief: () => 'The first spin of every round gets +' + CFG.chars.sheriff.mult + ' Mult', // the scoring half on its own, for where the boss rule is not the point (the tutorial's first round)
+      text: () => CHARS.sheriff.brief() + ', and the boss rule doesn\'t apply to it.',
     },
     desperado: {
       // +Mult for each chip the pouch is under what you start with, and no more once it is at the pouch minimum
@@ -1316,11 +1317,12 @@ const RB = (() => {
     // on a chip and on a spot: what the bet does
     winLose: (s) => 'win ' + s.win + ' / lose ' + s.lose,
     // the start screen
-    betRule: () => 'Each spin you draw ' + CFG.hand + ' chips and place up to ' + CFG.place + '. Each chip bets ' + CFG.bet + ', like real roulette: if it hits, it wins at roulette odds, and if it misses, you lose the ' + CFG.bet + '. You can stack chips on one bet.',
+    drawRule: () => 'Each spin you draw ' + CFG.hand + ' chips and place up to ' + CFG.place + '.',
+    betRule: () => say.drawRule() + ' Each chip bets ' + CFG.bet + ', like real roulette: if it hits, it wins at roulette odds, and if it misses, you lose the ' + CFG.bet + '. You can stack chips on one bet.',
     scoreRule: () => 'Add up your wins, take off your losses, and add any bonus Score. That\'s your Score. Multiply it by your Mult and that\'s what the spin scores. A spin never lowers your score.',
     chamberRule: () => 'The chamber has ' + CFG.chamber.slots + ' slots. Each spin fires the next slot, and that slot\'s modifiers apply to the spin. A slot holds up to ' + CFG.chamber.maxMods + ' modifiers. The chamber picks up where it left off next round.',
     posseRule: () => 'Hire up to ' + CFG.posseMax + ' Possemen in the shop. They stay with you all run and change how your spins score. A Posseman sells for half what it cost.',
-    zeroRule: () => { const T = Object.keys(CFG.types).filter((t) => CFG.types[t].zeros).map((t) => CFG.types[t].name); return 'The wheel has a ' + ZEROS.join(' and a ') + '. Every bet loses on a zero' + (T.length ? ', unless you have ' + an(T.join(' or ')) + ' chip on that exact number.' : '.'); },
+    zeroRule: () => { const T = Object.keys(CFG.types).filter((t) => CFG.types[t].zeros).map((t) => CFG.types[t].name); const n = T.length ? Math.max(...Object.keys(CFG.types).filter((t) => CFG.types[t].zeros).map((t) => CFG.types[t].covers)) : 0; return 'The wheel has a ' + ZEROS.join(' and a ') + '. Every bet loses on a zero' + (T.length ? ', except ' + an(T.join(' or ')) + ' chip (a bet on ' + (n === 1 ? 'one number' : n + ' numbers') + ') on that zero.' : '.'); },
     runRule: () => CFG.house.floors + ' floors. Each floor is ' + CFG.house.rounds + ' rounds, then a boss round with its own rule. The final boss is the same every run. You get ' + CFG.spins + ' spins to hit each round\'s target. Miss it and the run ends.',
     // a combo's rule, built from its shape. R: the run, when a Posseman may have changed the shape
     comboRule: (id, R) => { const K = comboDef(R, id); return '+' + K.mult + ' Mult when ' + (K.same ? 'a bet with ' + K.same + ' chips on it hits' : andJoin(K.needs.map((t) => an(CFG.types[t].name) + ' chip')) + (K.needs.length > 2 ? ' all hit' : ' both hit')) + '.'; },
@@ -1428,229 +1430,156 @@ const RB = (() => {
     },
   };
   /* ---------- the tutorial ---------- */
-  /* Three parts, and none of it is in the rules above:
-     - moments(R): the named moments the game is in right now. The game only names them; it holds no tutorial text.
-     - LESSONS: one list. A lesson is its id, the moment that shows it, Silas's line (SILAS) and the plain line under it, built from CFG and the text functions.
-     - WALK: the scripted walkthrough, a list of beats. It plays a real run through the same actions a tap uses, with set landings, a set hand and a set shelf.
-     Silas's lines are text on the screen, never sound. */
-  /* The moments the game is in, as names: the phase ('floor', 'place', 'result', 'shop', 'over'), then what is on the screen or in the run.
-     'hired:<Posseman>' he is in your posse. 'see:<kind>' and 'see:<kind>:<id>': something of that kind can be seen (an offer on a shelf, an item of an open bundle,
-     a chip in your hand, a modifier in your chamber). 'see:rarer': an offer above the lowest rarity. 'place:down': chips are down. 'combo:<id>': your hand can make it.
-     'act:<pick>': the character's action can be used. 'hand:extra': you drew more than the usual hand. 'boss:<id>': a boss round with that rule.
-     'landed:zero', 'result:mixed' (a ball with a hit and a miss). 'shop:posse', 'shop:mods', 'bundle:open'. 'over:won', 'over:lost' */
-  const SEE_NOT = ['cat', 'shelf', 'tier', 'of'];
-  function moments(R) {
-    const m = [], add = (x) => { if (!m.includes(x)) m.push(x); };
-    if (!R) return m;
-    add(R.phase);
-    for (const me of R.posse) add('hired:' + me.id);
-    const see = (o) => { add('see:' + o.cat); if (rank(o.tier) > 0) add('see:rarer'); for (const k in o) if (typeof o[k] === 'string' && !SEE_NOT.includes(k)) { add('see:' + k); add('see:' + k + ':' + o[k]); } };
-    if (R.phase === 'place' || R.phase === 'shop') R.chamber.forEach((s) => s.mods.forEach((mo) => { add('see:mod'); add('see:mod:' + mo.id); }));
-    if (R.phase === 'place') {
-      for (const c of R.hand) { add('see:type:' + c.type); if (c.ability) { add('see:ability'); add('see:ability:' + c.ability); } }
-      if (R.placed.length || R.held.some((h) => !h.locked)) add('place:down');
-      if (isBossRound(R.round)) add('boss:' + bossOf(R, floorOf(R.round)));
-      if (canAct(R)) add('act:' + canAct(R));
-      if (handSize(R) > CFG.hand) add('hand:extra');
-      const wild = R.hand.filter(isWild).length;
-      for (const id in CFG.combos) {
-        const K = comboDef(R, id);
-        if (K.same ? R.hand.some((c) => R.hand.filter((x) => x.type === c.type).length >= K.same) : K.needs.filter((t) => !R.hand.some((c) => c.type === t)).length <= wild) add('combo:' + id);
-      }
-    } else if (R.phase === 'result' && R.last) {
-      if (R.last.balls.some((b) => isZero(b.pocket.num))) add('landed:zero');
-      if (R.last.balls.some((b) => b.hits.length && b.misses.length)) add('result:mixed');
-      add(R.last.balls.some((b) => b.hits.length) ? 'result:hit' : 'result:nohit');
-      if (R.last.balls.some((b) => b.combos.length)) add('result:combo');
-      if (R.last.balls.some((b) => b.posseBy.some((e) => e.score || e.mult || e.after || (e.times && e.times !== 1)))) add('result:posse');
-    } else if (R.phase === 'shop') {
-      if (R.posse.length) add('shop:posse');
-      if (R.chamber.some((s) => s.mods.length)) add('shop:mods');
-      for (const o of R.offers || []) {
-        if (o.sold) continue;
-        if (!OFFERS[o.cat].opens) see(o);
-        else if (o.open) { add('bundle:open'); o.items.forEach((it, k) => { if (!o.taken.includes(k)) see(it); }); }
-        else add('see:' + o.cat);
-      }
-    } else if (R.phase === 'over') add('over:' + R.over);
-    return m;
-  }
-
-  /* Silas's lines, all of them, by lesson id. TEMPORARY: every one of these is Triston's to rewrite.
-     Text only. A line never carries a rule; the plain line under it does. w1 to w9 are the walkthrough's steps */
+  /* The tutorial is the guided first floor of a real run. That run is a normal run in every rule, and none of this is in the rules above: they hold no tutorial text and never call it.
+     This section only:
+     - holds the words: SILAS (his lines), LINES (the plain line under each, built from CFG and the text functions), teach (the tutorial's own buttons and labels), cards (its two cards);
+     - says which tap a beat waits for (walk.can): until that tap is done, nothing else on the screen does anything;
+     - sets what a guided moment needs: where the ball lands on a guided spin (walk.land), the hand of a guided spin, and what is on a guided shelf or in a guided bundle,
+       priced so the cash on hand covers it (walk.after);
+     - and starts the run with one chip more than the usual pouch (walk.start), which the player removes at the pouch beat.
+     The page does every tap through the same actions as in any run. Where the guiding has got to is kept in the run (R.tutorial), so it is saved and resumed with it.
+     After the guided floor nothing more is taught by a panel: everything else explains itself on its own card or on the screen where it applies. Silas's lines are text, never sound. */
+  /* Silas's lines, by lesson id. TEMPORARY: every one of these is Triston's to rewrite. A line never carries a rule; the plain line under it does.
+     His own lines (2026-12-21): bar, chip, miss, combo, pay, hire, posse, and hit, which was "Ten in the bar. That's what you're here for." while the first spin scored ten.
+     His last line was "That's the table. The rest I'll tell you when it matters. I'm always watchin'."; with no hints after the tutorial, `end` is a stand-in for it.
+     Stand-ins written for this tutorial: mult, bundle, cut, end. The rest were written as hints and are kept where a beat teaches the same thing
+     (chamber and types reworded 2026-12-29 so they call a slot a slot and a chip type a chip type) */
   const SILAS = {
-    w1: 'Evenin\', stranger. Sit. I\'ll show you how this table works.',
-    w2: 'Chips are your bets. Pick one. Tell me where it goes.',
-    w3: 'Ten in the bar. That\'s what you\'re here for.',
-    w4: 'Wheel don\'t owe you nothin\'.',
-    w5: 'Two at once. Now you\'re thinkin\' like a cheat.',
-    w6: 'Spins to spare. The House pays for those. Don\'t get used to it.',
-    w7: 'That cash ain\'t for the table. It\'s for help. Go on, hire some.',
-    w8: 'See him light up? Help ain\'t free, but it works.',
-    // the same lessons as hints, for a save that skipped the walkthrough (only where the step's own line wouldn't fit)
-    w3h: 'In the bar. That\'s what you\'re here for.',
-    w5h: 'A combo. Now you\'re thinkin\' like a cheat.',
-    w6h: 'The House pays for clearin\'. Don\'t get used to it.',
-    w9: 'That\'s the table. The rest I\'ll tell you when it matters. I\'m always watchin\'.',
-    // hints in a normal run
+    bar: 'Evenin\', stranger. Sit. I\'ll show you how this table works.',
+    chip: 'Chips are your bets. Pick one. Tell me where it goes.',
+    hit: 'In the bar. That\'s what you\'re here for.',
+    mult: 'That badge of yours. Good for somethin\' after all.',
+    miss: 'Wheel don\'t owe you nothin\'.',
     hand: 'Not every chip makes the table.',
-    char: 'Everybody\'s got one trick. That\'s yours.',
-    boss: 'Every floor\'s got a boss. He don\'t play fair.',
-    chamber: 'Every chamber gets its turn, stranger.',
-    box: 'The table don\'t hide much. Read it.',
-    stack: 'Three alike in your hand. I\'d notice that.',
-    sharpshooter: 'Pick your shot, stranger.',
-    quickhand: 'Quick hands. I\'m watchin\' \'em.',
-    zero: 'Green. The House keeps those.',
     cancel: 'One chip gives. Another takes.',
+    box: 'The table don\'t hide much. Read it.',
+    combo: 'Two at once. Now you\'re thinkin\' like a cheat.',
+    pay: 'Spins to spare. The House pays for those. Don\'t get used to it.',
+    hire: 'That cash ain\'t for the table. It\'s for help. Go on, hire some.',
     modshelf: 'Parts for the chamber. Choose where they sit.',
-    cut: 'Travel light, stranger. If you like.',
-    card: 'Want to know a man? Ask him.',
-    movemod: 'Don\'t like where it sits? Move it.',
-    bundle: 'You paid to look. Now you choose.',
-    pocket: 'A new number for your wheel. An old one goes.',
-    abilitychip: 'That chip ain\'t like the others.',
-    wild: 'A wild one. Fits wherever it\'s needed.',
-    rarity: 'Some help\'s harder to find. It don\'t come cheap.',
-    bounce: 'A miss ain\'t always a miss.',
-    magnet: 'Somethin\'s pullin\' on that ball.',
-    copycat: 'That one\'s got no ideas of his own.',
-    twinguns: 'Two balls now. I\'m watchin\' both.',
-    stranger: 'He knows where it\'s headed. Don\'t ask how.',
-    squatter: 'That one don\'t leave when he\'s told.',
-    lost: 'Out of spins. The wheel didn\'t care.',
-    unlocks: 'Come back, stranger. There\'s more to see.',
-    challenge: 'Lucky. This time. Next time it\'s steeper.',
-    // one per bet type you don't start with ('type' is used for a type with no line of its own)
-    type: 'A new kind of chip. Mind what it covers.',
-    'type-column': 'Columns. The long way down the table.',
-    'type-line': 'Gettin\' braver, stranger.',
-    'type-quad': 'Tighter bet. Bigger nerve.',
-    'type-street': 'Narrow bet. Hope you picked right.',
-    'type-duo': 'Thin odds. Your funeral.',
-    'type-straight': 'One number. All or nothin\'.',
-    // one per boss rule ('bossRound' is used for a boss with no line of its own)
-    bossRound: 'Boss round. His table, his rule.',
-    'boss-outside': 'Boss don\'t care for the easy bets.',
-    'boss-dozens': 'Boss has a grudge against the dozens.',
-    'boss-hungry': 'Long shots cost you extra at this table.',
-    'boss-crowd': 'Boss don\'t like a crowded table.',
-    'boss-flat': 'Your chamber\'s gone quiet. Boss\'s doin\'.',
-    'boss-lock': 'Mind the green, stranger. It holds on.',
-    'boss-repeat': 'Boss remembers where you sat. Move around.',
-    'boss-final': 'Last table. Every rule you beat comes back around.',
+    chamber: 'Every slot gets its turn.',
+    posse: 'See him light up? Help ain\'t free, but it works.',
+    zero: 'Green. The House keeps those.',
+    stack: 'Three alike in your hand. I\'d notice that.',
+    bundle: 'Sealed till you pay. Then you choose.',
+    types: 'A new chip type. Mind what it covers.',
+    abilities: 'That chip ain\'t like the others.',
+    cut: 'Slipped you an extra chip, stranger. Go on, toss it.',
+    boss: 'Every floor\'s got a boss. He don\'t play fair.',
+    end: 'That\'s the table. The rest is on you. I\'m always watchin\'.',
   };
-  /* The words of the tutorial's own buttons and its offer screen */
+  /* The words of the tutorial's own buttons, its offer screen and its two cards */
   const teach = {
-    offer: () => 'New here? Play a short first round to see how the game works.',
+    offer: () => 'New here? Play the first ' + CFG.targets[0].length + ' rounds of a real run with a guide.',
     offerNote: () => 'You can find it later under How to play on the start screen.',
-    learn: () => 'Learn to play (about 2 minutes)',
+    learn: () => 'Learn to play',
     skip: () => 'Skip',
     how: () => 'How to play',
+    howSure: () => 'Sure? This starts a new run and erases your saved one',
     gotIt: () => 'Got it',
     walkNext: () => 'Next',
-    real: () => 'Play for real',
     leave: () => 'Skip the rest',
+    leaveSure: () => 'Sure?',
     stepOf: (n, of) => 'Step ' + n + ' of ' + of,
+    typesTitle: () => 'Chip types',
+    abilitiesTitle: () => 'Chip abilities',
+    combos: () => 'Combos',
+    locked: () => 'Locked. Play to unlock.',
   };
-  const firstSentence = (s) => s.split('. ')[0].replace(/\.?$/, '.');
   const named = (name, text) => name + ': ' + text;
-  /* a bet type in a few words: "Street chip: covers 3 numbers, pays 11:1." */
-  const chipLine = (t) => { const T = CFG.types[t]; return T.name + ' chip: covers ' + T.covers + (T.covers > 1 ? ' numbers' : ' number') + ', pays ' + say.odds(T.odds) + '.'; };
-  /* the combo a bet type is taught with: the smallest one that needs it */
-  const comboFor = (t) => Object.keys(CFG.combos).filter((k) => (CFG.combos[k].needs || []).includes(t)).sort((a, b) => CFG.combos[a].mult - CFG.combos[b].mult)[0] || null;
-  const posseLesson = (id, more) => ({ id, when: 'hired:' + id, covers: ['posse:' + id], plain: () => named(CFG.posse[id].name, posseText(id)) + (more ? ' ' + more() : '') });
-  /* Every lesson, in one list. id; when: the moment that shows it (moments above, or 'walk:<step>' for a step of the walkthrough);
-     plain(R): the plain line, from the numbers; covers: the things it teaches, as '<kind>:<id>' (a test checks nothing is left untaught).
-     When several are due at once the first in the list shows first. A new system adds its lesson here and its line to SILAS */
-  const LESSONS = [
-    // the walkthrough
-    { id: 'w1', when: 'walk:1', also: 'place', plain: (R) => 'Your target this round is ' + target(R) + ' Score. Fill the bar to ' + target(R) + ' within ' + CFG.spins + ' spins to clear the round.' },
-    { id: 'w2', when: 'walk:2', also: 'place', plain: () => 'Each chip bets ' + CFG.bet + ' Score, never cash. A hit wins at the odds on the chip. A miss takes ' + CFG.bet + ' off this spin.' },
-    { id: 'w3', when: 'walk:3', also: 'result:hit', plain: () => 'A hit adds its win to this spin\'s Score. Your cash didn\'t change. Cash is only for the shop.' },
-    { id: 'w4', when: 'walk:4', also: 'result:nohit', plain: () => 'A miss takes ' + CFG.bet + ' off this spin\'s Score. A spin can add 0 to your bar, but it never takes any away.' },
-    { id: 'w5', when: 'walk:5', also: 'result:combo', covers: ['combo:pair'], plain: () => 'Combo! Those chips hit together, so this spin got extra Mult. The spin\'s Score x Mult goes in your bar.' },
-    { id: 'w6', when: 'walk:6', also: 'shop', plain: () => 'Cash is what you spend in the shop. Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you have left.' },
-    { id: 'w7', when: 'walk:7', also: 'shop', covers: ['offer:posse'], plain: () => 'Possemen are characters you hire from the main shelf. You can have up to ' + CFG.posseMax + ' at once. They stay all run and change how your spins score.' },
-    { id: 'w8', when: 'walk:8', also: 'result:posse', plain: () => 'A Posseman just added to this spin. Its card shows how much.' },
-    { id: 'w9', when: 'walk:9', plain: () => '' },
-    { id: 'hand', when: 'place', plain: () => 'Each spin you draw ' + CFG.hand + ' chips from your pouch and can place up to ' + CFG.place + '.' },
-    // the floor menu
-    { id: 'char', when: 'floor', covers: () => Object.keys(CHARS).map((c) => 'char:' + c), plain: (R) => (CFG.chars[R.char] ? named(CFG.chars[R.char].name, charText(R.char)) : '') },
-    { id: 'boss', when: 'floor', plain: () => 'A floor is ' + CFG.targets[0].length + ' rounds. The last one is a boss round with its own rule, shown here.' },
-    // at the table
-    { id: 'chamber', when: 'place', plain: () => 'The ' + CFG.chamber.slots + ' circles numbered 1 to ' + CFG.chamber.slots + ' are your chamber\'s slots. Each spin, the slot marked "' + say.slotTag(true) + '" fires and its modifiers apply. Then the chamber turns and the next slot moves to the top.' },
-    { id: 'box', when: 'place:down', plain: () => 'This box lists what could happen this spin: each result, its % chance, and the Score and Mult you\'d get.' },
-    ...Object.keys(BOSSES).filter((b) => CFG.bosses[b]).map((b) => ({ id: 'boss-' + b, when: 'boss:' + b, line: 'bossRound', covers: ['boss:' + b], plain: () => named(BOSSES[b].final ? say.bossName(b) : 'Boss round', bossText(b)) })),
-    { id: 'sharpshooter', when: 'act:slot', covers: ['char:sharpshooter'], plain: () => say.actSlot() },
-    { id: 'quickhand', when: 'hand:extra', covers: ['char:quickhand'], plain: (R) => 'You draw ' + handSize(R) + ' chips from your pouch each spin, not ' + CFG.hand + '.' },
-    { id: 'stack', when: 'combo:stack', covers: ['combo:stack'], plain: (R) => { const K = comboDef(R, 'stack'); return 'You\'ve got ' + K.same + ' of the same chip. Put all ' + K.same + ' on one spot. If it hits, that\'s a ' + named(CFG.combos.stack.name, '+' + K.mult + ' Mult.'); } },
-    // after a spin
-    { id: 'zero', when: 'landed:zero', plain: () => say.zeroRule() },
-    { id: 'cancel', when: 'result:mixed', plain: () => 'Each miss loses ' + CFG.bet + ', and that comes off what your hits won.' },
-    // the shop
-    { id: 'modshelf', when: 'shop', covers: ['offer:mod', 'mod:mult', 'mod:chips', 'mod:cash'], plain: () => 'A chamber modifier goes on a slot you pick and works when that slot fires. A slot holds up to ' + CFG.chamber.maxMods + ' modifiers.' },
-    { id: 'cut', when: 'shop', plain: (R) => 'To remove a chip' + (cutCost(R) ? ' for $' + cutCost(R) : ' for free') + ', tap Your pouch, then Remove 1. Your pouch can\'t go below ' + CFG.shop.minPouch + ' chips.' },
-    { id: 'card', when: 'shop:posse', plain: () => say.posseOrder() + ' In the shop you can sell it for ' + (SHARES[CFG.sell.share] || 'x' + CFG.sell.share) + ' what it cost.' },
-    { id: 'movemod', when: 'shop:mods', plain: () => 'You can move a modifier to another slot for $' + CFG.shop.move + '.' },
-    { id: 'bundle', when: 'bundle:open', covers: ['offer:bundle', 'offer:chip'], plain: () => 'Once you open a bundle, you have to pick from it. New chips and wheel pockets only come from bundles.' },
-    { id: 'pocket', when: 'see:pocket', covers: ['offer:pocket'], plain: () => 'A pocket goes on your wheel in place of a number you pick. It can\'t replace a zero.' },
-    { id: 'abilitychip', when: 'see:ability', covers: ['ability:charm', 'ability:golden'], plain: () => 'Picking this adds a new chip with an ability to your pouch. Your other chips stay the same.' },
-    { id: 'wild', when: 'see:ability:wild', covers: ['ability:wild'], plain: () => named(CFG.abilities.wild.name, abilityText('wild')) },
-    ...Object.keys(CFG.types).filter((t) => !CFG.pouch.includes(t)).map((t) => { const k = comboFor(t); return { id: 'type-' + t, when: 'see:type:' + t, line: 'type', covers: ['type:' + t].concat(k ? ['combo:' + k] : []), plain: (R) => chipLine(t) + (k && CFG.combos[k] ? ' If it hits along with ' + andJoin(comboDef(R, k).needs.filter((x) => x !== t).map((x) => an(CFG.types[x].name) + ' chip')) + ', that\'s a ' + CFG.combos[k].name + ': +' + comboDef(R, k).mult + ' Mult.' : '') }; }),
-    { id: 'rarity', when: 'see:rarer', plain: () => 'Rarity goes ' + RARITIES().map((r) => CFG.rarity[r].name).join(', ') + '. Rarer things show up less often, and rarer Possemen cost more.' },
-    { id: 'bounce', when: 'see:mod:bounce', covers: ['mod:bounce'], plain: () => CFG.mods.bounce.name + ': When its slot fires and ' + modText('bounce').replace(/^If /, '') },
-    { id: 'magnet', when: 'see:mod:magnet', covers: ['mod:magnet'], plain: () => { const k = 1 + CFG.mods.magnet.pull; return CFG.mods.magnet.name + ': When its slot fires, the ball is ' + ({ 2: 'twice', 3: 'three times' }[k] || k + ' times') + ' as likely to land on a number your chips cover. The % on each spot goes up to match.'; } },
-    // Possemen that change the screen
-    posseLesson('copycat', () => 'Open its card to move it left or right.'),
-    posseLesson('twinguns'),
-    posseLesson('stranger'),
-    posseLesson('squatter'),
-    // the end of a run
-    { id: 'lost', when: 'over:lost', plain: () => 'You didn\'t reach the round\'s target, so this run is over. Your next run starts over from round 1.' },
-    { id: 'unlocks', when: 'over', plain: () => 'What you do in a run counts toward goals. Each goal you reach unlocks something new for later runs.' },
-    { id: 'challenge', when: 'over:won', plain: () => 'Win on the hardest challenge you\'ve unlocked to unlock a harder one with higher targets.' },
-  ];
-  const lessonOf = (id) => LESSONS.find((L) => L.id === id) || null;
-  /* a lesson as shown: Silas's line and the plain line under it */
-  const lessonText = (id, R, hint) => { const L = lessonOf(id); return { silas: (hint && SILAS[id + 'h']) || SILAS[id] || SILAS[L.line] || '', plain: L.plain(R) }; };
-  /* is this lesson's moment now? A walkthrough lesson also shows in a normal run, at its 'also' moment, when the walkthrough never showed it (skipped) */
-  const lessonDue = (L, ms) => ms.includes(L.when) || (!!L.also && ms.includes(L.also));
-  /* what a lesson teaches, as '<kind>:<id>' */
-  const lessonCovers = (L) => (typeof L.covers === 'function' ? L.covers() : L.covers || []);
-  /* the hint to show now: the first lesson this profile has not seen whose moment the run is in. null: none */
-  function lessonNow(P, R) {
-    const ms = moments(R), seen = (P.tut && P.tut.seen) || [];
-    return LESSONS.find((L) => lessonDue(L, ms) && !seen.includes(L.id) && L.plain(R)) || null;
-  }
-  /* a hint was closed, or its moment passed: it never shows again on this profile */
-  function lessonSeen(P, id) { if (!P.tut) settle(P); if (!P.tut.seen.includes(id)) P.tut.seen.push(id); }
-  /* How to play: every hint shows again */
-  function lessonsReset(P) { if (!P.tut) settle(P); P.tut.seen = []; }
+  /* The plain line under Silas's, by lesson id, from the numbers. R: the run */
+  const LINES = {
+    bar: (R) => 'This round\'s target is ' + target(R) + ' Score. Fill the bar within ' + CFG.spins + ' spins to clear the round.',
+    chip: () => 'Each chip bets ' + CFG.bet + ' Score, never cash.',
+    stakes: () => 'Your chip now shows what it wins if it hits and what it loses if it misses.',
+    hit: () => 'A hit adds its win to this spin\'s Score. Your cash didn\'t change.',
+    // the character's scoring line in short where it has one (CHARS brief), else all of its text
+    mult: (R) => { const K = CHARS[R.char], t = K && (K.brief ? K.brief() + '.' : K.text()); return 'This spin\'s Score is multiplied by Mult, then added to your bar.' + (t ? ' ' + named(CFG.chars[R.char].name, t[0].toLowerCase() + t.slice(1)) : ''); },
+    miss: (R) => 'Your chip missed, so this spin scored ' + (R.last ? R.last.total : 0) + '. A spin never takes Score out of your bar.',
+    hand: () => say.drawRule(),
+    cancel: () => 'Each miss loses ' + CFG.bet + ', and that comes off what your hits won.',
+    box: () => 'This box lists what could happen this spin: each result, its % chance, and the Score and Mult you\'d get.',
+    combo: (R) => { const k = R.last && R.last.balls[0].combos[0]; return 'That\'s a combo: chips that hit together add Mult.' + (k ? ' ' + named(CFG.combos[k.id].name, say.comboRule(k.id, R)) : ''); },
+    pay: () => 'Clearing a round pays $' + CFG.cash.perRound + ', plus $' + CFG.cash.perSpare + ' for each spin you have left. Cash is only for the shop.',
+    hire: () => 'You hire Possemen from the main shelf. Each one stays all run and changes how your spins score. You can have up to ' + CFG.posseMax + '.',
+    modshelf: () => 'The chamber has ' + CFG.chamber.slots + ' slots. One fires each spin, in order. A modifier goes on a slot you pick and works when that slot fires.',
+    chamber: () => 'The slot marked "' + say.slotTag(true) + '" fires now, and its modifiers work. Then the chamber turns and the next slot is up.',
+    posse: () => 'When a Posseman adds to a spin, it lights up and shows how much.',
+    zero: () => say.zeroRule(),
+    stack: (R) => { const K = comboDef(R, 'stack'); return 'You\'ve got ' + K.same + ' of the same chip. Put all ' + K.same + ' on one spot. If it hits, that\'s a ' + named(CFG.combos.stack.name, '+' + K.mult + ' Mult.'); },
+    bundle: () => 'You pay to open a bundle, then you have to pick ' + CFG.offers.bundle.common.pick + ' from it. New chips and wheel pockets only come from bundles.',
+    types: () => 'There are ' + Object.keys(CFG.types).length + ' chip types. The fewer numbers a type covers, the less often it hits and the more it pays.',
+    abilities: () => 'A chip can have an ability. The one you pick is a new chip added to your pouch. Your other chips stay as they are.',
+    cut: (R) => 'Your pouch holds all your chips, and you draw ' + handSize(R) + ' each spin. ' + say.cutRule(R),
+    boss: () => 'A floor is ' + CFG.targets[0].length + ' rounds, and the last is a boss round. The boss has a rule, shown here. Each floor\'s boss has a different one.',
+    end: () => '',
+  };
+  /* The tutorial's two cards, as data for the page: every bet type (what it covers and pays, and the combos it is part of, with every combo's shape under them) and every chip ability.
+     locked: this run's profile has not unlocked it yet. Built from the tables, so a new bet type or ability is on its card with no more work */
+  const cards = {
+    types: (R) => ({
+      title: teach.typesTitle(), lockedTag: teach.locked(), combosWord: teach.combos(),
+      rows: Object.keys(CFG.types).map((t) => ({ id: t, name: CFG.types[t].name, line: say.typeLine(t), combos: Object.keys(CFG.combos).filter((k) => (CFG.combos[k].needs || []).includes(t)), locked: !has(R, 'type', t) })),
+      combos: Object.keys(CFG.combos).map((k) => ({ id: k, tag: say.comboTag(k), shape: say.comboShape(k, R) })),
+    }),
+    abilities: (R) => ({
+      title: teach.abilitiesTitle(), lockedTag: teach.locked(),
+      rows: Object.keys(ABILITIES).filter((a) => CFG.abilities[a]).map((a) => ({ id: a, name: CFG.abilities[a].name, line: abilityText(a), locked: !has(R, 'ability', a) })),
+    }),
+  };
 
-  /* The walkthrough: a first round and one shop, scripted. A beat is one thing on the screen with the one thing the player may tap.
-     step: its step of the 9 (TUTORIAL.md). lesson: the lesson shown with it. lit: what is lit up besides the target (names the page knows). show: what is left bright, not lit.
-     ok: the target is the panel's Next button. next: the result screen's button. round: the shop's Start round button. real: the last button.
-     bets: the chips to put down, as [bet type, where] ('any': one chip, anywhere), then Spin. land: where the ball is made to stop: on a number that
-     every chip down hits ('hit') or none does ('miss'), the first such number at or after place `from` on the wheel.
-     shelf: the Possemen the main shelf holds when this beat's tap opens the shop. hire: the Posseman to hire.
-     The run it plays has no character, starts no log entry anywhere but its own, and is never banked. */
-  const WALK_HAND = ['evens', 'dozen', 'evens', 'dozen', 'evens']; // every hand of the walkthrough, in this order
+  /* The guided floor, a list of beats. A beat is one thing on the screen with the one thing the player may tap. One new idea a beat (TUTORIAL.md).
+     step: its step of the 20. lesson: the lesson shown with it (Silas's line and the plain line). lit: what is lit up besides the target (names the page knows). show: what is left bright, not lit.
+     What the beat waits for, one of:
+     ok: the panel's Next button. real: the panel's last button, which ends the guiding. next: the result screen's button. round: the shop's Start round button.
+     bets: the chips to put down, as [bet type, where] ('any': one chip, anywhere), then Spin. land: where the ball is made to stop: 'hit' on a number every chip down covers, 'miss' on one none covers,
+       a list of those to say it chip by chip, or 'zero'; the first such pocket at or after place `from` on the wheel. down: the lesson whose plain line shows once the chips are down.
+       picking: false: no plain line while a spot is being picked (the spots say their own chance).
+     buy: an offer on a guided shelf, named by what it holds: its tile, then its card's button, then (for one that asks for a slot) the slot that fires next.
+     open: a guided bundle, as [shelf, which one]: its tile, then its card's button. take: any one item of the open bundle.
+     cut: remove the extra chips the run started with, one plain chip of each owed type. own: what of yours the player opens first (its button in the shop), where the removing is done.
+     card: one of the tutorial's cards (cards above) is shown in the shelves' place.
+     shop, on the beat whose tap opens a shop: what its guided shelves hold, by shelf: { posse }, { mod } or { bundle: the kind of chips in it } */
+  const WALK_RUN = { char: 'sheriff', extra: ['evens'] }; // who the tutorial run plays as, and the chips it starts with on top of the usual pouch (Triston, 2026-12-29: "give an extra chip in the bag and have the player remove it")
+  const WALK_HAND = ['evens', 'dozen', 'evens', 'dozen', 'evens']; // the hand of every guided spin, in this order
   const SEEN = ['wheel', 'result', 'calc']; // a result screen: the wheel and the spin's sum stay bright
   const WALK = [
-    { step: 1, lesson: 'w1', lit: ['bar'], ok: true },
-    { step: 2, lesson: 'w2', bets: [['evens', 'red']], land: 'hit', from: 0, lit: ['down'] },
-    { step: 3, lesson: 'w3', lit: ['bar', 'cash', 'calc'], show: SEEN, next: true },
-    { step: 4, bets: 'any', land: 'miss', from: 6, lit: ['down'] },
-    { step: 4, lesson: 'w4', lit: ['bar'], show: SEEN, next: true },
-    { step: 5, bets: [['evens', 'red'], ['dozen', 1]], land: 'hit', from: 10, lit: ['down'] },
-    { step: 5, lesson: 'w5', lit: ['bar', 'calc'], show: SEEN, next: true, shelf: ['redbandana'] },
-    { step: 6, lesson: 'w6', lit: ['pay', 'cash'], ok: true },
-    { step: 7, lesson: 'w7', lit: ['cash'], hire: 'redbandana' },
-    { step: 8, lit: ['posse'], round: true },
-    { step: 8, bets: [['evens', 'red']], land: 'hit', from: 20, lit: ['down'] },
-    { step: 8, lesson: 'w8', lit: ['posse', 'calc'], show: SEEN, ok: true },
-    { step: 9, lesson: 'w9', show: SEEN, real: true },
+    // round 1: every spin is guided, and the round cannot be lost
+    { step: 1, lesson: 'bar', lit: ['bar', 'spins'], ok: true },
+    { step: 2, lesson: 'chip', picking: false, down: 'stakes', bets: [['evens', 'red']], land: 'hit', from: 0, lit: ['down'] },
+    { step: 3, lesson: 'hit', lit: ['bar', 'cash', 'calc'], show: SEEN, ok: true },
+    { step: 4, lesson: 'mult', lit: ['calc'], show: SEEN, next: true },
+    { step: 5, bets: 'any', land: 'miss', from: 6, lit: ['down'] },
+    { step: 5, lesson: 'miss', lit: ['bar'], show: SEEN, next: true },
+    { step: 6, lesson: 'hand', bets: [['dozen', 1], ['evens', 'red']], land: ['hit', 'miss'], from: 0, lit: ['down'] },
+    { step: 6, lesson: 'cancel', lit: ['calc'], show: SEEN, next: true },
+    { step: 7, bets: [['evens', 'red'], ['dozen', 1]], land: 'hit', from: 10, down: 'box', downLit: ['box'], lit: ['down'] },
+    { step: 7, lesson: 'combo', lit: ['bar', 'calc'], show: SEEN, next: true, shop: { main: [{ posse: 'redbandana' }], chamber: [{ mod: 'cash' }] } },
+    // the first shop
+    { step: 8, lesson: 'pay', lit: ['pay', 'cash'], ok: true },
+    { step: 9, lesson: 'hire', buy: { posse: 'redbandana' } },
+    { step: 10, lesson: 'modshelf', buy: { mod: 'cash' } },
+    { step: 10, lit: ['posse'], round: true },
+    // round 2: the chamber and the Posseman at work, a zero, then a Stack that clears it. The cylinder stays beside the table through the chamber beat and the spin after it
+    { step: 11, lesson: 'chamber', lit: ['gun', 'cham'], ok: true },
+    { step: 12, bets: [['evens', 'red']], land: 'hit', from: 20, lit: ['down'], show: ['gun'] },
+    { step: 12, lesson: 'posse', lit: ['posse', 'calc'], show: SEEN, next: true },
+    { step: 13, bets: 'any', land: 'zero', from: 12, lit: ['down'] },
+    { step: 13, lesson: 'zero', lit: ['bar'], show: SEEN, next: true },
+    { step: 14, lesson: 'stack', bets: [['evens', 'red'], ['evens', 'red'], ['evens', 'red']], land: 'hit', from: 25, lit: ['down'] },
+    { step: 14, lit: ['calc'], show: SEEN, next: true, shop: { bundles: [{ bundle: 'types' }, { bundle: 'abilities' }] } },
+    // the second shop
+    { step: 15, lesson: 'bundle', open: ['bundles', 0] },
+    { step: 16, lesson: 'types', card: 'types', ok: true },
+    { step: 16, take: true },
+    { step: 17, open: ['bundles', 1] },
+    { step: 17, lesson: 'abilities', card: 'abilities', ok: true },
+    { step: 17, take: true },
+    { step: 18, lesson: 'cut', cut: true, own: 'pouch' },
+    { step: 18, round: true },
+    // the boss round: bosses in general, Silas's last line, and the run is the player's
+    { step: 19, lesson: 'boss', lit: ['boss'], ok: true },
+    { step: 19, lesson: 'end', real: true },
   ];
   /* make the next hand these bet types, in order, from every chip not on the table. Uses no randomness */
   function stackHand(R, types) {
@@ -1659,73 +1588,173 @@ const RB = (() => {
     R.hand = []; R.back = []; R.discard = []; R.draw = pool.concat(top.reverse());
     deal(R);
   }
+  /* an offer for a guided shelf, shaped like one the shop rolled, at its usual price */
+  const chipItem = (type, ability) => ({ cat: 'chip', tier: ability ? CFG.abilities[ability].rarity : CFG.types[type].rarity, type, ability: ability || null });
+  const BUNDLES = {
+    // plain chips of the bet types this run has open and the pouch does not start with; filled up with starting kinds (not the extra one, so the pouch beat still has one chip too many to remove)
+    types: (R, n) => { const own = [...new Set(CFG.pouch)], fresh = Object.keys(CFG.types).filter((t) => has(R, 'type', t) && !own.includes(t)); return fresh.concat(own.filter((t) => !WALK_RUN.extra.includes(t)), own).slice(0, n).map((t) => chipItem(t, null)); },
+    // one chip for each chip ability this run has open, on the starting kinds of chip; with fewer abilities than places, the same ability comes again on another kind
+    abilities: (R, n) => { const own = [...new Set(CFG.pouch)], ab = Object.keys(ABILITIES).filter((a) => CFG.abilities[a] && has(R, 'ability', a)); return Array.from({ length: n }, (_, k) => chipItem(own[(k + Math.floor(k / ab.length)) % own.length], ab[k % ab.length])); },
+  };
+  function guided(R, shelf, g) {
+    if (g.posse) return { cat: 'posse', shelf, tier: CFG.posse[g.posse].rarity, sold: false, posse: g.posse, cost: CFG.rarity[CFG.posse[g.posse].rarity].cost };
+    if (g.mod) return { cat: 'mod', shelf, tier: CFG.mods[g.mod].rarity, sold: false, mod: g.mod, cost: CFG.mods[g.mod].cost };
+    const N = CFG.offers.bundle.common;
+    return { cat: 'bundle', shelf, tier: 'common', sold: false, of: 'chip', cost: N.cost, picks: N.pick, taken: [], items: BUNDLES[g.bundle](R, N.choices) };
+  }
+  /* the beats from here to the end of this shop or round */
+  const ahead = (R) => { const rest = WALK.slice(R.tutorial.at), end = rest.findIndex((x) => x.round || x.real); return end < 0 ? rest : rest.slice(0, end + 1); };
+  /* put the guided offers on their shelves, ahead of what the shop stocked there (the shelf stays as full as it was). Each is priced at its usual price, or at the cash that is left
+     for it when that is less, so the cash on hand covers every guided buy of this shop, and removing a chip when that comes in the same shop */
+  function setShop(R, shop) {
+    let left = R.cash - (ahead(R).some((x) => x.cut) ? cutCost(R) : 0);
+    for (const shelf of Object.keys(CFG.shelves)) {
+      if (!shop[shelf]) continue;
+      const set = shop[shelf].map((g) => { const o = guided(R, shelf, g); o.cost = Math.max(0, Math.min(o.cost, left)); left -= o.cost; return o; });
+      const same = (o) => set.some((g) => (g.posse && g.posse === o.posse) || (g.mod && g.mod === o.mod));
+      const others = R.offers.filter((o) => o.shelf === shelf && !same(o)).slice(0, Math.max(0, CFG.shelves[shelf] - set.length));
+      R.offers = R.offers.filter((o) => o.shelf !== shelf).concat(set, others);
+    }
+    const order = Object.keys(CFG.shelves);
+    R.offers.sort((a, b) => order.indexOf(a.shelf) - order.indexOf(b.shelf));
+  }
+  const plainOf = (R, type) => R.pouch.filter((c) => c.type === type && !c.ability).length;
+  /* the guiding is over, by any way out. A chip the tutorial put in the pouch and the player has not removed yet is taken back, free, so the run that goes on is a normal run.
+     It takes one that is not in the hand when it can */
+  function endGuide(R) {
+    const W = R.tutorial;
+    for (const t of W.extra) {
+      const plain = (c) => c.type === t && !c.ability;
+      const c = [R.draw, R.discard, R.back].map((pile) => pile.find((x) => plain(x) && R.pouch.some((p) => p.id === x.id))).find(Boolean) || R.pouch.find(plain);
+      if (!c) continue;
+      const out = (x) => x.id !== c.id;
+      R.pouch = R.pouch.filter(out); R.draw = R.draw.filter(out); R.discard = R.discard.filter(out); R.back = R.back.filter(out); R.hand = R.hand.filter(out);
+      R.placed = R.placed.filter(out); R.held = R.held.filter((h) => h.chip.id !== c.id);
+    }
+    W.extra = []; W.done = true;
+  }
+  /* The tutorial state of a run that is being guided, or null. A state comes back from a save, and one with a part missing or broken must never leave the page with nothing to tap.
+     So it is put right here, before anything reads it: a list of extra chips that is not a list of bet types means none is owed, a beat that asks for a chip to be removed
+     is passed over when none is owed, and a beat that is not in the script ends the guiding */
+  function guideOf(R) {
+    const W = R && R.tutorial, type = (t) => Object.keys(CFG.types).includes(t);
+    if (!W || typeof W !== 'object' || Array.isArray(W) || W.done) return null;
+    if (!Array.isArray(W.extra) || !W.extra.every(type)) W.extra = Array.isArray(W.extra) ? W.extra.filter(type) : [];
+    const beat = () => Number.isInteger(W.at) && W.at >= 0 && W.at < WALK.length;
+    while (beat() && WALK[W.at].cut && !W.extra.length) W.at++;
+    if (!beat()) { endGuide(R); return null; }
+    return W;
+  }
   const walk = {
-    /* a walkthrough: { R (its run), at (the beat), sel (the chip picked up), card (the offer whose card is open), done } */
-    start() { const R = newRun({ char: null }); enter(R); stackHand(R, WALK_HAND); return { R, at: 0, sel: null, card: null, done: false }; },
-    /* the bets of this beat still to put down */
-    needs(W) { const B = WALK[W.at], bets = table(W.R); return B.bets === 'any' ? (bets.length ? [] : null) : (B.bets || []).filter(([t, w]) => !bets.some((b) => b.chip.type === t && b.where === w)); },
-    /* may this tap happen now? tap: { a, id, w, i } as the page's buttons carry them (a: 'ok', 'chip', 'spot', 'spin', 'next', 'offer', 'buy', 'round', 'real') */
-    can(W, tap) {
-      const B = WALK[W.at], R = W.R;
-      if (W.done || !B || !tap) return false;
+    /* a tutorial run: a new run as the tutorial's character with the extra chips in its pouch, sat down at round 1 with the first guided hand.
+       R.tutorial: { at: the beat it is on, done: the guiding is over, extra: the bet types of the extra chips still to be removed } */
+    start(P) {
+      const R = newRun({ char: WALK_RUN.char, profile: P });
+      for (const t of WALK_RUN.extra) R.pouch.push(chip(t, R.nextId++));
+      R.draw = R.pouch.slice();
+      R.tutorial = { at: 0, done: false, extra: WALK_RUN.extra.slice() };
+      enter(R); stackHand(R, WALK_HAND);
+      return R;
+    },
+    /* is this run being guided right now? */
+    on: (R) => !!guideOf(R),
+    /* Skip the rest: the guiding ends where it stands, and the run goes on as a normal run */
+    skip(R) { if (walk.on(R)) endGuide(R); },
+    /* the offer a buy or open beat is about (its place in R.offers), or -1 once it is taken */
+    offer(R) {
+      const B = WALK[R.tutorial.at], o = R.offers || [];
+      if (B.buy) return o.findIndex((x) => !x.sold && Object.keys(B.buy).every((k) => x[k] === B.buy[k]));
+      if (B.open) { const i = o.map((x, k) => k).filter((k) => o[k].shelf === B.open[0])[B.open[1]]; return i != null && !o[i].sold && !o[i].open ? i : -1; }
+      return -1;
+    },
+    /* the bets of this beat still to put down (null: any one chip, and none is down yet) */
+    needs(R) {
+      const B = WALK[R.tutorial.at], bets = table(R).slice();
+      if (B.bets === 'any') return bets.length ? [] : null;
+      return (B.bets || []).filter(([t, w]) => { const k = bets.findIndex((b) => b.chip.type === t && b.where === w); if (k < 0) return true; bets.splice(k, 1); return false; });
+    },
+    /* may this tap happen now? tap: { a, id, w, i, k, v } as the page's buttons carry them. ui: what is open on the screen:
+       { sel: the chip picked up, card: the offer whose card is on the counter, buying: the offer whose pick is being made, selling: the chip whose Remove was tapped once, own: what of yours is open in the shop }.
+       False in a run that is not being guided: ask walk.on first */
+    can(R, tap, ui = {}) {
+      if (!walk.on(R) || !tap) return false;
+      const B = WALK[R.tutorial.at];
       if (B.ok) return tap.a === 'ok';
       if (B.real) return tap.a === 'real';
       if (B.next) return tap.a === 'next';
       if (B.round) return tap.a === 'round';
-      if (B.hire) { const o = R.offers[tap.i], him = !!o && o.posse === B.hire && !o.sold; return W.card == null ? tap.a === 'offer' && him : tap.a === 'buy' && him && tap.i === W.card; } // his place on the shelf opens his card, then the card's button hires him
-      const need = walk.needs(W), down = need !== null && !need.length;
+      if (B.buy || B.open) {
+        const i = walk.offer(R);
+        if (i < 0) return false;
+        if (ui.buying === i) return tap.a === 'pick' && tap.k === 's' && +tap.v === R.slot; // the one pick a guided buy asks for: the slot that fires next
+        return ui.card === i ? tap.a === 'buy' && +tap.i === i : tap.a === 'offer' && +tap.i === i; // its tile lays its card on the counter, then the card's button takes it
+      }
+      if (B.take) return tap.a === 'pick' && tap.k === 'item';
+      if (B.cut) {
+        if (B.own && ui.own !== B.own) return tap.a === 'own' && tap.v === B.own; // first the player opens it
+        const c = R.pouch.find((x) => x.id === +tap.id); return tap.a === 'cut' && !!c && c.type === R.tutorial.extra[0] && !c.ability; // then one plain chip of the type owed
+      }
+      const need = walk.needs(R), down = need !== null && !need.length;
       if (down) return tap.a === 'spin';
-      if (tap.a === 'chip') { const c = R.hand.find((x) => x.id === tap.id); return !!c && W.sel == null && !R.placed.some((p) => p.id === c.id) && (need === null || need.some(([t]) => t === c.type)); }
-      if (tap.a === 'spot') { const c = R.hand.find((x) => x.id === W.sel), w = c && spots(c.type).find((x) => String(x) === String(tap.w)); return w != null && (need === null || need.some(([t, x]) => t === c.type && x === w)); }
+      if (tap.a === 'chip') { const c = R.hand.find((x) => x.id === +tap.id); return !!c && ui.sel == null && !R.placed.some((p) => p.id === c.id) && (need === null || need.some(([t]) => t === c.type)); }
+      if (tap.a === 'spot') { const c = R.hand.find((x) => x.id === ui.sel), w = c && spots(c.type).find((x) => String(x) === String(tap.w)); return w != null && (need === null || need.some(([t, x]) => t === c.type && x === w)); }
       return false;
     },
     /* where this beat's ball stops (a place on the wheel) */
-    land(W) {
-      const B = WALK[W.at], R = W.R, bets = table(R), n = R.wheel.length;
-      for (let k = 0; k < n; k++) { const i = (B.from + k) % n, p = R.wheel[i], c = bets.filter((b) => covers(b.chip.type, b.where, p.num)).length; if (!isZero(p.num) && (B.land === 'hit' ? c === bets.length : c === 0)) return i; }
+    land(R) {
+      const B = WALK[R.tutorial.at], bets = table(R), n = R.wheel.length;
+      const wants = (b) => (Array.isArray(B.land) ? B.land[B.bets.findIndex(([t, w]) => t === b.chip.type && w === b.where)] : B.land) === 'hit';
+      for (let k = 0; k < n; k++) { const i = (B.from + k) % n, p = R.wheel[i]; if (B.land === 'zero' ? isZero(p.num) : !isZero(p.num) && bets.every((b) => covers(b.chip.type, b.where, p.num) === wants(b))) return i; }
       return 0;
     },
-    /* do a tap, through the same actions a normal tap uses. Returns false when it is not this beat's tap; a spin returns its result */
-    tap(W, tap) {
-      if (!walk.can(W, tap)) return false;
-      const B = WALK[W.at], R = W.R;
-      let out = true;
-      if (tap.a === 'chip') { W.sel = tap.id; return true; }
-      if (tap.a === 'spot') { const c = R.hand.find((x) => x.id === W.sel); place(R, c.id, spots(c.type).find((x) => String(x) === String(tap.w))); W.sel = null; return true; }
-      if (tap.a === 'offer') { W.card = tap.i; return true; }
-      if (tap.a === 'spin') out = spin(R, walk.land(W));
-      else if (tap.a === 'next') {
-        next(R);
-        if (R.phase === 'place') stackHand(R, WALK_HAND);
-        if (R.phase === 'shop' && B.shelf) {
-          const shelf = Object.keys(CFG.offers.posse.on)[0];
-          R.offers = B.shelf.map((id) => ({ cat: 'posse', shelf, tier: CFG.posse[id].rarity, sold: false, posse: id, cost: Math.min(CFG.rarity[CFG.posse[id].rarity].cost, R.cash) })).concat(R.offers.filter((o) => o.shelf !== shelf));
-        }
-      } else if (tap.a === 'buy') { buy(R, tap.i); W.card = null; }
-      else if (tap.a === 'round') { nextRound(R); stackHand(R, WALK_HAND); }
-      else if (tap.a === 'real') W.done = true;
-      W.sel = null;
-      if (!W.done) W.at++;
-      return out;
+    /* a tap was done (by the page, through the same action a normal tap uses). When it was what the beat waited for, the guiding moves on,
+       and what the coming beats need is set: the hand of a guided spin, the guided shelves of a shop. Does nothing in a run that is not being guided */
+    after(R, tap) {
+      if (!walk.on(R) || !tap) return;
+      const W = R.tutorial, B = WALK[W.at], a = tap.a;
+      if (B.real) { if (a === 'real') endGuide(R); return; }
+      if (B.cut && a === 'cut' && !R.pouch.some((c) => c.id === +tap.id)) W.extra.shift(); // the chip is gone: that one is no longer owed
+      const go = B.ok ? a === 'ok' : B.next ? a === 'next' && R.phase !== 'result' : B.round ? a === 'round' && R.phase !== 'shop'
+        : B.buy ? a !== 'offer' && walk.offer(R) < 0 : B.open ? a === 'buy' && opened(R) >= 0 : B.take ? a === 'pick' && opened(R) < 0
+        : B.cut ? !W.extra.length : a === 'spin' && R.phase === 'result';
+      if (!go) return;
+      W.at++;
+      if (R.over || W.at >= WALK.length) { endGuide(R); return; }
+      if (R.phase === 'place' && (a === 'next' || a === 'round') && ahead(R).some((x) => x.bets)) stackHand(R, WALK_HAND);
+      if (R.phase === 'shop' && a === 'next' && B.shop) setShop(R, B.shop);
     },
-    /* what the panel shows for this beat: { step, steps, lesson, silas, plain, cue (what to tap, or ''), button (the panel's own button, or ''), lit, show } */
-    beat(W) {
-      const B = WALK[W.at], R = W.R, T = B.lesson ? lessonText(B.lesson, R) : { silas: '', plain: '' };
-      let cue = '';
+    /* what the panel shows for this beat: { step, steps, lesson, silas, plain, cue (what to tap, or ''), button (the panel's own button, or ''), real (that button ends the guiding),
+       lit, show, card (a tutorial card to show) }. ui: as for can */
+    beat(R, ui = {}) {
+      const B = WALK[R.tutorial.at];
+      let id = B.lesson || null, cue = '', lit = (B.lit || []).slice(), hush = false;
       if (B.bets) {
-        const need = walk.needs(W), c = R.hand.find((x) => x.id === W.sel);
-        if (need !== null && !need.length) cue = 'Now tap Spin.';
+        const need = walk.needs(R), c = R.hand.find((x) => x.id === ui.sel);
+        if (need !== null && !need.length) { cue = 'Now tap Spin.'; if (B.down) { id = B.down; lit = lit.concat(B.downLit || []); } }
         else if (need === null) cue = c ? 'Now pick where it goes.' : 'Tap any chip, then pick where it goes.';
-        else if (c && need.some(([t]) => t === c.type)) cue = 'Now tap ' + spotName(c.type, need.find(([t]) => t === c.type)[1]) + '.';
-        else cue = need.map(([t, w], k) => (k ? 'Then tap ' : 'Tap ') + an(CFG.types[t].name) + ' chip, then ' + spotName(t, w) + '.').join(' ');
+        else if (c && need.some(([t]) => t === c.type)) { cue = 'Now tap ' + spotName(c.type, need.find(([t]) => t === c.type)[1]) + '.'; hush = B.picking === false; }
+        else {
+          // the chips still to put down, like ones together: "Tap an Even Money chip, then Red. 3 chips to place."
+          const groups = []; for (const [t, w] of need) { const g = groups.find((x) => x.t === t && x.w === w); if (g) g.n++; else groups.push({ t, w, n: 1 }); }
+          cue = groups.map((g, k) => (k ? 'Then tap ' : 'Tap ') + an(CFG.types[g.t].name) + ' chip, then ' + spotName(g.t, g.w) + '.' + (g.n > 1 ? ' ' + g.n + ' chips to place.' : '')).join(' ');
+        }
       } else if (B.next) cue = R.score >= target(R) ? 'Tap Go to the shop.' : 'Tap Next spin.';
-      else if (B.hire) { const o = (R.offers || []).find((x) => x.posse === B.hire); cue = W.card == null || !o ? 'Tap ' + CFG.posse[B.hire].name + ' on the main shelf.' : 'Now tap ' + buyLine(R, o).word + '.'; }
+      else if (B.buy || B.open) {
+        const i = walk.offer(R), o = i < 0 ? null : R.offers[i], name = o ? offerText(o).name : '';
+        if (!o) cue = '';
+        else if (ui.buying === i) cue = 'Now tap slot ' + (R.slot + 1) + ', the one that fires next.';
+        else if (ui.card === i) { cue = 'Now tap ' + buyLine(R, o).word + '.'; lit.push('card'); }
+        else cue = B.open ? (B.open[1] ? 'Now tap the other ' + name + '.' : 'Tap the first ' + name + ' on the ' + o.shelf + ' shelf.') : 'Tap ' + (o.posse ? '' : 'the ') + name + ' on the ' + o.shelf + ' shelf.';
+      } else if (B.take) cue = 'Tap Pick on the chip you want.';
+      else if (B.cut && B.own && ui.own !== B.own) { cue = 'Tap Your ' + B.own + '.'; hush = true; }
+      else if (B.cut) { const t = R.tutorial.extra[0], n = plainOf(R, t); cue = ui.selling != null ? 'Now tap Sure? to remove it.' : 'Tap Remove 1 next to ' + CFG.types[t].name + (n > 1 ? ' x' + n : '') + '.'; } // the row as the pouch names it
       else if (B.round) cue = 'Tap Start round ' + (R.round + 1) + '.';
-      return { step: B.step, steps: WALK[WALK.length - 1].step, lesson: B.lesson || null, silas: T.silas, plain: T.plain, cue, button: B.ok ? teach.walkNext() : B.real ? teach.real() : '', lit: (B.lit || []).concat(B.hire && W.card != null ? ['card'] : []), show: B.show || [] };
+      return { step: B.step, steps: WALK[WALK.length - 1].step, lesson: id, silas: (id && SILAS[id]) || (B.lesson && SILAS[B.lesson]) || '', plain: id && !hush ? LINES[id](R) : '', cue,
+        button: B.ok ? teach.walkNext() : B.real ? teach.gotIt() : '', real: !!B.real, lit, show: B.show || [], card: B.card || null };
     },
   };
   return {
-    CFG, SAVE_V, PROFILE_V, LESSON_V, ORDER, NUMS, REDS, isZero, setRandom, seeded,
+    CFG, SAVE_V, PROFILE_V, ORDER, NUMS, REDS, isZero, setRandom, seeded,
     OFFERS, MODS, ABILITIES, BOSSES, CHARS, POSSE, BY, ON,
     newProfile, fullProfile, canLoadProfile, progress, settle, bank, needsLevel, resetProgress, lockOf, openWith, has,
     newRun, canLoad, target, targetOf, targetFor, floorOf, isBossRound, roundsInRun, floorPlan, bossOf, bossNow, bossTurn, betLast, bossText,
@@ -1737,7 +1766,7 @@ const RB = (() => {
     spin, next, nextRound, enter,
     open, opened, buy, asks, usable, buyLine, offerText, reroll, cutCost, canCut, cut,
     kindSay, kindLine, say, andJoin,
-    moments, LESSONS, SILAS, WALK, teach, lessonOf, lessonText, lessonCovers, lessonDue, lessonNow, lessonSeen, lessonsReset, walk,
+    SILAS, LINES, WALK, WALK_RUN, teach, cards, walk,
   };
 })();
 if (typeof module !== 'undefined') module.exports = RB;

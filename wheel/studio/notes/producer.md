@@ -68,3 +68,21 @@ QA and the wording reviewer were pointed at the worktree, not the main checkout,
 
 What to know: a worktree lives under `.claude/worktrees/`, which is now in `.gitignore`. The engineer left the docs that describe the old tutorial alone, as told; they are mine to update at step 6.
 
+### 2026-12-29, the tutorial rebuild: QA, wording, fixes, ship
+
+The first task through the whole workflow. Order it actually ran in: engineer (65 min), then QA (47 min) and the wording reviewer (4 min) together, engineer again (42 min), QA again (28 min), engineer a third time (18 min), QA a short third time, then my own gate on the merged copy.
+
+What worked:
+- QA and wording at the same time, both reading the engineer's worktree. Neither edits the game, so they do not collide.
+- Holding the wording fixes until QA reported, so the engineer made one pass and QA was not testing a moving target.
+- Resuming the same engineer and the same tester with a message for each new pass. They kept their context and needed no second briefing.
+- Giving QA the engineer's claims as "to be tested, not believed". It found four defects in the fixes that the engineer's own checks had passed.
+
+What went wrong:
+- The engineer's second pass fixed "the panel covers the chamber" by keeping the cylinder in view, which squeezed the table at the small size. It had measured "nothing overflows the screen", which a too-narrow box does not do. QA caught it from the screenshot. Ask for the screenshot to be looked at, not only measured.
+- I wrote docs in the main checkout while the build was still in review. That left uncommitted changes I could not push without describing a tutorial that had not shipped, so I had to wait in the turn. Next time write the docs in the worktree too, or last.
+
+What to tell Triston when pitching: a change this size is about four hours of studio time, most of it QA and the checks.
+
+Calls made without him are in the decisions log under this date.
+

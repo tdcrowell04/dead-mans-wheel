@@ -43,7 +43,7 @@ Work is run as a studio (Triston, 2026-12-28): named roles, the same workflow fo
 
 ```
 cd wheel/src
-node test.js              # all checks must pass before shipping (104 today, including the golden run and a stale-build check)
+node test.js              # all checks must pass before shipping (113 today, including the golden run and a stale-build check)
 node build.js             # writes ../index.html and stamps the build
 node pagecheck.js         # plays the built page at 844x390 (a phone held sideways) on a fixed seed, the walkthrough and hints included; every screen's text must match page_ref.txt
 node bots.js 300 --seed 1 # rough balance read only (about two minutes); never tune to bots alone
@@ -61,7 +61,7 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size, held s
 
 **Shipping one change, in order.**
 1. Edit the source in `wheel/src`. Rules go in `engine.js`, screen in `page.html`.
-2. If it adds a new kind of thing (offer, chamber modifier, chip ability, Posseman, combo, boss, character, bet type, pocket kind, unlock), add its data entry and make sure the made-up-entry test still covers that table. Add its lesson to `LESSONS` and its Silas line to `SILAS` in `engine.js`; a test fails until an offer type, modifier, ability, combo, boss, character or bet type has one.
+2. If it adds a new kind of thing (offer, chamber modifier, chip ability, Posseman, combo, boss, character, bet type, pocket kind, unlock), add its data entry and make sure the made-up-entry test still covers that table. It must explain itself on its own card or on the screen where it applies; there are no hints (2026-12-29), and a test fails until every offer type, modifier, ability, combo, boss, character and bet type does. A thing the tutorial teaches also gets its line in `LINES` and Silas's in `SILAS` in `engine.js`.
 3. The build name is automatic: `build.js` stamps a short hash, shown on the start screen and logged with every run as `wheel-<hash>`. Note the hash of each build Triston plays in `DECISIONS.md`.
 4. If the run's shape changed, bump `SAVE_V`, add the field to `newRun`, and run `node saves/make.js`. If the profile's shape changed (progress between runs), bump `PROFILE_V`; an older profile is then started over.
 5. `node test.js` must print all checks passed. Add a check for the new rule first if none exists. A meant change to the golden run: `node bots.js --save-golden` and a line in `GOLDEN.md`.
@@ -205,6 +205,14 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 - `pagecheck.js` now also waits for the tally to finish (`#app[data-playing]`). `page_ref.txt` was saved again.
 - Not done: no sound, and the tally and the spin have only been looked at in Chromium (screenshots and frame captures), not on Triston's iPhone.
 
+## This session (2026-12-28 and 29): balance, the studio, the tutorial as a real run
+
+- Balance, each on Triston's word: four uncommon buffs (Horseshoe x2, Doc +25, Wrangler 4:1, Squatter 2 chips); Normal's last two floors lowered; a new profile starts with seven plainer uncommons and unlocks ten others. Older profiles are left as they are. Numbers and bot results: `DECISIONS.md`.
+- The studio: roles, the `studio-task` and `ship` skills, a notebook per role (`studio/README.md`). The measuring scripts are in `tools/`.
+- The bar for an itch listing is agreed (below), with a readability pass on the code as item 7. The repo stays public.
+- The tutorial was rebuilt as the guided first floor of a real run, 19 steps, and hints in a run are gone. Plan and steps as built: `TUTORIAL.md`, "The plan from 2026-12-29". The save version is 11.
+- Triston asked whether the code base could teach him to read code; answer and caveats are in `DECISIONS.md`. Lessons would have to be written into the repo.
+
 ## This session (2026-12-23): the unlock ladder
 
 - Triston's words are in `DECISIONS.md` under "The unlock ladder".
@@ -317,9 +325,10 @@ Not part of the bar: Hard and Harder being balanced (label them rough), more ite
 
 ## Known rough edges
 
-- In the walkthrough, a lit thing and the button to tap can be more than a screen apart on a short phone; the page scrolls to the button.
-- A hint panel sits under the wheel until Got it is tapped; the wheel shrinks while it shows.
-- The walkthrough is not saved, so closing the page mid-way starts it over.
+- (2026-12-29, from QA) A result ledger with 8 or more lines scrolls; late runs have 12 to 14. At 640x360 the "Boss beaten" banner covers the first shelf tile's price. Both are older than the tutorial rebuild.
+- An old saved run (save version 10 or lower) is dropped without banking what it earned.
+- The "Sure?" on New run, Reset unlocks and Sell clears only when another button is tapped. Skip the rest, How to play and Remove clear on any tap elsewhere.
+- At 640x360 and 734x372 the chamber's cylinder is not kept in view on the spin after the tutorial's chamber step; it is at 844 wide and up.
 
 - A pocket carrying three bonuses stacks three labels outward on the wheel; can crowd near the edge.
 - The start screen's unlock list is long now (40 goals).

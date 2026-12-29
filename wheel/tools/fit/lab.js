@@ -14,7 +14,7 @@ exports.set=async(p,spec)=>{await p.evaluate((s)=>{const k=JSON.parse(localStora
   if(s.hand&&R.hand.length>s.hand.length)R.hand.length=s.hand.length;
   if(s.handN)R.hand.length=Math.min(R.hand.length,s.handN);
   (s.held||[]).forEach(h=>{R.held.push({chip:{id:R.nextId++,type:h.type,...(h.ability?{ability:h.ability}:{})},where:h.where,locked:!!h.locked});});
-  const P=JSON.parse(localStorage.getItem('rb-profile'));P.tut.seen=RB.LESSONS.map(l=>l.id);P.unlocked=Object.keys(C.unlocks);localStorage.setItem('rb-profile',JSON.stringify(P));localStorage.setItem('rb-run',JSON.stringify(k));},spec);
+  const P=JSON.parse(localStorage.getItem('rb-profile'));P.unlocked=Object.keys(C.unlocks);localStorage.setItem('rb-profile',JSON.stringify(P));localStorage.setItem('rb-run',JSON.stringify(k));},spec);
  await p.reload();await p.evaluate(()=>document.fonts.ready);const rs=p.locator('[data-a=resume]');if(await rs.count())await rs.click();
  for(let i=0;i<8;i++){const g=p.locator('[data-a=gotit]');if(await g.count())await g.click();else break;}};
 // place n chips on their first live spots (planning state)

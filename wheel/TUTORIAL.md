@@ -56,6 +56,8 @@ Rewritten 2026-12-16 for the five core systems. Each layer: what it teaches, and
 
 ## The walkthrough (chosen by the player)
 
+Replaced 2026-12-29 by "The plan from 2026-12-29" below. Kept as the record of the first tutorial.
+
 Rewritten 2026-12-21 (Triston, after friends played: "they thought the cash was something they were playing with and didn't know the score was what it was"). Triston chose a **short walkthrough plus hints**: a scripted first round that teaches only the core, then a one-line hint the first time each other thing shows up in a normal run. The screen itself stays as it is (Triston: tutorial only).
 
 **The one idea it must land: Score is what you play for; cash is only for the shop.** Chips bet Score, never cash. Steps 1, 2, 3 and 6 each say it a different way.
@@ -79,6 +81,8 @@ It plays with no character ability (so the first spin really is x1 Mult), and it
 Every plain line is built from the game's numbers (target, spins, win and loss per chip, pay), like all game text, and goes past the wording reviewer.
 
 ### Hints in a normal run
+
+Removed 2026-12-29: no hint shows in a run any more.
 
 One line each, from Silas with the plain line under it, the first time its moment happens on this save. A hint has a "Got it" button, never blocks the screen, and never shows twice. "How to play" shows them all again.
 
@@ -174,44 +178,54 @@ This replaces the standalone walkthrough and the hints. Where this section and a
 - After the guided floor there are no hint boxes in a run. None. Anything not taught in the tutorial explains itself where it lives: on its own card when tapped, on the table where it applies, or on the end-of-run notice that says what was unlocked.
 - Skip: a new save is offered "Learn to play" or "Skip". Skip starts a normal run with no hints. "How to play" stays on the start screen and starts a tutorial run again. This reverses the skip hints of 2026-12-21.
 
-### The beats, one idea each
+### The steps as built (19), one idea each
 
-Round 1, every spin guided:
+The plan had 20. Two changed in the building: the cash step folded into the pay step (the wording reviewer: it taught nothing new), and the zero comes before the Stack, because a Stack that hits always clears round 2. So round 2 has no free spins; the boss round is the player's own.
+
+Round 1, every spin guided (lands: red, a miss, black 1 to 12, red 1 to 12):
 
 1. The Score bar, the target and the spins.
-2. Chips are bets. A chip shows what it wins and loses. The % on a spot is its chance to hit.
-3. A hit adds its win to your Score. Cash did not move: cash is only for the shop.
-4. Mult multiplies your Score. Your character gives some: the Sheriff's first spin of every round. (Same result screen as 3, after a tap.)
-5. A miss loses its bet, but a spin never takes Score out of your bar.
-6. Two chips: one that misses comes off what the other wins.
-7. A combo: two chips that hit together add Mult (Pair). The box says what a spin can score before you spin.
-8. Round cleared. Spins you did not need pay cash.
+2. Chips are bets: each bets 10 Score, never cash. Even Money on Red.
+3. A hit adds its win to the spin's Score. Cash did not change.
+4. Mult, through the Sheriff's first spin of a round. (Same result screen as 3.)
+5. A miss scores 0, and a spin never takes Score out of the bar.
+6. You draw 5 chips and place up to 3. Two chips: the one that misses comes off what the other wins.
+7. A combo: Pair. The box says what the spin can score. Round 1 is cleared.
 
-First shop, guided:
+First shop:
 
-9. Cash is for the shop.
-10. Hire a Posseman: his tile, his card, Hire.
-11. The chamber shelf: buy a modifier and pick its slot.
+8. The pay, and cash is only for the shop.
+9. Hire Red Bandana: his tile, his card, Hire.
+10. Buy the Cash modifier and put it on the slot that fires next. (Cash, because a Mult or Score modifier cleared round 2 on its first spin.)
 
-Round 2, the first spins guided, then the player's own:
+Round 2, every spin guided (lands: red, a zero, red):
 
-12. The chamber: the slot marked "this spin" fires, and it turns every spin.
-13. A Posseman lights up with what he added.
-14. Stack: three chips on one bet.
-15. A zero: every bet loses there.
+11. The chamber: the slot marked "this spin" fires, then it turns.
+12. A Posseman lights up and shows how much he added.
+13. A zero: every bet loses there.
+14. Stack: three chips on one spot. Round 2 is cleared.
 
-Second shop, guided:
+Second shop:
 
-16. Bundles: pay to open, then pick one.
-17. Chip types. The guided bundle holds a chip of a type the player does not have. One card shows every chip type: what it covers, what it pays, the combo it makes. Types not unlocked yet are on the card, marked as unlocked by playing.
-18. Chip abilities. The next guided pick is an ability chip. One card shows every ability and what it does, with any not unlocked yet marked the same way.
-19. Removing a chip, and the fewest chips a pouch can hold. A tutorial run starts with one extra chip in the pouch, and here the player removes it (Triston, 2026-12-29: "give an extra chip in the bag and have the player remove it"). It costs what removing always costs.
+15. Bundles: pay to open, then pick 1.
+16. Chip types: the first guided bundle, and a card of all 8 types. Locked ones sit under "Locked. Play to unlock."
+17. Chip abilities: the second guided bundle, and a card of every ability.
+18. Tap Your pouch, then remove the extra Even Money chip for the normal $1.
 
 Boss round:
 
-20. Bosses in general: every floor ends in a boss round, the boss has a rule, the rule is shown on the table and a tap opens it, and each floor's boss has a different one. No lesson per boss.
+19. A floor is 3 rounds and the last is a boss round; the boss has a rule, shown on the table; each floor's boss has a different one. Then Silas's last line, and the run is the player's.
 
-Then one closing line from Silas and the run is the player's.
+Also as built:
+
+- The tutorial run always plays the Sheriff and skips the floor 1 bill.
+- "Skip the rest" asks "Sure?", then the guiding stops and the run carries on as a normal run. An extra chip not yet removed is taken back, free.
+- A tap on the panel's button is ignored for 400ms after a step appears, so a double tap cannot skip a step unread.
+- Silas's panel moves to the free part of its column, so what a step lights or teaches is never under it.
+- "How to play" with a saved run waiting asks "Sure? This starts a new run and erases your saved one".
+- The run carries `tutorial` (null in a normal run). The save version is 11; a saved run from before is refused with a note on the start screen. Profiles keep their unlocks; the old list of hints seen is dropped.
+- Where it lives: `SILAS`, `LINES`, `teach`, `cards`, `WALK_RUN`, `WALK` and `walk` in the tutorial section of `src/engine.js`; `guideCard` and the guided-tap check (`E.walk.can`, then the normal handler, then `E.walk.after`) in `src/page.html`. `LESSONS`, `moments` and the hint state are gone.
+- Silas's lines `mult`, `hand`, `cancel`, `box`, `modshelf`, `chamber`, `zero`, `stack`, `bundle`, `types`, `abilities`, `cut`, `boss` and `end` are stand-ins for Triston to rewrite.
 
 ### What no longer gets a hint, and where it is explained instead
 
@@ -222,6 +236,7 @@ Each of these must explain itself on its card or on the screen where it applies.
 - Characters other than the Sheriff: the character pick.
 - Moving a modifier or a Posseman, a Posseman's saved number, selling: the card or the shelf it is done from.
 - Losing, unlock goals and harder difficulties: the end screen and the start screen.
+- Checked when built (the engineer's audit, 2026-12-29). Said nowhere now, open for Triston: "Rarer things show up less often, and rarer Possemen cost more" (only the tier tags show); "Your next run starts over from round 1"; the one-sentence rule for harder difficulties.
 - Anything unlocked later: the end-of-run notice, then its card.
 
 ### Silas
