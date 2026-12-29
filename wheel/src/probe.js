@@ -1,66 +1,74 @@
 // Playtest probes: what each kind of shop offer and each chamber modifier is worth to a bot that buys only that,
 // what each Posseman is worth to a bot that starts with it and buys nothing, and how each character and opening play does. Run: node probe.js   (about 20 minutes; each line prints as it finishes)
 // Reads only (rough, never tune to bots alone). The bots act through player actions, as in bots.js.
-const E = require('./engine.js'),
-  C = E.CFG,
-  B = require('./bots.js');
+const engine = require('./engine.js'),
+  CFG = engine.CFG,
+  bots = require('./bots.js');
 // a shop policy that buys only offers passing `want` (a bundle is judged by the kind of item it holds), taking the first pick that works
-const shopOnly = (want) => (R) => {
-  for (let g = 0; g < 30; g++) {
+const shopOnly = (want) => (run) => {
+  for (let guard = 0; guard < 30; guard++) {
     let did = false;
-    R.offers.forEach((o, i) => {
-      if (did || o.sold || R.cash < o.cost || !E.usable(R, o) || !want(o)) return;
-      did = E.buy(R, i, B.picks(R, o, false));
-      B.finish(R, false);
+    run.offers.forEach((offer, i) => {
+      if (did || offer.sold || run.cash < offer.cost || !engine.usable(run, offer) || !want(offer))
+        return;
+      did = engine.buy(run, i, bots.picks(run, offer, false));
+      bots.finish(run, false);
     });
     if (!did) {
-      if (R.cash >= 4 && E.reroll(R)) continue;
+      if (run.cash >= 4 && engine.reroll(run)) continue;
       break;
     }
   }
 };
-/* n runs of one bot on one seed: the share of runs that cleared each round */
-function run(bot, n = 300, seed = 3) {
-  E.setRandom(E.seeded(seed));
-  const clear = Array(E.roundsInRun()).fill(0);
-  for (let r = 0; r < n; r++) {
-    const { R } = B.playRun(bot);
-    for (let x = 1; x < R.round; x++) clear[x - 1]++;
-    if (R.over === 'won') clear[clear.length - 1]++;
+/* `runs` runs of one bot on one seed: the share of runs that cleared each round */
+function playRuns(bot, runs = 300, seed = 3) {
+  engine.setRandom(engine.seeded(seed));
+  const clear = Array(engine.roundsInRun()).fill(0);
+  for (let runNumber = 0; runNumber < runs; runNumber++) {
+    const { R: run } = bots.playRun(bot);
+    for (let round = 1; round < run.round; round++) clear[round - 1]++;
+    if (run.over === 'won') clear[clear.length - 1]++;
   }
-  return clear.map((c) => Math.round((100 * c) / n));
+  return clear.map((count) => Math.round((100 * count) / runs));
 }
-module.exports = { run, shopOnly };
+module.exports = { run: playRuns, shopOnly };
 if (require.main === module) {
-  const FULL = () => E.fullProfile(),
-    show = (name, r) => console.log(name.padEnd(30), r.map((c) => String(c).padStart(3)).join(' '));
+  const FULL = () => engine.fullProfile(),
+    show = (name, counts) =>
+      console.log(name.padEnd(30), counts.map((count) => String(count).padStart(3)).join(' '));
   const base = { k: 3, char: 'sheriff', profile: FULL };
   console.log(
     ''.padEnd(30),
-    Array.from({ length: E.roundsInRun() }, (_, i) =>
-      ((E.isBossRound(i + 1) ? 'B' : 'R') + (i + 1)).padStart(3),
+    Array.from({ length: engine.roundsInRun() }, (_, i) =>
+      ((engine.isBossRound(i + 1) ? 'B' : 'R') + (i + 1)).padStart(3),
     ).join(' '),
   );
-  show('buys nothing', run({ ...base, shop: () => {} }));
-  show('buys everything', run({ ...base, shop: B.builder }));
-  for (const cat of Object.keys(E.OFFERS).filter((k) => !E.OFFERS[k].opens))
-    show(cat + ' only', run({ ...base, shop: shopOnly((o) => o.cat === cat || o.of === cat) }));
-  for (const m of Object.keys(E.MODS))
-    show('modifier: ' + C.mods[m].name, run({ ...base, shop: shopOnly((o) => o.mod === m) }));
-  for (const c of Object.keys(E.CHARS))
+  show('buys nothing', playRuns({ ...base, shop: () => {} }));
+  show('buys everything', playRuns({ ...base, shop: bots.builder }));
+  for (const cat of Object.keys(engine.OFFERS).filter((id) => !engine.OFFERS[id].opens))
     show(
-      'as ' + C.chars[c].name,
-      run({ ...base, char: c, shop: c === 'desperado' ? B.thin : B.builder }),
+      cat + ' only',
+      playRuns({ ...base, shop: shopOnly((offer) => offer.cat === cat || offer.of === cat) }),
     );
-  for (const k of [1, 2, 3])
+  for (const modId of Object.keys(engine.MODS))
     show(
-      'first run, up to ' + k + ' chip' + (k > 1 ? 's' : ''),
-      run({ k, char: 'sheriff', shop: B.builder }),
+      'modifier: ' + CFG.mods[modId].name,
+      playRuns({ ...base, shop: shopOnly((offer) => offer.mod === modId) }),
+    );
+  for (const char of Object.keys(engine.CHARS))
+    show(
+      'as ' + CFG.chars[char].name,
+      playRuns({ ...base, char: char, shop: char === 'desperado' ? bots.thin : bots.builder }),
+    );
+  for (const maxChips of [1, 2, 3])
+    show(
+      'first run, up to ' + maxChips + ' chip' + (maxChips > 1 ? 's' : ''),
+      playRuns({ k: maxChips, char: 'sheriff', shop: bots.builder }),
     );
   // each Posseman alone: the run starts with it and buys nothing. Compare with 'buys nothing'
-  for (const id of Object.keys(E.POSSE))
+  for (const id of Object.keys(engine.POSSE))
     show(
-      C.rarity[C.posse[id].rarity].name[0] + ' ' + C.posse[id].name,
-      run({ ...base, shop: () => {}, posse: [id] }, 80),
+      CFG.rarity[CFG.posse[id].rarity].name[0] + ' ' + CFG.posse[id].name,
+      playRuns({ ...base, shop: () => {}, posse: [id] }, 80),
     );
 }

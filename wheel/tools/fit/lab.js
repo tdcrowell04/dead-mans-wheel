@@ -1,4 +1,4 @@
-// The betting screen in a forced state. usage: const L=require('./lab'); const b=await L.browser(); const p=await L.page(b,file,W,H,dsf); await L.set(p,spec); await L.plan(p,n) / L.pick(p,type); await L.measure(p)
+// The betting screen in a forced state. usage: const lab=require('./lab'); const browser=await lab.browser(); const page=await lab.page(browser,file,width,height,scaleFactor); await lab.set(page,spec); await lab.plan(page,count) / lab.pick(page,type); await lab.measure(page)
 const { chromium } = require('playwright');
 exports.SIZES = [
   [640, 360],
@@ -10,273 +10,292 @@ exports.SIZES = [
   [1180, 820],
 ];
 exports.browser = () => chromium.launch();
-exports.page = async (b, file, W, H, dsf) => {
-  const p = await b.newPage({
-    viewport: { width: W, height: H },
-    deviceScaleFactor: dsf || 1,
+exports.page = async (browser, file, width, height, scaleFactor) => {
+  const page = await browser.newPage({
+    viewport: { width: width, height: height },
+    deviceScaleFactor: scaleFactor || 1,
     reducedMotion: 'reduce',
   });
-  p.errs = [];
-  p.on('pageerror', (e) => p.errs.push(String(e)));
-  await p.addInitScript(() => {
-    let s = 7;
+  page.errs = [];
+  page.on('pageerror', (error) => page.errs.push(String(error)));
+  await page.addInitScript(() => {
+    let seed = 7;
     Math.random = () => {
-      s = (s * 16807) % 2147483647;
-      return s / 2147483647;
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
     };
   });
-  await p.goto('file://' + file);
-  await p.locator('button:has-text("Skip")').click();
-  await p.locator('[data-a=new]').click();
-  await p.locator('[data-a=enter]').click();
-  return p;
+  await page.goto('file://' + file);
+  await page.locator('button:has-text("Skip")').click();
+  await page.locator('[data-a=new]').click();
+  await page.locator('[data-a=enter]').click();
+  return page;
 };
 // spec: {round, boss, char, posse:[ids], mods:{slot:[ids]}, slot, hand:[{type,ability}], held:[{type,where,locked,ability}], later:true (not the first spin)}
-exports.set = async (p, spec) => {
-  await p.evaluate((s) => {
-    const k = JSON.parse(localStorage.getItem('rb-run')),
-      R = k.R,
-      C = RB.CFG;
-    if (s.char !== undefined) R.char = s.char;
-    if (s.round) {
-      R.round = s.round;
+exports.set = async (page, spec) => {
+  await page.evaluate((spec) => {
+    const kept = JSON.parse(localStorage.getItem('rb-run')),
+      run = kept.R,
+      CFG = RB.CFG;
+    if (spec.char !== undefined) run.char = spec.char;
+    if (spec.round) {
+      run.round = spec.round;
     }
-    if (s.boss) R.bosses[RB.floorOf(R.round) - 1] = s.boss;
-    if (s.order) R.bosses = s.order.concat('final');
-    R.prev = s.prev || [];
-    R.posse = (s.posse || []).map((id) => ({ id, v: 0, cost: 4 }));
-    R.chamber.forEach((c, i) => {
-      c.mods = ((s.mods || {})[i] || []).map((id) => ({ id }));
+    if (spec.boss) run.bosses[RB.floorOf(run.round) - 1] = spec.boss;
+    if (spec.order) run.bosses = spec.order.concat('final');
+    run.prev = spec.prev || [];
+    run.posse = (spec.posse || []).map((id) => ({ id, v: 0, cost: 4 }));
+    run.chamber.forEach((slot, i) => {
+      slot.mods = ((spec.mods || {})[i] || []).map((id) => ({ id }));
     });
-    if (s.slot != null) R.slot = s.slot;
-    R.placed = [];
-    R.held = [];
-    R.acted = !!s.acted;
-    R.spinsLeft = s.later ? C.spins - 1 : C.spins;
-    (s.hand || []).forEach((h, i) => {
-      let c = R.hand[i];
-      if (!c) {
-        c = { id: R.nextId++, type: h.type };
-        R.hand.push(c);
+    if (spec.slot != null) run.slot = spec.slot;
+    run.placed = [];
+    run.held = [];
+    run.acted = !!spec.acted;
+    run.spinsLeft = spec.later ? CFG.spins - 1 : CFG.spins;
+    (spec.hand || []).forEach((want, i) => {
+      let chip = run.hand[i];
+      if (!chip) {
+        chip = { id: run.nextId++, type: want.type };
+        run.hand.push(chip);
       }
-      c.type = h.type;
-      if (h.ability) c.ability = h.ability;
-      else delete c.ability;
-      const pc = R.pouch.find((x) => x.id === c.id);
-      if (pc) {
-        pc.type = c.type;
-        if (h.ability) pc.ability = h.ability;
-        else delete pc.ability;
+      chip.type = want.type;
+      if (want.ability) chip.ability = want.ability;
+      else delete chip.ability;
+      const pouchChip = run.pouch.find((candidate) => candidate.id === chip.id);
+      if (pouchChip) {
+        pouchChip.type = chip.type;
+        if (want.ability) pouchChip.ability = want.ability;
+        else delete pouchChip.ability;
       }
     });
-    if (s.hand && R.hand.length > s.hand.length) R.hand.length = s.hand.length;
-    if (s.handN) R.hand.length = Math.min(R.hand.length, s.handN);
-    (s.held || []).forEach((h) => {
-      R.held.push({
-        chip: { id: R.nextId++, type: h.type, ...(h.ability ? { ability: h.ability } : {}) },
-        where: h.where,
-        locked: !!h.locked,
+    if (spec.hand && run.hand.length > spec.hand.length) run.hand.length = spec.hand.length;
+    if (spec.handN) run.hand.length = Math.min(run.hand.length, spec.handN);
+    (spec.held || []).forEach((want) => {
+      run.held.push({
+        chip: {
+          id: run.nextId++,
+          type: want.type,
+          ...(want.ability ? { ability: want.ability } : {}),
+        },
+        where: want.where,
+        locked: !!want.locked,
       });
     });
-    const P = JSON.parse(localStorage.getItem('rb-profile'));
-    P.unlocked = Object.keys(C.unlocks);
-    localStorage.setItem('rb-profile', JSON.stringify(P));
-    localStorage.setItem('rb-run', JSON.stringify(k));
+    const profile = JSON.parse(localStorage.getItem('rb-profile'));
+    profile.unlocked = Object.keys(CFG.unlocks);
+    localStorage.setItem('rb-profile', JSON.stringify(profile));
+    localStorage.setItem('rb-run', JSON.stringify(kept));
   }, spec);
-  await p.reload();
-  await p.evaluate(() => document.fonts.ready);
-  const rs = p.locator('[data-a=resume]');
-  if (await rs.count()) await rs.click();
+  await page.reload();
+  await page.evaluate(() => document.fonts.ready);
+  const resume = page.locator('[data-a=resume]');
+  if (await resume.count()) await resume.click();
   for (let i = 0; i < 8; i++) {
-    const g = p.locator('[data-a=gotit]');
-    if (await g.count()) await g.click();
+    const gotIt = page.locator('[data-a=gotit]');
+    if (await gotIt.count()) await gotIt.click();
     else break;
   }
 };
-// place n chips on their first live spots (planning state)
-exports.plan = async (p, n) => {
-  for (let i = 0; i < n; i++) {
-    const c = p.locator('.chipc:not(.on):not(.dim)').first();
-    if (!(await c.count())) break;
-    await c.click();
-    const s = p.locator('[data-a=spot]:not(.dead)');
-    if (!(await s.count())) break;
-    await s.nth(Math.min(i, (await s.count()) - 1)).click();
+// place `count` chips on their first live spots (planning state)
+exports.plan = async (page, count) => {
+  for (let i = 0; i < count; i++) {
+    const chip = page.locator('.chipc:not(.on):not(.dim)').first();
+    if (!(await chip.count())) break;
+    await chip.click();
+    const spots = page.locator('[data-a=spot]:not(.dead)');
+    if (!(await spots.count())) break;
+    await spots.nth(Math.min(i, (await spots.count()) - 1)).click();
   }
 };
 // pick the first unplaced chip of a type (picking state)
-exports.pick = async (p, type) => {
-  const id = await p.evaluate((t) => {
-    const c = run.hand.find((x) => x.type === t && !run.placed.some((q) => q.id === x.id));
-    return c ? c.id : null;
+exports.pick = async (page, type) => {
+  const id = await page.evaluate((type) => {
+    const chip = run.hand.find(
+      (candidate) =>
+        candidate.type === type && !run.placed.some((placement) => placement.id === candidate.id),
+    );
+    return chip ? chip.id : null;
   }, type);
   if (id == null) return false;
-  await p.locator('.chipc[data-id="' + id + '"]').click();
+  await page.locator('.chipc[data-id="' + id + '"]').click();
   return true;
 };
-exports.measure = (p) =>
-  p.evaluate(() => {
+exports.measure = (page) =>
+  page.evaluate(() => {
     const main = document.querySelector('.rc .scr.main');
     if (!main) return { none: 1 };
-    const mr = main.getBoundingClientRect(),
-      vis = (e, pad) => {
-        if (!e) return null;
-        const r = e.getBoundingClientRect();
+    const mainRect = main.getBoundingClientRect(),
+      visible = (element, pad) => {
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
         return (
-          r.height > 0 &&
-          r.top >= mr.top - 1 &&
-          r.bottom <= mr.bottom + 1 + (pad || 0) &&
-          r.left >= mr.left - 1 &&
-          r.right <= mr.right + 1
+          rect.height > 0 &&
+          rect.top >= mainRect.top - 1 &&
+          rect.bottom <= mainRect.bottom + 1 + (pad || 0) &&
+          rect.left >= mainRect.left - 1 &&
+          rect.right <= mainRect.right + 1
         );
       };
-    const o = {
+    const out = {
       stage: Math.round(stageWidth) + 'x' + Math.round(stageHeight),
       scroll: main.scrollHeight - main.clientHeight,
       side:
         document.documentElement.scrollWidth - innerWidth + (main.scrollWidth - main.clientWidth),
     };
-    const lay = document.querySelector('.lay');
-    if (lay) {
-      const lr = lay.getBoundingClientRect(),
-        sp = [...lay.querySelectorAll('[data-a=spot]')],
-        q = lay.querySelector('small'),
-        top = Math.max(lr.top, mr.top),
-        bot = Math.min(lr.bottom, mr.bottom);
-      const rows = [...new Set(sp.map((e) => Math.round(e.getBoundingClientRect().top)))].sort(
-        (a, b) => a - b,
-      );
-      const seen = (e) => {
-        const r = e.getBoundingClientRect();
-        return r.top >= top - 1 && r.bottom <= bot + 1;
+    const layout = document.querySelector('.lay');
+    if (layout) {
+      const layoutRect = layout.getBoundingClientRect(),
+        spots = [...layout.querySelectorAll('[data-a=spot]')],
+        small = layout.querySelector('small'),
+        top = Math.max(layoutRect.top, mainRect.top),
+        bottom = Math.min(layoutRect.bottom, mainRect.bottom);
+      const rows = [
+        ...new Set(spots.map((element) => Math.round(element.getBoundingClientRect().top))),
+      ].sort((a, b) => a - b);
+      const seen = (element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.top >= top - 1 && rect.bottom <= bottom + 1;
       };
-      o.pick = {
-        spots: sp.length,
-        hidden: sp.filter((e) => !seen(e)).length,
+      out.pick = {
+        spots: spots.length,
+        hidden: spots.filter((element) => !seen(element)).length,
         rows: rows.length,
-        rowsSeen: rows.filter((t) =>
-          sp.filter((e) => Math.round(e.getBoundingClientRect().top) === t).every(seen),
+        rowsSeen: rows.filter((rowTop) =>
+          spots
+            .filter((element) => Math.round(element.getBoundingClientRect().top) === rowTop)
+            .every(seen),
         ).length,
-        q: seen(q),
-        layScroll: lay.scrollHeight - lay.clientHeight,
+        q: seen(small),
+        layScroll: layout.scrollHeight - layout.clientHeight,
         minSpot: Math.round(
           Math.min(
-            ...sp.map((e) => {
-              const r = e.getBoundingClientRect();
-              return Math.min(r.width, r.height);
+            ...spots.map((element) => {
+              const rect = element.getBoundingClientRect();
+              return Math.min(rect.width, rect.height);
             }),
           ) / (+app.style.getPropertyValue('--k') || 1),
         ),
       };
     }
-    const sl = document.querySelector('.slate');
-    if (sl) {
-      const sr = sl.getBoundingClientRect(),
-        top = Math.max(sr.top, mr.top),
-        bot = Math.min(sr.bottom, mr.bottom),
-        rows = [...sl.querySelectorAll('.ob .or')],
-        seen = (e) => {
-          const c = [...e.children];
-          const t = Math.min(...c.map((x) => x.getBoundingClientRect().top)),
-            b = Math.max(...c.map((x) => x.getBoundingClientRect().bottom));
-          return t >= top - 1 && b <= bot + 1;
+    const slate = document.querySelector('.slate');
+    if (slate) {
+      const slateRect = slate.getBoundingClientRect(),
+        top = Math.max(slateRect.top, mainRect.top),
+        bottom = Math.min(slateRect.bottom, mainRect.bottom),
+        rows = [...slate.querySelectorAll('.ob .or')],
+        seen = (element) => {
+          const children = [...element.children];
+          const childTop = Math.min(...children.map((child) => child.getBoundingClientRect().top)),
+            childBottom = Math.max(
+              ...children.map((child) => child.getBoundingClientRect().bottom),
+            );
+          return childTop >= top - 1 && childBottom <= bottom + 1;
         };
-      const cap = sl.querySelector('.cap,.msg');
-      o.slate = {
-        h: Math.round(sr.height),
-        vis: Math.round(Math.max(0, bot - top)),
+      const caption = slate.querySelector('.cap,.msg');
+      out.slate = {
+        h: Math.round(slateRect.height),
+        vis: Math.round(Math.max(0, bottom - top)),
         rows: rows.length,
         rowsSeen: rows.filter(seen).length,
-        cap: cap
-          ? cap.getBoundingClientRect().top >= top - 1 &&
-            cap.getBoundingClientRect().bottom <= bot + 1
+        cap: caption
+          ? caption.getBoundingClientRect().top >= top - 1 &&
+            caption.getBoundingClientRect().bottom <= bottom + 1
           : null,
-        scroll: sl.scrollHeight - sl.clientHeight,
+        scroll: slate.scrollHeight - slate.clientHeight,
       };
     }
-    const ch = document.querySelector('.cham');
-    const K = +app.style.getPropertyValue('--k') || 1,
-      wh = document.querySelector('.lc .wheel');
-    o.wheel = wh ? Math.round(wh.getBoundingClientRect().width / K) : null;
-    const lcr = document.querySelector('.lc').getBoundingClientRect(),
-      inLc = (e) => {
-        const r = e.getBoundingClientRect();
+    const chamber = document.querySelector('.cham');
+    const scale = +app.style.getPropertyValue('--k') || 1,
+      wheel = document.querySelector('.lc .wheel');
+    out.wheel = wheel ? Math.round(wheel.getBoundingClientRect().width / scale) : null;
+    const leftRect = document.querySelector('.lc').getBoundingClientRect(),
+      inLc = (element) => {
+        const rect = element.getBoundingClientRect();
         if (!(
-          r.height > 0 &&
-          r.top >= lcr.top - 1 &&
-          r.bottom <= lcr.bottom + 1 &&
-          r.left >= lcr.left - 1 &&
-          r.right <= lcr.right + 1
+          rect.height > 0 &&
+          rect.top >= leftRect.top - 1 &&
+          rect.bottom <= leftRect.bottom + 1 &&
+          rect.left >= leftRect.left - 1 &&
+          rect.right <= leftRect.right + 1
         ))
           return false;
-        const t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
-        return !!t && (e.contains(t) || t === e);
+        const top = document.elementFromPoint(
+          (rect.left + rect.right) / 2,
+          (rect.top + rect.bottom) / 2,
+        );
+        return !!top && (element.contains(top) || top === element);
       };
-    o.cham = ch
+    out.cham = chamber
       ? {
-          vis: inLc(ch),
-          h: Math.round(ch.getBoundingClientRect().height / K),
-          text: ch.innerText.replace(/\s+/g, ' ').trim(),
-          clip: ch.scrollHeight - ch.clientHeight > 1 || ch.scrollWidth - ch.clientWidth > 1,
+          vis: inLc(chamber),
+          h: Math.round(chamber.getBoundingClientRect().height / scale),
+          text: chamber.innerText.replace(/\s+/g, ' ').trim(),
+          clip:
+            chamber.scrollHeight - chamber.clientHeight > 1 ||
+            chamber.scrollWidth - chamber.clientWidth > 1,
         }
       : null;
-    const cap = document.querySelector('.capm');
-    if (cap) o.capm = cap.innerText;
-    const bs = document.querySelector('.rc .boss');
-    o.boss = bs
+    const caption = document.querySelector('.capm');
+    if (caption) out.capm = caption.innerText;
+    const boss = document.querySelector('.rc .boss');
+    out.boss = boss
       ? {
-          vis: vis(bs),
-          h: Math.round(bs.getBoundingClientRect().height),
-          clamped: bs.classList.contains('fold'),
-          sm: bs.classList.contains('sm'),
+          vis: visible(boss),
+          h: Math.round(boss.getBoundingClientRect().height),
+          clamped: boss.classList.contains('fold'),
+          sm: boss.classList.contains('sm'),
         }
       : null;
-    o.zoom = +getComputedStyle(document.querySelector('.rc')).zoom || 1;
-    const ov = document.querySelector('.lc .ovl');
-    if (ov) {
-      const c = ov.firstElementChild,
-        orr = ov.getBoundingClientRect(),
-        cr = c.getBoundingClientRect();
-      const cyl = c.querySelector('.cyl'),
-        cq = cyl && cyl.getBoundingClientRect();
-      o.ovl = {
-        cyl: cyl ? cq.top >= orr.top - 12 && cq.bottom <= orr.bottom + 1 : null,
-        cls: c.className.split(' ')[0],
-        fits: cr.top >= orr.top - 1 && cr.bottom <= orr.bottom + 1,
-        scroll: c.scrollHeight - c.clientHeight,
+    out.zoom = +getComputedStyle(document.querySelector('.rc')).zoom || 1;
+    const overlay = document.querySelector('.lc .ovl');
+    if (overlay) {
+      const card = overlay.firstElementChild,
+        overlayRect = overlay.getBoundingClientRect(),
+        cardRect = card.getBoundingClientRect();
+      const cardCylinder = card.querySelector('.cyl'),
+        cylinderRect = cardCylinder && cardCylinder.getBoundingClientRect();
+      out.ovl = {
+        cyl: cardCylinder
+          ? cylinderRect.top >= overlayRect.top - 12 &&
+            cylinderRect.bottom <= overlayRect.bottom + 1
+          : null,
+        cls: card.className.split(' ')[0],
+        fits: cardRect.top >= overlayRect.top - 1 && cardRect.bottom <= overlayRect.bottom + 1,
+        scroll: card.scrollHeight - card.clientHeight,
       };
     }
-    const cy = document.querySelector('.rc .cyl');
-    o.cyl = cy
+    const cylinder = document.querySelector('.rc .cyl');
+    out.cyl = cylinder
       ? {
-          vis: vis(cy),
+          vis: visible(cylinder),
           w: Math.round(
-            cy.getBoundingClientRect().width / (+app.style.getPropertyValue('--k') || 1),
+            cylinder.getBoundingClientRect().width / (+app.style.getPropertyValue('--k') || 1),
           ),
         }
       : null;
-    const pc = document.querySelector('.rc .pcard');
-    if (pc) o.pcard = { vis: vis(pc) };
-    const ps = document.querySelector('.rc .posse');
-    o.posse = ps ? vis(ps) : null;
-    let mf = 99,
+    const posseCard = document.querySelector('.rc .pcard');
+    if (posseCard) out.pcard = { vis: visible(posseCard) };
+    const posse = document.querySelector('.rc .posse');
+    out.posse = posse ? visible(posse) : null;
+    let minFont = 99,
       who = '';
-    for (const e of document.querySelectorAll('.rc *')) {
-      if (e.closest('svg')) continue;
+    for (const element of document.querySelectorAll('.rc *')) {
+      if (element.closest('svg')) continue;
       if (
-        [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) &&
-        e.getBoundingClientRect().height > 0
+        [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()) &&
+        element.getBoundingClientRect().height > 0
       ) {
-        const z = e.closest('.rc')
+        const zoom = element.closest('.rc')
           ? parseFloat(getComputedStyle(document.querySelector('.rc')).zoom) || 1
           : 1;
-        const f = parseFloat(getComputedStyle(e).fontSize) * z;
-        if (f < mf) {
-          mf = f;
-          who = (e.className || e.tagName) + ':' + e.innerText.slice(0, 16);
+        const fontSize = parseFloat(getComputedStyle(element).fontSize) * zoom;
+        if (fontSize < minFont) {
+          minFont = fontSize;
+          who = (element.className || element.tagName) + ':' + element.innerText.slice(0, 16);
         }
       }
     }
-    o.minFont = Math.round(mf * 10) / 10 + ' ' + who;
-    return o;
+    out.minFont = Math.round(minFont * 10) / 10 + ' ' + who;
+    return out;
   });

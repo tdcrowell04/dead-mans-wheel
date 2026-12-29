@@ -1,47 +1,54 @@
 // writes a mid-run save: round 3, after hiring a Posseman and buying a chamber modifier each shop, phase 'place'. Refuses to write a finished run.
 // Run: node saves/make.js   (writes saves/v<SAVE_V>.json from the current engine)
-const E = require(__dirname + '/../engine.js'),
-  out = __dirname + '/v' + E.SAVE_V + '.json';
-E.setRandom(E.seeded(99));
-const was = E.CFG.targets;
-E.CFG.targets = was.map((f) => f.map(() => 1));
-const R = E.newRun({ profile: E.fullProfile() });
-for (let g = 0; g < 400 && (R.round < 3 || R.phase !== 'place'); g++) {
-  if (R.phase === 'floor') E.enter(R);
-  else if (R.phase === 'place') {
-    for (const c of R.hand.slice(0, 3)) E.place(R, c.id, E.spots(c.type)[0]);
-    E.spin(R);
-    E.next(R);
-  } else if (R.phase === 'shop') {
-    const p = R.offers.findIndex((o) => o.cat === 'posse' && o.cost <= R.cash);
-    if (p >= 0) E.buy(R, p);
-    const i = R.offers.findIndex((o) => o.cat === 'mod' && o.cost <= R.cash);
-    if (i >= 0) E.buy(R, i, { s: 1 });
-    E.nextRound(R);
+const engine = require(__dirname + '/../engine.js'),
+  out = __dirname + '/v' + engine.SAVE_V + '.json';
+engine.setRandom(engine.seeded(99));
+const was = engine.CFG.targets;
+engine.CFG.targets = was.map((floorTargets) => floorTargets.map(() => 1));
+const run = engine.newRun({ profile: engine.fullProfile() });
+for (let guard = 0; guard < 400 && (run.round < 3 || run.phase !== 'place'); guard++) {
+  if (run.phase === 'floor') engine.enter(run);
+  else if (run.phase === 'place') {
+    for (const chip of run.hand.slice(0, 3)) engine.place(run, chip.id, engine.spots(chip.type)[0]);
+    engine.spin(run);
+    engine.next(run);
+  } else if (run.phase === 'shop') {
+    const posseIndex = run.offers.findIndex(
+      (offer) => offer.cat === 'posse' && offer.cost <= run.cash,
+    );
+    if (posseIndex >= 0) engine.buy(run, posseIndex);
+    const i = run.offers.findIndex((offer) => offer.cat === 'mod' && offer.cost <= run.cash);
+    if (i >= 0) engine.buy(run, i, { s: 1 });
+    engine.nextRound(run);
   }
 }
-E.CFG.targets = was;
+engine.CFG.targets = was;
 if (
-  R.over ||
-  R.round < 3 ||
-  R.phase !== 'place' ||
-  !R.chamber.some((s) => s.mods.length) ||
-  !R.posse.length
+  run.over ||
+  run.round < 3 ||
+  run.phase !== 'place' ||
+  !run.chamber.some((slot) => slot.mods.length) ||
+  !run.posse.length
 ) {
-  console.error('not a mid-run save with a modifier and a Posseman:', R.round, R.phase, R.over);
+  console.error(
+    'not a mid-run save with a modifier and a Posseman:',
+    run.round,
+    run.phase,
+    run.over,
+  );
   process.exit(1);
 }
-require('fs').writeFileSync(out, JSON.stringify(R));
+require('fs').writeFileSync(out, JSON.stringify(run));
 console.log(
   out,
   'v',
-  R.v,
+  run.v,
   'round',
-  R.round,
+  run.round,
   'phase',
-  R.phase,
+  run.phase,
   'chamber',
-  JSON.stringify(R.chamber),
+  JSON.stringify(run.chamber),
   'posse',
-  JSON.stringify(R.posse),
+  JSON.stringify(run.posse),
 );

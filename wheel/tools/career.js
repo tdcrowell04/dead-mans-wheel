@@ -1,92 +1,103 @@
 // node career.js [careers] [runs] ; env U=<json file of unlocks>, T targets, SEED, STAY=1 (never leave Normal), CM='[1,1.5,2.25,3.5]' challenge multipliers
 // A career is one profile played run after run by the careful bot, always on the hardest open difficulty. Prints, per run number, how far it got and what it had open.
-const E = require('../src/engine.js'),
-  B = require('../src/bots.js'),
-  C = E.CFG,
+const engine = require('../src/engine.js'),
+  bots = require('../src/bots.js'),
+  CFG = engine.CFG,
   fs = require('fs');
-if (process.env.U) C.unlocks = JSON.parse(fs.readFileSync(process.env.U, 'utf8'));
-if (process.env.T) C.targets = JSON.parse(process.env.T);
-if (process.env.CM) JSON.parse(process.env.CM).forEach((m, i) => (C.challenges[i].targets = m));
-const M = +process.argv[2] || 8,
-  K = +process.argv[3] || 14,
-  N = E.roundsInRun(),
+if (process.env.U) CFG.unlocks = JSON.parse(fs.readFileSync(process.env.U, 'utf8'));
+if (process.env.T) CFG.targets = JSON.parse(process.env.T);
+if (process.env.CM)
+  JSON.parse(process.env.CM).forEach((factor, i) => (CFG.challenges[i].targets = factor));
+const careers = +process.argv[2] || 8,
+  runsEach = +process.argv[3] || 14,
+  totalRounds = engine.roundsInRun(),
   stay = !!process.env.STAY;
-E.setRandom(E.seeded(+process.env.SEED || 5));
-const rows = Array.from({ length: K }, () => ({ ch: [], rd: [], won: 0, open: [], sum: {} })),
+engine.setRandom(engine.seeded(+process.env.SEED || 5));
+const rows = Array.from({ length: runsEach }, () => ({
+    ch: [],
+    rd: [],
+    won: 0,
+    open: [],
+    sum: {},
+  })),
   first = {},
   out = [];
-for (let m = 0; m < M; m++) {
-  const P = E.newProfile();
-  for (let k = 0; k < K; k++) {
-    const ch = stay
+for (let career = 0; career < careers; career++) {
+  const profile = engine.newProfile();
+  for (let runNumber = 0; runNumber < runsEach; runNumber++) {
+    const challenge = stay
       ? 0
       : Math.max(
-          ...C.challenges.map((x, i) => i).filter((i) => E.openWith(P.unlocked, 'challenge', i)),
+          ...CFG.challenges
+            .map((entry, i) => i)
+            .filter((i) => engine.openWith(profile.unlocked, 'challenge', i)),
         );
-    const R = E.newRun({ char: 'sheriff', profile: P, challenge: ch });
-    let g = 0;
-    while (!R.over && g++ < 9000) {
-      if (R.phase === 'floor') E.enter(R);
-      else if (R.phase === 'place') {
-        B.placeBest(R, Math.min(3, E.room(R)));
-        E.spin(R);
-        E.next(R);
-      } else if (R.phase === 'shop') {
-        B.builder(R);
-        B.finish(R, false);
-        E.nextRound(R);
+    const run = engine.newRun({ char: 'sheriff', profile: profile, challenge: challenge });
+    let guard = 0;
+    while (!run.over && guard++ < 9000) {
+      if (run.phase === 'floor') engine.enter(run);
+      else if (run.phase === 'place') {
+        bots.placeBest(run, Math.min(3, engine.room(run)));
+        engine.spin(run);
+        engine.next(run);
+      } else if (run.phase === 'shop') {
+        bots.builder(run);
+        bots.finish(run, false);
+        engine.nextRound(run);
       }
     }
-    const r = rows[k];
-    r.ch.push(ch);
-    r.rd.push(R.over === 'won' ? N : R.round - 1);
-    if (R.over === 'won') {
-      r.won++;
-      const key = m + ':' + ch;
-      if (first[key] == null) first[key] = k + 1;
+    const row = rows[runNumber];
+    row.ch.push(challenge);
+    row.rd.push(run.over === 'won' ? totalRounds : run.round - 1);
+    if (run.over === 'won') {
+      row.won++;
+      const key = career + ':' + challenge;
+      if (first[key] == null) first[key] = runNumber + 1;
     }
-    E.bank(P, R, 'c' + m + 'r' + k);
-    r.open.push(P.unlocked.length);
-    for (const s in P.sum) if (!s.includes('@')) (r.sum[s] = r.sum[s] || []).push(P.sum[s]);
-    (r.sum.bestSpin = r.sum.bestSpin || []).push(P.max.bestSpin || 0);
+    engine.bank(profile, run, 'c' + career + 'r' + runNumber);
+    row.open.push(profile.unlocked.length);
+    for (const stat in profile.sum)
+      if (!stat.includes('@')) (row.sum[stat] = row.sum[stat] || []).push(profile.sum[stat]);
+    (row.sum.bestSpin = row.sum.bestSpin || []).push(profile.max.bestSpin || 0);
     out.push({
-      m,
-      k: k + 1,
-      ch,
-      cleared: R.over === 'won' ? N : R.round - 1,
-      won: R.over === 'won',
-      open: P.unlocked.length,
+      m: career,
+      k: runNumber + 1,
+      ch: challenge,
+      cleared: run.over === 'won' ? totalRounds : run.round - 1,
+      won: run.over === 'won',
+      open: profile.unlocked.length,
     });
   }
 }
-const av = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0),
-  med = (a) => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+const average = (list) =>
+    list.length ? list.reduce((total, value) => total + value, 0) / list.length : 0,
+  median = (list) => list.slice().sort((a, b) => a - b)[Math.floor(list.length / 2)];
 console.log(
   'run  level(avg) rounds cleared min/med/max  won%  unlocks open(med of ' +
-    Object.keys(C.unlocks).length +
+    Object.keys(CFG.unlocks).length +
     ')  totals so far (med): rounds bosses spinsWon combos bestSpin',
 );
-rows.forEach((r, k) =>
+rows.forEach((row, index) =>
   console.log(
-    String(k + 1).padStart(3) +
-      av(r.ch).toFixed(1).padStart(8) +
-      ('   ' + Math.min(...r.rd) + '/' + med(r.rd) + '/' + Math.max(...r.rd)).padEnd(26) +
-      String(Math.round((100 * r.won) / M)).padStart(4) +
-      String(med(r.open)).padStart(10) +
+    String(index + 1).padStart(3) +
+      average(row.ch).toFixed(1).padStart(8) +
+      ('   ' + Math.min(...row.rd) + '/' + median(row.rd) + '/' + Math.max(...row.rd)).padEnd(26) +
+      String(Math.round((100 * row.won) / careers)).padStart(4) +
+      String(median(row.open)).padStart(10) +
       '        ' +
       ['roundsCleared', 'bossesBeaten', 'spinsWon', 'combos', 'bestSpin']
-        .map((s) => med(r.sum[s] || [0]))
+        .map((stat) => median(row.sum[stat] || [0]))
         .join(' '),
   ),
 );
-for (let c = 0; c < C.challenges.length; c++) {
-  const f = [];
-  for (let m = 0; m < M; m++) f.push(first[m + ':' + c] || null);
+for (let level = 0; level < CFG.challenges.length; level++) {
+  const firsts = [];
+  for (let career = 0; career < careers; career++) firsts.push(first[career + ':' + level] || null);
   console.log(
     'first win on ' +
-      C.challenges[c].name +
+      CFG.challenges[level].name +
       ', by career (run number): ' +
-      f.map((x) => x || '-').join(' '),
+      firsts.map((value) => value || '-').join(' '),
   );
 }
 if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify(out));

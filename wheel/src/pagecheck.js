@@ -8,24 +8,24 @@ const { chromium } = require('playwright'),
   path = require('path');
 const REF = path.join(__dirname, 'page_ref.txt'),
   PAGE = 'file://' + path.resolve(__dirname, '../index.html');
-const W = 844,
-  H = 390,
+const WIDTH = 844,
+  HEIGHT = 390,
   STEPS = 1500;
 (async () => {
   const browser = await chromium.launch(),
-    page = await browser.newPage({ viewport: { width: W, height: H } });
+    page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });
   const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (error) => errors.push(String(error)));
   await page.addInitScript(() => {
-    let s = 12345;
+    let seed = 12345;
     Math.random = () => {
-      s = (s + 0x6d2b79f5) | 0;
-      let t = Math.imul(s ^ (s >>> 15), 1 | s);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      seed = (seed + 0x6d2b79f5) | 0;
+      let mixed = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+      return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
     };
-    const st = window.setTimeout;
-    window.setTimeout = (f) => st(f, 0); // the ball animation runs instantly
+    const realTimeout = window.setTimeout;
+    window.setTimeout = (fn) => realTimeout(fn, 0); // the ball animation runs instantly
     // a stand-in for the artifact's database that only records what is written, so the check can tell which runs were logged, and as what
     window.__db = [];
     window.__rows = {};
@@ -46,24 +46,26 @@ const W = 844,
   const shots = [],
     wide = [];
   const snap = async (label) => {
-    const t = (
+    const text = (
       await page.evaluate(() =>
         document.getElementById('app').innerText.replace(/\s+\n/g, '\n').trim(),
       )
     ).replace(/Build [0-9a-f]{7}/, 'Build (stamp)');
-    const sw = await page.evaluate(() =>
+    const scrollWidth = await page.evaluate(() =>
       Math.max(
         document.documentElement.scrollWidth - innerWidth,
-        ...[...document.querySelectorAll('.scr')].map((x) => x.scrollWidth - x.clientWidth),
+        ...[...document.querySelectorAll('.scr')].map(
+          (scroller) => scroller.scrollWidth - scroller.clientWidth,
+        ),
       ),
     );
-    if (sw > 1) wide.push(label + ' scrolls sideways by ' + sw + 'px');
-    if (shots[shots.length - 1] !== t) shots.push('### ' + label + '\n' + t);
+    if (scrollWidth > 1) wide.push(label + ' scrolls sideways by ' + scrollWidth + 'px');
+    if (shots[shots.length - 1] !== text) shots.push('### ' + label + '\n' + text);
   };
-  const click = async (sel) => {
-    const b = page.locator(sel + ':not([disabled])').first();
-    if (!(await b.count())) return false;
-    await b.click();
+  const click = async (selector) => {
+    const button = page.locator(selector + ':not([disabled])').first();
+    if (!(await button.count())) return false;
+    await button.click();
     await page.waitForFunction(
       () =>
         (!document.querySelector('.wheel') ||
@@ -74,7 +76,7 @@ const W = 844,
   }; // the roll has ended and the tally has finished playing
   // one run, tapping through every screen. In the shop it opens every tile's card and buys what it can with the card's button (every pick flow), opens a bought tile's card once a run, asks for new offers once, opens your wheel, opens your pouch and removes a chip, and opens your chamber and moves a modifier.
   // Once a run it opens a Posseman's card at the table and moves him, and opens the chamber there; in each shop it opens a card, and once a run it sells one
-  const has = async (sel) => (await page.locator(sel + ':not([disabled])').count()) > 0;
+  const has = async (selector) => (await page.locator(selector + ':not([disabled])').count()) > 0;
   const play = async (tag) => {
     let buys = 0,
       stuck = false,
@@ -87,13 +89,16 @@ const W = 844,
       bought = false,
       tried = new Set();
     // tiles by their place in the offers: the first that can be bought (a bundle, when asked), and the first whose card this shop has not shown yet
-    const tiles = (sel) => page.$$eval('[data-a=offer]' + sel, (xs) => xs.map((x) => x.dataset.i));
-    const open = async (i) => {
-      tried.add(i);
-      if (!(await page.locator('.tile.sel[data-i="' + i + '"]').count()))
-        await click('[data-a=offer][data-i="' + i + '"]');
+    const tiles = (selector) =>
+      page.$$eval('[data-a=offer]' + selector, (elements) =>
+        elements.map((element) => element.dataset.i),
+      );
+    const open = async (index) => {
+      tried.add(index);
+      if (!(await page.locator('.tile.sel[data-i="' + index + '"]').count()))
+        await click('[data-a=offer][data-i="' + index + '"]');
     }; // (a second tap on a tile whose card is up would put the card away)
-    for (let k = 0; k < STEPS; k++) {
+    for (let step = 0; step < STEPS; step++) {
       if (await page.locator('.sil').count()) {
         errors.push(tag + "Silas's panel showed in a run that is not being guided");
         return;
@@ -185,7 +190,7 @@ const W = 844,
         }
         // then every card this shop has not shown yet is opened, so its words (and why it can't be bought) are read by the snap at the top of the next pass
         {
-          const i = (await tiles(':not(.sold)')).find((x) => !tried.has(x));
+          const i = (await tiles(':not(.sold)')).find((index) => !tried.has(index));
           if (i != null) {
             await open(i);
             continue;
@@ -255,7 +260,7 @@ const W = 844,
   const logged = () =>
     page.evaluate(() => ({
       db: window.__db.length,
-      rows: Object.values(window.__rows).map((r) => ({ tutorial: r.tutorial, char: r.char })),
+      rows: Object.values(window.__rows).map((row) => ({ tutorial: row.tutorial, char: row.char })),
       run: JSON.parse(localStorage.getItem('rb-run') || 'null'),
       profile: JSON.parse(localStorage.getItem('rb-profile') || 'null'),
     }));
@@ -265,7 +270,7 @@ const W = 844,
   // Retry only while storage is really empty after the reload; a save that is in storage but not loaded is a real failure.
   const reload = async (what) => {
     const saved = await page.evaluate(() => localStorage.getItem('rb-run'));
-    for (let k = 0; k < 5; k++) {
+    for (let tries = 0; tries < 5; tries++) {
       await page.waitForTimeout(800);
       await page.reload();
       const back = await page.evaluate(() => localStorage.getItem('rb-run'));
@@ -282,16 +287,20 @@ const W = 844,
     LIVE = '.sil button.tgo:not([disabled])',
     at = () => page.evaluate(() => run.tutorial.at);
   const guided = async (tag, beats = 200) => {
-    for (let k = 0; k < beats && (await page.locator('.sil [data-a=tutskip]').count()); k++) {
+    for (
+      let step = 0;
+      step < beats && (await page.locator('.sil [data-a=tutskip]').count());
+      step++
+    ) {
       await snap(tag + 'tutorial');
       const dead = page.locator(
         '#app [data-a]:not(.tgo):not([disabled]):not([data-a=tutskip]):not([data-a=copy]):not([data-a=debug])',
       );
-      if (k % 3 === 0 && (await dead.count())) {
+      if (step % 3 === 0 && (await dead.count())) {
         const was = await state();
         await dead.first().click({ force: true });
         if (was !== (await state()))
-          errors.push(tag + 'tutorial: a tap off the target did something at screen ' + k);
+          errors.push(tag + 'tutorial: a tap off the target did something at screen ' + step);
       }
       if (await page.locator(OWN).count()) {
         await page.waitForSelector(LIVE);
@@ -299,8 +308,8 @@ const W = 844,
         const early = await page.evaluate(
           ([own, live]) => {
             document.querySelector(live).click();
-            const b = document.querySelector(own);
-            return !!b && (!b.disabled || b.classList.contains('tgo'));
+            const button = document.querySelector(own);
+            return !!button && (!button.disabled || button.classList.contains('tgo'));
           },
           [OWN, LIVE],
         );
@@ -308,10 +317,10 @@ const W = 844,
           errors.push(
             tag +
               "tutorial: the next panel's button was live the moment it appeared, after screen " +
-              k,
+              step,
           );
       } else if (!(await click('.tgo'))) {
-        errors.push(tag + 'tutorial: nothing to tap at screen ' + k);
+        errors.push(tag + 'tutorial: nothing to tap at screen ' + step);
         return;
       }
     }
@@ -321,32 +330,42 @@ const W = 844,
   await guided('');
   // the guiding ended in the boss round of the same run, which is saved and logged like any run and marked as a tutorial run
   {
-    const l = await logged(),
-      R = l.run && l.run.R;
+    const stored = await logged(),
+      savedRun = stored.run && stored.run.R;
     if (
-      !R ||
-      !R.tutorial ||
-      !R.tutorial.done ||
-      R.over ||
-      R.round !== 3 ||
-      R.phase !== 'place' ||
-      !R.posse.length
+      !savedRun ||
+      !savedRun.tutorial ||
+      !savedRun.tutorial.done ||
+      savedRun.over ||
+      savedRun.round !== 3 ||
+      savedRun.phase !== 'place' ||
+      !savedRun.posse.length
     )
       errors.push(
         'the tutorial did not hand over its run in the boss round: ' +
-          JSON.stringify(R && [R.tutorial, R.round, R.phase, R.over]),
+          JSON.stringify(
+            savedRun && [savedRun.tutorial, savedRun.round, savedRun.phase, savedRun.over],
+          ),
       );
-    if (!l.db || l.rows.length !== 1 || l.rows[0].tutorial !== true)
-      errors.push('the tutorial run was not logged as a tutorial run: ' + JSON.stringify(l.rows));
-    if (!l.profile || !l.profile.tut.offered)
+    if (!stored.db || stored.rows.length !== 1 || stored.rows[0].tutorial !== true)
+      errors.push(
+        'the tutorial run was not logged as a tutorial run: ' + JSON.stringify(stored.rows),
+      );
+    if (!stored.profile || !stored.profile.tut.offered)
       errors.push('the profile does not know the tutorial was offered');
   }
   await snap('tutorial run, guiding over');
   await play('tutorial run ');
   {
-    const l = await logged();
-    if (!l.profile.banked || l.profile.sum.runs !== 1 || !(l.profile.sum.roundsCleared >= 2))
-      errors.push('the tutorial run was not banked like any run: ' + JSON.stringify(l.profile));
+    const stored = await logged();
+    if (
+      !stored.profile.banked ||
+      stored.profile.sum.runs !== 1 ||
+      !(stored.profile.sum.roundsCleared >= 2)
+    )
+      errors.push(
+        'the tutorial run was not banked like any run: ' + JSON.stringify(stored.profile),
+      );
   }
   await click('[data-a=again]');
   await snap('start');
@@ -355,10 +374,10 @@ const W = 844,
   await click('[data-a=new]');
   await play('');
   {
-    const l = await logged();
-    if (l.rows.length !== 2 || l.rows.filter((r) => r.tutorial).length !== 1)
+    const stored = await logged();
+    if (stored.rows.length !== 2 || stored.rows.filter((row) => row.tutorial).length !== 1)
       errors.push(
-        'a normal run was logged as a tutorial run, or not at all: ' + JSON.stringify(l.rows),
+        'a normal run was logged as a tutorial run, or not at all: ' + JSON.stringify(stored.rows),
       );
   }
   // How to play starts a tutorial run. Closed and opened again part way through, it waits on the start screen and resumes at the same beat; Skip the rest ends the guiding and the run goes on
@@ -397,9 +416,9 @@ const W = 844,
     // Skip the rest asks first: a tap anywhere else puts it back, a second tap on it ends the guiding. Its tap target is a full 40 stage pixels tall
     {
       const box = await page.evaluate(() => {
-        const r = document.querySelector('.sil .lk').getBoundingClientRect(),
-          k = +app.style.getPropertyValue('--k') || 1;
-        return [r.width / k, r.height / k];
+        const rect = document.querySelector('.sil .lk').getBoundingClientRect(),
+          scale = +app.style.getPropertyValue('--k') || 1;
+        return [rect.width / scale, rect.height / scale];
       });
       if (Math.min(...box) < 39.5)
         errors.push('Skip the rest is a small tap target: ' + box.map(Math.round).join('x'));
@@ -408,7 +427,7 @@ const W = 844,
     await snap('skip the rest, asked');
     if (!(await page.evaluate(() => RB.walk.on(run))))
       errors.push('Skip the rest ended the guiding on the first tap');
-    await page.mouse.click(W / 2, 4);
+    await page.mouse.click(WIDTH / 2, 4);
     await snap('skip the rest, put back');
     if (
       (await page.locator('.sil .lk.on').count()) ||
@@ -418,20 +437,28 @@ const W = 844,
     await click('[data-a=tutskip]');
     await click('[data-a=tutskip]');
     await snap('skipped the rest');
-    const l = await logged(),
-      R = l.run && l.run.R;
-    if ((await page.locator('.sil').count()) || !R || !R.tutorial || !R.tutorial.done || R.over)
+    const stored = await logged(),
+      savedRun = stored.run && stored.run.R;
+    if (
+      (await page.locator('.sil').count()) ||
+      !savedRun ||
+      !savedRun.tutorial ||
+      !savedRun.tutorial.done ||
+      savedRun.over
+    )
       errors.push(
         'Skip the rest did not leave the run going with no panel: ' +
-          JSON.stringify(R && R.tutorial),
+          JSON.stringify(savedRun && savedRun.tutorial),
       );
-    if (R && R.pouch.length !== (await page.evaluate(() => RB.CFG.pouch.length)))
-      errors.push('a skipped tutorial run kept its extra chip: ' + R.pouch.length + ' chips');
+    if (savedRun && savedRun.pouch.length !== (await page.evaluate(() => RB.CFG.pouch.length)))
+      errors.push(
+        'a skipped tutorial run kept its extra chip: ' + savedRun.pouch.length + ' chips',
+      );
   }
   // a run on easy targets with spare cash, so every shop flow, all three floors and the win screen show up. The skipped tutorial run waits on the start screen: New run asks before it drops it
   await reload('skipped reload');
   await page.evaluate(() => {
-    RB.CFG.targets = RB.CFG.targets.map((f) => f.map(() => 1));
+    RB.CFG.targets = RB.CFG.targets.map((floorTargets) => floorTargets.map(() => 1));
     RB.CFG.cash.start = 25;
   });
   await snap('long start');
@@ -478,8 +505,8 @@ const W = 844,
     errors.push('reload: the saved run did not come back');
   await snap('reloaded');
   {
-    const l = await logged();
-    if (!l.db) errors.push('the stand-in database saw no run: real runs should be logged');
+    const stored = await logged();
+    if (!stored.db) errors.push('the stand-in database saw no run: real runs should be logged');
   }
   // a saved run from an older version of the game cannot be continued: the start screen says so on a paper note, unless that run had already ended
   // (the start screen clears the saved run it could not load, so each case is written fresh; one plain reload, since a write that did not land shows up as a failure below)
@@ -487,13 +514,13 @@ const W = 844,
   for (const over of [false, true]) {
     await page.evaluate(
       ([last, over]) => {
-        const k = JSON.parse(last);
-        k.R.v = 1;
+        const kept = JSON.parse(last);
+        kept.R.v = 1;
         if (over) {
-          k.R.over = 'lost';
-          k.R.phase = 'over';
+          kept.R.over = 'lost';
+          kept.R.phase = 'over';
         }
-        localStorage.setItem('rb-run', JSON.stringify(k));
+        localStorage.setItem('rb-run', JSON.stringify(kept));
       },
       [last, over],
     );
@@ -527,9 +554,11 @@ const W = 844,
     console.log('page check passed: ' + shots.length + ' screens identical');
     return;
   }
-  const a = ref.split('\n'),
-    b = out.split('\n'),
-    i = b.findIndex((l, k) => l !== a[k]);
-  console.error('page text changed at line ' + (i + 1) + '\n  was: ' + a[i] + '\n  now: ' + b[i]);
+  const refLines = ref.split('\n'),
+    outLines = out.split('\n'),
+    i = outLines.findIndex((line, index) => line !== refLines[index]);
+  console.error(
+    'page text changed at line ' + (i + 1) + '\n  was: ' + refLines[i] + '\n  now: ' + outLines[i],
+  );
   process.exit(1);
 })();

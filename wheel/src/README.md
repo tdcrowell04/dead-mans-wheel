@@ -19,6 +19,48 @@ The gate before shipping: `node test.js`, `node build.js`, `node pagecheck.js`. 
 
 Formatting: all of the code is formatted with Prettier (the settings are in `../.prettierrc.json`, what it skips in `../.prettierignore`). From `wheel/`: `npm install` once, then `npm run format` after editing code. `npm run format:check` says whether anything is off. Only the formatter needs the install: the build, the tests and the bots run with plain `node`.
 
+## Names
+
+Variables are whole words, and one thing has one name in every file. The short names the code used until 2026-12-29 are listed here because older notes and commit messages still use them.
+
+| Was | Now | What it is |
+| --- | --- | --- |
+| `E` | `engine` | the rules, as the page, the tests and the bots load them (`RB` in the built page) |
+| `C` | `CFG` | every number in the game |
+| `R` | `run` | one run: its wheel, pouch, chamber, Posse, cash and where it has got to. This is what is saved |
+| `P` | `profile` | the progress kept between runs: what is unlocked, the counts behind it |
+| `c`, `x` | `chip` | a chip as a run holds it: `{ id, type, ability }` |
+| `t` | `type` | a bet type's id (`evens`, `dozen`...). Its row in `CFG.types` is `typeEntry` |
+| `b` | `bet` | one bet on the table: a chip and the spot it is on |
+| `w` | `where` | the spot a chip is bet on |
+| `p` | `pocket` | a pocket of the wheel |
+| `p` | `placement` | one entry of `run.placed`: a chip and its spot, before the spin |
+| `h` | `heldBet` | one entry of `run.held`: a bet kept on the table between spins |
+| `s` | `slot` | a slot of the chamber |
+| `m` | `mod`, `modId` | a modifier on a slot (`{ id }`), and a modifier's id. Its table row is `modEntry` |
+| `me` | `posseman` | one Posseman as the run holds him: `{ id, v, cost }` |
+| `a` | `actor` | a Posseman while he acts on a ball: his state, his numbers, his place in the Posse |
+| `N` | `numbers` | one Posseman's numbers in `CFG.posse` |
+| `x` | `ball` | what a Posse rule is handed about the ball being scored; also one ball's result |
+| `b`, `j` | `ballIndex` | which ball of the spin, counted from 0 |
+| `n` | `ballCount`, `count` | how many balls a slot fires; any other count |
+| `res` | `result` | everything one spin did: its balls, the score, the cash |
+| `k` | `comboId`, `kind`, `index` | a combo's id; a pocket bonus's id; a position in a list |
+| `K`, `B`, `U`, `H`, `A`, `O` | `comboEntry`, `bossEntry`, `unlockEntry`, `charEntry`, `abilityEntry`, `offerEntry` | a row of a table. The bare word (`boss`, `unlock`, `char`, `ability`) is the id |
+| `o` | `offer` | one thing on a shop shelf |
+| `a` | `picks` | the player's answers to what a purchase or an action asks |
+| `q` | `forcedIndex` | which forced landing a test's spin is up to |
+| `rnd` | `random` | the source of chance, swapped for a seeded one by tests and bots |
+| `W` | `tutorial` | where the guided first floor has got to (`run.tutorial`) |
+| `B` | `beat` | one step of the tutorial, an entry of `WALK` |
+| `sel` | `selected` | the chip under the player's finger (page) |
+| `SW`, `SH` | `stageWidth`, `stageHeight` | the size of the play area, in the page's own pixels |
+| `TS` | `teach` | the tutorial's fixed words (page) |
+| `KC`, `MC`, `RC` | `kindColor`, `modColor`, `rarityColor` | the colour of a pocket bonus, a modifier, a rarity (page) |
+| `el`, `cls`, `h` | `element`, `className`, `html` | a DOM element, a class, a piece of markup (page) |
+
+What was not renamed, because it is data that is saved, logged or read from outside: the fields of a run and of a profile, `CFG` keys, table ids and field names, the keys of a `golden.txt` line and of the run log, the `data-a` values, CSS classes and element ids, and the engine's exported function names. So a Posse rule still reads `ball.R` (the run) and `ball.p` (the pocket), and an actor still has `actor.me`, `actor.N` and `actor.k`.
+
 Design: `../CORE_SYSTEMS.md` and `../systems/`. Decisions: `../DECISIONS.md`. Tutorial plan: `../TUTORIAL.md` (update it with every new system).
 
 `probe.js` is the playtest probe: how far a bot gets when it buys only one kind of offer or one modifier, as each character, and when it starts with one Posseman and buys nothing (one line per Posseman). Run `node probe.js` (about 20 minutes). A read for finding dead or dominant things, not a balance target.

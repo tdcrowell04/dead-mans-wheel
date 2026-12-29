@@ -2,62 +2,62 @@
 // A spec is "label|id|key=value|profile|runs": id is the Posseman (empty for nobody), key=value overrides one of its CFG numbers for that line only (empty for none),
 // profile is first (a new profile) or full (everything unlocked). Example: node one.js "nobody|||first|80" "horseshoe2|horseshoe|times=2|first|80"
 // Prints: label, rounds cleared on average, % reaching round 12, % reaching round 18, % won.
-const E = require('../src/engine.js'),
-  B = require('../src/bots.js'),
-  C = E.CFG,
-  N = E.roundsInRun();
+const engine = require('../src/engine.js'),
+  bots = require('../src/bots.js'),
+  CFG = engine.CFG,
+  totalRounds = engine.roundsInRun();
 const SPECS = process.argv.slice(2);
 if (!SPECS.length) {
   console.log('usage: node one.js "label|id|key=value|profile|runs" ...');
   process.exit(1);
 }
-for (const sp of SPECS) {
-  const [label, id, set, prof, runs] = sp.split('|');
+for (const spec of SPECS) {
+  const [label, id, set, prof, runs] = spec.split('|');
   let was, key;
   if (set) {
-    const [k, v] = set.split('=');
-    key = k;
-    was = C.posse[id][k];
-    C.posse[id][k] = +v;
+    const [name, value] = set.split('=');
+    key = name;
+    was = CFG.posse[id][name];
+    CFG.posse[id][name] = +value;
   }
-  E.setRandom(E.seeded(31));
+  engine.setRandom(engine.seeded(31));
   let sum = 0,
-    r12 = 0,
-    r18 = 0,
+    reached12 = 0,
+    reached18 = 0,
     won = 0;
-  for (let k = 0; k < +runs; k++) {
-    const R = E.newRun({
+  for (let runNumber = 0; runNumber < +runs; runNumber++) {
+    const run = engine.newRun({
       char: 'sheriff',
-      profile: prof === 'full' ? E.fullProfile() : E.newProfile(),
+      profile: prof === 'full' ? engine.fullProfile() : engine.newProfile(),
       posse: id ? [id] : [],
     });
-    let g = 0;
-    while (!R.over && g++ < 9000) {
-      if (R.phase === 'floor') E.enter(R);
-      else if (R.phase === 'place') {
-        B.placeBest(R, Math.min(3, E.room(R)));
-        E.spin(R);
-        E.next(R);
-      } else if (R.phase === 'shop') {
-        B.builder(R);
-        B.finish(R, false);
-        E.nextRound(R);
+    let guard = 0;
+    while (!run.over && guard++ < 9000) {
+      if (run.phase === 'floor') engine.enter(run);
+      else if (run.phase === 'place') {
+        bots.placeBest(run, Math.min(3, engine.room(run)));
+        engine.spin(run);
+        engine.next(run);
+      } else if (run.phase === 'shop') {
+        bots.builder(run);
+        bots.finish(run, false);
+        engine.nextRound(run);
       }
     }
-    const c = R.over === 'won' ? N : R.round - 1;
-    sum += c;
-    if (c >= 12) r12++;
-    if (c >= 18) r18++;
-    if (R.over === 'won') won++;
+    const cleared = run.over === 'won' ? totalRounds : run.round - 1;
+    sum += cleared;
+    if (cleared >= 12) reached12++;
+    if (cleared >= 18) reached18++;
+    if (run.over === 'won') won++;
   }
   console.log(
     [
       label,
       (sum / runs).toFixed(1),
-      Math.round((100 * r12) / runs),
-      Math.round((100 * r18) / runs),
+      Math.round((100 * reached12) / runs),
+      Math.round((100 * reached18) / runs),
       Math.round((100 * won) / runs),
     ].join('\t'),
   );
-  if (set) C.posse[id][key] = was;
+  if (set) CFG.posse[id][key] = was;
 }

@@ -9,7 +9,9 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 - `wheel/src/engine.js` is the rules. The screen is three files in `wheel/src`, one per language: `page.html` (the shell), `page.css` (the styles), `page.js` (the screen code). `build.js` puts them together with the engine into `wheel/index.html` and stamps the build: it replaces the shell's `/*{{styles}}*/`, `/*{{engine}}*/` and `/*{{screen}}*/` lines (comments, so a formatter leaves them alone), then fills in `{{silas}}`, the typefaces and `{{build}}`.
 - Every number is in `CFG`. Each kind of thing is one entry in a table (`OFFERS`, `MODS`, `ABILITIES`, `POSSE`, `BOSSES`, `CHARS`, and in `CFG` the bet types, combos, pocket kinds, rarities, unlocks, challenges).
 - Text comes from the `say.*` builders, which read `CFG`. A test proves changing a number changes the words.
-- One route for every calculation. `stakes` is what a chip bets, wins and loses; `scoreAt` is one ball on one pocket; `bossNow(R)` is the boss rule in force this spin.
+- One route for every calculation. `stakes` is what a chip bets, wins and loses; `scoreAt` is one ball on one pocket; `bossNow(run)` is the boss rule in force this spin.
+- Names (since 2026-12-29): variables are whole words and one thing has one name in every file. `engine`, `CFG`, `run`, `profile`, `chip`, `bet`, `pocket`, `slot`, `posseman`, `actor`, `ball`, `result`. An id is the bare word (`type`, `boss`, `char`, `unlock`, `ability`); its row in a table is `typeEntry`, `bossEntry` and so on; a Posseman's numbers in `CFG.posse` are `numbers`. The list of old short names is under "Names" in `wheel/src/README.md`. Fields of saved or logged data kept their short names (`ball.R`, `ball.p`, `actor.me`, `actor.N`, `actor.k`, a tap's `a`, `w`, `i`, `k`, `v`): they are data, not variables.
+- The page's top-level variables are read by name from outside: `pagecheck.js`, `tools/fit/lab.js` and QA's scripts read `run`, `profile`, `stageWidth`, `stageHeight` and `RB` inside `page.evaluate`. Renaming one, or wrapping the page in a module, breaks them.
 - The rest of the contract is "What must remain true" in `wheel/ARCHITECTURE.md`.
 
 ### The checks
@@ -25,31 +27,32 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 
 ### The tutorial (since 2026-12-29)
 
-- The tutorial is a real run: `E.walk.start(P)` makes it. Where the guiding has got to is in the run, `R.tutorial = { at, done, extra }`, so it saves and resumes with the run. `extra` is the bet types of the extra chips not yet removed. `null` in every other run. It stays (with `done: true`) after the guiding ends, and `runRow().tutorial` marks the run in the log.
-- A tutorial state comes back from a save, so nothing trusts it. `guideOf(R)` (behind `walk.on`) puts it right before anything reads it: an `extra` that is not a list of bet types means nothing is owed, a remove beat with nothing owed is passed over, and an `at` that is not a beat of `WALK` ends the guiding. Always ask `walk.on(R)` before `walk.beat`, `needs`, `offer` or `land`. If you add a field to `R.tutorial`, add its missing and broken cases to the test "a tutorial state with a part missing or broken never locks the run".
-- The engine's tutorial section only gates and sets. `walk.can(R, tap, ui)` says whether a tap may happen. `walk.land(R)` is where a guided ball stops. `walk.after(R, tap)` moves the beat on and sets the next guided hand or the guided shelves. The page does every guided tap through its normal handlers; there is no second copy of any action.
+- The tutorial is a real run: `engine.walk.start(profile)` makes it. Where the guiding has got to is in the run, `run.tutorial = { at, done, extra }`, so it saves and resumes with the run. `extra` is the bet types of the extra chips not yet removed. `null` in every other run. It stays (with `done: true`) after the guiding ends, and `runRow().tutorial` marks the run in the log.
+- A tutorial state comes back from a save, so nothing trusts it. `guideOf(run)` (behind `walk.on`) puts it right before anything reads it: an `extra` that is not a list of bet types means nothing is owed, a remove beat with nothing owed is passed over, and an `at` that is not a beat of `WALK` ends the guiding. Always ask `walk.on(run)` before `walk.beat`, `needs`, `offer` or `land`. If you add a field to `run.tutorial`, add its missing and broken cases to the test "a tutorial state with a part missing or broken never locks the run".
+- The engine's tutorial section only gates and sets. `walk.can(run, tap, ui)` says whether a tap may happen. `walk.land(run)` is where a guided ball stops. `walk.after(run, tap)` moves the beat on and sets the next guided hand or the guided shelves. The page does every guided tap through its normal handlers; there is no second copy of any action.
 - `WALK` is the list of beats (data). `SILAS` and `LINES` are keyed by lesson id. `cards.types` and `cards.abilities` are the two cards. A test fails if a line belongs to no beat or a beat's lesson has no line.
 - What the tutorial may set, and nothing else: where a guided ball lands, the hand of a guided spin, a guided shelf or bundle and its price (never above the usual price, lowered only when the cash would not cover it), what can be tapped, and the starting pouch (`WALK_RUN.extra`, one extra Even Money chip the player removes at the pouch beat, step 18 of 19).
 - However the guiding ends (the last beat, Skip the rest, the run ending), `endGuide` takes back any extra chip still owed, free. A skipped run is a normal run.
 - The page keeps Silas's panel off whatever its beat lights, shows or asks for: `panelClear()` moves it to the free part of its column. On a result screen that is above the cylinder and the landed pocket. `LIT` maps a beat's names to selectors; add to it and the rule follows.
 - The panel's own button is not ready for `CFG.pace.beat` ms after a new beat's panel appears (and after a tally ends): `panelReady()` draws it disabled, then lights it (`.tgo`) on a timer. Any script that taps through the tutorial waits for `.sil button.tgo:not([disabled])` before tapping Next. Skip the rest asks first (`skipAsk`).
-- The cylinder beside the table: a normal run has it only on a tall, wide stage (`SH >= 440 && SW >= 760`). The beat that lights it (`lit: ['gun']`, nothing is bet in it) has it at any size. A beat that only keeps it in view (`show: ['gun']`) has it only where `SW>=760` (so at 844x390, not at 734x372 or 640x360), because the slate and the spot picker do not fit beside it on a narrower stage.
+- The cylinder beside the table: a normal run has it only on a tall, wide stage (`stageHeight >= 440 && stageWidth >= 760`). The beat that lights it (`lit: ['gun']`, nothing is bet in it) has it at any size. A beat that only keeps it in view (`show: ['gun']`) has it only where `stageWidth >= 760` (so at 844x390, not at 734x372 or 640x360), because the slate and the spot picker do not fit beside it on a narrower stage.
 - A button that asked "Sure?" is put back by a tap on nothing for Skip the rest, How to play and a chip's Remove (first lines of the click handler). New run, Reset unlocks and a Posseman's Sell are still only put back by another button.
-- There are no hints. Nothing shows Silas's panel unless `E.walk.on(R)`. `P.tut` is only `{ offered }`.
+- There are no hints. Nothing shows Silas's panel unless `engine.walk.on(run)`. `profile.tut` is only `{ offered }`.
 - To change a beat, change its entry in `WALK` and its test. The step count on the panel comes from the list. To check the look, the play-through script is described in the 2026-12-29 log entry.
 
 ### Things that have bitten
 
-- Tests that typed a number beside the rule broke every time the number changed. Read the number from `CFG` in the test (for example `C.posse.horseshoe.times`).
-- Changing the unlock table breaks tests that assume which goal opens what. Those tests now read from `C.unlocks`; keep them that way.
+- Tests that typed a number beside the rule broke every time the number changed. Read the number from `CFG` in the test (for example `CFG.posse.horseshoe.times`).
+- Changing the unlock table breaks tests that assume which goal opens what. Those tests now read from `CFG.unlocks`; keep them that way.
 - A chip kept on the table must be scored with its own spot: pass `where` to `stakes`. A kept chip once showed a full win under the same-spot boss because it was not.
-- In the final boss's round the rule changes by spin. Use `bossNow(R)`, never the floor's boss directly.
+- In the final boss's round the rule changes by spin. Use `bossNow(run)`, never the floor's boss directly.
 - When the run's shape changes, bump `SAVE_V` and run `node saves/make.js`. A save on a difficulty that no longer exists is refused by `canLoad`.
 - Unlock goals with `on: n` count only runs on difficulty n or higher. The profile keeps those counts as `stat@n`.
 - A round's target is low next to what a guided spin scores. With the Sheriff's first-spin Mult and Red Bandana, any Stack that hits clears round 2 on its own, and a Mult or Score modifier on the firing slot clears it on the first spin. Work the sums out from `CFG` before ordering guided spins.
 - Silas's panel is capped by `.sil{max-height}`. At 640x360 a long plain line plus a button ran past the old 66% cap and cut the button off. It is 82% now; measure the panel at 640x360 whenever a line gets longer.
-- A test that looks for a piece of code in a source file (`page.js`, `engine.js`) must allow for spacing: write `/tutorial:\s*!!R\.tutorial/`, not the code as one tight string. The formatter decides the spacing and the line breaks, and one test ("everything explains itself where it lives") still has four limits like `[\s\S]{0,400}` between two names, which a reformat could outgrow.
+- A test that looks for a piece of code in a source file (`page.js`, `engine.js`) must allow for spacing: write `/tutorial:\s*!!run\.tutorial/`, not the code as one tight string. Such a test also goes quiet when the code it looks for is renamed: it finds nothing and, if it asserts an absence, passes. After any rename, check each one still finds its text, and for a "must not appear" test add the forbidden text for a moment and see it fail. The formatter decides the spacing and the line breaks, and one test ("everything explains itself where it lives") still has four limits like `[\s\S]{0,400}` between two names, which a reformat could outgrow.
 - A comment after a statement on the same line (`let own = null; /* ... */`) makes the formatter break the statement in odd places when the comment is long. Put a long comment on its own line above.
+- A function handed to `page.evaluate`, `$$eval`, `addInitScript` or `waitForFunction` runs in the page, not in Node. A name inside it means the page's variable of that name, even when the Node script has its own variable of the same name in scope around it. So never give a Node-side variable in `pagecheck.js` or `tools/fit` the name of a page variable (`run`, `profile`): the saved run read back in `pagecheck.js` is `savedRun` for that reason. A tool that renames by scope gets this wrong in both directions.
 - `page.reload()` in Playwright runs the init script again: the seed, the stand-in database and any `RB.CFG` change made by `page.evaluate` are reset.
 
 ### Before a public release
@@ -192,3 +195,32 @@ What the next person should know:
 - The scripts I used are in the scratch folder of this session and are not in the repo: `shots.js` (the screenshots), `cmpshots.py` (pixel compare), `astcmp.js` (same program?), `domcmp.js` (same style rules and elements?). Steps 3 and 4 will want the first two again; they are short and easy to rewrite from this entry.
 - What the formatter could not help: 173 lines of `page.js` and 238 of `engine.js` are still over 100 characters. Nearly all are long comments and long strings of HTML or SVG, which a formatter never breaks. 23 lines of `page.js` and 7 of `engine.js` are still over 200.
 - The ship skill does not run `npm run format:check` yet. Until it does, unformatted code can ship.
+
+### 2026-12-29, the readability pass, step 3: the short names are spelled out
+
+Task: rename every variable, parameter and helper a newcomer cannot read (`R`, `P`, `C`, `E`, `n`, `b`, `k`, `res`, `me`...) to whole words in the game's own language, with no change to play, to any screen, to the save or to the logs. Three parts, one local commit each, the gate after each.
+
+What I changed:
+
+- Part 1, `engine.js`: 794 names. Part 2, `page.js`: 637 names, 13 trailing comments moved to their own line above the declaration, and the outside readers of the page's variables (`pagecheck.js`, `tools/fit/lab.js`) and 14 source-text tests updated. Part 3, the rest (`test.js`, `bots.js`, `probe.js`, `pagecheck.js`, `build.js`, `saves/make.js`, `tools/`): 1189 names. Comments that named a renamed variable were rewritten to match.
+- The glossary is "Names" in `wheel/src/README.md`.
+- Nothing that is data was renamed: run and profile fields, `CFG` keys, table ids and fields, log keys, `data-a` values, CSS classes, element ids, the engine's exported names. `SAVE_V` is still 11. `golden.txt`, `page_ref.txt` and `saves/v11.json` were not re-saved and did not change. The built page of part 3 is byte-identical to part 2's (same stamp).
+
+How it was done, for whoever does this again:
+
+- Not find-and-replace. A script parsed each file, found every declaration and all its uses by scope, and spliced the new name in at each position. A shorthand property (`{ R }`) became `{ R: run }` so no property key changed. It refused any rename that would capture or be captured by another name, and reported new shadowing.
+- A second, independent script (a different parser) then proved the before and after files are the same program apart from variable names: every identifier resolves to the same declaration, every property name, string and number is unchanged. It was shown able to fail by planting a wrong variable and a wrong property.
+- The scripts were scratch files and are not in the repo. The idea is what matters: rename by scope, then prove sameness with a second tool.
+
+What tripped me up:
+
+- The first page check of part 2 failed: `R is not defined`. Four `page.evaluate` functions in `pagecheck.js` read the page's `R`, and my scope check missed them because `pagecheck.js` has its own `R` declared around them. See "Things that have bitten". I wrote a check for it (every browser-side function, every free name) and it is clean now.
+- The test "bots only act through player actions" searches `bots.js` and `probe.js` for `R.something =`. With `R` renamed to `run` it would have passed while checking nothing. Its two patterns now say `run.`, and I showed they still catch a planted write and a planted push.
+- 14 tests look for a piece of `page.js` text (`E.offerText(o)` and the like). Each was updated in the same commit as the rename it follows.
+- Duplicate keys in a JavaScript object literal: the later one wins silently. My per-line rename list had one, and a name I had corrected came back.
+
+What the next person should know:
+
+- Docs outside `src/README.md` and this notebook still use the old short names in places (`ARCHITECTURE.md`, `HANDOFF.md`, `DECISIONS.md`, and the QA tester's notebook, which says the page's `R` and `P` can be read inside `page.evaluate`; they are `run` and `profile` now). I did not edit them. Told the producer.
+- Left for step 4 (structure): the long functions (`ballHTML`, `wheelSVG`, `playTally`, `animate`, the click handler), block comments that trail a closing brace in `page.js` and now sit oddly after formatting, redundant `type: type` properties left by the rename, and the cryptic CSS class names (`.sil`, `.scr`, `.ovl`, `.cyl`, `.pm`...), which are read by `pagecheck.js`, the fit tools and QA's scripts as well as by `page.js`.
+- Checks: tests 113 passed after each part; golden run unchanged; page check 3249 screens identical after each part; format clean; fit matrix 0 failures of 183 at seven sizes with every measurement equal to before; 262 screenshots at 734x372 and 262 at 640x360 pixel-identical to the build before; a run saved by either build resumes and plays to its end in the other with the same screens and the same banked profile, and the save has the same 138 key paths.

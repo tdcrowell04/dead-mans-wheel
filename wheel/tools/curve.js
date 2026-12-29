@@ -1,63 +1,68 @@
 // node curve.js <bot> [runs] ; env T='[[..],[..]]' sets targets, TS scales them. Bots: build (plans, builds), posse (Possemen only), lazy (Dozens on 1 to 12 every spin, builds)
-const E = require('../src/engine.js'),
-  B = require('../src/bots.js'),
-  C = E.CFG;
-if (process.env.U) C.unlocks = JSON.parse(require('fs').readFileSync(process.env.U, 'utf8'));
-if (process.env.T) C.targets = JSON.parse(process.env.T);
+const engine = require('../src/engine.js'),
+  bots = require('../src/bots.js'),
+  CFG = engine.CFG;
+if (process.env.U) CFG.unlocks = JSON.parse(require('fs').readFileSync(process.env.U, 'utf8'));
+if (process.env.T) CFG.targets = JSON.parse(process.env.T);
 if (process.env.TS)
-  C.targets = C.targets.map((f) =>
-    f.map((t) => Math.max(5, Math.round((t * +process.env.TS) / 5) * 5)),
+  CFG.targets = CFG.targets.map((floorTargets) =>
+    floorTargets.map((target) => Math.max(5, Math.round((target * +process.env.TS) / 5) * 5)),
   );
 const kind = process.argv[2] || 'build',
   runs = +process.argv[3] || 40,
   tier = process.env.TIER,
-  rk = (u) => {
-    const U = C.unlocks[u];
-    return U.kind === 'posse' ? C.posse[U.id].rarity : U.kind;
+  rarityOf = (unlock) => {
+    const unlockEntry = CFG.unlocks[unlock];
+    return unlockEntry.kind === 'posse' ? CFG.posse[unlockEntry.id].rarity : unlockEntry.kind;
   },
   prof = process.env.UL
     ? () => ({
-        ...E.newProfile(),
+        ...engine.newProfile(),
         unlocked:
           process.env.UL[0] === '-'
-            ? Object.keys(C.unlocks).filter((u) => !process.env.UL.slice(1).split(',').includes(u))
+            ? Object.keys(CFG.unlocks).filter(
+                (unlock) => !process.env.UL.slice(1).split(',').includes(unlock),
+              )
             : process.env.UL.split(','),
       })
     : tier
       ? () => ({
-          ...E.newProfile(),
-          unlocked: Object.keys(C.unlocks).filter((u) => tier.split(',').includes(rk(u))),
+          ...engine.newProfile(),
+          unlocked: Object.keys(CFG.unlocks).filter((unlock) =>
+            tier.split(',').includes(rarityOf(unlock)),
+          ),
         })
       : process.env.FIRST
-        ? () => E.newProfile()
-        : () => E.fullProfile(),
+        ? () => engine.newProfile()
+        : () => engine.fullProfile(),
   chal = +process.env.CH || 0,
-  N = E.roundsInRun();
-const q = (a, p) => {
-  const s = a.slice().sort((x, y) => x - y);
-  return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : 0;
+  totalRounds = engine.roundsInRun();
+const quantile = (list, share) => {
+  const sorted = list.slice().sort((a, b) => a - b);
+  return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))] : 0;
 };
-const shopPosse = (R) => {
-  for (let g = 0; g < 20; g++) {
-    const i = R.offers.findIndex(
-      (o) => o.cat === 'posse' && !o.sold && o.cost <= R.cash && E.usable(R, o),
+const shopPosse = (run) => {
+  for (let guard = 0; guard < 20; guard++) {
+    const index = run.offers.findIndex(
+      (offer) =>
+        offer.cat === 'posse' && !offer.sold && offer.cost <= run.cash && engine.usable(run, offer),
     );
-    if (i < 0) break;
-    if (!E.buy(R, i, {})) break;
+    if (index < 0) break;
+    if (!engine.buy(run, index, {})) break;
   }
 };
-const placeLazy = (R, k) => {
-  const cs = R.hand.filter((c) => c.type === 'dozen').slice(0, k);
-  if (cs.length) for (const c of cs) E.place(R, c.id, E.spots('dozen')[0]);
-  else B.placeBest(R, k);
+const placeLazy = (run, maxChips) => {
+  const chips = run.hand.filter((chip) => chip.type === 'dozen').slice(0, maxChips);
+  if (chips.length) for (const chip of chips) engine.place(run, chip.id, engine.spots('dozen')[0]);
+  else bots.placeBest(run, maxChips);
 };
 const bot = {
-  build: { shop: B.builder, place: B.placeBest },
-  posse: { shop: shopPosse, place: B.placeBest },
-  lazy: { shop: B.builder, place: placeLazy },
+  build: { shop: bots.builder, place: bots.placeBest },
+  posse: { shop: shopPosse, place: bots.placeBest },
+  lazy: { shop: bots.builder, place: placeLazy },
 }[kind];
-E.setRandom(E.seeded(+process.env.SEED || 77));
-const rows = Array.from({ length: N }, () => ({
+engine.setRandom(engine.seeded(+process.env.SEED || 77));
+const rows = Array.from({ length: totalRounds }, () => ({
   n: 0,
   clr: 0,
   pow: [],
@@ -71,91 +76,100 @@ const rows = Array.from({ length: N }, () => ({
   spins: [],
 }));
 let won = 0,
-  r1 = 0,
-  acc = [];
-for (let k = 0; k < runs; k++) {
-  const R = E.newRun({ char: 'sheriff', profile: prof(), challenge: chal });
-  let g = 0;
-  while (!R.over && g++ < 9000) {
-    if (R.phase === 'floor') E.enter(R);
-    else if (R.phase === 'place') {
-      const first = R.spinsLeft === C.spins && !R.held.length;
-      bot.place(R, Math.min(3, E.room(R)));
+  pastRound1 = 0,
+  expected = [];
+for (let runNumber = 0; runNumber < runs; runNumber++) {
+  const run = engine.newRun({ char: 'sheriff', profile: prof(), challenge: chal });
+  let guard = 0;
+  while (!run.over && guard++ < 9000) {
+    if (run.phase === 'floor') engine.enter(run);
+    else if (run.phase === 'place') {
+      const first = run.spinsLeft === CFG.spins && !run.held.length;
+      bot.place(run, Math.min(3, engine.room(run)));
       if (first) {
-        const r = rows[R.round - 1];
-        r.n++;
-        acc = [];
-        r.posse.push(R.posse.length);
-        r.mods.push(R.chamber.reduce((s, x) => s + x.mods.length, 0));
-        r.rare.push(
-          R.posse.filter((m) => ['rare', 'legendary'].includes(C.posse[m.id].rarity)).length,
+        const row = rows[run.round - 1];
+        row.n++;
+        expected = [];
+        row.posse.push(run.posse.length);
+        row.mods.push(run.chamber.reduce((total, slot) => total + slot.mods.length, 0));
+        row.rare.push(
+          run.posse.filter((posseman) =>
+            ['rare', 'legendary'].includes(CFG.posse[posseman.id].rarity),
+          ).length,
         );
-        r.pk.push(R.wheel.filter((p) => Object.keys(C.kinds).some((k) => p[k])).length);
+        row.pk.push(
+          run.wheel.filter((pocket) =>
+            Object.keys(CFG.kinds).some((bonusKind) => pocket[bonusKind]),
+          ).length,
+        );
       }
-      acc.push(E.expect(R, R.placed));
-      const rr = R.round;
-      E.spin(R);
-      E.next(R);
-      if (R.phase !== 'place' || R.round !== rr) {
-        rows[rr - 1].pow.push((C.spins * acc.reduce((a, b) => a + b, 0)) / acc.length);
+      expected.push(engine.expect(run, run.placed));
+      const round = run.round;
+      engine.spin(run);
+      engine.next(run);
+      if (run.phase !== 'place' || run.round !== round) {
+        rows[round - 1].pow.push(
+          (CFG.spins * expected.reduce((total, value) => total + value, 0)) / expected.length,
+        );
       }
-    } else if (R.phase === 'shop') {
-      const r = rows[R.cleared.round - 1];
-      r.clr++;
-      r.ratio.push(R.cleared.score / R.cleared.target);
-      r.pay.push(R.cleared.pay);
-      r.spins.push(C.spins - R.cleared.spare);
-      bot.shop(R);
-      B.finish(R, false);
-      r.left.push(R.cash);
-      E.nextRound(R);
+    } else if (run.phase === 'shop') {
+      const row = rows[run.cleared.round - 1];
+      row.clr++;
+      row.ratio.push(run.cleared.score / run.cleared.target);
+      row.pay.push(run.cleared.pay);
+      row.spins.push(CFG.spins - run.cleared.spare);
+      bot.shop(run);
+      bots.finish(run, false);
+      row.left.push(run.cash);
+      engine.nextRound(run);
     }
   }
-  if (R.over === 'won') {
+  if (run.over === 'won') {
     won++;
-    rows[N - 1].clr++;
+    rows[totalRounds - 1].clr++;
   }
-  if (R.round === 1) r1++;
+  if (run.round === 1) pastRound1++;
 }
 console.log(
   '== ' +
     kind +
     (process.env.FIRST ? ' first-run' : ' unlocked') +
     ' ' +
-    C.challenges[chal].name +
+    CFG.challenges[chal].name +
     ': won ' +
     Math.round((100 * won) / runs) +
     '% of ' +
     runs +
     ' | died in round 1: ' +
-    Math.round((100 * r1) / runs) +
+    Math.round((100 * pastRound1) / runs) +
     '%',
 );
-console.log('targets ' + JSON.stringify(C.targets));
+console.log('targets ' + JSON.stringify(CFG.targets));
 console.log(
   'round target reach% clear%  7-spin power p25 p50 p75  p50/target  spins pay left$ posse rare mods pockets',
 );
-const av = (a) => (a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : '-');
-rows.forEach((r, i) => {
-  if (r.n)
+const average = (list) =>
+  list.length ? (list.reduce((total, value) => total + value, 0) / list.length).toFixed(1) : '-';
+rows.forEach((row, index) => {
+  if (row.n)
     console.log(
-      String(i + 1).padStart(4) +
-        (E.isBossRound(i + 1) ? 'B' : ' ') +
-        String(E.targetOf(i + 1, chal)).padStart(7) +
-        String(Math.round((100 * r.n) / runs)).padStart(6) +
-        String(Math.round((100 * r.clr) / r.n)).padStart(7) +
+      String(index + 1).padStart(4) +
+        (engine.isBossRound(index + 1) ? 'B' : ' ') +
+        String(engine.targetOf(index + 1, chal)).padStart(7) +
+        String(Math.round((100 * row.n) / runs)).padStart(6) +
+        String(Math.round((100 * row.clr) / row.n)).padStart(7) +
         '   ' +
         [0.25, 0.5, 0.75]
-          .map((p) => Math.round(q(r.pow, p)))
+          .map((share) => Math.round(quantile(row.pow, share)))
           .join(' ')
           .padStart(20) +
-        (q(r.pow, 0.5) / E.targetOf(i + 1, chal)).toFixed(1).padStart(8) +
-        String(q(r.spins, 0.5)).padStart(7) +
-        String(q(r.pay, 0.5)).padStart(4) +
-        String(q(r.left, 0.5)).padStart(6) +
-        av(r.posse).padStart(6) +
-        av(r.rare).padStart(5) +
-        av(r.mods).padStart(6) +
-        av(r.pk).padStart(6),
+        (quantile(row.pow, 0.5) / engine.targetOf(index + 1, chal)).toFixed(1).padStart(8) +
+        String(quantile(row.spins, 0.5)).padStart(7) +
+        String(quantile(row.pay, 0.5)).padStart(4) +
+        String(quantile(row.left, 0.5)).padStart(6) +
+        average(row.posse).padStart(6) +
+        average(row.rare).padStart(5) +
+        average(row.mods).padStart(6) +
+        average(row.pk).padStart(6),
     );
 });

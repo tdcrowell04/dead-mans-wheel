@@ -5,14 +5,14 @@
 const fs = require('fs'),
   crypto = require('crypto');
 const OUT = __dirname + '/../index.html';
-const read = (f) => fs.readFileSync(__dirname + '/' + f, 'utf8');
+const read = (file) => fs.readFileSync(__dirname + '/' + file, 'utf8');
 function make() {
-  const eng = read('engine.js').replace(/if \(typeof module[^\n]*\n?/, '');
-  const parts = { styles: read('page.css'), engine: eng + '\n', screen: read('page.js') },
+  const engine = read('engine.js').replace(/if \(typeof module[^\n]*\n?/, '');
+  const parts = { styles: read('page.css'), engine: engine + '\n', screen: read('page.js') },
     put = [];
   const page = read('page.html').replace(
     /^[ \t]*\/\*\{\{(styles|engine|screen)\}\}\*\/[ \t]*\n/gm,
-    (m, name) => {
+    (match, name) => {
       put.push(name);
       return parts[name];
     },
@@ -23,8 +23,8 @@ function make() {
         put.join(),
     );
   // the typefaces (Google Fonts, SIL Open Font License, latin subset): Alfa Slab One for titles, numbers and buttons; Besley for reading; IM Fell English Italic for what Silas says
-  const font = (f) =>
-    'data:font/woff2;base64,' + fs.readFileSync(__dirname + '/art/' + f).toString('base64');
+  const font = (file) =>
+    'data:font/woff2;base64,' + fs.readFileSync(__dirname + '/art/' + file).toString('base64');
   const art =
     'data:image/png;base64,' + fs.readFileSync(__dirname + '/art/silas.png').toString('base64'); // Silas, Triston's drawing
   const html = page

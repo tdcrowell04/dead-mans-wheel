@@ -1,176 +1,191 @@
 // Bots for the roulette builder. Run: node bots.js [runs] [--seed N]
 // Rough balance reads only: "is anything broken or absurd". Never tune to bots alone.
-// Bots only act through the functions a tap uses (E.enter, E.place, E.spin, E.next, E.act, E.buy, E.reroll, E.cut, E.sell, E.movePosse, E.moveMod, E.nextRound). They never write to the run.
+// Bots only act through the functions a tap uses (engine.enter, engine.place, engine.spin, engine.next, engine.act, engine.buy, engine.reroll, engine.cut, engine.sell, engine.movePosse, engine.moveMod, engine.nextRound). They never write to the run.
 // The golden run (golden.txt) is these bots on fixed seeds, one line per spin and per shop. test.js checks it is unchanged.
 // After a change that is meant to change play or bot choices: node bots.js --save-golden, and add a line to GOLDEN.md saying why.
-const E = require('./engine.js'),
-  C = E.CFG;
+const engine = require('./engine.js'),
+  CFG = engine.CFG;
 let brnd = Math.random; // the bots' own choices (the random bot). Seeded with the game in golden runs
 const KNOBS = { rerollAt: 8, shelves: ['chamber', 'main', 'bundles'] }; // shelves: the order the builder shops in. // the builder rerolls the main shelf while it has at least this much cash
-const any = (a) => a[Math.floor(brnd() * a.length)];
-const plain = (p) => !Object.keys(C.kinds).some((k) => p[k]);
-// a placement of up to k chips built one chip at a time from `start`: each time the chip and spot that raise the average score most
-// (E.expect, so wins, losses, combos and the boss rule are all counted). A chip is added only if it raises the average, except the first. Places nothing
-function grow(R, k, start) {
-  const pl = start.slice();
-  while (pl.length < k) {
-    let b = null;
-    for (const c of R.hand) {
-      if (pl.some((p) => p.id === c.id)) continue;
-      for (const w of E.spots(c.type)) {
-        const v = E.expect(R, [...pl, { id: c.id, where: w }]);
-        if (!b || v > b.v) b = { id: c.id, where: w, v };
+const any = (list) => list[Math.floor(brnd() * list.length)];
+const plain = (pocket) => !Object.keys(CFG.kinds).some((kind) => pocket[kind]);
+// a placement of up to `maxChips` chips built one chip at a time from `start`: each time the chip and spot that raise the average score most
+// (engine.expect, so wins, losses, combos and the boss rule are all counted). A chip is added only if it raises the average, except the first. Places nothing
+function grow(run, maxChips, start) {
+  const plan = start.slice();
+  while (plan.length < maxChips) {
+    let best = null;
+    for (const chip of run.hand) {
+      if (plan.some((placement) => placement.id === chip.id)) continue;
+      for (const where of engine.spots(chip.type)) {
+        const value = engine.expect(run, [...plan, { id: chip.id, where: where }]);
+        if (!best || value > best.v) best = { id: chip.id, where: where, v: value };
       }
     }
-    if (!b || (pl.length && b.v <= E.expect(R, pl))) break;
-    pl.push({ id: b.id, where: b.where });
+    if (!best || (plan.length && best.v <= engine.expect(run, plan))) break;
+    plan.push({ id: best.id, where: best.where });
   }
-  return pl;
+  return plan;
 }
 // the best of a few plans: chips one at a time, or every chip of one bet type piled on its best spot and then filled up one at a time
-function placeBest(R, k) {
-  const plans = [grow(R, k, [])];
-  for (const t of new Set(R.hand.map((c) => c.type))) {
-    const cs = R.hand.filter((c) => c.type === t).slice(0, k);
-    if (cs.length < 2) continue;
+function placeBest(run, maxChips) {
+  const plans = [grow(run, maxChips, [])];
+  for (const type of new Set(run.hand.map((chip) => chip.type))) {
+    const chips = run.hand.filter((chip) => chip.type === type).slice(0, maxChips);
+    if (chips.length < 2) continue;
     let best = null;
-    for (const w of E.spots(t)) {
-      const pl = cs.map((c) => ({ id: c.id, where: w })),
-        v = E.expect(R, pl);
-      if (!best || v > best.v) best = { pl, v };
+    for (const where of engine.spots(type)) {
+      const plan = chips.map((chip) => ({ id: chip.id, where: where })),
+        value = engine.expect(run, plan);
+      if (!best || value > best.v) best = { pl: plan, v: value };
     }
-    plans.push(grow(R, k, best.pl));
+    plans.push(grow(run, maxChips, best.pl));
   }
-  const pl = plans.reduce((a, p) => (E.expect(R, p) > E.expect(R, a) ? p : a));
-  for (const p of pl) E.place(R, p.id, p.where);
+  const bestPlan = plans.reduce((best, plan) =>
+    engine.expect(run, plan) > engine.expect(run, best) ? plan : best,
+  );
+  for (const placement of bestPlan) engine.place(run, placement.id, placement.where);
 }
 // chips one at a time only: a careful player who has not found piling chips on one bet
-function placeGreedy(R, k) {
-  for (const p of grow(R, k, [])) E.place(R, p.id, p.where);
+function placeGreedy(run, maxChips) {
+  for (const placement of grow(run, maxChips, [])) engine.place(run, placement.id, placement.where);
 }
-// up to k chips from the hand, each on a random spot. Plays badly on purpose, so the golden run covers losing nets and hedges
-function placeRandom(R, k) {
-  for (const c of R.hand.slice(0, k)) E.place(R, c.id, any(E.spots(c.type)));
+// up to `maxChips` chips from the hand, each on a random spot. Plays badly on purpose, so the golden run covers losing nets and hedges
+function placeRandom(run, maxChips) {
+  for (const chip of run.hand.slice(0, maxChips))
+    engine.place(run, chip.id, any(engine.spots(chip.type)));
 }
 // the pocket to replace: a plain number that is not the one coming in (a zero cannot be replaced)
-const spare = (R, N) => {
-  const ok = (p) => !E.isZero(p.num) && p.num !== N;
-  let k = R.wheel.findIndex((p) => plain(p) && ok(p));
-  if (k < 0) k = R.wheel.findIndex(ok);
-  return k < 0 ? 1 : k;
+const spare = (run, exceptNum) => {
+  const ok = (pocket) => !engine.isZero(pocket.num) && pocket.num !== exceptNum;
+  let index = run.wheel.findIndex((pocket) => plain(pocket) && ok(pocket));
+  if (index < 0) index = run.wheel.findIndex(ok);
+  return index < 0 ? 1 : index;
 };
 const KEY = { at: 'at', chip: 'id', slot: 's', item: 'item' };
 // fill in every pick an offer asks for. rand: pick at random where there is a choice, else take the first that works
-function picks(R, o, rand) {
-  const a = {},
+function picks(run, offer, rand) {
+  const picked = {},
     take = (list) => (rand ? any(list) : list[0]);
-  for (let g = 0; g < 8; g++) {
-    const q = E.asks(o, a).find((x) => !(KEY[x] in a));
-    if (!q) break;
-    if (q === 'item') a.item = take(o.items.map((it, i) => i).filter((i) => !o.taken.includes(i)));
-    else if (q === 'at') a.at = spare(R, (o.items ? o.items[a.item] : o).num);
-    else if (q === 'slot')
-      a.s = take(R.chamber.map((s, i) => i).filter((i) => E.slotRoom(R, i) > 0));
-    else if (q === 'chip') a.id = (take(R.pouch.filter((c) => !c.ability)) || R.pouch[0]).id;
+  for (let guard = 0; guard < 8; guard++) {
+    const ask = engine.asks(offer, picked).find((needed) => !(KEY[needed] in picked));
+    if (!ask) break;
+    if (ask === 'item')
+      picked.item = take(offer.items.map((item, i) => i).filter((i) => !offer.taken.includes(i)));
+    else if (ask === 'at')
+      picked.at = spare(run, (offer.items ? offer.items[picked.item] : offer).num);
+    else if (ask === 'slot')
+      picked.s = take(run.chamber.map((slot, i) => i).filter((i) => engine.slotRoom(run, i) > 0));
+    else if (ask === 'chip')
+      picked.id = (take(run.pouch.filter((chip) => !chip.ability)) || run.pouch[0]).id;
     else break;
   }
-  return a;
+  return picked;
 }
 // an opened bundle must be used up before the round can start
-function finish(R, rand) {
-  for (let g = 0; g < 10 && E.opened(R) >= 0; g++) {
-    const i = E.opened(R);
-    if (!E.buy(R, i, picks(R, R.offers[i], rand))) break;
+function finish(run, rand) {
+  for (let guard = 0; guard < 10 && engine.opened(run) >= 0; guard++) {
+    const i = engine.opened(run);
+    if (!engine.buy(run, i, picks(run, run.offers[i], rand))) break;
   }
 }
-const rare = (id) => Object.keys(C.rarity).indexOf(C.posse[id].rarity);
+const rare = (id) => Object.keys(CFG.rarity).indexOf(CFG.posse[id].rarity);
 // a full posse: when the shelf holds a rarer Posseman than the least rare one it has, and selling that one makes it affordable, sell it to make room
-function makeRoom(R) {
-  if (R.posse.length < C.posseMax) return false;
-  const low = R.posse
-    .map((me, k) => k)
+function makeRoom(run) {
+  if (run.posse.length < CFG.posseMax) return false;
+  const lowest = run.posse
+    .map((posseman, position) => position)
     .sort(
       (a, b) =>
-        rare(R.posse[a].id) - rare(R.posse[b].id) ||
-        E.sellPrice(R.posse[a]) - E.sellPrice(R.posse[b]),
+        rare(run.posse[a].id) - rare(run.posse[b].id) ||
+        engine.sellPrice(run.posse[a]) - engine.sellPrice(run.posse[b]),
     )[0];
-  const want = R.offers.some(
-    (o) =>
-      o.cat === 'posse' &&
-      !o.sold &&
-      rare(o.posse) > rare(R.posse[low].id) &&
-      o.cost <= R.cash + E.sellPrice(R.posse[low]),
+  const want = run.offers.some(
+    (offer) =>
+      offer.cat === 'posse' &&
+      !offer.sold &&
+      rare(offer.posse) > rare(run.posse[lowest].id) &&
+      offer.cost <= run.cash + engine.sellPrice(run.posse[lowest]),
   );
-  return want && E.sell(R, low);
+  return want && engine.sell(run, lowest);
 }
 // a Posseman that copies its left neighbour is no use first in line: send it to the end
-function lineUp(R) {
-  for (let g = 0; g < C.posseMax; g++) {
-    const k = R.posse.findIndex((me, i) => E.copyOf(R, i) === -1);
-    if (k < 0 || !E.movePosse(R, k, R.posse.length - 1)) break;
+function lineUp(run) {
+  for (let guard = 0; guard < CFG.posseMax; guard++) {
+    const position = run.posse.findIndex((posseman, i) => engine.copyOf(run, i) === -1);
+    if (position < 0 || !engine.movePosse(run, position, run.posse.length - 1)) break;
   }
 }
 // builder: buys whatever it can use, chamber shelf first, then the main shelf (Possemen), then bundles. New offers while it has spare cash
-function builder(R) {
-  for (let g = 0; g < 30; g++) {
-    let did = makeRoom(R);
-    const order = R.offers
-      .map((o, i) => i)
+function builder(run) {
+  for (let guard = 0; guard < 30; guard++) {
+    let did = makeRoom(run);
+    const order = run.offers
+      .map((offer, i) => i)
       .sort(
         (a, b) =>
-          KNOBS.shelves.indexOf(R.offers[a].shelf) - KNOBS.shelves.indexOf(R.offers[b].shelf),
+          KNOBS.shelves.indexOf(run.offers[a].shelf) - KNOBS.shelves.indexOf(run.offers[b].shelf),
       );
-    for (const i of order) {
-      const o = R.offers[i];
-      if (did || o.sold || R.cash < o.cost || !E.usable(R, o)) continue;
-      did = E.buy(R, i, picks(R, o, false));
-      finish(R, false);
+    for (const index of order) {
+      const offer = run.offers[index];
+      if (did || offer.sold || run.cash < offer.cost || !engine.usable(run, offer)) continue;
+      did = engine.buy(run, index, picks(run, offer, false));
+      finish(run, false);
     }
     if (!did) {
-      if (R.cash >= KNOBS.rerollAt && E.reroll(R)) continue;
+      if (run.cash >= KNOBS.rerollAt && engine.reroll(run)) continue;
       break;
     }
   }
-  lineUp(R);
+  lineUp(run);
 }
 // random: buys whatever it can afford, picks at random, sometimes removes a chip, sells or moves a Posseman, or moves a modifier
-function random(R) {
-  for (let g = 0; g < 20; g++) {
-    const open = R.offers
-      .map((o, i) => i)
-      .filter((i) => !R.offers[i].sold && R.cash >= R.offers[i].cost && E.usable(R, R.offers[i]));
+function random(run) {
+  for (let guard = 0; guard < 20; guard++) {
+    const open = run.offers
+      .map((offer, i) => i)
+      .filter(
+        (i) =>
+          !run.offers[i].sold &&
+          run.cash >= run.offers[i].cost &&
+          engine.usable(run, run.offers[i]),
+      );
     if (!open.length) break;
     const i = any(open);
-    if (!E.buy(R, i, picks(R, R.offers[i], true))) break;
-    finish(R, true);
+    if (!engine.buy(run, i, picks(run, run.offers[i], true))) break;
+    finish(run, true);
   }
-  if (brnd() < 0.3 && E.canCut(R)) E.cut(R, any(R.pouch).id);
-  if (brnd() < 0.15 && R.posse.length) E.sell(R, Math.floor(brnd() * R.posse.length));
-  if (brnd() < 0.3 && R.posse.length > 1)
-    E.movePosse(R, Math.floor(brnd() * R.posse.length), Math.floor(brnd() * R.posse.length));
+  if (brnd() < 0.3 && engine.canCut(run)) engine.cut(run, any(run.pouch).id);
+  if (brnd() < 0.15 && run.posse.length) engine.sell(run, Math.floor(brnd() * run.posse.length));
+  if (brnd() < 0.3 && run.posse.length > 1)
+    engine.movePosse(
+      run,
+      Math.floor(brnd() * run.posse.length),
+      Math.floor(brnd() * run.posse.length),
+    );
   if (brnd() < 0.3) {
-    const from = R.chamber.map((s, i) => i).filter((i) => R.chamber[i].mods.length),
-      to = R.chamber.map((s, i) => i).filter((i) => E.slotRoom(R, i) > 0);
-    if (from.length && to.length) E.moveMod(R, any(from), 0, any(to));
+    const from = run.chamber.map((slot, i) => i).filter((i) => run.chamber[i].mods.length),
+      to = run.chamber.map((slot, i) => i).filter((i) => engine.slotRoom(run, i) > 0);
+    if (from.length && to.length) engine.moveMod(run, any(from), 0, any(to));
   }
 }
 // thin: pays to remove chips down to the smallest pouch allowed, as far as its cash goes, keeping the bet type it has most of, then builds
-function thin(R) {
-  for (let g = 0; g < 10 && E.canCut(R); g++) {
-    const count = (t) => R.pouch.filter((c) => c.type === t).length;
-    const c = R.pouch.slice().sort((a, b) => count(a.type) - count(b.type))[0];
-    if (!E.cut(R, c.id)) break;
+function thin(run) {
+  for (let guard = 0; guard < 10 && engine.canCut(run); guard++) {
+    const count = (type) => run.pouch.filter((chip) => chip.type === type).length;
+    const chip = run.pouch.slice().sort((a, b) => count(a.type) - count(b.type))[0];
+    if (!engine.cut(run, chip.id)) break;
   }
-  builder(R);
+  builder(run);
 }
 // the character's once-a-round action: asked for a slot, take the one that fires with the most Mult
-function useAction(R) {
-  if (E.canAct(R) !== 'slot') return;
-  const m = R.chamber.map((s, i) => E.slotMult(R, i) * E.ballsOf(R, i)),
-    best = m.indexOf(Math.max(...m));
-  if (best !== R.slot) E.act(R, { s: best });
+function useAction(run) {
+  if (engine.canAct(run) !== 'slot') return;
+  const power = run.chamber.map((slot, i) => engine.slotMult(run, i) * engine.ballsOf(run, i)),
+    best = power.indexOf(Math.max(...power));
+  if (best !== run.slot) engine.act(run, { s: best });
 }
-const FULL = () => E.fullProfile();
+const FULL = () => engine.fullProfile();
 // profile: what is unlocked (none: a first run). char: who plays. k: chips placed at most. posse: Possemen the run starts with (probe.js only)
 const BOTS = {
   'First run, Sheriff, one chip, no shop': { k: 1, char: 'sheriff', shop: () => {} },
@@ -198,116 +213,119 @@ const BOTS = {
     profile: FULL,
   },
 };
-const modsOf = (R) => R.chamber.map((s) => s.mods.map((m) => m.id).join('+') || '-').join(' ');
-/* one run of bot B. trace: optional array that gets one line per spin and per shop */
-function playRun(B, trace) {
-  const R = E.newRun({
-    char: B.char,
-    profile: B.profile ? B.profile() : E.newProfile(),
-    challenge: B.challenge || 0,
-    posse: B.posse,
+const modsOf = (run) =>
+  run.chamber.map((slot) => slot.mods.map((mod) => mod.id).join('+') || '-').join(' ');
+/* one run of a bot. trace: optional array that gets one line per spin and per shop */
+function playRun(bot, trace) {
+  const run = engine.newRun({
+    char: bot.char,
+    profile: bot.profile ? bot.profile() : engine.newProfile(),
+    challenge: bot.challenge || 0,
+    posse: bot.posse,
   });
-  let g = 0,
+  let guard = 0,
     top = 0;
-  if (trace) trace.push('bosses ' + R.bosses.join(' '));
-  while (!R.over && g++ < 5000) {
-    if (R.phase === 'floor') E.enter(R);
-    else if (R.phase === 'place') {
-      useAction(R);
-      (B.place || placeBest)(R, Math.min(B.k, E.room(R)));
-      const r = E.spin(R);
-      top = Math.max(top, r.total);
-      if (trace) trace.push('spin ' + JSON.stringify(R.log[R.log.length - 1]));
-      E.next(R);
-    } else if (R.phase === 'shop') {
-      B.shop(R);
-      finish(R, false);
+  if (trace) trace.push('bosses ' + run.bosses.join(' '));
+  while (!run.over && guard++ < 5000) {
+    if (run.phase === 'floor') engine.enter(run);
+    else if (run.phase === 'place') {
+      useAction(run);
+      (bot.place || placeBest)(run, Math.min(bot.k, engine.room(run)));
+      const result = engine.spin(run);
+      top = Math.max(top, result.total);
+      if (trace) trace.push('spin ' + JSON.stringify(run.log[run.log.length - 1]));
+      engine.next(run);
+    } else if (run.phase === 'shop') {
+      bot.shop(run);
+      finish(run, false);
       if (trace)
         trace.push(
           'shop R' +
-            R.round +
+            run.round +
             ' cash ' +
-            R.cash +
+            run.cash +
             ' | bought ' +
-            R.offers
-              .filter((o) => o.sold)
-              .map((o) => E.offerText(o).name)
+            run.offers
+              .filter((offer) => offer.sold)
+              .map((offer) => engine.offerText(offer).name)
               .join(', ') +
             ' | posse ' +
-            (R.posse.map((me) => me.id).join(' ') || '-') +
+            (run.posse.map((posseman) => posseman.id).join(' ') || '-') +
             ' | chamber ' +
-            modsOf(R) +
+            modsOf(run) +
             ' | pouch ' +
-            R.pouch.map((c) => c.type + (c.ability ? ':' + c.ability : '')).join(' ') +
+            run.pouch
+              .map((chip) => chip.type + (chip.ability ? ':' + chip.ability : ''))
+              .join(' ') +
             ' | wheel ' +
-            R.wheel
+            run.wheel
               .map(
-                (p) =>
-                  p.num +
-                  (p.mult ? 'm' + p.mult : '') +
-                  (p.chips ? 'c' + p.chips : '') +
-                  (p.cash ? '$' + p.cash : ''),
+                (pocket) =>
+                  pocket.num +
+                  (pocket.mult ? 'm' + pocket.mult : '') +
+                  (pocket.chips ? 'c' + pocket.chips : '') +
+                  (pocket.cash ? '$' + pocket.cash : ''),
               )
               .join(' '),
         );
-      E.nextRound(R);
+      engine.nextRound(run);
     }
   }
-  return { R, top };
+  return { R: run, top };
 }
 /* the golden run: every bot, a few runs each, on fixed seeds. Returns the trace as text */
 function golden(runs = 6) {
   const out = [];
   try {
-    for (const [name, B] of Object.entries(BOTS))
-      for (let k = 0; k < runs; k++) {
-        E.setRandom(E.seeded(1000 + k));
-        brnd = E.seeded(5000 + k);
-        out.push('== ' + name + ' run ' + (k + 1));
-        const { R } = playRun(B, out);
+    for (const [name, bot] of Object.entries(BOTS))
+      for (let runNumber = 0; runNumber < runs; runNumber++) {
+        engine.setRandom(engine.seeded(1000 + runNumber));
+        brnd = engine.seeded(5000 + runNumber);
+        out.push('== ' + name + ' run ' + (runNumber + 1));
+        const { R: run } = playRun(bot, out);
         out.push(
           'end ' +
-            R.over +
+            run.over +
             ' round ' +
-            R.round +
+            run.round +
             ' score ' +
-            R.score +
+            run.score +
             ' cash ' +
-            R.cash +
+            run.cash +
             ' stats ' +
-            JSON.stringify(R.stats),
+            JSON.stringify(run.stats),
         );
       }
     // easy targets, so the golden run also reaches the end of a won run
-    const was = C.targets;
-    C.targets = was.map((f) => f.map((t) => Math.round(t / 20)));
+    const was = CFG.targets;
+    CFG.targets = was.map((floorTargets) => floorTargets.map((target) => Math.round(target / 20)));
     try {
-      for (let k = 0; k < 3; k++) {
-        E.setRandom(E.seeded(9000 + k));
-        brnd = E.seeded(9500 + k);
-        out.push('== easy targets, unlocked, random buys run ' + (k + 1));
-        const { R } = playRun(
+      for (let runNumber = 0; runNumber < 3; runNumber++) {
+        engine.setRandom(engine.seeded(9000 + runNumber));
+        brnd = engine.seeded(9500 + runNumber);
+        out.push('== easy targets, unlocked, random buys run ' + (runNumber + 1));
+        const { R: run } = playRun(
           { ...BOTS['Unlocked, Quick Hand, plans, builds'], shop: random },
           out,
         );
         out.push(
           'end ' +
-            R.over +
+            run.over +
             ' round ' +
-            R.round +
+            run.round +
             ' score ' +
-            R.score +
+            run.score +
             ' cash ' +
-            R.cash +
+            run.cash +
             ' stats ' +
-            JSON.stringify(R.stats),
+            JSON.stringify(run.stats),
         );
       }
     } finally {
-      C.targets = was;
+      CFG.targets = was;
     }
   } finally {
-    E.setRandom(Math.random);
+    engine.setRandom(Math.random);
     brnd = Math.random;
   }
   return out.join('\n') + '\n';
@@ -332,25 +350,25 @@ if (require.main === module) {
     console.log('golden.txt saved. Add a line to GOLDEN.md saying why it changed.');
     process.exit(0);
   }
-  const si = args.indexOf('--seed'),
-    seed = si >= 0 ? +args[si + 1] : null;
-  const runs = +args.find((a, i) => /^\d+$/.test(a) && i !== si + 1) || 2000;
+  const seedIndex = args.indexOf('--seed'),
+    seed = seedIndex >= 0 ? +args[seedIndex + 1] : null;
+  const runs = +args.find((arg, i) => /^\d+$/.test(arg) && i !== seedIndex + 1) || 2000;
   if (seed != null) {
-    E.setRandom(E.seeded(seed));
-    brnd = E.seeded(seed + 1);
+    engine.setRandom(engine.seeded(seed));
+    brnd = engine.seeded(seed + 1);
   }
-  const N = E.roundsInRun();
-  for (const [name, B] of Object.entries(BOTS)) {
-    const cleared = Array(N).fill(0);
+  const totalRounds = engine.roundsInRun();
+  for (const [name, bot] of Object.entries(BOTS)) {
+    const cleared = Array(totalRounds).fill(0);
     let won = 0,
       top = 0;
-    for (let k = 0; k < runs; k++) {
-      const { R, top: t } = playRun(B);
-      top = Math.max(top, t);
-      for (let r = 1; r < R.round; r++) cleared[r - 1]++;
-      if (R.over === 'won') {
+    for (let runNumber = 0; runNumber < runs; runNumber++) {
+      const { R: run, top: runTop } = playRun(bot);
+      top = Math.max(top, runTop);
+      for (let round = 1; round < run.round; round++) cleared[round - 1]++;
+      if (run.over === 'won') {
         won++;
-        cleared[N - 1]++;
+        cleared[totalRounds - 1]++;
       }
     }
     console.log(
@@ -360,8 +378,11 @@ if (require.main === module) {
       '| cleared',
       cleared
         .map(
-          (c, i) =>
-            (E.isBossRound(i + 1) ? 'B' : 'R') + (i + 1) + ' ' + Math.round((100 * c) / runs),
+          (count, i) =>
+            (engine.isBossRound(i + 1) ? 'B' : 'R') +
+            (i + 1) +
+            ' ' +
+            Math.round((100 * count) / runs),
         )
         .join(' '),
       '| best',
