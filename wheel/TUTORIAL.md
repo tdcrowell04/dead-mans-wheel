@@ -160,6 +160,74 @@ Nothing about what the tutorial teaches or when changed. Where things sit did.
 - Since 2026-12-23 (round five): at the table the tag reads "this spin" and the hint says 'the slot marked "this spin" fires' (`say.slotTag`); in the shop and on the scoring screen the tag still reads "next". A strip over the wheel says in words which slot fires on this spin and what its modifiers do, and tapping it opens the whole chamber over the wheel. On a phone the big cylinder is not on the betting screen except while the chamber hint is up, when it shows beside the slate so the hint has something to point at. The walkthrough's steps, targets and lit things did not change; its panels were measured again at six sizes and none scrolls or covers what must be tapped.
 - The walkthrough's spins use the same wheel spin as a normal run.
 
+## The plan from 2026-12-29: the tutorial is the first floor of a real run
+
+Triston (2026-12-29): "I also want to ensure the tutorial goes over everything, that way there's no residual text boxes getting in the way of the actual game when you get there. I also want it so the tutorial feeds into a real run, not just be a standalone thing". Then: "I want the chip types and abilities to be in there before the listing, the boss rules don't all need to be in the tutorial, jsut boss rules as a general thing."
+
+This replaces the standalone walkthrough and the hints. Where this section and an older one disagree, this one holds. Rules 1, 2 and 6 at the top still hold: one new idea at a time, learn by doing, words come from the numbers.
+
+### What it is
+
+- "Learn to play" starts a real run, guided through its first floor: round 1, the first shop, round 2, the second shop and the boss round. When the guiding ends the same run carries on, with its Score, cash, chips and posse. It is logged, it counts toward unlocks, and it is marked as a tutorial run in the log.
+- It is a normal run in every rule. The only things the tutorial sets are: where the ball lands on a guided spin, which chips are in hand on a guided spin, what is on a guided shelf or in a guided bundle, and what can be tapped while a beat waits for its tap. No scoring rule is changed for it.
+- A guided spin never costs the player the round. Round 1 cannot be lost.
+- After the guided floor there are no hint boxes in a run. None. Anything not taught in the tutorial explains itself where it lives: on its own card when tapped, on the table where it applies, or on the end-of-run notice that says what was unlocked.
+- Skip: a new save is offered "Learn to play" or "Skip". Skip starts a normal run with no hints. "How to play" stays on the start screen and starts a tutorial run again. This reverses the skip hints of 2026-12-21.
+
+### The beats, one idea each
+
+Round 1, every spin guided:
+
+1. The Score bar, the target and the spins.
+2. Chips are bets. A chip shows what it wins and loses. The % on a spot is its chance to hit.
+3. A hit adds its win to your Score. Cash did not move: cash is only for the shop.
+4. Mult multiplies your Score. Your character gives some: the Sheriff's first spin of every round. (Same result screen as 3, after a tap.)
+5. A miss loses its bet, but a spin never takes Score out of your bar.
+6. Two chips: one that misses comes off what the other wins.
+7. A combo: two chips that hit together add Mult (Pair). The box says what a spin can score before you spin.
+8. Round cleared. Spins you did not need pay cash.
+
+First shop, guided:
+
+9. Cash is for the shop.
+10. Hire a Posseman: his tile, his card, Hire.
+11. The chamber shelf: buy a modifier and pick its slot.
+
+Round 2, the first spins guided, then the player's own:
+
+12. The chamber: the slot marked "this spin" fires, and it turns every spin.
+13. A Posseman lights up with what he added.
+14. Stack: three chips on one bet.
+15. A zero: every bet loses there.
+
+Second shop, guided:
+
+16. Bundles: pay to open, then pick one.
+17. Chip types. The guided bundle holds a chip of a type the player does not have. One card shows every chip type: what it covers, what it pays, the combo it makes. Types not unlocked yet are on the card, marked as unlocked by playing.
+18. Chip abilities. The next guided pick is an ability chip. One card shows every ability and what it does, with any not unlocked yet marked the same way.
+19. Removing a chip, and the fewest chips a pouch can hold. Shown and explained, not forced.
+
+Boss round:
+
+20. Bosses in general: every floor ends in a boss round, the boss has a rule, the rule is shown on the table and a tap opens it, and each floor's boss has a different one. No lesson per boss.
+
+Then one closing line from Silas and the run is the player's.
+
+### What no longer gets a hint, and where it is explained instead
+
+Each of these must explain itself on its card or on the screen where it applies. Where one does not, that is a gap to fix before the hints are removed, not a reason to keep a hint.
+
+- Each Posseman, modifier, ability, chip type, pocket kind and rarity: its card.
+- Each boss rule: the boss strip on the table and its card.
+- Characters other than the Sheriff: the character pick.
+- Moving a modifier or a Posseman, a Posseman's saved number, selling: the card or the shelf it is done from.
+- Losing, unlock goals and harder difficulties: the end screen and the start screen.
+- Anything unlocked later: the end-of-run notice, then its card.
+
+### Silas
+
+His lines for the new beats are the producer's stand-ins until Triston writes them, in the voice described above, never carrying a rule. The plain line under each is built from the game's numbers.
+
 ## Open questions for Triston
 
 - None right now. (The "he gave" line now reads "When a Posseman does something, it shows what it added.")
