@@ -568,4 +568,11 @@ Structure
   - Left in, flagged to Triston (QA's last pass): a saved tutorial state damaged by hand in a few particular ways shows Silas's panel with nothing to tap until Skip the rest is tapped (no build writes such a state, and Skip always gets out); on the start screen, tapping a locked character leaves How to play's "Sure?" up.
   - Shipped as build c15d4ab: 113 tests, 3,249 screens identical, fit check 183 states at seven sizes with 0 failures.
   - Not checked: a real iPhone.
+- 2026-12-29 The readability pass starts (Triston: "Start readability pass"). It is an overhaul under `ARCHITECTURE.md`: no play change, each step proven and shipped on its own. The order is my call, his to overrule:
+  1. Split `page.html` into its three languages (the page shell, the styles, the screen code). Proof: the built page is byte for byte the same.
+  2. A standard formatter (Prettier) over all of the code. Proof: tests pass, the golden run and every screen's text are identical, and screenshots before and after match.
+  3. Spell out the short names.
+  4. Split the rules file into modules (`ARCHITECTURE.md` step 12). How (plain files joined in order, or standard modules with a bundler) is decided after the engineer has assessed both; contractors will expect standard modules.
+  5. A guide for someone new to the code.
+  - Flagged: the overhaul procedure says he plays the last feature build first. He chose to start before playing the new tutorial. Anything he wants changed in it goes in between steps, never inside one.
 - open (for Triston): the Home Screen fixes and the new pace are not yet seen on a real phone. If taps die again, a screenshot with the fault finder on will show why.
