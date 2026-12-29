@@ -52,3 +52,7 @@ What I would do differently: run QA before shipping, not after. This one shipped
 
 What to know next time: a full QA pass on a ladder change took about 40 minutes. Say so when pitching.
 
+### 2026-12-29, older profiles after the swap
+
+Triston: "Leave profiles alone". Logged in the decisions log; nothing built. The role agents now load by name in this session (balance-designer, engineer, qa-tester, ui-designer, wording-reviewer), and so do the `studio-task` and `ship` skills.
+
