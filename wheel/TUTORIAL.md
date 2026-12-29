@@ -169,7 +169,7 @@ This replaces the standalone walkthrough and the hints. Where this section and a
 ### What it is
 
 - "Learn to play" starts a real run, guided through its first floor: round 1, the first shop, round 2, the second shop and the boss round. When the guiding ends the same run carries on, with its Score, cash, chips and posse. It is logged, it counts toward unlocks, and it is marked as a tutorial run in the log.
-- It is a normal run in every rule. The only things the tutorial sets are: where the ball lands on a guided spin, which chips are in hand on a guided spin, what is on a guided shelf or in a guided bundle, and what can be tapped while a beat waits for its tap. No scoring rule is changed for it.
+- It is a normal run in every rule. The only things the tutorial sets are: where the ball lands on a guided spin, which chips are in hand on a guided spin, what is on a guided shelf or in a guided bundle, the one extra chip the run starts with (beat 19), and what can be tapped while a beat waits for its tap. No scoring rule is changed for it.
 - A guided spin never costs the player the round. Round 1 cannot be lost.
 - After the guided floor there are no hint boxes in a run. None. Anything not taught in the tutorial explains itself where it lives: on its own card when tapped, on the table where it applies, or on the end-of-run notice that says what was unlocked.
 - Skip: a new save is offered "Learn to play" or "Skip". Skip starts a normal run with no hints. "How to play" stays on the start screen and starts a tutorial run again. This reverses the skip hints of 2026-12-21.
@@ -205,7 +205,7 @@ Second shop, guided:
 16. Bundles: pay to open, then pick one.
 17. Chip types. The guided bundle holds a chip of a type the player does not have. One card shows every chip type: what it covers, what it pays, the combo it makes. Types not unlocked yet are on the card, marked as unlocked by playing.
 18. Chip abilities. The next guided pick is an ability chip. One card shows every ability and what it does, with any not unlocked yet marked the same way.
-19. Removing a chip, and the fewest chips a pouch can hold. Shown and explained, not forced.
+19. Removing a chip, and the fewest chips a pouch can hold. A tutorial run starts with one extra chip in the pouch, and here the player removes it (Triston, 2026-12-29: "give an extra chip in the bag and have the player remove it"). It costs what removing always costs.
 
 Boss round:
 
