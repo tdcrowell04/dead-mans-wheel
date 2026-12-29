@@ -107,7 +107,7 @@ exports.plan = async (p, n) => {
 // pick the first unplaced chip of a type (picking state)
 exports.pick = async (p, type) => {
   const id = await p.evaluate((t) => {
-    const c = R.hand.find((x) => x.type === t && !R.placed.some((q) => q.id === x.id));
+    const c = run.hand.find((x) => x.type === t && !run.placed.some((q) => q.id === x.id));
     return c ? c.id : null;
   }, type);
   if (id == null) return false;
@@ -131,7 +131,7 @@ exports.measure = (p) =>
         );
       };
     const o = {
-      stage: Math.round(SW) + 'x' + Math.round(SH),
+      stage: Math.round(stageWidth) + 'x' + Math.round(stageHeight),
       scroll: main.scrollHeight - main.clientHeight,
       side:
         document.documentElement.scrollWidth - innerWidth + (main.scrollWidth - main.clientWidth),

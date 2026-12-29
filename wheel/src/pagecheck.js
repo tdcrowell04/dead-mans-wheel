@@ -260,7 +260,7 @@ const W = 844,
       profile: JSON.parse(localStorage.getItem('rb-profile') || 'null'),
     }));
   const state = () =>
-    page.evaluate(() => JSON.stringify(R) + document.getElementById('app').innerText);
+    page.evaluate(() => JSON.stringify(run) + document.getElementById('app').innerText);
   // The test browser writes storage to disk in batches, so a reload can come back before the save landed.
   // Retry only while storage is really empty after the reload; a save that is in storage but not loaded is a real failure.
   const reload = async (what) => {
@@ -280,7 +280,7 @@ const W = 844,
   // the panel's own button (Next, Got it) is drawn not ready for a moment after its panel appears, then live
   const OWN = '.sil [data-a=ok],.sil [data-a=real]',
     LIVE = '.sil button.tgo:not([disabled])',
-    at = () => page.evaluate(() => R.tutorial.at);
+    at = () => page.evaluate(() => run.tutorial.at);
   const guided = async (tag, beats = 200) => {
     for (let k = 0; k < beats && (await page.locator('.sil [data-a=tutskip]').count()); k++) {
       await snap(tag + 'tutorial');
@@ -376,7 +376,7 @@ const W = 844,
   await guided('how to play, ', 9);
   {
     const was = await page.evaluate(() => [
-      R.tutorial.at,
+      run.tutorial.at,
       document.querySelector('.sil .st0 span').innerText,
     ]);
     await reload('tutorial reload');
@@ -386,7 +386,7 @@ const W = 844,
     await click('[data-a=resume]');
     await snap('tutorial run resumed');
     const now = await page.evaluate(() => [
-      R.tutorial.at,
+      run.tutorial.at,
       (document.querySelector('.sil .st0 span') || {}).innerText,
     ]);
     if (JSON.stringify(was) !== JSON.stringify(now))
@@ -406,11 +406,14 @@ const W = 844,
     }
     await click('[data-a=tutskip]');
     await snap('skip the rest, asked');
-    if (!(await page.evaluate(() => RB.walk.on(R))))
+    if (!(await page.evaluate(() => RB.walk.on(run))))
       errors.push('Skip the rest ended the guiding on the first tap');
     await page.mouse.click(W / 2, 4);
     await snap('skip the rest, put back');
-    if ((await page.locator('.sil .lk.on').count()) || !(await page.evaluate(() => RB.walk.on(R))))
+    if (
+      (await page.locator('.sil .lk.on').count()) ||
+      !(await page.evaluate(() => RB.walk.on(run)))
+    )
       errors.push('a tap elsewhere did not put Skip the rest back');
     await click('[data-a=tutskip]');
     await click('[data-a=tutskip]');
@@ -438,7 +441,7 @@ const W = 844,
   await play('long ');
   // the same with everything unlocked, as the Sharpshooter on a harder challenge
   await page.evaluate(() => {
-    P = RB.fullProfile();
+    profile = RB.fullProfile();
     RB.CFG.offers.bundle.rareChance = 0.6;
   }); // more rare bundles, so pick 2 of 5 shows up
   await click('[data-a=again]');

@@ -1,130 +1,131 @@
-const E = RB,
-  C = E.CFG,
+const engine = RB,
+  CFG = engine.CFG,
   app = document.getElementById('app');
-const BUILD =
-  '{{build}}'; /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
-let R = null,
+/* stamped by build.js: a short hash of this page, so every logged run names its exact build */
+const BUILD = '{{build}}';
+let run = null,
   runId = null,
   started = null,
-  sel = null,
+  selected = null,
   roll = null,
   timer = null,
   buys = [],
   lastPlaced = [];
-let P = E.newProfile(); /* progress between runs: what is unlocked and the counts toward the rest */
+/* progress between runs: what is unlocked and the counts toward the rest */
+let profile = engine.newProfile();
 let fresh = []; /* what the run that just ended unlocked */
 let pickChar = null,
-  pickChal = 0; /* the start screen's choices */
-/* buying: the shop offer being bought and the picks made so far. The picks it needs come from E.asks(offer, picks) */
+  pickChallenge = 0; /* the start screen's choices */
+/* buying: the shop offer being bought and the picks made so far. The picks it needs come from engine.asks(offer, picks) */
 let buying = null;
-let own =
-  null; /* in the shop, what of yours is open over the shelves: null, 'chamber', 'pouch' or 'wheel' */
-let card =
-  null; /* in the shop, the offer whose card is on the counter (its place in R.offers), or null */
-let moving =
-  null; /* moving a chamber modifier: null, {} while picking which one, { from, k } while picking where to */
+/* in the shop, what of yours is open over the shelves: null, 'chamber', 'pouch' or 'wheel' */
+let own = null;
+/* in the shop, the offer whose card is on the counter (its place in run.offers), or null */
+let card = null;
+/* moving a chamber modifier: null, {} while picking which one, { from, k } while picking where to */
+let moving = null;
 let selling = null; /* the chip whose Remove button was tapped once */
-let posOpen = null,
-  posSell =
-    null; /* the Posseman whose card is open (its place in the posse), and the one whose Sell button was tapped once */
+/* the Posseman whose card is open (its place in the posse), and the one whose Sell button was tapped once */
+let posseOpen = null,
+  posseSell = null;
 let tally = false; /* the result screen is being shown for the first time: its tally plays, once. Any later draw of the same result shows it finished */
 let playing = null; /* the tally being played (playTally), or null */
 let turned = false; /* the table is being shown right after a result: the chamber turns to its next slot, once */
-let chamOpen = false,
+/* at the table: the whole chamber is shown over the wheel; a folded boss rule is shown in full there; which card lay over the wheel at the last draw */
+let chamberOpen = false,
   bossOpen = false,
-  ovKey =
-    null; /* at the table: the whole chamber is shown over the wheel; a folded boss rule is shown in full there; which card lay over the wheel at the last draw */
-let orow =
-  null; /* the outcome row tapped: its pockets light up on the wheel. Any other tap clears it */
+  overlayKey = null;
+/* the outcome row tapped: its pockets light up on the wheel. Any other tap clears it */
+let outcomeRow = null;
 let howAsk = false; /* How to play was tapped once while a saved run waits: the tutorial run would take its place */
 let skipAsk = false; /* Skip the rest was tapped once: the next tap on it ends the guiding, a tap anywhere else puts it back */
+/* the beat whose panel is up, and when it came up: the panel's own button waits a moment (CFG.pace.beat), so a double tap cannot pass a beat unread */
 let beatKey = null,
   beatAt = 0,
-  readyT =
-    null; /* the beat whose panel is up, and when it came up: the panel's own button waits a moment (CFG.pace.beat), so a double tap cannot pass a beat unread */
-/* a tutorial run is a real run whose first floor is guided (E.walk; where the guiding has got to is in the run, R.tutorial). guiding: is this run being guided right now.
+  readyTimer = null;
+/* a tutorial run is a real run whose first floor is guided (engine.walk; where the guiding has got to is in the run, run.tutorial). guiding: is this run being guided right now.
    ui: what is open on the screen, so the guiding can tell which tap comes next: the chip picked up, the card on the counter, the offer whose slot is being picked, the chip whose Remove was tapped once,
    what of yours is open in the shop */
-const guiding = () => E.walk.on(R),
-  ui = () => ({ sel, card, buying: buying ? buying.i : null, selling, own });
-let SW = 640,
-  SH = 360; /* the stage's size at scale 1, set by fit() */
+const guiding = () => engine.walk.on(run),
+  ui = () => ({ sel: selected, card, buying: buying ? buying.i : null, selling, own });
+let stageWidth = 640,
+  stageHeight = 360; /* the stage's size at scale 1, set by fit() */
 const SILAS_ART = '{{silas}}'; /* Silas, inlined by build.js from art/silas.png */
-const TS = E.teach;
-const calm = () =>
-  !!(
-    window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
-  ); /* the player asked for less motion: nothing plays, results show finished */
-let DB = null,
+const teach = engine.teach;
+/* the player asked for less motion: nothing plays, results show finished */
+const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+let database = null,
   saving = false,
   dirty = false;
 try {
   if (window.claude && claude.use)
     claude
       .use('db')
-      .then((d) => {
-        DB = d;
+      .then((opened) => {
+        database = opened;
         save();
       })
       .catch(() => {});
-} catch (e) {}
-const chipTag = (c) =>
-  C.types[c.type].name + (c.ability ? ' (' + C.abilities[c.ability].name + ')' : '');
-const modTag = (m) => C.mods[m.id].name;
+} catch (error) {}
+const chipTag = (chip) =>
+  CFG.types[chip.type].name + (chip.ability ? ' (' + CFG.abilities[chip.ability].name + ')' : '');
+const modTag = (mod) => CFG.mods[mod.id].name;
 /* the run, as one row: what the artifact's database gets, and what Copy run copies */
 const runRow = () => ({
   id: runId,
   started,
   updated: new Date().toISOString(),
   build: 'wheel-' + BUILD,
-  over: R.over,
-  round: R.round,
-  cash: R.cash,
-  char: R.char,
-  tutorial: !!R.tutorial,
-  challenge: C.challenges[R.challenge].name,
-  bosses: R.bosses.join(' '),
-  unlocked: R.unlocked.join(' '),
-  pouch: R.pouch.map(chipTag).join(', '),
-  posse: R.posse.map((m) => C.posse[m.id].name + (m.v ? ' ' + m.v : '')).join(', '),
-  chamber: R.chamber.map((s) => s.mods.map(modTag).join('+') || '-').join(' | '),
-  wheel: R.wheel
-    .filter((p) => pks(p).length)
+  over: run.over,
+  round: run.round,
+  cash: run.cash,
+  char: run.char,
+  tutorial: !!run.tutorial,
+  challenge: CFG.challenges[run.challenge].name,
+  bosses: run.bosses.join(' '),
+  unlocked: run.unlocked.join(' '),
+  pouch: run.pouch.map(chipTag).join(', '),
+  posse: run.posse
+    .map((posseman) => CFG.posse[posseman.id].name + (posseman.v ? ' ' + posseman.v : ''))
+    .join(', '),
+  chamber: run.chamber.map((slot) => slot.mods.map(modTag).join('+') || '-').join(' | '),
+  wheel: run.wheel
+    .filter((pocket) => pocketKinds(pocket).length)
     .map(
-      (p) =>
-        p.num +
+      (pocket) =>
+        pocket.num +
         ' ' +
-        pks(p)
-          .map((k) => k + p[k])
+        pocketKinds(pocket)
+          .map((kind) => kind + pocket[kind])
           .join('/'),
     )
     .join(', '),
   counts: (() => {
-    const c = {};
-    R.wheel.forEach((p) => (c[p.num] = (c[p.num] || 0) + 1));
-    return Object.keys(c)
-      .filter((k) => c[k] > 1)
-      .map((k) => k + 'x' + c[k])
+    const counts = {};
+    run.wheel.forEach((pocket) => (counts[pocket.num] = (counts[pocket.num] || 0) + 1));
+    return Object.keys(counts)
+      .filter((num) => counts[num] > 1)
+      .map((num) => num + 'x' + counts[num])
       .join(' ');
   })(),
-  best: R.stats.max.bestSpin,
+  best: run.stats.max.bestSpin,
   buys: buys.join(' | '),
-  spins: JSON.parse(JSON.stringify(R.log)),
+  spins: JSON.parse(JSON.stringify(run.log)),
 });
 function save() {
-  if (!DB || !R || !runId) return;
+  if (!database || !run || !runId) return;
   if (saving) {
     dirty = true;
     return;
   }
   saving = true;
-  let p;
+  let pending;
   try {
-    p = DB.doc('runs/' + runId).set(runRow());
-  } catch (e) {
-    p = Promise.resolve();
+    pending = database.doc('runs/' + runId).set(runRow());
+  } catch (error) {
+    pending = Promise.resolve();
   }
-  Promise.resolve(p)
+  Promise.resolve(pending)
     .catch(() => {})
     .then(() => {
       saving = false;
@@ -135,17 +136,17 @@ function save() {
     });
 }
 /* a one-line notice across the top, shown once: a crash, or a browser that will not save */
-function warn(msg) {
+function warn(message) {
   if (document.getElementById('warn')) return;
   document.body.insertAdjacentHTML(
     'afterbegin',
     '<div id="warn" style="position:fixed;left:0;right:0;top:0;z-index:30;background:#5a1a1d;color:#fff;font-size:13px;padding:6px 10px">' +
-      msg +
+      message +
       '</div>',
   );
 }
-window.onerror = (m) => {
-  warn('Something went wrong: ' + m + '. Build ' + BUILD + (runId ? ', ' + runId : '') + '.');
+window.onerror = (message) => {
+  warn('Something went wrong: ' + message + '. Build ' + BUILD + (runId ? ', ' + runId : '') + '.');
 };
 /* save the run. A spin is saved the moment it resolves, before the ball animation, so closing the page mid-roll cannot undo it */
 /* every draw saves the run, so it is saved after every action. A run found saved when the page opens waits on the start screen (held): Resume picks it up, a new run replaces it.
@@ -153,100 +154,107 @@ window.onerror = (m) => {
 let held = null,
   dropAsk = false,
   resetAsk = false;
-function pickUp(k) {
-  R = k.R;
-  runId = k.runId;
-  started = k.started;
-  buys = k.buys || [];
-  fresh = k.fresh || [];
-  lastPlaced = k.lp || [];
+function pickUp(saved) {
+  run = saved.R;
+  runId = saved.runId;
+  started = saved.started;
+  buys = saved.buys || [];
+  fresh = saved.fresh || [];
+  lastPlaced = saved.lp || [];
   held = null;
 }
 function keep() {
   try {
-    if (!R) {
+    if (!run) {
       if (!held) localStorage.removeItem('rb-run');
     } else if (!roll || !roll.kept) {
       localStorage.setItem(
         'rb-run',
-        JSON.stringify({ R, runId, started, buys, fresh, lp: roll ? roll.placed : lastPlaced }),
+        JSON.stringify({
+          R: run,
+          runId,
+          started,
+          buys,
+          fresh,
+          lp: roll ? roll.placed : lastPlaced,
+        }),
       );
       if (roll) roll.kept = true;
-      if (C.playtest && R.log.length) localStorage.setItem('rb-last', JSON.stringify(runRow()));
+      if (CFG.playtest && run.log.length) localStorage.setItem('rb-last', JSON.stringify(runRow()));
     }
-  } catch (e) {
+  } catch (error) {
     warn("This browser isn't saving your run. If you close the page, you'll lose it.");
   }
 }
 /* playtest only (CFG.playtest): the run as text on the clipboard, to paste in a message. In a run it is that run; on the start screen it is the last run that had a spin (rb-last) */
 const lastRun = () => {
   try {
-    return C.playtest ? localStorage.getItem('rb-last') : null;
-  } catch (e) {
+    return CFG.playtest ? localStorage.getItem('rb-last') : null;
+  } catch (error) {
     return null;
   }
 };
-function copyRun(b) {
-  const t = R ? JSON.stringify(runRow()) : lastRun();
-  if (!t) return;
-  if (!b.dataset.l) b.dataset.l = b.textContent;
+function copyRun(button) {
+  const text = run ? JSON.stringify(runRow()) : lastRun();
+  if (!text) return;
+  if (!button.dataset.l) button.dataset.l = button.textContent;
   const done = (ok) => {
-    b.textContent = ok ? E.say.copyDone() : E.say.copyFail();
+    button.textContent = ok ? engine.say.copyDone() : engine.say.copyFail();
     setTimeout(() => {
-      if (b.isConnected) b.textContent = b.dataset.l;
+      if (button.isConnected) button.textContent = button.dataset.l;
     }, 1600);
   };
-  const old = () => {
+  const copyOldWay = () => {
     try {
-      const ta = document.createElement('textarea');
-      ta.value = t;
-      ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
-      document.body.appendChild(ta);
-      ta.select();
-      ta.setSelectionRange(0, t.length);
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
       const ok = document.execCommand('copy');
-      ta.remove();
+      textarea.remove();
       done(ok);
-    } catch (e) {
+    } catch (error) {
       done(false);
     }
   };
   try {
     if (navigator.clipboard && navigator.clipboard.writeText)
-      navigator.clipboard.writeText(t).then(() => done(true), old);
-    else old();
-  } catch (e) {
-    old();
+      navigator.clipboard.writeText(text).then(() => done(true), copyOldWay);
+    else copyOldWay();
+  } catch (error) {
+    copyOldWay();
   }
 }
 const keepProfile = () => {
   try {
-    localStorage.setItem('rb-profile', JSON.stringify(P));
-  } catch (e) {}
+    localStorage.setItem('rb-profile', JSON.stringify(profile));
+  } catch (error) {}
 };
 /* a finished run's counts go into the profile, once; what it unlocked is kept to show */
 function bankRun() {
-  if (!R || !R.over) return;
-  const got = E.bank(P, R, runId);
+  if (!run || !run.over) return;
+  const got = engine.bank(profile, run, runId);
   if (got.length) fresh = got;
   keepProfile();
 }
-const num = (n) => n.toLocaleString('en-US');
+const formatNumber = (value) => value.toLocaleString('en-US');
 /* colors come from CFG: each pocket kind and each chamber modifier carries its own, so the page names none of them. Score, Mult and cash are the three pocket kinds */
-const KC = (k) => C.kinds[k].color,
-  MC = (m) => (C.mods[m] && C.mods[m].color) || '#fff';
+const kindColor = (kind) => CFG.kinds[kind].color,
+  modColor = (modId) => (CFG.mods[modId] && CFG.mods[modId].color) || '#fff';
 document.head.insertAdjacentHTML(
   'beforeend',
   '<style>:root{--sc:' +
-    KC('chips') +
+    kindColor('chips') +
     ';--mu:' +
-    KC('mult') +
+    kindColor('mult') +
     ';--ca:' +
-    KC('cash') +
+    kindColor('cash') +
     '}' +
-    Object.keys(C.kinds)
-      .map((k) => '.k-' + k + ',#app small.kd.k-' + k + '{color:' + KC(k) + '}')
+    Object.keys(CFG.kinds)
+      .map((kind) => '.k-' + kind + ',#app small.kd.k-' + kind + '{color:' + kindColor(kind) + '}')
       .join('') +
     '</style>',
 );
@@ -261,192 +269,199 @@ const CHIPK = [
   ['#8fa0b5', '#2c1a10'],
   ['#2b2b33', '#dcaa48'],
 ];
-const chipCol = (t) => CHIPK[Math.max(0, Object.keys(C.types).indexOf(t)) % CHIPK.length],
-  chipVar = (t) => '--ck:' + chipCol(t)[0] + ';--ci:' + chipCol(t)[1] + ';--c:' + chipCol(t)[0];
+const chipColor = (type) => CHIPK[Math.max(0, Object.keys(CFG.types).indexOf(type)) % CHIPK.length],
+  chipVar = (type) =>
+    '--ck:' + chipColor(type)[0] + ';--ci:' + chipColor(type)[1] + ';--c:' + chipColor(type)[0];
 /* a pocket's bonuses: which kinds it carries */
-const pks = (p) => Object.keys(C.kinds).filter((k) => p[k]);
-const plus = (t) => (t[0] === '+' ? t : '+' + t);
-const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const pocketKinds = (pocket) => Object.keys(CFG.kinds).filter((kind) => pocket[kind]);
+const plus = (text) => (text[0] === '+' ? text : '+' + text);
+const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
 /* a number button's color: red, black, or the house's green for a zero */
-const nbc = (n) =>
-  E.isZero(n) ? 'nb" style="background:' + C.zeros.color : 'nb ' + (E.REDS.has(n) ? 'rd' : 'bk');
-const klab = (p) =>
-  pks(p)
-    .map((k) => '<span class="k-' + k + '">' + E.kindSay(k, p[k]) + '</span>')
+const numClass = (num) =>
+  engine.isZero(num)
+    ? 'nb" style="background:' + CFG.zeros.color
+    : 'nb ' + (engine.REDS.has(num) ? 'rd' : 'bk');
+const kindLabel = (pocket) =>
+  pocketKinds(pocket)
+    .map((kind) => '<span class="k-' + kind + '">' + engine.kindSay(kind, pocket[kind]) + '</span>')
     .join(' ');
 /* a pocket as a small tile: its number on its color, framed in its first bonus's color */
-const ptile = (p, more) =>
+const pocketTile = (pocket, more) =>
   '<span class="ptile' +
-  (p.red ? ' rd' : '') +
+  (pocket.red ? ' rd' : '') +
   '" style="' +
-  (E.isZero(p.num) ? 'background:' + C.zeros.color + ';' : '') +
-  (pks(p).length ? 'border-color:' + KC(pks(p)[0]) : '') +
+  (engine.isZero(pocket.num) ? 'background:' + CFG.zeros.color + ';' : '') +
+  (pocketKinds(pocket).length ? 'border-color:' + kindColor(pocketKinds(pocket)[0]) : '') +
   '"><b>' +
-  p.num +
+  pocket.num +
   '</b>' +
   (more || '') +
   '</span>';
 /* a slot's modifiers as dots, one per modifier */
-const modDots = (s) =>
+const modDots = (slot) =>
   '<span class="fin">' +
-  s.mods.map((m) => '<i style="background:' + MC(m.id) + '"></i>').join('') +
+  slot.mods.map((mod) => '<i style="background:' + modColor(mod.id) + '"></i>').join('') +
   '</span>';
-const dot = (m) => '<i class="dot" style="background:' + MC(m.id) + '"></i>';
+const modDot = (mod) => '<i class="dot" style="background:' + modColor(mod.id) + '"></i>';
 /* the chamber, drawn as a revolver cylinder seen from behind: its slots in a ring, the one that fires next at the top under the hammer.
    mode: 'pick' each slot with room is a button for a shop pick, 'act' each slot is a button for the character's action, 'to' a slot to move a modifier to.
-   upSlot: the slot to show at the top (default: the one that fires next). o.fired: that slot has just fired, so it carries no "next" tag. o.turn: the cylinder turns into place. o.flat: slots show the Mult a boss holds them to */
-function cylBody(n) {
-  let s =
+   upSlot: the slot to show at the top (default: the one that fires next). options.fired: that slot has just fired, so it carries no "next" tag. options.turn: the cylinder turns into place. options.flat: slots show the Mult a boss holds them to */
+function cylinderBody(slotCount) {
+  let svg =
     '<svg class="cylb" viewBox="-50 -50 100 100" aria-hidden="true"><defs><radialGradient id="cylG" cx="36%" cy="28%" r="85%"><stop offset="0" stop-color="#9a9ca8"/><stop offset=".5" stop-color="#51535e"/><stop offset="1" stop-color="#22232a"/></radialGradient><clipPath id="cylC"><circle r="49"/></clipPath></defs><circle r="49" fill="url(#cylG)" stroke="#0c0a0d" stroke-width="1.6"/><g clip-path="url(#cylC)">';
-  for (let i = 0; i < n; i++) {
-    const t = ((i + 0.5) * 2 * Math.PI) / n;
-    s +=
+  for (let i = 0; i < slotCount; i++) {
+    const angle = ((i + 0.5) * 2 * Math.PI) / slotCount;
+    svg +=
       '<circle cx="' +
-      (54 * Math.sin(t)).toFixed(1) +
+      (54 * Math.sin(angle)).toFixed(1) +
       '" cy="' +
-      (-54 * Math.cos(t)).toFixed(1) +
+      (-54 * Math.cos(angle)).toFixed(1) +
       '" r="10.5" fill="#0c0a0d" fill-opacity=".72"/>';
   }
   return (
-    s +
+    svg +
     '</g><circle r="47.4" fill="none" stroke="#fff" stroke-opacity=".16"/><circle r="9.5" fill="#2a2b33" stroke="#0c0a0d"/><circle r="4.2" fill="#dcaa48" stroke="#0c0a0d" stroke-width=".8"/></svg>'
   );
 }
-function cylHTML(mode, upSlot, o) {
-  o = o || {};
+function cylinderHTML(mode, upSlot, options) {
+  options = options || {};
   const flat =
-      o.flat != null ? o.flat : R.phase === 'place' && E.bossNow(R) && E.BOSSES[E.bossNow(R)].flat,
-    n = R.chamber.length,
-    top = upSlot == null ? R.slot : upSlot,
-    live = R.phase !== 'over' && !o.fired;
+      options.flat != null
+        ? options.flat
+        : run.phase === 'place' && engine.bossNow(run) && engine.BOSSES[engine.bossNow(run)].flat,
+    slotCount = run.chamber.length,
+    top = upSlot == null ? run.slot : upSlot,
+    live = run.phase !== 'over' && !options.fired;
   return (
     '<div class="cyl' +
     (mode === 'pick' || mode === 'to' ? ' xl' : '') +
-    (o.turn ? ' turn' : '') +
-    (o.fire ? ' fire' : '') +
+    (options.turn ? ' turn' : '') +
+    (options.fire ? ' fire' : '') +
     '"><div class="ring">' +
-    cylBody(n) +
-    R.chamber
-      .map((s, i) => {
-        const face = '<b>x' + E.slotMult(R, i, !!flat) + '</b>' + modDots(s),
-          up = i === top,
-          full = E.slotRoom(R, i) <= 0,
-          st = ' style="--a:' + ((i - top) * 360) / n + 'deg"',
-          no = '<i class="sn"' + st + '>' + (i + 1) + '</i>';
+    cylinderBody(slotCount) +
+    run.chamber
+      .map((slot, index) => {
+        const face = '<b>x' + engine.slotMult(run, index, !!flat) + '</b>' + modDots(slot),
+          isUp = index === top,
+          full = engine.slotRoom(run, index) <= 0,
+          style = ' style="--a:' + ((index - top) * 360) / slotCount + 'deg"',
+          slotNumber = '<i class="sn"' + style + '>' + (index + 1) + '</i>';
         if (mode === 'pick' || mode === 'to') {
-          const ok = mode === 'to' ? !full && i !== moving.from : pickOk({ s: i });
+          const ok = mode === 'to' ? !full && index !== moving.from : pickOk({ s: index });
           return (
             '<button class="slot" data-a="' +
             (mode === 'to' ? 'moveto' : 'pick') +
             '" data-k="s" data-v="' +
-            i +
+            index +
             '"' +
-            st +
+            style +
             (ok ? '' : ' disabled') +
             '>' +
             face +
             (full ? '<small>full</small>' : '') +
             '</button>' +
-            no
+            slotNumber
           );
         }
         if (mode === 'act')
           return (
             '<button class="slot' +
-            (up ? ' up' : '') +
+            (isUp ? ' up' : '') +
             '" data-a="act" data-v="' +
-            i +
+            index +
             '"' +
-            st +
-            (up ? ' disabled' : '') +
+            style +
+            (isUp ? ' disabled' : '') +
             '>' +
             face +
             '</button>' +
-            no
+            slotNumber
           );
         return (
           '<div class="slot' +
-          (up && R.phase !== 'over' ? ' up' : '') +
+          (isUp && run.phase !== 'over' ? ' up' : '') +
           '"' +
-          st +
+          style +
           '>' +
           face +
           '</div>' +
-          no
+          slotNumber
         );
       })
       .join('') +
     '</div>' +
     (live && mode !== 'pick' && mode !== 'to'
-      ? '<em class="nx">' + E.say.slotTag(R.phase === 'place') + '</em>'
+      ? '<em class="nx">' + engine.say.slotTag(run.phase === 'place') + '</em>'
       : '') +
     '</div>'
   );
 }
 /* the chamber as a small mark: its slots in a ring, the one that fires on this spin lit at the top, and a dot in each slot that carries a modifier */
-function miniCyl(top, turn) {
-  const n = R.chamber.length;
-  let s =
+function miniCylinder(top, turn) {
+  const slotCount = run.chamber.length;
+  let svg =
     '<svg class="mcyl' +
     (turn ? ' turn' : '') +
     '" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="#565862" stroke="#0c0a0d" stroke-width="1.5"/><circle r="17.5" fill="none" stroke="#fff" stroke-opacity=".2"/>';
-  for (let i = 0; i < n; i++) {
-    const t = (i * 2 * Math.PI) / n,
-      x = (11.6 * Math.sin(t)).toFixed(1),
-      y = (-11.6 * Math.cos(t)).toFixed(1),
-      m = R.chamber[(top + i) % n].mods[0];
-    s +=
+  for (let index = 0; index < slotCount; index++) {
+    const angle = (index * 2 * Math.PI) / slotCount,
+      x = (11.6 * Math.sin(angle)).toFixed(1),
+      y = (-11.6 * Math.cos(angle)).toFixed(1),
+      mod = run.chamber[(top + index) % slotCount].mods[0];
+    svg +=
       '<circle cx="' +
       x +
       '" cy="' +
       y +
       '" r="4.6" fill="' +
-      (i ? '#0c0a0d' : '#4a3414') +
+      (index ? '#0c0a0d' : '#4a3414') +
       '" stroke="' +
-      (i ? '#a07628' : '#ffe394') +
+      (index ? '#a07628' : '#ffe394') +
       '" stroke-width="' +
-      (i ? 1 : 1.7) +
+      (index ? 1 : 1.7) +
       '"/>' +
-      (m ? '<circle cx="' + x + '" cy="' + y + '" r="2.1" fill="' + MC(m.id) + '"/>' : '');
+      (mod
+        ? '<circle cx="' + x + '" cy="' + y + '" r="2.1" fill="' + modColor(mod.id) + '"/>'
+        : '');
   }
-  return s + '<circle r="2.6" fill="#dcaa48" stroke="#0c0a0d" stroke-width=".7"/></svg>';
+  return svg + '<circle r="2.6" fill="#dcaa48" stroke="#0c0a0d" stroke-width=".7"/></svg>';
 }
-/* the slot that fires on this spin, in words (E.slotNow): its number, the Mult it fires with, and what each kind of modifier on it does, each behind its dot. An empty slot says so.
-   It sits over the wheel the whole time you bet. A tap shows the whole chamber over the wheel (chamCard). While the character's slot action can be used it is rimmed in white, like a slot that can be tapped: the action is done on the card.
-   o.slot: the slot to tell of, while the ball rolls (the one that fired); it is not a button then */
-function chamLine(o) {
-  o = o || {};
-  const roll = o.slot != null,
-    top = roll ? o.slot : R.slot,
-    N = E.slotNow(R, top, !!o.flat),
+/* the slot that fires on this spin, in words (engine.slotNow): its number, the Mult it fires with, and what each kind of modifier on it does, each behind its dot. An empty slot says so.
+   It sits over the wheel the whole time you bet. A tap shows the whole chamber over the wheel (chamberCard). While the character's slot action can be used it is rimmed in white, like a slot that can be tapped: the action is done on the card.
+   options.slot: the slot to tell of, while the ball rolls (the one that fired); it is not a button then */
+function chamberLine(options) {
+  options = options || {};
+  const roll = options.slot != null,
+    top = roll ? options.slot : run.slot,
+    slotNow = engine.slotNow(run, top, !!options.flat),
     tag = roll ? 'div' : 'button';
   return (
     '<' +
     tag +
     ' class="cham' +
     (roll ? '' : ' u') +
-    (o.open ? ' on' : '') +
-    (o.act === 'slot' ? ' act' : '') +
+    (options.open ? ' on' : '') +
+    (options.act === 'slot' ? ' act' : '') +
     '"' +
     (roll ? '' : ' data-a="cham"') +
     '>' +
-    miniCyl(top, !roll && turned) +
+    miniCylinder(top, !roll && turned) +
     '<span><b class="sg">' +
-    E.say.slotHead(N.slot) +
+    engine.say.slotHead(slotNow.slot) +
     '</b> · <span class="sg m">' +
-    (N.flat
+    (slotNow.flat
       ? ''
-      : N.mods
-          .filter((m) => !m.text)
-          .map(dot)
+      : slotNow.mods
+          .filter((mod) => !mod.text)
+          .map(modDot)
           .join('')) +
-    (N.flat ? E.say.slotMultFlat(N.mult) : E.say.slotMult(N.mult)) +
+    (slotNow.flat ? engine.say.slotMultFlat(slotNow.mult) : engine.say.slotMult(slotNow.mult)) +
     '</span>' +
-    (N.bare
-      ? ' · <span class="sg">' + E.say.slotBare() + '</span>'
-      : N.mods
-          .filter((m) => m.text)
-          .map((m) => ' · <span class="sg">' + dot(m) + m.text + '</span>')
+    (slotNow.bare
+      ? ' · <span class="sg">' + engine.say.slotBare() + '</span>'
+      : slotNow.mods
+          .filter((mod) => mod.text)
+          .map((mod) => ' · <span class="sg">' + modDot(mod) + mod.text + '</span>')
           .join('')) +
     '</span></' +
     tag +
@@ -454,13 +469,13 @@ function chamLine(o) {
   );
 }
 /* the whole chamber, over the wheel: the cylinder with every slot's Mult and modifiers, and what each modifier in it does */
-function chamCard(act, fresh) {
+function chamberCard(act, fresh) {
   return (
     '<div class="chcard u' +
     (fresh ? ' in' : '') +
     '">' +
-    cylHTML(act === 'slot' ? 'act' : null, null, { turn: turned }) +
-    (act === 'slot' ? '<p class="hint gold">' + E.say.actSlot() + '</p>' : '') +
+    cylinderHTML(act === 'slot' ? 'act' : null, null, { turn: turned }) +
+    (act === 'slot' ? '<p class="hint gold">' + engine.say.actSlot() + '</p>' : '') +
     modLegend() +
     '</div>'
   );
@@ -469,11 +484,11 @@ function chamCard(act, fresh) {
 function modLegend() {
   const seen = {},
     rows = [];
-  R.chamber.forEach((s) =>
-    s.mods.forEach((m) => {
-      if (!seen[m.id]) {
-        seen[m.id] = 1;
-        rows.push(dot(m) + ' <b>' + C.mods[m.id].name + ':</b> ' + E.modText(m.id));
+  run.chamber.forEach((slot) =>
+    slot.mods.forEach((mod) => {
+      if (!seen[mod.id]) {
+        seen[mod.id] = 1;
+        rows.push(modDot(mod) + ' <b>' + CFG.mods[mod.id].name + ':</b> ' + engine.modText(mod.id));
       }
     }),
   );
@@ -482,54 +497,54 @@ function modLegend() {
 /* the wheel, in layers so it can spin: the bowl with the track the ball runs on (still); the rotor, which is everything that turns; then the balls, and the number a ball has landed on.
    The rotor, from its edge in: a band for your chips' marks, the ring of numbers, the pockets the ball rests in, the cone, the turret.
    Every pocket shows its number on the ring, upright when the wheel is at rest, always at the same size and brightness. A pocket with a bonus has a colored frame and its bonus written in the pocket.
-   On the band outside a number, one bar in the chip's color for each chip of yours that covers it: the higher the pile, the more chips. o.combos: per pocket, the combo ids it would make (E.combosAt);
+   On the band outside a number, one bar in the chip's color for each chip of yours that covers it: the higher the pile, the more chips. options.combos: per pocket, the combo ids it would make (engine.combosAt);
    a pocket that makes one has its place on the band filled in that combo's color. With bets down, the pockets no bet covers have a darker fill.
-   o.fate: the parts of the wheel the ball is known to land in (R.fate); each is marked with a gold arc on the cone's edge and the rest of the wheel is darker.
-   o.land: pockets to light. o.balls: the pocket each ball of a spin comes to rest in (animate moves them; drawn here at rest). o.hub2: words on the turret */
-const WR = {
+   options.fate: the parts of the wheel the ball is known to land in (run.fate); each is marked with a gold arc on the cone's edge and the rest of the wheel is darker.
+   options.land: pockets to light. options.balls: the pocket each ball of a spin comes to rest in (animate moves them; drawn here at rest). options.hub2: words on the turret */
+const WHEEL_RADIUS = {
   track: 205,
   rest: 115,
   ball: 15,
 }; /* where a ball runs, where it rests, and its width, in the wheel's own units (the wheel is 452 across) */
-const ballAt = (deg, r) =>
+const ballAt = (degrees, radius) =>
   'rotate(' +
-  deg.toFixed(2) +
+  degrees.toFixed(2) +
   'deg) translateY(' +
-  ((-r / WR.ball) * 100).toFixed(1) +
+  ((-radius / WHEEL_RADIUS.ball) * 100).toFixed(1) +
   '%) rotate(' +
-  (-deg).toFixed(2) +
+  (-degrees).toFixed(2) +
   'deg)'; /* turned back at the end so its shine stays toward the lamp */
-function wheelSVG(o) {
-  o = o || {};
-  const W = o.wheel || R.wheel,
-    n = W.length,
-    a = 360 / n,
-    land = o.land == null ? [] : [].concat(o.land),
-    cmb = o.combos || [],
-    fate = [...new Set(o.fate || [])];
-  const pt = (r, d) => {
-    const t = ((d - 90) * Math.PI) / 180;
-    return [+(r * Math.cos(t)).toFixed(2), +(r * Math.sin(t)).toFixed(2)];
+function wheelSVG(options) {
+  options = options || {};
+  const pockets = options.wheel || run.wheel,
+    pocketCount = pockets.length,
+    pocketAngle = 360 / pocketCount,
+    land = options.land == null ? [] : [].concat(options.land),
+    combos = options.combos || [],
+    fate = [...new Set(options.fate || [])];
+  const point = (radius, degrees) => {
+    const angle = ((degrees - 90) * Math.PI) / 180;
+    return [+(radius * Math.cos(angle)).toFixed(2), +(radius * Math.sin(angle)).toFixed(2)];
   };
-  const arc = (r, d0, d1) => {
-    const [x0, y0] = pt(r, d0),
-      [x1, y1] = pt(r, d1);
-    return 'M' + x0 + ' ' + y0 + 'A' + r + ' ' + r + ' 0 0 1 ' + x1 + ' ' + y1;
+  const arc = (radius, startDeg, endDeg) => {
+    const [x0, y0] = point(radius, startDeg),
+      [x1, y1] = point(radius, endDeg);
+    return 'M' + x0 + ' ' + y0 + 'A' + radius + ' ' + radius + ' 0 0 1 ' + x1 + ' ' + y1;
   };
-  const wedge = (ra, rb, d0, d1) => {
-    const [x0, y0] = pt(rb, d0),
-      [x1, y1] = pt(rb, d1),
-      [x2, y2] = pt(ra, d1),
-      [x3, y3] = pt(ra, d0);
+  const wedge = (radiusA, radiusB, startDeg, endDeg) => {
+    const [x0, y0] = point(radiusB, startDeg),
+      [x1, y1] = point(radiusB, endDeg),
+      [x2, y2] = point(radiusA, endDeg),
+      [x3, y3] = point(radiusA, startDeg);
     return (
       'M' +
       x0 +
       ' ' +
       y0 +
       'A' +
-      rb +
+      radiusB +
       ' ' +
-      rb +
+      radiusB +
       ' 0 0 1 ' +
       x1 +
       ' ' +
@@ -539,9 +554,9 @@ function wheelSVG(o) {
       ' ' +
       y2 +
       'A' +
-      ra +
+      radiusA +
       ' ' +
-      ra +
+      radiusA +
       ' 0 0 0 ' +
       x3 +
       ' ' +
@@ -549,49 +564,49 @@ function wheelSVG(o) {
       'Z'
     );
   };
-  const VB = ' viewBox="-226 -226 452 452" aria-hidden="true"',
-    bets = o.bets || [],
+  const viewBox = ' viewBox="-226 -226 452 452" aria-hidden="true"',
+    bets = options.bets || [],
     dimOff = bets.length > 0,
-    r0 = 98,
-    r1 = 132,
-    r2 = 170,
-    r3 = 194; /* cone | pockets | numbers | marks | track */
+    ring0 = 98,
+    ring1 = 132,
+    ring2 = 170,
+    ring3 = 194; /* cone | pockets | numbers | marks | track */
   let bowl =
     '<svg class="wbowl"' +
-    VB +
+    viewBox +
     '><defs><radialGradient id="wBowl" cx="50%" cy="32%" r="75%"><stop offset="0" stop-color="#9a6234"/><stop offset=".55" stop-color="#5e371d"/><stop offset="1" stop-color="#2e1a0e"/></radialGradient></defs>' +
     '<circle cy="6" r="218" fill="#000" fill-opacity=".45"/><circle r="218" fill="url(#wBowl)" stroke="#120a10" stroke-width="2.5"/><circle r="215" fill="none" stroke="#ffd58a" stroke-opacity=".3" stroke-width="1.5"/>' +
     '<circle r="205" fill="none" stroke="#1d1009" stroke-opacity=".62" stroke-width="19"/><circle r="213.5" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="2"/><circle r="199" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="5"/></svg>';
-  let s =
+  let svg =
     '<svg class="rotor"' +
-    VB +
+    viewBox +
     '><defs><radialGradient id="wHub" cx="42%" cy="30%" r="80%"><stop offset="0" stop-color="#7a4e2a"/><stop offset="1" stop-color="#24140b"/></radialGradient><radialGradient id="wCone" cx="50%" cy="50%" r="50%"><stop offset=".55" stop-color="#2a1a14"/><stop offset="1" stop-color="#0c080b"/></radialGradient></defs>' +
     '<circle r="' +
-    (r3 + 1.5) +
+    (ring3 + 1.5) +
     '" fill="#dcaa48" stroke="#120a10" stroke-width="1.5"/><circle r="' +
-    r3 +
+    ring3 +
     '" fill="#150d0b"/><circle r="' +
-    r2 +
+    ring2 +
     '" fill="#0a0709"/>';
   const nums = [],
     over = [],
     hots = [];
-  W.forEach((p, i) => {
-    const d0 = i * a,
-      d1 = (i + 1) * a,
-      mid = d0 + a / 2,
-      hot = land.includes(i),
-      ks = pks(p),
+  pockets.forEach((pocket, index) => {
+    const startDeg = index * pocketAngle,
+      endDeg = (index + 1) * pocketAngle,
+      mid = startDeg + pocketAngle / 2,
+      hot = land.includes(index),
+      kinds = pocketKinds(pocket),
       flip = mid > 90.01 && mid < 269.99;
     const off =
-      ((dimOff && !bets.some((b) => E.covers(b.type, b.where, p.num))) ||
-        (fate.length && !fate.includes(E.arcOf(R, i)))) &&
+      ((dimOff && !bets.some((bet) => engine.covers(bet.type, bet.where, pocket.num))) ||
+        (fate.length && !fate.includes(engine.arcOf(run, index)))) &&
       !hot;
-    s +=
+    svg +=
       '<path class="pk" d="' +
-      wedge(r0, r2, d0, d1) +
+      wedge(ring0, ring2, startDeg, endDeg) +
       '" fill="' +
-      (p.red ? '#b0262c' : E.isZero(p.num) ? C.zeros.color : '#232026') +
+      (pocket.red ? '#b0262c' : engine.isZero(pocket.num) ? CFG.zeros.color : '#232026') +
       '" stroke="#120a10" stroke-width="1"' +
       (off ? ' fill-opacity=".42"' : '') +
       '/>';
@@ -601,57 +616,64 @@ function wheelSVG(o) {
         ') translate(0 ' +
         (flip ? 152.5 : -150.5) +
         ') scale(.8 1)">' +
-        p.num +
+        pocket.num +
         '</text>',
     );
-    if (ks.length) {
-      const t = ks
+    if (kinds.length) {
+      const text = kinds
           .map(
-            (k) => '<tspan fill="' + KC(k) + '">' + E.kindSay(k, p[k]).split(' ')[0] + '</tspan>',
+            (kind) =>
+              '<tspan fill="' +
+              kindColor(kind) +
+              '">' +
+              engine.kindSay(kind, pocket[kind]).split(' ')[0] +
+              '</tspan>',
           )
           .join(' '),
-        len = ks.map((k) => E.kindSay(k, p[k]).split(' ')[0]).join(' ').length,
+        length = kinds
+          .map((kind) => engine.kindSay(kind, pocket[kind]).split(' ')[0])
+          .join(' ').length,
         left = mid > 180;
       over.push(
         '<path d="' +
-          wedge(r0 + 1.5, r2 - 1.5, d0 + 0.5, d1 - 0.5) +
+          wedge(ring0 + 1.5, ring2 - 1.5, startDeg + 0.5, endDeg - 0.5) +
           '" fill="none" stroke="' +
-          KC(ks[0]) +
+          kindColor(kinds[0]) +
           '" stroke-width="3"/><text class="wb" style="font-size:' +
-          Math.min(16, Math.floor(50 / len)) +
+          Math.min(16, Math.floor(50 / length)) +
           'px" stroke="#120a10" stroke-width="3" paint-order="stroke" text-anchor="middle" dominant-baseline="central" transform="rotate(' +
           (left ? mid + 90 : mid - 90).toFixed(2) +
           ') translate(' +
           (left ? -115 : 115) +
           ' 0)">' +
-          t +
+          text +
           '</text>',
       );
     }
     /* on the band: the combo's color fills the pocket's place, and each chip that covers the pocket is a bar, piled outward */
-    if (cmb[i] && cmb[i].length) {
-      const col = C.combos[cmb[i][0]].color;
+    if (combos[index] && combos[index].length) {
+      const color = CFG.combos[combos[index][0]].color;
       over.push(
         '<path d="' +
-          wedge(r2 + 1, r3 - 1, d0 + 0.4, d1 - 0.4) +
+          wedge(ring2 + 1, ring3 - 1, startDeg + 0.4, endDeg - 0.4) +
           '" fill="' +
-          col +
+          color +
           '" fill-opacity=".34"/><path d="' +
-          arc(r3 - 2.2, d0 + 0.4, d1 - 0.4) +
+          arc(ring3 - 2.2, startDeg + 0.4, endDeg - 0.4) +
           '" fill="none" stroke="' +
-          col +
+          color +
           '" stroke-width="3.4"/>',
       );
     }
-    const on = bets.filter((b) => E.covers(b.type, b.where, p.num)),
-      th = Math.min(6.5, (21 - (on.length - 1) * 1.2) / Math.max(1, on.length));
-    on.forEach((b, k) => {
-      const rr = r2 + 2 + k * (th + 1.2);
+    const covering = bets.filter((bet) => engine.covers(bet.type, bet.where, pocket.num)),
+      thickness = Math.min(6.5, (21 - (covering.length - 1) * 1.2) / Math.max(1, covering.length));
+    covering.forEach((bet, layer) => {
+      const ringRadius = ring2 + 2 + layer * (thickness + 1.2);
       over.push(
         '<path d="' +
-          wedge(rr, rr + th, d0 + 1.5, d1 - 1.5) +
+          wedge(ringRadius, ringRadius + thickness, startDeg + 1.5, endDeg - 1.5) +
           '" fill="' +
-          chipCol(b.type)[0] +
+          chipColor(bet.type)[0] +
           '" stroke="#120a10" stroke-width=".9"/>',
       );
     });
@@ -659,29 +681,29 @@ function wheelSVG(o) {
       '<path class="pkh' +
         (hot ? ' hot' : '') +
         '" data-i="' +
-        i +
+        index +
         '" d="' +
-        wedge(r0 + 2, r3 - 2, d0 + 0.3, d1 - 0.3) +
+        wedge(ring0 + 2, ring3 - 2, startDeg + 0.3, endDeg - 0.3) +
         '" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="4.5"/>',
     );
   });
   /* the pockets sit lower than the ring of numbers: darker, with a brass fret between each */
-  s +=
+  svg +=
     '<circle r="' +
-    (r0 + r1) / 2 +
+    (ring0 + ring1) / 2 +
     '" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="' +
-    (r1 - r0) +
+    (ring1 - ring0) +
     '"/><circle r="' +
-    r1 +
+    ring1 +
     '" fill="none" stroke="#dcaa48" stroke-opacity=".75" stroke-width="1.2"/><circle r="' +
-    r2 +
+    ring2 +
     '" fill="none" stroke="#dcaa48" stroke-width="1.6"/>';
-  for (let i = 0; i < n; i++) {
-    const [x0, y0] = pt(r0, i * a),
-      [x1, y1] = pt(r1, i * a),
-      [x2, y2] = pt(r2, i * a),
-      [x3, y3] = pt(r3, i * a);
-    s +=
+  for (let index = 0; index < pocketCount; index++) {
+    const [x0, y0] = point(ring0, index * pocketAngle),
+      [x1, y1] = point(ring1, index * pocketAngle),
+      [x2, y2] = point(ring2, index * pocketAngle),
+      [x3, y3] = point(ring3, index * pocketAngle);
+    svg +=
       '<path d="M' +
       x0 +
       ' ' +
@@ -700,77 +722,88 @@ function wheelSVG(o) {
       y3 +
       '" stroke="#dcaa48" stroke-opacity=".3" stroke-width="1"/>';
   }
-  s +=
+  svg +=
     '<circle r="' +
-    r0 +
+    ring0 +
     '" fill="url(#wCone)" stroke="#dcaa48" stroke-width="2"/>' +
     nums.join('') +
     over.join('');
-  fate.forEach((f) => {
-    const ix = W.map((p, i) => i).filter((i) => E.arcOf(R, i) === f),
-      d = arc(r0 - 5, ix[0] * a + 1, (ix[ix.length - 1] + 1) * a - 1);
-    s +=
+  fate.forEach((part) => {
+    const indexes = pockets.map((pocket, i) => i).filter((i) => engine.arcOf(run, i) === part),
+      path = arc(
+        ring0 - 5,
+        indexes[0] * pocketAngle + 1,
+        (indexes[indexes.length - 1] + 1) * pocketAngle - 1,
+      );
+    svg +=
       '<path d="' +
-      d +
+      path +
       '" fill="none" stroke="#ffe394" stroke-opacity=".4" stroke-width="11" stroke-linecap="round"/><path d="' +
-      d +
+      path +
       '" fill="none" stroke="#ffe394" stroke-width="5" stroke-linecap="round"/>';
   });
-  s += hots.join('');
+  svg += hots.join('');
   /* the turret: brass arms on a wooden cap */
-  s +=
+  svg +=
     '<circle r="58" fill="url(#wHub)" stroke="#120a10" stroke-width="2"/><circle r="54" fill="none" stroke="#dcaa48" stroke-width="2.5"/>';
-  if (!o.hub2) {
-    for (let k = 0; k < 4; k++)
-      s +=
+  if (!options.hub2) {
+    for (let index = 0; index < 4; index++)
+      svg +=
         '<path d="M-4 -46L4 -46L2.5 -14L-2.5 -14Z" fill="#dcaa48" stroke="#120a10" stroke-width="1.2" transform="rotate(' +
-        (k * 90 + 45) +
+        (index * 90 + 45) +
         ')"/><circle cx="0" cy="-46" r="6.5" fill="#f3d382" stroke="#120a10" stroke-width="1.2" transform="rotate(' +
-        (k * 90 + 45) +
+        (index * 90 + 45) +
         ')"/>';
-    s +=
+    svg +=
       '<circle r="17" fill="#c2923a" stroke="#120a10" stroke-width="1.5"/><circle r="9.5" fill="#f3d382" stroke="#120a10" stroke-width="1.2"/><circle cx="-3" cy="-4" r="3" fill="#fff" fill-opacity=".6"/>';
   } else
-    s +=
+    svg +=
       '<circle r="47" fill="#120a10" fill-opacity=".5"/><text class="wh2" text-anchor="middle" dominant-baseline="central">' +
-      o.hub2 +
+      options.hub2 +
       '</text>';
-  s += '</svg>';
+  svg += '</svg>';
   /* the balls of a spin at rest in their pockets (two in one pocket sit one above the other), and the plate the landed number shows on */
   let balls = '';
-  if (o.balls) {
+  if (options.balls) {
     const seen = {};
     balls =
-      o.balls
-        .map((i) => {
-          const k = (seen[i] = (seen[i] || 0) + 1),
-            many = o.balls.filter((x) => x === i).length > 1;
+      options.balls
+        .map((index) => {
+          const nth = (seen[index] = (seen[index] || 0) + 1),
+            many = options.balls.filter((other) => other === index).length > 1;
           return (
             '<i class="ball" style="transform:' +
-            ballAt((i + 0.5) * a, many ? WR.rest + 25 - k * 16 : WR.rest) +
+            ballAt(
+              (index + 0.5) * pocketAngle,
+              many ? WHEEL_RADIUS.rest + 25 - nth * 16 : WHEEL_RADIUS.rest,
+            ) +
             '"></i>'
           );
         })
         .join('') +
       '<svg class="hubn"' +
-      VB +
+      viewBox +
       '><circle r="56" fill="#120a10" stroke="#ffe394" stroke-width="3"/><text class="whn hubt" text-anchor="middle" dominant-baseline="central"></text></svg>';
   }
-  return '<div class="wheel' + (o.balls ? ' spin' : '') + '">' + bowl + s + balls + '</div>';
+  return (
+    '<div class="wheel' + (options.balls ? ' spin' : '') + '">' + bowl + svg + balls + '</div>'
+  );
 }
 /* a wheel's bonus pockets as tiles under it, for a wheel drawn too small to read the bonuses on */
 const pocketTiles = () => {
-  const b = R.wheel.filter((p) => pks(p).length);
-  return b.length
+  const bonusPockets = run.wheel.filter((pocket) => pocketKinds(pocket).length);
+  return bonusPockets.length
     ? '<div class="ptiles">' +
-        b.map((p) => ptile(p, '<small>' + klab(p) + '</small>')).join('') +
+        bonusPockets
+          .map((pocket) => pocketTile(pocket, '<small>' + kindLabel(pocket) + '</small>'))
+          .join('') +
         '</div>'
     : '';
 };
 /* the bets on the table right now, as { type, where }, for the wheel's pips */
-const betsNow = () => E.table(R).map((b) => ({ type: b.chip.type, where: b.where }));
+const betsNow = () => engine.table(run).map((bet) => ({ type: bet.chip.type, where: bet.where }));
 /* the Score gauge: how far this round's Score is toward its target, and the target at its end. It fills in the Score color and turns green when the target is reached */
-const tgtSVG = (done) =>
+const targetSVG = (done) =>
   '<svg class="tgt" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11" fill="' +
   (done ? '#2b7d3c' : '#f2e6cb') +
   '" stroke="#120a10" stroke-width="1.5"/>' +
@@ -778,124 +811,135 @@ const tgtSVG = (done) =>
     ? '<path d="M-5.5 0L-1.5 4.5L6 -4.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
     : '<circle r="7.2" fill="#b0262c"/><circle r="4" fill="#f2e6cb"/><circle r="1.6" fill="#b0262c"/>') +
   '</svg>';
-const barIn = (sc, t) =>
+const barIn = (score, target) =>
   '<div class="bar' +
-  (sc >= t ? ' done' : '') +
+  (score >= target ? ' done' : '') +
   '" style="--p:' +
-  Math.min(1, sc / t) +
+  Math.min(1, score / target) +
   '"><i></i><span>' +
-  num(sc) +
+  formatNumber(score) +
   ' of ' +
-  num(t) +
+  formatNumber(target) +
   '</span></div>' +
-  tgtSVG(sc >= t);
+  targetSVG(score >= target);
 function bar() {
-  return barIn(roll ? roll.score : R.score, E.target(R));
+  return barIn(roll ? roll.score : run.score, engine.target(run));
 }
-/* a spot button: live odds from the engine (E.odds), what the chip wins there (E.stakes), and the best bonus of each kind the spot covers */
-function spotBtn(c, w, before) {
-  const o = E.odds(R, c.type, w),
-    cg = E.comboGain(R, c.id, w, R.placed, before),
-    s = E.stakes(R, c, undefined, undefined, w),
-    tight = C.types[c.type].covers === 1,
-    ks = Object.keys(C.kinds).filter((k) => o.top[k]),
-    on =
-      R.placed.filter((p) => p.where === w && R.hand.find((x) => x.id === p.id).type === c.type)
-        .length + R.held.filter((h) => !h.locked && h.where === w && h.chip.type === c.type).length;
+/* a spot button: live odds from the engine (engine.odds), what the chip wins there (engine.stakes), and the best bonus of each kind the spot covers */
+function spotBtn(chip, where, before) {
+  const odds = engine.odds(run, chip.type, where),
+    comboGain = engine.comboGain(run, chip.id, where, run.placed, before),
+    stake = engine.stakes(run, chip, undefined, undefined, where),
+    tight = CFG.types[chip.type].covers === 1,
+    kinds = Object.keys(CFG.kinds).filter((kind) => odds.top[kind]),
+    chipsHere =
+      run.placed.filter(
+        (placement) =>
+          placement.where === where &&
+          run.hand.find((candidate) => candidate.id === placement.id).type === chip.type,
+      ).length +
+      run.held.filter(
+        (heldBet) => !heldBet.locked && heldBet.where === where && heldBet.chip.type === chip.type,
+      ).length;
   return (
     '<button class="b' +
-    (w === 'red' ? ' rd' : w === 'black' ? ' bk' : '') +
-    (o.n ? '' : ' dead') +
+    (where === 'red' ? ' rd' : where === 'black' ? ' bk' : '') +
+    (odds.n ? '' : ' dead') +
     '" data-a="spot" data-w="' +
-    w +
+    where +
     '"' +
-    (E.isZero(w) ? ' style="background:' + C.zeros.color + '"' : '') +
+    (engine.isZero(where) ? ' style="background:' + CFG.zeros.color + '"' : '') +
     '>' +
-    E.spotName(c.type, w) +
+    engine.spotName(chip.type, where) +
     '<small class="od">' +
-    o.pct +
+    odds.pct +
     '%' +
     (tight ? '' : ' to hit') +
     '</small><small class="win">' +
-    (tight ? '+' + s.win : 'win ' + s.win) +
+    (tight ? '+' + stake.win : 'win ' + stake.win) +
     '</small>' +
-    (on ? '<small class="od">' + on + (on > 1 ? ' chips' : ' chip') + ' here</small>' : '') +
-    (E.betLast(R, c.type, w) ? '<small class="lastb">' + E.say.betLast() + '</small>' : '') +
-    (ks.length
+    (chipsHere
+      ? '<small class="od">' + chipsHere + (chipsHere > 1 ? ' chips' : ' chip') + ' here</small>'
+      : '') +
+    (engine.betLast(run, chip.type, where)
+      ? '<small class="lastb">' + engine.say.betLast() + '</small>'
+      : '') +
+    (kinds.length
       ? '<small>' +
-        ks
+        kinds
           .map(
-            (k) =>
+            (kind) =>
               '<span class="k-' +
-              k +
+              kind +
               '">' +
               (tight ? '' : 'up to ') +
-              E.kindSay(k, o.top[k]) +
+              engine.kindSay(kind, odds.top[kind]) +
               '</span>',
           )
           .join(' ') +
         '</small>'
       : '') +
-    cg
+    comboGain
       .map(
-        (k) =>
+        (comboId) =>
           '<small class="cb" style="color:' +
-          C.combos[k].color +
+          CFG.combos[comboId].color +
           '">' +
-          E.say.comboTag(k) +
+          engine.say.comboTag(comboId) +
           '</small>',
       )
       .join('') +
     '</button>'
   );
 }
-/* what the chips down can bring this spin (E.outcomes): one row per result, with its chance, Score and Mult. No total: the player sees that when the ball lands.
+/* what the chips down can bring this spin (engine.outcomes): one row per result, with its chance, Score and Mult. No total: the player sees that when the ball lands.
    When the balls of a spin are known to land in different parts of the wheel, each ball gets its own box */
-const rng = (a, pre) =>
-  a[0] === a[1]
-    ? pre + num(a[0])
-    : pre +
-      num(a[0]) +
+const rangeText = (range, prefix) =>
+  range[0] === range[1]
+    ? prefix + formatNumber(range[0])
+    : prefix +
+      formatNumber(range[0]) +
       '-' +
-      pre +
-      num(a[1]); /* a range in the box: 5-10, x1-x3 (a plain hyphen) */
-function outBox() {
-  const balls = E.ballsOf(R, R.slot),
-    fs = R.fate.slice(0, balls),
-    split = new Set(fs).size > 1,
-    list = split ? fs.map((f, b) => b) : [0];
+      prefix +
+      formatNumber(range[1]); /* a range in the box: 5-10, x1-x3 (a plain hyphen) */
+function outcomeBox() {
+  const balls = engine.ballsOf(run, run.slot),
+    fates = run.fate.slice(0, balls),
+    split = new Set(fates).size > 1,
+    list = split ? fates.map((part, ballIndex) => ballIndex) : [0];
   return (
     list
       .map(
-        (b) =>
+        (ballIndex) =>
           '<small class="cap">' +
           (split
-            ? 'Ball ' + (b + 1) + ' can score'
+            ? 'Ball ' + (ballIndex + 1) + ' can score'
             : balls > 1
               ? 'Each ball can score'
               : 'This spin can score') +
           '</small><div class="ob"><span></span><small>Score</small><small>Mult</small>' +
-          E.outcomes(R, R.placed, 4, b)
+          engine
+            .outcomes(run, run.placed, 4, ballIndex)
             .map(
-              (o, i) =>
+              (row, index) =>
                 '<span class="or' +
-                (orow === b + ':' + i ? ' on' : '') +
+                (outcomeRow === ballIndex + ':' + index ? ' on' : '') +
                 '" data-a="orow" data-i="' +
-                b +
+                ballIndex +
                 ':' +
-                i +
+                index +
                 '"><div><span>' +
-                o.pct +
+                row.pct +
                 '% chance</span><small>' +
-                o.say +
-                (o.after[1] ? ' · ' + E.say.afterMult(o.after) : '') +
+                row.say +
+                (row.after[1] ? ' · ' + engine.say.afterMult(row.after) : '') +
                 '</small></div>' +
-                (o.none
+                (row.none
                   ? '<span class="none">nothing</span>'
                   : '<b class="c">' +
-                    rng(o.chips, '') +
+                    rangeText(row.chips, '') +
                     '</b><b class="m">' +
-                    rng(o.mult, 'x') +
+                    rangeText(row.mult, 'x') +
                     '</b>') +
                 '</span>',
             )
@@ -904,41 +948,42 @@ function outBox() {
       )
       .join('') +
     '<small style="display:block;margin-top:5px">' +
-    E.say.tapRow() +
+    engine.say.tapRow() +
     '</small>' +
-    E.comboHints(R)
+    engine
+      .comboHints(run)
       .map(
-        (h) =>
+        (hint) =>
           '<small class="cb" style="display:block;margin-top:4px;color:' +
-          C.combos[h.id].color +
+          CFG.combos[hint.id].color +
           '">' +
-          E.say.comboHint(h, R) +
+          engine.say.comboHint(hint, run) +
           '</small>',
       )
       .join('') +
     (balls > 1
-      ? '<small style="display:block;margin-top:4px">' + E.say.balls(balls) + '</small>'
+      ? '<small style="display:block;margin-top:4px">' + engine.say.balls(balls) + '</small>'
       : '')
   );
 }
 /* the combo strip: every combo your chips can make, in its color. Lit when the chips down can make it */
 function comboStrip() {
-  const can = E.combosCan(R),
-    ids = E.combosOwned(R);
+  const can = engine.combosCan(run),
+    ids = engine.combosOwned(run);
   if (!ids.length) return '';
   return (
     '<div class="cstrip">' +
     ids
       .map(
-        (k) =>
+        (comboId) =>
           '<span class="cpill' +
-          (can[k] ? ' on' : '') +
+          (can[comboId] ? ' on' : '') +
           '" style="--cc:' +
-          C.combos[k].color +
+          CFG.combos[comboId].color +
           '"><b>' +
-          E.say.comboTag(k) +
+          engine.say.comboTag(comboId) +
           '</b>' +
-          E.say.comboShape(k, R) +
+          engine.say.comboShape(comboId, run) +
           '</span>',
       )
       .join('') +
@@ -947,80 +992,88 @@ function comboStrip() {
 }
 /* the betting layout for the chip picked: one cell per spot it can go on */
 function picker() {
-  const c = R.hand.find((x) => x.id === sel);
-  if (!c) return '';
-  const sp = E.spots(c.type),
-    n = sp.length,
-    g =
-      n <= 3
-        ? 'g' + n
-        : n === 4
+  const chip = run.hand.find((candidate) => candidate.id === selected);
+  if (!chip) return '';
+  const spots = engine.spots(chip.type),
+    spotCount = spots.length,
+    gridClass =
+      spotCount <= 3
+        ? 'g' + spotCount
+        : spotCount === 4
           ? 'g4'
-          : n <= 6
+          : spotCount <= 6
             ? 'g3'
-            : n <= 12
+            : spotCount <= 12
               ? 'g4'
               : 'g6'; /* grid columns from how many spots the bet has. Four sit on one row, so none hides under the hand */
   return (
     '<div class="lay u" data-sk="p"><small>Where does your ' +
-    C.types[c.type].name +
+    CFG.types[chip.type].name +
     ' chip go?' +
-    (c.ability
+    (chip.ability
       ? ' <span class="ab"><span class="gold">' +
-        C.abilities[c.ability].name +
+        CFG.abilities[chip.ability].name +
         ':</span> ' +
-        E.abilityText(c.ability) +
+        engine.abilityText(chip.ability) +
         '</span>'
       : '') +
     '</small><div class="grid ' +
-    g +
-    (n > +g.slice(1) ? ' rows' : '') +
+    gridClass +
+    (spotCount > +gridClass.slice(1) ? ' rows' : '') +
     '">' +
-    ((b) => sp.map((w) => spotBtn(c, w, b)).join(''))(E.combosCan(R)) +
+    ((canCombo) => spots.map((where) => spotBtn(chip, where, canCombo)).join(''))(
+      engine.combosCan(run),
+    ) +
     '</div></div>'
   );
 }
 /* a chip in your hand: the chip on its card, what it is, and once it is down, where it sits and what it wins or loses. More chips than fit on one row take two */
 function handHTML() {
-  const n = R.hand.length,
-    one = SW >= 760 ? 7 : 5,
-    cols = n > one ? Math.ceil(n / 2) : Math.max(n, C.hand);
+  const handCount = run.hand.length,
+    perRow = stageWidth >= 760 ? 7 : 5,
+    cols = handCount > perRow ? Math.ceil(handCount / 2) : Math.max(handCount, CFG.hand);
   return (
     '<div class="hand u' +
-    (n > one ? ' h2' : '') +
+    (handCount > perRow ? ' h2' : '') +
     '" style="grid-template-columns:repeat(' +
     cols +
     ',1fr)">' +
-    R.hand
-      .map((c) => {
-        const pl = R.placed.find((p) => p.id === c.id),
-          full = E.room(R) <= 0 && !pl,
-          s = E.stakes(R, c, undefined, undefined, pl ? pl.where : null);
+    run.hand
+      .map((chip) => {
+        const placement = run.placed.find((other) => other.id === chip.id),
+          full = engine.room(run) <= 0 && !placement,
+          stake = engine.stakes(
+            run,
+            chip,
+            undefined,
+            undefined,
+            placement ? placement.where : null,
+          );
         return (
           '<button class="chipc' +
-          (pl ? ' on' : '') +
-          (sel === c.id ? ' sel' : '') +
+          (placement ? ' on' : '') +
+          (selected === chip.id ? ' sel' : '') +
           (full ? ' dim' : '') +
           '" data-a="chip" data-id="' +
-          c.id +
+          chip.id +
           '" style="' +
-          chipVar(c.type) +
+          chipVar(chip.type) +
           '"><i class="tok"></i><b>' +
-          C.types[c.type].name +
+          CFG.types[chip.type].name +
           '</b>' +
-          (c.ability ? '<em>' + C.abilities[c.ability].name + '</em>' : '') +
-          (pl
+          (chip.ability ? '<em>' + CFG.abilities[chip.ability].name + '</em>' : '') +
+          (placement
             ? '<span class="w">' +
-              E.spotName(c.type, pl.where) +
+              engine.spotName(chip.type, placement.where) +
               '</span><small class="win">win ' +
-              s.win +
+              stake.win +
               '</small><small class="lose">lose ' +
-              s.lose +
+              stake.lose +
               '</small>'
             : '<small>pays</small><span class="w">' +
-              E.say.odds(C.types[c.type].odds) +
+              engine.say.odds(CFG.types[chip.type].odds) +
               '</span><small>bets ' +
-              s.bet +
+              stake.bet +
               '</small>') +
           '</button>'
         );
@@ -1031,23 +1084,26 @@ function handHTML() {
 }
 /* chips kept on the table from the last spin: locked by the boss's zero, or kept there by a Posseman */
 function heldHTML() {
-  const lock = R.held.filter((h) => h.locked),
-    kept = R.held.filter((h) => !h.locked),
-    names = (a) => a.map((h) => E.betName(h.chip.type, h.where)).join(', ');
+  const lock = run.held.filter((heldBet) => heldBet.locked),
+    kept = run.held.filter((heldBet) => !heldBet.locked),
+    names = (list) =>
+      list.map((heldBet) => engine.betName(heldBet.chip.type, heldBet.where)).join(', ');
   return (
     (lock.length
-      ? '<p class="hint bad">' + E.say.lockedNow(lock.length) + ' ' + names(lock) + '.</p>'
+      ? '<p class="hint bad">' + engine.say.lockedNow(lock.length) + ' ' + names(lock) + '.</p>'
       : '') +
     (kept.length
       ? '<p class="hint gold">' +
-        E.say.keptNow(kept.length) +
+        engine.say.keptNow(kept.length) +
         ' ' +
         kept
           .map(
-            (h) =>
-              E.betName(h.chip.type, h.where) +
+            (heldBet) =>
+              engine.betName(heldBet.chip.type, heldBet.where) +
               ' (' +
-              E.say.winLose(E.stakes(R, h.chip, undefined, undefined, h.where)) +
+              engine.say.winLose(
+                engine.stakes(run, heldBet.chip, undefined, undefined, heldBet.where),
+              ) +
               ')',
           )
           .join(', ') +
@@ -1057,29 +1113,28 @@ function heldHTML() {
 }
 /* the boss rule for this round, under its label, and whether this spin is kept clear of it. It stays in view the whole time you bet. full: the card that shows all of a folded rule over the wheel */
 function bossLine(full, fresh) {
-  if (!E.isBossRound(R.round)) return '';
-  const b = E.bossOf(R, E.floorOf(R.round)),
-    safe = R.phase === 'place' && !E.bossNow(R),
-    t = E.bossTurn(R),
-    sh = safe ? '<small>' + E.say.shielded() + '</small>' : '';
-  if (t) {
-    const all = R.bosses.filter(
-      (x) => !E.BOSSES[x].final,
-    ); /* the final boss: the rule of the coming spin; a tap lays every spin's rule over the wheel */
+  if (!engine.isBossRound(run.round)) return '';
+  const boss = engine.bossOf(run, engine.floorOf(run.round)),
+    safe = run.phase === 'place' && !engine.bossNow(run),
+    turn = engine.bossTurn(run),
+    shieldNote = safe ? '<small>' + engine.say.shielded() + '</small>' : '';
+  if (turn) {
+    /* the final boss: the rule of the coming spin; a tap lays every spin's rule over the wheel */
+    const all = run.bosses.filter((id) => !engine.BOSSES[id].final);
     if (full)
       return (
         '<div class="boss fin u' +
         (fresh ? ' in' : '') +
         '"><div class="bw"><div class="bt"><small>' +
-        E.say.finalTurn(t) +
+        engine.say.finalTurn(turn) +
         '</small></div></div><ol>' +
         all
           .map(
-            (id, k) =>
+            (id, index) =>
               '<li' +
-              (k === t.n - 1 ? ' class="on"' : k < t.n - 1 ? ' class="done"' : '') +
+              (index === turn.n - 1 ? ' class="on"' : index < turn.n - 1 ? ' class="done"' : '') +
               '>' +
-              E.bossText(id) +
+              engine.bossText(id) +
               '</li>',
           )
           .join('') +
@@ -1087,13 +1142,13 @@ function bossLine(full, fresh) {
       ); /* the strip beside it keeps the note that the rule is off */
     return (
       '<div class="boss fin u" data-a="boss"><div class="bw"><div class="bt"><small>' +
-      E.say.finalTurn(t) +
+      engine.say.finalTurn(turn) +
       '</small> ' +
-      E.bossText(t.id) +
+      engine.bossText(turn.id) +
       '</div><em class="mr">' +
-      E.say.ruleAll(all.length) +
+      engine.say.ruleAll(all.length) +
       '</em></div>' +
-      sh +
+      shieldNote +
       '</div>'
     );
   }
@@ -1101,99 +1156,104 @@ function bossLine(full, fresh) {
     '<div class="boss u' +
     (fresh ? ' in' : '') +
     '"><div class="bw"><div class="bt"><small>Boss rule</small> ' +
-    E.bossText(b) +
+    engine.bossText(boss) +
     '</div>' +
-    (full ? '' : '<em class="mr">' + E.say.ruleMore() + '</em>') +
+    (full ? '' : '<em class="mr">' + engine.say.ruleMore() + '</em>') +
     '</div>' +
-    sh +
+    shieldNote +
     '</div>'
   );
 }
 /* ---------- shop ---------- */
 /* rarity shows by color: the label above an item's name, and the band across a Posseman's poster */
-const RC = (t) => (C.rarity[t] || C.rarity.common).color,
-  rtag = (t) => '<small class="rar" style="--rc:' + RC(t) + '">' + C.rarity[t].name + '</small>',
-  rlab = (t) => rtag(t) + '<br>';
+const rarityColor = (rarity) => (CFG.rarity[rarity] || CFG.rarity.common).color,
+  rarityTag = (rarity) =>
+    '<small class="rar" style="--rc:' +
+    rarityColor(rarity) +
+    '">' +
+    CFG.rarity[rarity].name +
+    '</small>',
+  rarityLabel = (rarity) => rarityTag(rarity) + '<br>';
 /* ---------- the posse ---------- */
 /* your Possemen as posters in a row, left to right, each banded in its rarity's color with what it stands at. Tap one to open its card.
-   o.slots: also show the empty places. o.cap: the empty places as one cell holding this (the shop's title and hint). o.ids: show these instead (the posse as it was). o.bare: names only, no taps. o.gave: what each added to the spin, by place */
-function posseRow(o) {
-  o = o || {};
-  const ids = o.ids || R.posse.map((m) => m.id),
-    n = o.cap ? ids.length : o.slots ? C.posseMax : ids.length;
-  if (!n && !o.cap) return '';
-  let h =
+   options.slots: also show the empty places. options.cap: the empty places as one cell holding this (the shop's title and hint). options.ids: show these instead (the posse as it was). options.bare: names only, no taps. options.gave: what each added to the spin, by place */
+function posseRow(options) {
+  options = options || {};
+  const ids = options.ids || run.posse.map((posseman) => posseman.id),
+    count = options.cap ? ids.length : options.slots ? CFG.posseMax : ids.length;
+  if (!count && !options.cap) return '';
+  let html =
     '<div class="posse' +
-    (o.slots ? ' wrap' : o.in ? '' : ' u') +
+    (options.slots ? ' wrap' : options.in ? '' : ' u') +
     '" style="--pn:' +
-    C.posseMax +
+    CFG.posseMax +
     '">';
-  for (let k = 0; k < n; k++) {
-    const id = ids[k];
+  for (let position = 0; position < count; position++) {
+    const id = ids[position];
     if (!id) {
-      h += '<div class="pm empty"></div>';
+      html += '<div class="pm empty"></div>';
       continue;
     }
-    const g = o.gave && o.gave[k],
-      v = o.bare ? '' : E.posseValue(R, k);
-    h +=
+    const gave = options.gave && options.gave[position],
+      value = options.bare ? '' : engine.posseValue(run, position);
+    html +=
       '<button class="pm' +
-      (posOpen === k && !o.bare ? ' sel' : '') +
-      (/^\S{11,}$/.test(C.posse[id].name) ? ' lg' : '') +
+      (posseOpen === position && !options.bare ? ' sel' : '') +
+      (/^\S{11,}$/.test(CFG.posse[id].name) ? ' lg' : '') +
       '" style="--rc:' +
-      RC(C.posse[id].rarity) +
+      rarityColor(CFG.posse[id].rarity) +
       '" data-a="pos" data-k="' +
-      k +
+      position +
       '"' +
-      (o.bare ? ' disabled' : '') +
+      (options.bare ? ' disabled' : '') +
       '><b>' +
-      C.posse[id].name +
+      CFG.posse[id].name +
       '</b>' +
-      (v ? '<small>' + v + '</small>' : '') +
-      (g ? '<span class="gv">' + g + '</span>' : '') +
+      (value ? '<small>' + value + '</small>' : '') +
+      (gave ? '<span class="gv">' + gave + '</span>' : '') +
       '</button>';
   }
   return (
-    h +
-    (o.cap && n < C.posseMax
-      ? '<div class="pcap" style="grid-column:' + (n + 1) + '/-1">' + o.cap + '</div>'
+    html +
+    (options.cap && count < CFG.posseMax
+      ? '<div class="pcap" style="grid-column:' + (count + 1) + '/-1">' + options.cap + '</div>'
       : '') +
     '</div>'
   );
 }
 /* the open Posseman's card, a poster: rarity, name, what it does, what it stands at. In the shop and while placing it can be moved; in the shop it can be sold (two taps) */
-function posCard(fresh) {
-  const me = posOpen == null ? null : R.posse[posOpen];
-  if (!me) return '';
-  const N = C.posse[me.id],
-    v = E.posseValue(R, posOpen),
-    can = R.phase === 'shop' || R.phase === 'place';
+function posseCard(fresh) {
+  const posseman = posseOpen == null ? null : run.posse[posseOpen];
+  if (!posseman) return '';
+  const numbers = CFG.posse[posseman.id],
+    value = engine.posseValue(run, posseOpen),
+    can = run.phase === 'shop' || run.phase === 'place';
   return (
     '<div class="pcard paper' +
-    (R.phase === 'shop' ? '' : ' u') +
+    (run.phase === 'shop' ? '' : ' u') +
     (fresh ? ' in' : '') +
     '" style="--rc:' +
-    RC(N.rarity) +
+    rarityColor(numbers.rarity) +
     '">' +
-    rlab(N.rarity) +
+    rarityLabel(numbers.rarity) +
     '<b>' +
-    N.name +
+    numbers.name +
     '</b><br><small>' +
-    E.posseText(me.id) +
+    engine.posseText(posseman.id) +
     '</small>' +
-    (v ? '<br><small class="sv">' + v + '</small>' : '') +
+    (value ? '<br><small class="sv">' + value + '</small>' : '') +
     (can
       ? '<div class="row"><button class="b" data-a="posl"' +
-        (posOpen > 0 ? '' : ' disabled') +
+        (posseOpen > 0 ? '' : ' disabled') +
         '>◀ Move left</button><button class="b" data-a="posr"' +
-        (posOpen < R.posse.length - 1 ? '' : ' disabled') +
+        (posseOpen < run.posse.length - 1 ? '' : ' disabled') +
         '>Move right ▶</button>' +
-        (R.phase === 'shop'
+        (run.phase === 'shop'
           ? '<button class="b' +
-            (posSell === posOpen ? ' on' : '') +
+            (posseSell === posseOpen ? ' on' : '') +
             '" data-a="possell">' +
-            (posSell === posOpen ? 'Sure? · +$' : 'Sell · +$') +
-            E.sellPrice(me) +
+            (posseSell === posseOpen ? 'Sure? · +$' : 'Sell · +$') +
+            engine.sellPrice(posseman) +
             '</button>'
           : '') +
         '</div>'
@@ -1203,41 +1263,41 @@ function posCard(fresh) {
 }
 /* the pouch, like chips together: [{ c: one chip of the group, n: how many }], widest bets first */
 const pouchGroups = () => {
-  const g = {};
-  R.pouch.forEach((c) => {
-    const k = c.type + '|' + (c.ability || '');
-    (g[k] = g[k] || { c, n: 0 }).n++;
+  const groups = {};
+  run.pouch.forEach((chip) => {
+    const key = chip.type + '|' + (chip.ability || '');
+    (groups[key] = groups[key] || { c: chip, n: 0 }).n++;
   });
-  return Object.values(g).sort(
+  return Object.values(groups).sort(
     (a, b) =>
-      C.types[b.c.type].covers - C.types[a.c.type].covers ||
+      CFG.types[b.c.type].covers - CFG.types[a.c.type].covers ||
       (a.c.ability || '').localeCompare(b.c.ability || ''),
   );
 };
-const chipRow = (c, n, btn) =>
+const chipRow = (chip, count, button) =>
   '<div class="it"><i class="ic chip" style="' +
-  chipVar(c.type) +
+  chipVar(chip.type) +
   ';width:20px;height:20px"></i><div style="flex:1"><b>' +
-  C.types[c.type].name +
+  CFG.types[chip.type].name +
   '</b>' +
-  (n > 1 ? ' <b class="gold">x' + n + '</b>' : '') +
+  (count > 1 ? ' <b class="gold">x' + count + '</b>' : '') +
   ' <small>pays ' +
-  E.say.odds(C.types[c.type].odds) +
+  engine.say.odds(CFG.types[chip.type].odds) +
   '</small>' +
-  (c.ability
+  (chip.ability
     ? '<br><small><span class="gold">' +
-      C.abilities[c.ability].name +
+      CFG.abilities[chip.ability].name +
       ':</span> ' +
-      E.abilityText(c.ability) +
+      engine.abilityText(chip.ability) +
       '</small>'
     : '') +
   '</div>' +
-  (btn || '') +
+  (button || '') +
   '</div>';
 /* would the offer being bought take this pick? Asked of the engine, so the page never decides what fits */
 const pickOk = (more) => {
-  const o = R.offers[buying.i];
-  return E.OFFERS[o.cat].ok(R, o, Object.assign({}, buying.a, more));
+  const offer = run.offers[buying.i];
+  return engine.OFFERS[offer.cat].ok(run, offer, Object.assign({}, buying.a, more));
 };
 const SHELF = {
   main: 'Main shelf: Possemen to hire',
@@ -1245,79 +1305,82 @@ const SHELF = {
   bundles: 'Bundles: pay to open',
 };
 /* an offer as a card: its rarity (a bundle shows none: what's inside is hidden), its name and its own text from the engine */
-const cardIn = (o, t, bare, tag) =>
+const cardIn = (offer, text, bare, tag) =>
   '<span class="rb' +
   (bare ? ' bare' : '') +
   '"><span class="tag">' +
   tag +
   '</span>' +
-  (bare ? '' : '<span class="rw">' + C.rarity[o.tier].name + '</span>') +
+  (bare ? '' : '<span class="rw">' + CFG.rarity[offer.tier].name + '</span>') +
   '</span><span class="tx"><b>' +
-  t.name +
+  text.name +
   '</b>' +
-  (t.kind ? '<small class="kd k-' + o.kind + '">' + t.kind + '</small>' : '') +
+  (text.kind ? '<small class="kd k-' + offer.kind + '">' + text.kind + '</small>' : '') +
   '<small>' +
-  t.line +
+  text.line +
   '</small></span>';
 const LONG = 140; /* an offer with more letters than this has its card set a size smaller */
 const BUNDLE = '#8a6a3c'; /* the band on a bundle: plain wrapping, since it has no rarity to show */
 /* how wide a tile wants to be next to the others on its row: room for its longest word, and for its name on two lines */
-const tileW = (t) =>
-  Math.max(Math.ceil(t.name.length / 2), ...t.name.split(' ').map((w) => w.length)) + 2;
+const tileW = (text) =>
+  Math.max(Math.ceil(text.name.length / 2), ...text.name.split(' ').map((word) => word.length)) + 2;
 /* an offer on its shelf is a tile: its rarity's color, its name, its price on a tag. Tapping it lays its card on the counter (card). One that can't be taken right now gets a dull tag */
-function offerTile(o, i) {
-  const t = E.offerText(o),
-    opens = E.OFFERS[o.cat].opens,
-    cant = !o.sold && !E.buyLine(R, o).ok;
+function offerTile(offer, index) {
+  const text = engine.offerText(offer),
+    opens = engine.OFFERS[offer.cat].opens,
+    cant = !offer.sold && !engine.buyLine(run, offer).ok;
   return (
     '<button class="tile' +
-    (opens ? ' bun' : o.cat === 'mod' ? ' tmod' : '') +
-    (o.sold ? ' sold' : '') +
+    (opens ? ' bun' : offer.cat === 'mod' ? ' tmod' : '') +
+    (offer.sold ? ' sold' : '') +
     (cant ? ' cant' : '') +
-    (card === i ? ' sel' : '') +
+    (card === index ? ' sel' : '') +
     '" style="--w:' +
-    tileW(t) +
+    tileW(text) +
     ';--rc:' +
-    (opens ? BUNDLE : RC(o.tier)) +
+    (opens ? BUNDLE : rarityColor(offer.tier)) +
     '" data-a="offer" data-i="' +
-    i +
+    index +
     '" aria-expanded="' +
-    (card === i) +
+    (card === index) +
     '"><span class="tag">' +
-    (o.sold ? 'Bought' : (opens ? 'Open · $' : '$') + o.cost) +
+    (offer.sold ? 'Bought' : (opens ? 'Open · $' : '$') + offer.cost) +
     '</span><b>' +
-    t.name +
+    text.name +
     '</b></button>'
   );
 }
 /* the shelves: one per section, its tiles side by side on a plank that carries the shelf's name. New offers refreshes the main shelf */
 function shelfHTML() {
-  const shs = Object.keys(C.shelves),
-    of = (sh) => R.offers.filter((o) => o.shelf === sh),
-    wOf = (sh) => of(sh).reduce((a, o) => a + tileW(E.offerText(o)), 0) || 1;
+  const shelves = Object.keys(CFG.shelves),
+    offersOn = (shelf) => run.offers.filter((offer) => offer.shelf === shelf),
+    widthOf = (shelf) =>
+      offersOn(shelf).reduce((total, offer) => total + tileW(engine.offerText(offer)), 0) || 1;
   return (
     '<div class="shelves" style="--cols:' +
-    shs
+    shelves
       .slice(1)
-      .map((sh) => 'minmax(0,' + wOf(sh) + 'fr)')
+      .map((shelf) => 'minmax(0,' + widthOf(shelf) + 'fr)')
       .join(' ') +
     '">' +
-    shs
+    shelves
       .map(
-        (sh, k) =>
+        (shelf, index) =>
           '<div class="shelf' +
-          (k ? '' : ' s-main') +
+          (index ? '' : ' s-main') +
           ' u"><div class="tiles">' +
-          R.offers.map((o, i) => (o.shelf === sh ? offerTile(o, i) : '')).join('') +
-          (sh === 'main'
+          run.offers
+            .map((offer, i) => (offer.shelf === shelf ? offerTile(offer, i) : ''))
+            .join('') +
+          (shelf === 'main'
             ? '<button class="b rr" data-a="reroll"' +
-              (R.cash < C.shop.reroll ? ' disabled' : '') +
+              (run.cash < CFG.shop.reroll ? ' disabled' : '') +
               '>New offers on this shelf · $' +
-              C.shop.reroll +
+              CFG.shop.reroll +
               '</button>'
             : '') +
           '</div><div class="sl"><small>' +
-          SHELF[sh] +
+          SHELF[shelf] +
           '</small></div></div>',
       )
       .join('') +
@@ -1328,40 +1391,41 @@ function shelfHTML() {
    The card is the offer's rarity, name and own text from the engine, and one button that takes it; when it can't be taken the button is off and the engine's reason shows above it. A bought offer shows its stamp */
 let cardWas = null;
 function counterHTML() {
-  const o = card != null && R.offers[card],
+  const offer = card != null && run.offers[card],
     isNew = card !== cardWas;
   cardWas = card;
-  if (!o) return '<div class="counter u"><p class="cempty">' + E.say.shelfEmpty() + '</p></div>';
-  const t = E.offerText(o),
-    opens = E.OFFERS[o.cat].opens,
-    B = E.buyLine(R, o);
+  if (!offer)
+    return '<div class="counter u"><p class="cempty">' + engine.say.shelfEmpty() + '</p></div>';
+  const text = engine.offerText(offer),
+    opens = engine.OFFERS[offer.cat].opens,
+    buyLine = engine.buyLine(run, offer);
   return (
     '<div class="counter u"><div class="ocard paper' +
-    (t.line.length > LONG ? ' long' : '') +
+    (text.line.length > LONG ? ' long' : '') +
     (isNew ? ' in' : '') +
     '" style="--rc:' +
-    (opens ? BUNDLE : RC(o.tier)) +
+    (opens ? BUNDLE : rarityColor(offer.tier)) +
     '"><button class="cx" data-a="cardx" aria-label="Close">×</button>' +
     '<div class="ct">' +
-    (opens ? '' : rtag(o.tier) + ' ') +
+    (opens ? '' : rarityTag(offer.tier) + ' ') +
     '<b>' +
-    t.name +
+    text.name +
     '</b>' +
-    (t.kind ? '<small class="kd k-' + o.kind + '">' + t.kind + '</small>' : '') +
+    (text.kind ? '<small class="kd k-' + offer.kind + '">' + text.kind + '</small>' : '') +
     '<small class="ln">' +
-    t.line +
+    text.line +
     '</small>' +
-    (B.why ? '<small class="why">' + B.why + '</small>' : '') +
+    (buyLine.why ? '<small class="why">' + buyLine.why + '</small>' : '') +
     '</div>' +
     '<div class="ca">' +
-    (o.sold
+    (offer.sold
       ? '<span class="stamp">Bought</span>'
       : '<button class="b big buy" data-a="buy" data-i="' +
         card +
         '"' +
-        (B.ok ? '' : ' disabled') +
+        (buyLine.ok ? '' : ' disabled') +
         '>' +
-        B.label +
+        buyLine.label +
         '</button>') +
     '</div></div></div>'
   );
@@ -1371,17 +1435,17 @@ function counterHTML() {
    then the open card, until it fits the counter. A card that still doesn't fit scrolls inside the counter. A Posseman's name too wide for its poster is squeezed */
 /* a spin's ledger with more lines than its part of the screen holds is set tighter, so its first line is not pushed out of view under the posse */
 function fitLedger() {
-  const sc = app.querySelector('.res .zr>.scr'),
-    lg = sc && sc.querySelector('.ledger');
-  if (lg && sc.scrollHeight > sc.clientHeight + 1) lg.classList.add('tight');
+  const scroller = app.querySelector('.res .zr>.scr'),
+    ledger = scroller && scroller.querySelector('.ledger');
+  if (ledger && scroller.scrollHeight > scroller.clientHeight + 1) ledger.classList.add('tight');
 }
-function fitSil() {
-  const s = app.querySelector('.sil');
-  if (!s) return;
-  let z = parseFloat(getComputedStyle(s).zoom) || 1;
-  while (z > 1 && s.scrollHeight > s.clientHeight + 1) {
-    z = Math.max(1, z - 0.05);
-    s.style.zoom = z;
+function fitSilas() {
+  const panel = app.querySelector('.sil');
+  if (!panel) return;
+  let zoom = parseFloat(getComputedStyle(panel).zoom) || 1;
+  while (zoom > 1 && panel.scrollHeight > panel.clientHeight + 1) {
+    zoom = Math.max(1, zoom - 0.05);
+    panel.style.zoom = zoom;
   }
 } /* Silas's panel is set larger on a wide stage; when its words would not fit it steps back down until they do, so the last line (what to tap) is never cut off */
 /* after the betting screen is drawn it is made to fit with nothing to scroll, a step at a time and only as far as needed.
@@ -1391,109 +1455,118 @@ function fitSil() {
    While a bet with up to 12 spots still has some out of view (cut(2)), the posse is put away and a wide stage's words are stepped down for it too. Bets with more spots scroll their own rows.
    A card over the wheel keeps clear of Silas's panel, and the chamber on its card is drawn as large as leaves room for what its modifiers do */
 function fitTable() {
-  const v = app.querySelector('.view.bet');
-  if (!v) return;
-  const rc = v.querySelector('.rc'),
-    m = rc.querySelector('.main'),
-    work = m.querySelector('.work'),
-    boss = m.querySelector('.boss'),
-    posse = m.querySelector('.ctx>.posse'),
+  const betView = app.querySelector('.view.bet');
+  if (!betView) return;
+  const rightColumn = betView.querySelector('.rc'),
+    main = rightColumn.querySelector('.main'),
+    work = main.querySelector('.work'),
+    boss = main.querySelector('.boss'),
+    posse = main.querySelector('.ctx>.posse'),
     wide = app.classList.contains('wide');
-  const ov = v.querySelector('.ovl'),
-    sp = ov && v.querySelector('.lc>.sil'),
-    cc = ov && ov.querySelector('.chcard');
-  if (sp) {
-    const k = +app.style.getPropertyValue('--k') || 1;
-    ov.style.bottom =
+  const overlay = betView.querySelector('.ovl'),
+    silasPanel = overlay && betView.querySelector('.lc>.sil'),
+    openCard = overlay && overlay.querySelector('.chcard');
+  if (silasPanel) {
+    const scale = +app.style.getPropertyValue('--k') || 1;
+    overlay.style.bottom =
       Math.round(
-        (v.querySelector('.lc').getBoundingClientRect().bottom - sp.getBoundingClientRect().top) /
-          k +
+        (betView.querySelector('.lc').getBoundingClientRect().bottom -
+          silasPanel.getBoundingClientRect().top) /
+          scale +
           4,
       ) + 'px';
   }
-  if (cc)
-    for (let d = 172; d >= 124; d -= 8) {
-      cc.style.setProperty('--cy', d + 'px');
-      if (cc.scrollHeight <= cc.clientHeight + 1 && cc.offsetHeight <= ov.clientHeight - 14) break;
+  if (openCard)
+    for (let cardY = 172; cardY >= 124; cardY -= 8) {
+      openCard.style.setProperty('--cy', cardY + 'px');
+      if (
+        openCard.scrollHeight <= openCard.clientHeight + 1 &&
+        openCard.offsetHeight <= overlay.clientHeight - 14
+      )
+        break;
     } /* never under a size its slots read at: a long list of modifiers scrolls under it */
-  const cut = (n) => {
-    if (m.scrollHeight > m.clientHeight + 1) return true;
-    const lay = work.querySelector('.lay'),
-      sl = work.querySelector('.slate');
-    if (lay) {
-      const bs = lay.querySelectorAll('.grid>button'),
-        x = bs[bs.length > 6 * n ? 0 : bs.length - 1];
-      return !!x && x.offsetTop + x.offsetHeight > lay.clientHeight + 1;
+  const cut = (rows) => {
+    if (main.scrollHeight > main.clientHeight + 1) return true;
+    const layout = work.querySelector('.lay'),
+      slate = work.querySelector('.slate');
+    if (layout) {
+      const buttons = layout.querySelectorAll('.grid>button'),
+        last = buttons[buttons.length > 6 * rows ? 0 : buttons.length - 1];
+      return !!last && last.offsetTop + last.offsetHeight > layout.clientHeight + 1;
     }
-    const x = sl && sl.querySelector('.or>div,.msg');
-    return !!x && x.offsetTop + x.offsetHeight > sl.clientHeight + 1;
+    const last = slate && slate.querySelector('.or>div,.msg');
+    return !!last && last.offsetTop + last.offsetHeight > slate.clientHeight + 1;
   };
-  const pick = v.classList.contains('pick'),
-    two = wide && v.classList.contains('bossr');
-  let z = 1.2;
-  const less = (n) => {
-    while (z > 1.01 && cut(n)) {
-      z -= 0.05;
-      rc.style.zoom = z.toFixed(2);
-      if (posse && two) posse.style.zoom = (1.008 / z).toFixed(3);
+  const pick = betView.classList.contains('pick'),
+    two = wide && betView.classList.contains('bossr');
+  let zoom = 1.2;
+  const less = (rows) => {
+    while (zoom > 1.01 && cut(rows)) {
+      zoom -= 0.05;
+      rightColumn.style.zoom = zoom.toFixed(2);
+      if (posse && two) posse.style.zoom = (1.008 / zoom).toFixed(3);
     }
   }; /* a wide stage's larger words, a step smaller. The posters stay at the stage's own size */
   if (cut(1)) {
     if (boss) boss.classList.add('sm');
     if (wide) less(1);
-    if (pick && posse && !two && cut(1)) v.classList.add('nop');
+    if (pick && posse && !two && cut(1)) betView.classList.add('nop');
     if (boss && cut(1)) {
       boss.classList.add('fold');
-      const t = boss.querySelector('.bt');
-      if (t.scrollHeight > t.clientHeight + 1) boss.dataset.a = 'boss';
+      const text = boss.querySelector('.bt');
+      if (text.scrollHeight > text.clientHeight + 1) boss.dataset.a = 'boss';
       else boss.classList.remove('fold');
     }
   }
   if (pick && cut(2)) {
-    if (posse && !two) v.classList.add('nop');
+    if (posse && !two) betView.classList.add('nop');
     if (wide) less(2);
   }
 }
 /* a poster's name with a word wider than the poster is squeezed to fit, never broken, on every screen */
 function fitNames() {
-  for (const b of app.querySelectorAll('.pm>b')) {
-    const w = b.clientWidth,
-      over = b.scrollWidth - w;
-    if (w && over > 1) {
-      b.style.transform = 'scaleX(' + Math.max(0.72, w / (w + over)) + ')';
-      b.style.margin = '0 ' + -over / 2 + 'px';
+  for (const nameEl of app.querySelectorAll('.pm>b')) {
+    const width = nameEl.clientWidth,
+      over = nameEl.scrollWidth - width;
+    if (width && over > 1) {
+      nameEl.style.transform = 'scaleX(' + Math.max(0.72, width / (width + over)) + ')';
+      nameEl.style.margin = '0 ' + -over / 2 + 'px';
     }
   }
 }
 function fitShop() {
-  const sh = app.querySelector('.shelves');
-  if (!sh) return;
-  const lines = +getComputedStyle(sh).getPropertyValue('--lines') || 2;
-  for (const b of sh.querySelectorAll('.tile>b')) {
-    const cs = getComputedStyle(b);
-    let f = parseFloat(cs.fontSize);
-    const r = parseFloat(cs.lineHeight) / f;
-    while (f > 11 && (b.scrollWidth > b.clientWidth + 1 || b.offsetHeight > lines * f * r + 2)) {
-      f = Math.max(11, f - 1);
-      b.style.fontSize = f + 'px';
-      if (f < 13) b.style.fontFamily = 'var(--txt)';
+  const shelves = app.querySelector('.shelves');
+  if (!shelves) return;
+  const lines = +getComputedStyle(shelves).getPropertyValue('--lines') || 2;
+  for (const nameEl of shelves.querySelectorAll('.tile>b')) {
+    const computed = getComputedStyle(nameEl);
+    let fontSize = parseFloat(computed.fontSize);
+    const lineRatio = parseFloat(computed.lineHeight) / fontSize;
+    while (
+      fontSize > 11 &&
+      (nameEl.scrollWidth > nameEl.clientWidth + 1 ||
+        nameEl.offsetHeight > lines * fontSize * lineRatio + 2)
+    ) {
+      fontSize = Math.max(11, fontSize - 1);
+      nameEl.style.fontSize = fontSize + 'px';
+      if (fontSize < 13) nameEl.style.fontFamily = 'var(--txt)';
     }
   }
-  const c = app.querySelector('.counter'),
-    k = c && c.querySelector('.ocard');
-  if (k) {
-    let f = parseFloat(getComputedStyle(k).fontSize);
-    while (f > 11 && c.scrollHeight > c.clientHeight + 1) {
-      f = Math.max(11, f - 0.5);
-      k.style.fontSize = f + 'px';
+  const counter = app.querySelector('.counter'),
+    offerCard = counter && counter.querySelector('.ocard');
+  if (offerCard) {
+    let fontSize = parseFloat(getComputedStyle(offerCard).fontSize);
+    while (fontSize > 11 && counter.scrollHeight > counter.clientHeight + 1) {
+      fontSize = Math.max(11, fontSize - 0.5);
+      offerCard.style.fontSize = fontSize + 'px';
     }
   }
 }
 /* what opens over the shelves, with its way back at the top */
 const backBtn = () => '<button class="b bk" data-a="shopback">Back to the shelves</button>';
-const ownPanel = (title, body, cls) =>
+const ownPanel = (title, body, className) =>
   '<div class="seat own' +
-  (cls ? ' ' + cls : '') +
+  (className ? ' ' + className : '') +
   ' u"><div class="oh"><small>' +
   title +
   '</small>' +
@@ -1503,99 +1576,104 @@ const ownPanel = (title, body, cls) =>
   '</div>';
 /* the next pick an offer still needs, or null when it has them all */
 const ASKKEY = { at: 'at', slot: 's', item: 'item' };
-const nextAsk = () => E.asks(R.offers[buying.i], buying.a).find((q) => !(ASKKEY[q] in buying.a));
+const nextAsk = () =>
+  engine.asks(run.offers[buying.i], buying.a).find((ask) => !(ASKKEY[ask] in buying.a));
 /* one step of buying, in the shelves' place: show only what this step needs. A bundle first asks which item, then whatever that item asks */
 function pickerShop() {
-  const o = R.offers[buying.i],
-    t = E.offerText(o),
-    q = nextAsk(),
-    a = buying.a,
-    it = o.items && a.item != null ? o.items[a.item] : o,
-    itT = E.offerText(it);
+  const offer = run.offers[buying.i],
+    text = engine.offerText(offer),
+    ask = nextAsk(),
+    picks = buying.a,
+    item = offer.items && picks.item != null ? offer.items[picks.item] : offer,
+    itemText = engine.offerText(item);
   let body = '',
     say = '';
-  if (q === 'item') {
-    const left = o.picks - o.taken.length;
-    say = o.picks > 1 ? 'Pick ' + left + (left < o.picks ? ' more' : '') : 'Pick 1';
+  if (ask === 'item') {
+    const left = offer.picks - offer.taken.length;
+    say = offer.picks > 1 ? 'Pick ' + left + (left < offer.picks ? ' more' : '') : 'Pick 1';
     body =
       '<div class="cards">' +
-      o.items
-        .map((x, k) => {
-          const xt = E.offerText(x),
-            took = o.taken.includes(k);
+      offer.items
+        .map((choice, index) => {
+          const choiceText = engine.offerText(choice),
+            took = offer.taken.includes(index);
           return (
             '<button class="oc' +
             (took ? ' sold' : '') +
             '" style="--rc:' +
-            RC(x.tier) +
+            rarityColor(choice.tier) +
             '" data-a="pick" data-k="item" data-v="' +
-            k +
+            index +
             '"' +
             (took ? ' disabled' : '') +
             '>' +
-            cardIn(x, xt, false, took ? 'Taken' : 'Pick') +
+            cardIn(choice, choiceText, false, took ? 'Taken' : 'Pick') +
             '</button>'
           );
         })
         .join('') +
       '</div>';
-  } else if (q === 'at') {
+  } else if (ask === 'at') {
     say =
       'Which pocket should your ' +
-      it.num +
-      (it.kind ? ' (' + E.kindSay(it.kind, it.amount) + ')' : '') +
+      item.num +
+      (item.kind ? ' (' + engine.kindSay(item.kind, item.amount) + ')' : '') +
       ' replace? Shown in wheel order.';
     body =
       '<div class="grid gw">' +
-      R.wheel
-        .map((p, i) =>
-          E.isZero(p.num)
+      run.wheel
+        .map((pocket, index) =>
+          engine.isZero(pocket.num)
             ? '<button class="' +
-              nbc(p.num) +
+              numClass(pocket.num) +
               '" disabled>' +
-              p.num +
+              pocket.num +
               "<small>can't replace</small></button>"
             : '<button class="nb ' +
-              (p.red ? 'rd' : 'bk') +
+              (pocket.red ? 'rd' : 'bk') +
               '" data-a="pick" data-k="at" data-v="' +
-              i +
+              index +
               '"' +
-              (pks(p).length ? ' style="box-shadow:inset 0 0 0 3px ' + KC(pks(p)[0]) + '"' : '') +
+              (pocketKinds(pocket).length
+                ? ' style="box-shadow:inset 0 0 0 3px ' + kindColor(pocketKinds(pocket)[0]) + '"'
+                : '') +
               '>' +
-              p.num +
+              pocket.num +
               '<small>' +
-              klab(p) +
+              kindLabel(pocket) +
               '</small></button>',
         )
         .join('') +
       '</div>';
-  } else if (q === 'slot') {
+  } else if (ask === 'slot') {
     say = 'Pick a slot';
     body =
       '<div class="two">' +
-      cylHTML('pick') +
+      cylinderHTML('pick') +
       '<div>' +
-      (it === o ? '<p class="hint what">' + itT.line + '</p>' : '') +
+      (item === offer ? '<p class="hint what">' + itemText.line + '</p>' : '') +
       modLegend() +
       '</div></div>';
   }
-  const head = o.open
-    ? '<b style="color:#fff">' + t.name + '</b>' + (it !== o ? ' · ' + itT.name : '')
-    : 'Buying: <b style="color:#fff">' + t.name + '</b> for $' + o.cost;
+  const head = offer.open
+    ? '<b style="color:#fff">' + text.name + '</b>' + (item !== offer ? ' · ' + itemText.name : '')
+    : 'Buying: <b style="color:#fff">' + text.name + '</b> for $' + offer.cost;
   return (
     '<div class="seat own' +
-    (q === 'item' ? ' roomy' : '') +
+    (ask === 'item' ? ' roomy' : '') +
     ' u"><div class="oh"><small>' +
     head +
     '</small>' +
-    (!o.open
+    (!offer.open
       ? '<button class="b bk" data-a="cancel">Cancel</button>'
-      : a.item != null
+      : picks.item != null
         ? '<button class="b bk" data-a="back">Change pick</button>'
         : '') +
     '</div>' +
-    (itT.kind && q !== 'item' ? '<p class="hint k-' + it.kind + '">' + itT.kind + '</p>' : '') +
-    (it !== o && q !== 'item' ? '<p class="hint">' + itT.line + '</p>' : '') +
+    (itemText.kind && ask !== 'item'
+      ? '<p class="hint k-' + item.kind + '">' + itemText.kind + '</p>'
+      : '') +
+    (item !== offer && ask !== 'item' ? '<p class="hint">' + itemText.line + '</p>' : '') +
     '<p class="msg">' +
     say +
     '</p>' +
@@ -1606,16 +1684,16 @@ function pickerShop() {
 /* buy once every pick is in */
 function tryBuy() {
   if (nextAsk()) return;
-  const o = R.offers[buying.i],
-    t = E.offerText(o),
-    it = o.items ? o.items[buying.a.item] : null;
-  if (E.buy(R, buying.i, buying.a)) {
+  const offer = run.offers[buying.i],
+    text = engine.offerText(offer),
+    item = offer.items ? offer.items[buying.a.item] : null;
+  if (engine.buy(run, buying.i, buying.a)) {
     buys.push(
       'R' +
-        R.round +
+        run.round +
         ' ' +
-        t.name +
-        (it ? ' took ' + E.offerText(it).name : '') +
+        text.name +
+        (item ? ' took ' + engine.offerText(item).name : '') +
         (buying.a.s != null ? ' on slot ' + (buying.a.s + 1) : ''),
     );
     save();
@@ -1627,35 +1705,35 @@ function chamberPanel() {
   let body;
   const stop = '<div class="row"><button class="b" data-a="movecancel">Cancel</button></div>';
   if (moving && moving.from != null) {
-    const m = R.chamber[moving.from].mods[moving.k];
+    const mod = run.chamber[moving.from].mods[moving.k];
     body =
       '<p class="msg">Which slot gets the ' +
-      C.mods[m.id].name +
+      CFG.mods[mod.id].name +
       ' modifier?</p><div class="two">' +
-      cylHTML('to') +
+      cylinderHTML('to') +
       '<div>' +
       stop +
       '</div></div>';
   } else if (moving) {
     body =
       '<p class="msg">Pick a modifier to move</p><div class="pg">' +
-      R.chamber
-        .map((s, i) =>
-          s.mods
+      run.chamber
+        .map((slot, slotIndex) =>
+          slot.mods
             .map(
-              (m, k) =>
+              (mod, modIndex) =>
                 '<div class="it"><div>' +
-                dot(m) +
+                modDot(mod) +
                 ' <b>' +
-                C.mods[m.id].name +
+                CFG.mods[mod.id].name +
                 '</b> <small>slot ' +
-                (i + 1) +
+                (slotIndex + 1) +
                 '</small><br><small>' +
-                E.modText(m.id) +
+                engine.modText(mod.id) +
                 '</small></div><button class="b" data-a="movefrom" data-s="' +
-                i +
+                slotIndex +
                 '" data-k="' +
-                k +
+                modIndex +
                 '">Pick</button></div>',
             )
             .join(''),
@@ -1664,22 +1742,22 @@ function chamberPanel() {
       '</div>' +
       stop;
   } else {
-    const any = R.chamber.some((s) => s.mods.length);
+    const any = run.chamber.some((slot) => slot.mods.length);
     body =
       '<div class="two">' +
-      cylHTML() +
+      cylinderHTML() +
       '<div>' +
       modLegend() +
       (any
         ? '<div class="row"><button class="b" data-a="move"' +
-          (R.cash < C.shop.move ? ' disabled' : '') +
+          (run.cash < CFG.shop.move ? ' disabled' : '') +
           '>Move a modifier · $' +
-          C.shop.move +
+          CFG.shop.move +
           '</button></div>'
         : '') +
       '</div></div>';
   }
-  return ownPanel('Your chamber · slot ' + (R.slot + 1) + ' fires first next round', body);
+  return ownPanel('Your chamber · slot ' + (run.slot + 1) + ' fires first next round', body);
 }
 /* your wheel at the end of a run, with its bonus pockets listed under it */
 const wheelSeat = () =>
@@ -1687,7 +1765,7 @@ const wheelSeat = () =>
 /* your wheel, opened in the shop: as big as the screen lets it be, its bonus pockets listed beside it */
 const wheelPanel = () =>
   '<div class="seat own wv' +
-  (R.wheel.some((p) => pks(p).length) ? '' : ' bare') +
+  (run.wheel.some((pocket) => pocketKinds(pocket).length) ? '' : ' bare') +
   ' u"><div class="ww">' +
   wheelSVG() +
   '</div><div class="wc"><div class="oh"><small>Your wheel</small>' +
@@ -1697,32 +1775,32 @@ const wheelPanel = () =>
   '</div></div>';
 /* your pouch, opened in the shop: like chips on one row, with a Remove button that asks once more before it takes one out for good */
 function pouchPanel() {
-  const can = E.canCut(R),
-    cost = E.cutCost(R),
+  const can = engine.canCut(run),
+    cost = engine.cutCost(run),
     tag = cost ? ' · $' + cost : ' · free';
   return ownPanel(
-    'Your pouch · ' + R.pouch.length + ' chips · you draw ' + E.handSize(R) + ' each spin',
+    'Your pouch · ' + run.pouch.length + ' chips · you draw ' + engine.handSize(run) + ' each spin',
     '<div class="pg">' +
       pouchGroups()
-        .map((g) =>
+        .map((group) =>
           chipRow(
-            g.c,
-            g.n,
+            group.c,
+            group.n,
             '<button class="b' +
-              (selling === g.c.id ? ' on' : '') +
+              (selling === group.c.id ? ' on' : '') +
               '" data-a="cut" data-id="' +
-              g.c.id +
+              group.c.id +
               '"' +
               (can ? '' : ' disabled') +
               '>' +
-              (selling === g.c.id ? 'Sure?' : 'Remove 1') +
+              (selling === group.c.id ? 'Sure?' : 'Remove 1') +
               tag +
               '</button>',
           ),
         )
         .join('') +
       '</div><p class="hint">' +
-      E.say.cutRule(R) +
+      engine.say.cutRule(run) +
       '</p>',
     'roomy',
   );
@@ -1730,62 +1808,64 @@ function pouchPanel() {
 /* the build, for the end of a run: posse, chamber, pouch and wheel */
 function buildHTML() {
   return (
-    (R.posse.length
+    (run.posse.length
       ? '<div class="seat"><small>' +
-        E.say.posseTitle(R) +
+        engine.say.posseTitle(run) +
         '</small>' +
         posseRow({ in: 1 }) +
-        posCard() +
+        posseCard() +
         '</div>'
       : '') +
     '<div class="seat"><small>Your chamber</small>' +
-    cylHTML() +
+    cylinderHTML() +
     modLegend() +
     '</div><div class="seat"><small>Your pouch · ' +
-    R.pouch.length +
+    run.pouch.length +
     ' chips</small>' +
     pouchGroups()
-      .map((g) => chipRow(g.c, g.n))
+      .map((group) => chipRow(group.c, group.n))
       .join('') +
     '</div>' +
     wheelSeat()
   );
 }
 /* one unlock that was just opened: its rarity if it has one, its name and what it does */
-function unlockRow(u) {
-  const x = E.say.unlock(u),
-    U = C.unlocks[u],
-    r = U.kind === 'posse' ? C.posse[U.id].rarity : null;
+function unlockRow(unlock) {
+  const words = engine.say.unlock(unlock),
+    unlockEntry = CFG.unlocks[unlock],
+    rarity = unlockEntry.kind === 'posse' ? CFG.posse[unlockEntry.id].rarity : null;
   return (
     '<div class="it"><div>' +
-    (r ? rlab(r) : '') +
+    (rarity ? rarityLabel(rarity) : '') +
     '<b class="gold">' +
-    x.name +
+    words.name +
     '</b><br><small>' +
-    x.what +
+    words.what +
     '</small></div></div>'
   );
 }
 /* what is still locked, one row per goal: the goal, how far along it is, and the names it opens */
 function goalRows(locked) {
-  const g = {};
-  locked.forEach((u) => {
-    const x = E.say.unlock(u);
-    (g[x.how] = g[x.how] || {
-      how: x.how,
-      p: E.progress(P, u),
-      acute: C.unlocks[u].acute,
+  const groups = {};
+  locked.forEach((unlock) => {
+    const words = engine.say.unlock(unlock);
+    (groups[words.how] = groups[words.how] || {
+      how: words.how,
+      p: engine.progress(profile, unlock),
+      acute: CFG.unlocks[unlock].acute,
       names: [],
-    }).names.push(x.name);
+    }).names.push(words.name);
   });
-  return Object.values(g)
+  return Object.values(groups)
     .map(
-      (q) =>
+      (group) =>
         '<div class="it"><div><b class="gold">' +
-        q.how +
-        (q.p.need > 1 && !q.acute ? ' (' + num(q.p.have) + ' of ' + num(q.p.need) + ')' : '') +
+        group.how +
+        (group.p.need > 1 && !group.acute
+          ? ' (' + formatNumber(group.p.have) + ' of ' + formatNumber(group.p.need) + ')'
+          : '') +
         '</b><br><small>' +
-        q.names.join(', ') +
+        group.names.join(', ') +
         '</small></div></div>',
     )
     .join('');
@@ -1793,13 +1873,13 @@ function goalRows(locked) {
 function freshHTML() {
   return fresh.length
     ? '<div class="seat gold"><b class="gold">New unlocks</b>' +
-        fresh.map((u) => unlockRow(u)).join('') +
+        fresh.map((unlock) => unlockRow(unlock)).join('') +
         '</div>'
     : '';
 }
 /* ---------- Silas and the saloon ---------- */
 /* Silas's face is Triston's drawing with the eye layer on top: two pupils that look around, and lids that blink. Drawn in the picture's own 200 by 200 space */
-const SIL_EYES = [
+const SILAS_EYES = [
   [84.8, 67.1],
   [118.3, 67.1],
 ];
@@ -1811,23 +1891,23 @@ document.body.insertAdjacentHTML(
 ); /* the picture itself, in the page once */
 const silasIn = () =>
   '<use href="#silimg"/><g class="pup">' +
-  SIL_EYES.map(
-    (q) =>
+  SILAS_EYES.map(
+    (eye) =>
       '<circle cx="' +
-      q[0] +
+      eye[0] +
       '" cy="' +
-      q[1] +
+      eye[1] +
       '" r="2.8" fill="#fff" stroke="#000" stroke-width="1.1"/>',
   ).join('') +
   '</g><g class="lids">' +
-  SIL_EYES.map(
-    (q) => '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="4.5" ry="3" fill="#c9a78f"/>',
+  SILAS_EYES.map(
+    (eye) => '<ellipse cx="' + eye[0] + '" cy="' + eye[1] + '" rx="4.5" ry="3" fill="#c9a78f"/>',
   ).join('') +
   '</g>';
 /* his face in a brass ring, beside his lines where the saloon is not on screen */
-let silN = 0; /* each face has its own clip id: an id inside the hidden turn-your-phone notice would not clip */
+let silasCount = 0; /* each face has its own clip id: an id inside the hidden turn-your-phone notice would not clip */
 function silasSVG() {
-  const id = 'silc' + silN++;
+  const id = 'silc' + silasCount++;
   return (
     '<svg class="silf" viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="' +
     id +
@@ -1845,435 +1925,450 @@ function silasSVG() {
 let SCENE = null;
 function sceneSVG() {
   if (SCENE) return SCENE;
-  const W = 1200,
-    H = 480,
-    TY = 318,
-    LX = 182,
+  const sceneWidth = 1200,
+    sceneHeight = 480,
+    tableY = 318,
+    leftX = 182,
     ink = '#120a10';
   let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const bottle = (x, by, h, w, col, lab) => {
-    const nw = w * 0.38,
-      top = by - h,
-      sy = by - h * 0.6;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const bottle = (x, baseY, height, width, color, label) => {
+    const neckWidth = width * 0.38,
+      top = baseY - height,
+      shoulderY = baseY - height * 0.6;
     return (
       '<path d="M' +
-      (x - w / 2) +
+      (x - width / 2) +
       ' ' +
-      by +
+      baseY +
       'V' +
-      (sy + 4) +
+      (shoulderY + 4) +
       'Q' +
-      (x - w / 2) +
+      (x - width / 2) +
       ' ' +
-      sy +
+      shoulderY +
       ' ' +
-      (x - nw / 2) +
+      (x - neckWidth / 2) +
       ' ' +
-      (sy - h * 0.1) +
+      (shoulderY - height * 0.1) +
       'V' +
       top +
       'H' +
-      (x + nw / 2) +
+      (x + neckWidth / 2) +
       'V' +
-      (sy - h * 0.1) +
+      (shoulderY - height * 0.1) +
       'Q' +
-      (x + w / 2) +
+      (x + width / 2) +
       ' ' +
-      sy +
+      shoulderY +
       ' ' +
-      (x + w / 2) +
+      (x + width / 2) +
       ' ' +
-      (sy + 4) +
+      (shoulderY + 4) +
       'V' +
-      by +
+      baseY +
       'Z" fill="' +
-      col +
+      color +
       '" stroke="' +
       ink +
       '" stroke-width="1.5"/>' +
       '<rect x="' +
-      (x - w / 2 + 1.6) +
+      (x - width / 2 + 1.6) +
       '" y="' +
-      (sy + 6) +
+      (shoulderY + 6) +
       '" width="' +
-      w * 0.2 +
+      width * 0.2 +
       '" height="' +
-      (by - sy - 9) +
+      (baseY - shoulderY - 9) +
       '" fill="#fff" fill-opacity=".3"/>' +
-      (lab
+      (label
         ? '<rect x="' +
-          (x - w / 2 + 0.8) +
+          (x - width / 2 + 0.8) +
           '" y="' +
-          (by - h * 0.38) +
+          (baseY - height * 0.38) +
           '" width="' +
-          (w - 1.6) +
+          (width - 1.6) +
           '" height="' +
-          h * 0.2 +
+          height * 0.2 +
           '" fill="#e9d8b0" stroke="' +
           ink +
           '" stroke-width=".8"/>'
         : '') +
       '<rect x="' +
-      (x - nw / 2 - 1) +
+      (x - neckWidth / 2 - 1) +
       '" y="' +
       (top - 3) +
       '" width="' +
-      (nw + 2) +
+      (neckWidth + 2) +
       '" height="4" fill="#b98a4a" stroke="' +
       ink +
       '" stroke-width=".8"/>'
     );
   };
-  const stack = (x, by, n, col, mark) => {
-    let t = '';
-    for (let k = 0; k < n; k++)
-      t +=
+  const stack = (x, baseY, count, color, mark) => {
+    let shapes = '';
+    for (let index = 0; index < count; index++)
+      shapes +=
         '<ellipse cx="' +
         x +
         '" cy="' +
-        (by - k * 4) +
+        (baseY - index * 4) +
         '" rx="11" ry="4.6" fill="' +
-        (k === n - 1 ? col : mark) +
+        (index === count - 1 ? color : mark) +
         '" stroke="' +
         ink +
         '" stroke-width="1.2"/><ellipse cx="' +
         x +
         '" cy="' +
-        (by - k * 4 - 1.2) +
+        (baseY - index * 4 - 1.2) +
         '" rx="11" ry="4.6" fill="' +
-        col +
+        color +
         '" stroke="' +
         ink +
         '" stroke-width="1.2"/>';
     return (
-      t +
+      shapes +
       '<ellipse cx="' +
       x +
       '" cy="' +
-      (by - (n - 1) * 4 - 1.2) +
+      (baseY - (count - 1) * 4 - 1.2) +
       '" rx="6" ry="2.4" fill="none" stroke="' +
       mark +
       '" stroke-width="1.4"/>'
     );
   };
   const glass = ['#7a4a1e', '#2f6240', '#6a2c3c', '#3f556f', '#8a6a26', '#52406a', '#9a5a22'];
-  let s =
+  let svg =
     '<svg class="scene" width="' +
-    W +
+    sceneWidth +
     '" height="' +
-    H +
+    sceneHeight +
     '" viewBox="0 0 ' +
-    W +
+    sceneWidth +
     ' ' +
-    H +
+    sceneHeight +
     '" aria-hidden="true"><defs>' +
     '<linearGradient id="sWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1629"/><stop offset="1" stop-color="#432338"/></linearGradient>' +
     '<pattern id="sPap" width="30" height="44" patternUnits="userSpaceOnUse"><path d="M15 3L24 22L15 41L6 22Z" fill="#7a467e" fill-opacity=".1" stroke="#8a548e" stroke-opacity=".32" stroke-width="1.2"/><circle cx="15" cy="22" r="2.4" fill="#a874d6" fill-opacity=".3"/><circle cx="0" cy="0" r="1.8" fill="#a874d6" fill-opacity=".24"/><circle cx="30" cy="0" r="1.8" fill="#a874d6" fill-opacity=".24"/><circle cx="0" cy="44" r="1.8" fill="#a874d6" fill-opacity=".24"/><circle cx="30" cy="44" r="1.8" fill="#a874d6" fill-opacity=".24"/></pattern>' +
     '<radialGradient id="sGlow" cx="' +
-    LX +
+    leftX +
     '" cy="176" r="340" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffc85e" stop-opacity=".6"/><stop offset=".3" stop-color="#f59f3c" stop-opacity=".3"/><stop offset="1" stop-color="#f59f3c" stop-opacity="0"/></radialGradient>' +
     '<radialGradient id="sVig" cx="' +
-    LX +
+    leftX +
     '" cy="250" r="600" gradientUnits="userSpaceOnUse" gradientTransform="translate(' +
-    LX +
+    leftX +
     ' 0) scale(1.34 1) translate(-' +
-    LX +
+    leftX +
     ' 0)"><stop offset=".3" stop-color="#090407" stop-opacity="0"/><stop offset="1" stop-color="#090407" stop-opacity=".9"/></radialGradient>' +
     '<linearGradient id="sRail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a36a3a"/><stop offset=".45" stop-color="#6a4126"/><stop offset="1" stop-color="#2e1b10"/></linearGradient>' +
     '<linearGradient id="sFelt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c5440"/><stop offset="1" stop-color="#0f3329"/></linearGradient>' +
     '<radialGradient id="sPool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5fb98d" stop-opacity=".5"/><stop offset="1" stop-color="#5fb98d" stop-opacity="0"/></radialGradient>' +
     '<linearGradient id="sMir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d7388"/><stop offset=".5" stop-color="#3d3348"/><stop offset="1" stop-color="#241b2c"/></linearGradient></defs>';
   /* the wall: paper above the chair rail, boards below it, a beam where it meets the ceiling */
-  s +=
+  svg +=
     '<rect width="' +
-    W +
+    sceneWidth +
     '" height="' +
-    (TY + 4) +
+    (tableY + 4) +
     '" fill="url(#sWall)"/><rect y="24" width="' +
-    W +
+    sceneWidth +
     '" height="222" fill="url(#sPap)"/><rect width="' +
-    W +
+    sceneWidth +
     '" height="22" fill="#24130d" stroke="' +
     ink +
     '" stroke-width="2"/><rect y="22" width="' +
-    W +
+    sceneWidth +
     '" height="4" fill="#5a3520"/>';
-  s += '<rect y="250" width="' + W + '" height="' + (TY - 246) + '" fill="#452719"/>';
-  for (let x = 20; x < W; x += 40)
-    s +=
+  svg +=
+    '<rect y="250" width="' + sceneWidth + '" height="' + (tableY - 246) + '" fill="#452719"/>';
+  for (let x = 20; x < sceneWidth; x += 40)
+    svg +=
       '<path d="M' +
       x +
       ' 253V' +
-      TY +
+      tableY +
       '" stroke="#1d100a" stroke-width="2"/><path d="M' +
       (x + 2.5) +
       ' 253V' +
-      TY +
+      tableY +
       '" stroke="#fff" stroke-opacity=".06" stroke-width="1.5"/>';
-  s +=
+  svg +=
     '<rect x="-2" y="242" width="' +
-    (W + 4) +
+    (sceneWidth + 4) +
     '" height="11" fill="#7a4a2b" stroke="' +
     ink +
     '" stroke-width="1.6"/><rect y="243.5" width="' +
-    W +
+    sceneWidth +
     '" height="2.5" fill="#f0c088" fill-opacity=".5"/>';
   /* the back bar: a cabinet of two shelves and a mirror, along the wall to Silas's left as you look */
-  s +=
+  svg +=
     '<rect x="262" y="96" width="' +
-    (W - 250) +
+    (sceneWidth - 250) +
     '" height="' +
-    (TY - 90) +
+    (tableY - 90) +
     '" fill="#2c1810" stroke="' +
     ink +
     '" stroke-width="2"/><rect x="254" y="86" width="' +
-    (W - 240) +
+    (sceneWidth - 240) +
     '" height="13" fill="#6a4026" stroke="' +
     ink +
     '" stroke-width="1.6"/><rect x="254" y="87.5" width="' +
-    (W - 240) +
+    (sceneWidth - 240) +
     '" height="2.5" fill="#f0c088" fill-opacity=".45"/>';
-  s +=
+  svg +=
     '<rect x="272" y="106" width="' +
-    (W - 272) +
+    (sceneWidth - 272) +
     '" height="' +
-    (TY - 112) +
+    (tableY - 112) +
     '" fill="#3a2016"/><rect x="540" y="112" width="250" height="62" fill="url(#sMir)" stroke="#dcaa48" stroke-width="3"/><rect x="538" y="110" width="254" height="66" fill="none" stroke="' +
     ink +
     '" stroke-width="1.5"/><path d="M560 172L610 114M580 172L620 126" stroke="#fff" stroke-opacity=".16" stroke-width="7"/>';
-  s +=
+  svg +=
     '<rect x="930" y="112" width="190" height="62" fill="url(#sMir)" stroke="#dcaa48" stroke-width="3"/><rect x="928" y="110" width="194" height="66" fill="none" stroke="' +
     ink +
     '" stroke-width="1.5"/><path d="M950 172L996 114M968 172L1004 128" stroke="#fff" stroke-opacity=".16" stroke-width="7"/>';
-  [182, 244, 300].forEach((y, r) => {
+  [182, 244, 300].forEach((y, row) => {
     let x = 286;
-    while (x < W - 8) {
-      if (r === 0 && x > 524 && x < 800) {
+    while (x < sceneWidth - 8) {
+      if (row === 0 && x > 524 && x < 800) {
         x = 806;
         continue;
       }
-      if (r === 0 && x > 914 && x < 1130) {
+      if (row === 0 && x > 914 && x < 1130) {
         x = 1136;
         continue;
       }
-      const w = 12 + Math.floor(rnd() * 8),
-        h = 30 + Math.floor(rnd() * 18);
-      if (rnd() < 0.14) {
-        x += w;
+      const width = 12 + Math.floor(random() * 8),
+        height = 30 + Math.floor(random() * 18);
+      if (random() < 0.14) {
+        x += width;
         continue;
       }
-      s += bottle(x + w / 2, y, h, w, glass[Math.floor(rnd() * glass.length)], rnd() < 0.6);
-      x += w + 5 + Math.floor(rnd() * 7);
+      svg += bottle(
+        x + width / 2,
+        y,
+        height,
+        width,
+        glass[Math.floor(random() * glass.length)],
+        random() < 0.6,
+      );
+      x += width + 5 + Math.floor(random() * 7);
     }
-    s +=
+    svg +=
       '<rect x="262" y="' +
       y +
       '" width="' +
-      (W - 250) +
+      (sceneWidth - 250) +
       '" height="7" fill="#6a4026" stroke="' +
       ink +
       '" stroke-width="1.5"/><rect x="263" y="' +
       (y + 1) +
       '" width="' +
-      (W - 252) +
+      (sceneWidth - 252) +
       '" height="2" fill="#f0c088" fill-opacity=".4"/>';
   });
   /* Silas, and the shadow he throws on the wall behind him, away from the lamp */
-  s +=
+  svg +=
     '<ellipse cx="74" cy="232" rx="82" ry="15" fill="#090407" fill-opacity=".36"/><path d="M-8 ' +
-    TY +
+    tableY +
     'Q-6 244 40 238L112 236Q150 250 158 ' +
-    TY +
+    tableY +
     'Z" fill="#090407" fill-opacity=".36"/>';
-  s += '<svg x="34" y="180" width="144" height="144" viewBox="4 4 192 192">' + silasIn() + '</svg>';
+  svg +=
+    '<svg x="34" y="180" width="144" height="144" viewBox="4 4 192 192">' + silasIn() + '</svg>';
   /* the table: its far rail, then the felt running toward you */
-  s +=
+  svg +=
     '<rect y="' +
-    (TY + 14) +
+    (tableY + 14) +
     '" width="' +
-    W +
+    sceneWidth +
     '" height="' +
-    (H - TY - 14) +
+    (sceneHeight - tableY - 14) +
     '" fill="url(#sFelt)"/><ellipse cx="' +
-    (LX + 10) +
+    (leftX + 10) +
     '" cy="' +
-    (TY + 64) +
+    (tableY + 64) +
     '" rx="360" ry="120" fill="url(#sPool)"/>';
-  s +=
+  svg +=
     '<path d="M-30 ' +
-    (TY + 70) +
+    (tableY + 70) +
     'Q260 ' +
-    (TY + 38) +
+    (tableY + 38) +
     ' 560 ' +
-    (TY + 62) +
+    (tableY + 62) +
     'M-30 ' +
-    (TY + 118) +
+    (tableY + 118) +
     'Q280 ' +
-    (TY + 78) +
+    (tableY + 78) +
     ' 620 ' +
-    (TY + 110) +
+    (tableY + 110) +
     'M70 ' +
-    (TY + 57) +
+    (tableY + 57) +
     'L20 ' +
-    H +
+    sceneHeight +
     'M190 ' +
-    (TY + 50) +
+    (tableY + 50) +
     'L176 ' +
-    H +
+    sceneHeight +
     'M310 ' +
-    (TY + 50) +
+    (tableY + 50) +
     'L340 ' +
-    H +
+    sceneHeight +
     'M430 ' +
-    (TY + 54) +
+    (tableY + 54) +
     'L510 ' +
-    H +
+    sceneHeight +
     'M560 ' +
-    (TY + 62) +
+    (tableY + 62) +
     'Q860 ' +
-    (TY + 86) +
+    (tableY + 86) +
     ' ' +
-    (W + 30) +
+    (sceneWidth + 30) +
     ' ' +
-    (TY + 58) +
+    (tableY + 58) +
     'M620 ' +
-    (TY + 110) +
+    (tableY + 110) +
     'Q900 ' +
-    (TY + 140) +
+    (tableY + 140) +
     ' ' +
-    (W + 30) +
+    (sceneWidth + 30) +
     ' ' +
-    (TY + 104) +
+    (tableY + 104) +
     'M560 ' +
-    (TY + 60) +
+    (tableY + 60) +
     'L680 ' +
-    H +
+    sceneHeight +
     'M700 ' +
-    (TY + 70) +
+    (tableY + 70) +
     'L860 ' +
-    H +
+    sceneHeight +
     'M850 ' +
-    (TY + 78) +
+    (tableY + 78) +
     'L1050 ' +
-    H +
+    sceneHeight +
     'M1010 ' +
-    (TY + 74) +
+    (tableY + 74) +
     'L1240 ' +
-    H +
+    sceneHeight +
     '" fill="none" stroke="#f2e6cb" stroke-opacity=".12" stroke-width="2"/>';
-  s +=
+  svg +=
     '<rect x="-2" y="' +
-    TY +
+    tableY +
     '" width="' +
-    (W + 4) +
+    (sceneWidth + 4) +
     '" height="17" rx="5" fill="url(#sRail)" stroke="' +
     ink +
     '" stroke-width="2"/><rect y="' +
-    (TY + 2) +
+    (tableY + 2) +
     '" width="' +
-    W +
+    sceneWidth +
     '" height="2.5" fill="#ffd9a0" fill-opacity=".6"/><rect y="' +
-    (TY + 17) +
+    (tableY + 17) +
     '" width="' +
-    W +
+    sceneWidth +
     '" height="7" fill="#000" fill-opacity=".3"/>';
   /* on the table: his bottle and glass, and the House's chips */
-  s +=
+  svg +=
     '<ellipse cx="226" cy="' +
-    (TY + 13) +
+    (tableY + 13) +
     '" rx="30" ry="5" fill="#000" fill-opacity=".35"/>' +
-    bottle(212, TY + 12, 66, 18, '#7a4a1e', true) +
+    bottle(212, tableY + 12, 66, 18, '#7a4a1e', true) +
     '<path d="M229 ' +
-    (TY - 8) +
+    (tableY - 8) +
     'H245L243 ' +
-    (TY + 13) +
+    (tableY + 13) +
     'H231Z" fill="#fff" fill-opacity=".16" stroke="#f2e6cb" stroke-opacity=".7" stroke-width="1.3"/><path d="M230.4 ' +
-    (TY + 3) +
+    (tableY + 3) +
     'H243.6L243 ' +
-    (TY + 12) +
+    (tableY + 12) +
     'H231.2Z" fill="#c9862e" fill-opacity=".85"/>';
-  s +=
+  svg +=
     '<ellipse cx="22" cy="' +
-    (TY + 37) +
+    (tableY + 37) +
     '" rx="26" ry="6" fill="#000" fill-opacity=".35"/>' +
-    stack(12, TY + 34, 5, '#b0262c', '#f2e6cb') +
-    stack(30, TY + 38, 3, '#efe4c6', '#8a2f2a') +
-    stack(-2, TY + 42, 2, '#3f93c2', '#f2e6cb');
+    stack(12, tableY + 34, 5, '#b0262c', '#f2e6cb') +
+    stack(30, tableY + 38, 3, '#efe4c6', '#8a2f2a') +
+    stack(-2, tableY + 42, 2, '#3f93c2', '#f2e6cb');
   /* the lamp, hanging in front of him, and its light over everything */
-  s +=
+  svg +=
     '<rect width="' +
-    W +
+    sceneWidth +
     '" height="' +
-    H +
+    sceneHeight +
     '" fill="url(#sGlow)"/><path d="M' +
-    LX +
+    leftX +
     ' 22V134" stroke="' +
     ink +
     '" stroke-width="3.5"/><path d="M' +
-    LX +
+    leftX +
     ' 22V134" stroke="#c2923a" stroke-width="1.6" stroke-dasharray="3 3"/>';
-  s +=
+  svg +=
     '<circle cx="' +
-    LX +
+    leftX +
     '" cy="172" r="52" fill="#ffe9a8" fill-opacity=".16"/><circle cx="' +
-    LX +
+    leftX +
     '" cy="172" r="29" fill="#ffe9a8" fill-opacity=".3"/>';
-  s +=
+  svg +=
     '<path d="M' +
-    (LX - 24) +
+    (leftX - 24) +
     ' 152H' +
-    (LX + 24) +
+    (leftX + 24) +
     'L' +
-    (LX + 9) +
+    (leftX + 9) +
     ' 134H' +
-    (LX - 9) +
+    (leftX - 9) +
     'Z" fill="#8a6418" stroke="' +
     ink +
     '" stroke-width="1.6"/><path d="M' +
-    (LX - 20) +
+    (leftX - 20) +
     ' 150H' +
-    (LX - 2) +
+    (leftX - 2) +
     'L' +
-    (LX - 5) +
+    (leftX - 5) +
     ' 137H' +
-    (LX - 8) +
+    (leftX - 8) +
     'Z" fill="#f3d382" fill-opacity=".55"/>';
-  s +=
+  svg +=
     '<path d="M' +
-    (LX - 11) +
+    (leftX - 11) +
     ' 152Q' +
-    (LX - 19) +
+    (leftX - 19) +
     ' 174 ' +
-    (LX - 8) +
+    (leftX - 8) +
     ' 192H' +
-    (LX + 8) +
+    (leftX + 8) +
     'Q' +
-    (LX + 19) +
+    (leftX + 19) +
     ' 174 ' +
-    (LX + 11) +
+    (leftX + 11) +
     ' 152Z" fill="#ffd56e" stroke="' +
     ink +
     '" stroke-width="1.6"/><ellipse cx="' +
-    LX +
+    leftX +
     '" cy="176" rx="5" ry="11" fill="#fffbe6"/>';
-  s +=
+  svg +=
     '<rect x="' +
-    (LX - 13) +
+    (leftX - 13) +
     '" y="191" width="26" height="7" rx="2" fill="#c2923a" stroke="' +
     ink +
     '" stroke-width="1.5"/><path d="M' +
-    (LX - 6) +
+    (leftX - 6) +
     ' 198H' +
-    (LX + 6) +
+    (leftX + 6) +
     'L' +
-    (LX + 3) +
+    (leftX + 3) +
     ' 206H' +
-    (LX - 3) +
+    (leftX - 3) +
     'Z" fill="#8a6418" stroke="' +
     ink +
     '" stroke-width="1.3"/>';
-  return (SCENE = s + '<rect width="' + W + '" height="' + H + '" fill="url(#sVig)"/></svg>');
+  return (SCENE =
+    svg +
+    '<rect width="' +
+    sceneWidth +
+    '" height="' +
+    sceneHeight +
+    '" fill="url(#sVig)"/></svg>');
 }
 /* the game's name, painted over the wall on the screens before a run */
 const titleHTML = () =>
@@ -2288,88 +2383,92 @@ function offerScreen() {
     l: titleHTML(),
     r:
       '<div class="seat"><p class="msg">' +
-      TS.offer() +
+      teach.offer() +
       '</p><button class="b big" data-a="learn">' +
-      TS.learn() +
+      teach.learn() +
       '</button><div class="row"><button class="b" data-a="tutskip">' +
-      TS.skip() +
+      teach.skip() +
       '</button></div><p class="hint">' +
-      TS.offerNote() +
+      teach.offerNote() +
       '</p></div>',
   };
 }
 /* start a tutorial run: a real run, saved and logged like any other, whose first floor is guided. It takes the place of a saved run that was waiting */
-function startTut() {
-  P.tut.offered = true;
+function startTutorial() {
+  profile.tut.offered = true;
   keepProfile();
   held = null;
-  R = E.walk.start(P);
+  run = engine.walk.start(profile);
   runId = 'run' + Date.now();
   started = new Date().toISOString();
-  sel = buying = moving = card = own = selling = null;
+  selected = buying = moving = card = own = selling = null;
   buys = [];
   fresh = [];
   lastPlaced = [];
   save();
 }
 /* a button as the tap the guiding is asked about */
-const tapOf = (b) => ({
-  a: b.dataset.a,
-  id: +b.dataset.id,
-  w: b.dataset.w,
-  i: +b.dataset.i,
-  k: b.dataset.k,
-  v: b.dataset.v,
+const tapOf = (button) => ({
+  a: button.dataset.a,
+  id: +button.dataset.id,
+  w: button.dataset.w,
+  i: +button.dataset.i,
+  k: button.dataset.k,
+  v: button.dataset.v,
 });
 /* the guiding's panel: the step, Silas's line, the plain line, what to tap, and its own button when the beat has one */
 function walkPanel() {
-  const B = E.walk.beat(R, ui());
+  const beat = engine.walk.beat(run, ui());
   return (
     '<div class="sil"><div class="in">' +
     silasSVG() +
     '<div class="tx"><div class="st0"><span>' +
-    TS.stepOf(B.step, B.steps) +
+    teach.stepOf(beat.step, beat.steps) +
     '</span><button class="lk' +
     (skipAsk ? ' on' : '') +
     '" data-a="tutskip">' +
-    (skipAsk ? TS.leaveSure() : TS.leave()) +
+    (skipAsk ? teach.leaveSure() : teach.leave()) +
     '</button></div>' +
-    (B.silas ? '<div class="q">"' + B.silas + '"</div>' : '') +
-    (B.plain ? '<div class="pl">' + B.plain + '</div>' : '') +
-    (B.cue ? '<div class="cue">' + B.cue + '</div>' : '') +
-    (B.button
-      ? '<button class="b big" data-a="' + (B.real ? 'real' : 'ok') + '">' + B.button + '</button>'
+    (beat.silas ? '<div class="q">"' + beat.silas + '"</div>' : '') +
+    (beat.plain ? '<div class="pl">' + beat.plain + '</div>' : '') +
+    (beat.cue ? '<div class="cue">' + beat.cue + '</div>' : '') +
+    (beat.button
+      ? '<button class="b big" data-a="' +
+        (beat.real ? 'real' : 'ok') +
+        '">' +
+        beat.button +
+        '</button>'
       : '') +
     '</div></div></div>'
   );
 }
-/* one of the tutorial's two cards (E.cards), in the shelves' place: every chip type with what it covers, what it pays and the combos it is part of, over every combo's shape; or every chip ability with what it does.
+/* one of the tutorial's two cards (engine.cards), in the shelves' place: every chip type with what it covers, what it pays and the combos it is part of, over every combo's shape; or every chip ability with what it does.
    The ones this profile has not unlocked yet come last, dimmed, under a line that says so */
 function guideCard(kind) {
-  const K = E.cards[kind](R),
-    two = !!K.combos;
-  const cell = (r) =>
+  const cardData = engine.cards[kind](run),
+    two = !!cardData.combos;
+  const cell = (row) =>
     '<div class="gc' +
-    (r.locked ? ' lk' : '') +
+    (row.locked ? ' lk' : '') +
     '">' +
-    (two ? '<i class="ic chip" style="' + chipVar(r.id) + '"></i>' : '') +
+    (two ? '<i class="ic chip" style="' + chipVar(row.id) + '"></i>' : '') +
     '<div><b' +
     (two ? '' : ' class="gold"') +
     '>' +
-    r.name +
+    row.name +
     '</b><small>' +
-    r.line +
-    (r.combos && r.combos.length
+    row.line +
+    (row.combos && row.combos.length
       ? ' ' +
-        K.combosWord +
+        cardData.combosWord +
         ': ' +
-        r.combos
+        row.combos
           .map(
-            (k) =>
+            (comboId) =>
               '<span class="cb" style="color:' +
-              C.combos[k].color +
+              CFG.combos[comboId].color +
               '">' +
-              C.combos[k].name +
+              CFG.combos[comboId].name +
               '</span>',
           )
           .join(', ') +
@@ -2380,25 +2479,25 @@ function guideCard(kind) {
       rows.length
         ? '<div class="gg' + (two ? '' : ' one') + '">' + rows.map(cell).join('') + '</div>'
         : '',
-    open = K.rows.filter((r) => !r.locked),
-    locked = K.rows.filter((r) => r.locked);
+    open = cardData.rows.filter((row) => !row.locked),
+    locked = cardData.rows.filter((row) => row.locked);
   return (
     '<div class="seat own gcard u"><div class="oh"><small>' +
-    K.title +
+    cardData.title +
     '</small></div>' +
     grid(open) +
-    (locked.length ? '<div class="glk">' + K.lockedTag + '</div>' + grid(locked) : '') +
+    (locked.length ? '<div class="glk">' + cardData.lockedTag + '</div>' + grid(locked) : '') +
     (two
       ? '<div class="cstrip">' +
-        K.combos
+        cardData.combos
           .map(
-            (c) =>
+            (combo) =>
               '<span class="cpill on" style="--cc:' +
-              C.combos[c.id].color +
+              CFG.combos[combo.id].color +
               '"><b>' +
-              c.tag +
+              combo.tag +
               '</b>' +
-              c.shape +
+              combo.shape +
               '</span>',
           )
           .join('') +
@@ -2424,177 +2523,189 @@ const LIT = {
   cham: '.cham',
   boss: '.boss',
 };
-const litSel = (B) =>
-  B.lit
-    .concat(B.show)
-    .map((k) => LIT[k])
+const litSelector = (beat) =>
+  beat.lit
+    .concat(beat.show)
+    .map((name) => LIT[name])
     .filter(Boolean)
     .join(',');
 /* after a guided screen is drawn: the buttons this beat allows are marked, what it points at is lit, and everything else is dimmed.
    The screen's parts are the elements marked u */
-function tutMark() {
-  const B = E.walk.beat(R, ui()),
-    lit = B.lit
-      .map((k) => LIT[k])
+function tutorialMark() {
+  const beat = engine.walk.beat(run, ui()),
+    lit = beat.lit
+      .map((name) => LIT[name])
       .filter(Boolean)
       .join(','),
-    show = B.show
-      .map((k) => LIT[k])
+    show = beat.show
+      .map((name) => LIT[name])
       .filter(Boolean)
       .join(','),
     now = ui();
-  for (const el of app.querySelectorAll('.u')) {
-    const bs = [...el.querySelectorAll('[data-a]')];
-    if (el.dataset.a) bs.push(el);
-    const ok = bs.filter((b) => !b.disabled && E.walk.can(R, tapOf(b), now)),
-      on = lit ? [...el.querySelectorAll(lit)].concat(el.matches(lit) ? [el] : []) : [];
-    on.forEach((x) => x.classList.add('tlit'));
-    ok.forEach((b) => b.classList.add('tgo'));
+  for (const element of app.querySelectorAll('.u')) {
+    const buttons = [...element.querySelectorAll('[data-a]')];
+    if (element.dataset.a) buttons.push(element);
+    const ok = buttons.filter(
+        (button) => !button.disabled && engine.walk.can(run, tapOf(button), now),
+      ),
+      litEls = lit
+        ? [...element.querySelectorAll(lit)].concat(element.matches(lit) ? [element] : [])
+        : [];
+    litEls.forEach((target) => target.classList.add('tlit'));
+    ok.forEach((button) => button.classList.add('tgo'));
     if (
       !ok.length &&
-      !on.length &&
-      !(show && (el.matches(show) || el.querySelector(show))) &&
-      !el.classList.contains('gcard')
+      !litEls.length &&
+      !(show && (element.matches(show) || element.querySelector(show))) &&
+      !element.classList.contains('gcard')
     )
-      el.classList.add('tdim');
+      element.classList.add('tdim');
     else
-      bs.forEach((b) => {
-        if (!ok.includes(b) && !b.closest('.tlit')) b.classList.add('tdim');
+      buttons.forEach((button) => {
+        if (!ok.includes(button) && !button.closest('.tlit')) button.classList.add('tdim');
       });
   }
 }
 /* the panel's own button (Next, Got it) is not ready for a moment after its panel comes up: until then it is drawn as any button that cannot be tapped, then it is marked like every tap a beat allows */
 function panelReady() {
-  clearTimeout(readyT);
-  const b = app.querySelector('.sil [data-a=ok],.sil [data-a=real]');
-  if (!b) return;
-  const left = playing ? C.pace.beat : C.pace.beat - (Date.now() - beatAt);
-  b.disabled = left > 0;
-  b.classList.toggle('tgo', left <= 0);
-  if (left > 0 && !playing) readyT = setTimeout(panelReady, left);
+  clearTimeout(readyTimer);
+  const button = app.querySelector('.sil [data-a=ok],.sil [data-a=real]');
+  if (!button) return;
+  const left = playing ? CFG.pace.beat : CFG.pace.beat - (Date.now() - beatAt);
+  button.disabled = left > 0;
+  button.classList.toggle('tgo', left <= 0);
+  if (left > 0 && !playing) readyTimer = setTimeout(panelReady, left);
 }
 /* Silas's panel never lies over what its beat lights, shows or asks for. It sits at the foot of its column; when something of the beat's is there (the cylinder and the landed pocket after a spin,
    the Your pouch button in the shop), it moves to the free part of the column, the lowest one that holds it, and is no taller than that part.
    Lengths set on the panel are in its own pixels: the stage is scaled (--k) and on a wide stage the panel is too (zoom) */
 function panelClear() {
-  const s = app.querySelector('.sil');
-  if (!s || !guiding()) return;
-  const col = s.parentElement,
-    sel = litSel(E.walk.beat(R, ui()));
-  s.style.bottom = s.style.maxHeight = '';
-  const k = +app.style.getPropertyValue('--k') || 1,
-    cr = col.getBoundingClientRect(),
-    gap = 6 * k;
-  const keep = [...col.querySelectorAll((sel ? sel + ',' : '') + '.tgo')]
-    .filter((x) => !s.contains(x) && getComputedStyle(x).visibility !== 'hidden')
-    .map((x) => x.getBoundingClientRect())
-    .filter((r) => r.height > 0)
-    .sort((p, q) => p.top - q.top);
+  const panel = app.querySelector('.sil');
+  if (!panel || !guiding()) return;
+  const column = panel.parentElement,
+    selector = litSelector(engine.walk.beat(run, ui()));
+  panel.style.bottom = panel.style.maxHeight = '';
+  const scale = +app.style.getPropertyValue('--k') || 1,
+    columnRect = column.getBoundingClientRect(),
+    gap = 6 * scale;
+  const keep = [...column.querySelectorAll((selector ? selector + ',' : '') + '.tgo')]
+    .filter((target) => !panel.contains(target) && getComputedStyle(target).visibility !== 'hidden')
+    .map((target) => target.getBoundingClientRect())
+    .filter((rect) => rect.height > 0)
+    .sort((a, b) => a.top - b.top);
   if (!keep.length) return;
   const bands = [];
-  let top = cr.top;
-  for (const r of keep) {
-    if (r.top - top > gap * 2) bands.push([top, r.top]);
-    top = Math.max(top, r.bottom);
+  let top = columnRect.top;
+  for (const rect of keep) {
+    if (rect.top - top > gap * 2) bands.push([top, rect.top]);
+    top = Math.max(top, rect.bottom);
   }
-  if (cr.bottom - top > gap * 2) bands.push([top, cr.bottom]);
+  if (columnRect.bottom - top > gap * 2) bands.push([top, columnRect.bottom]);
   if (!bands.length) return;
   const put = () => {
-    const z = parseFloat(getComputedStyle(s).zoom) || 1,
-      h = s.getBoundingClientRect().height,
+    const zoom = parseFloat(getComputedStyle(panel).zoom) || 1,
+      height = panel.getBoundingClientRect().height,
       band =
         bands
           .slice()
           .reverse()
-          .find((q) => q[1] - q[0] - gap * 2 >= h) ||
-        bands.slice().sort((p, q) => q[1] - q[0] - (p[1] - p[0]))[0];
-    s.style.bottom = (cr.bottom - band[1] + gap) / k / z + 'px';
-    s.style.maxHeight = (band[1] - band[0] - gap * 2) / k / z + 'px';
+          .find((candidate) => candidate[1] - candidate[0] - gap * 2 >= height) ||
+        bands.slice().sort((a, b) => b[1] - b[0] - (a[1] - a[0]))[0];
+    panel.style.bottom = (columnRect.bottom - band[1] + gap) / scale / zoom + 'px';
+    panel.style.maxHeight = (band[1] - band[0] - gap * 2) / scale / zoom + 'px';
   };
   put();
-  fitSil();
+  fitSilas();
   put();
 }
 /* while a run is guided, what to tap (or what is lit) is scrolled into view in its own scrolling part. The stage is scaled, and on a wide stage so is the column, so screen pixels are divided by both */
 function panelRoom() {
   if (!guiding()) return;
-  const el =
-      [...app.querySelectorAll('.tgo')].find((x) => !x.closest('.sil')) ||
+  const element =
+      [...app.querySelectorAll('.tgo')].find((candidate) => !candidate.closest('.sil')) ||
       app.querySelector('.tlit'),
-    sc = el && el.closest('.scr');
-  if (!sc) return;
-  const k =
+    scroller = element && element.closest('.scr');
+  if (!scroller) return;
+  const scale =
       (+app.style.getPropertyValue('--k') || 1) *
-      (+getComputedStyle(sc.closest('.zr,.rc') || sc).zoom || 1),
-    r = el.getBoundingClientRect(),
-    s = sc.getBoundingClientRect(),
-    t = (r.top - s.top) / k,
-    b = (r.bottom - s.top) / k;
-  if (b > sc.clientHeight) sc.scrollTop += b - sc.clientHeight + 8;
-  else if (t < 0) sc.scrollTop += t - 8;
+      (+getComputedStyle(scroller.closest('.zr,.rc') || scroller).zoom || 1),
+    rect = element.getBoundingClientRect(),
+    scrollerRect = scroller.getBoundingClientRect(),
+    top = (rect.top - scrollerRect.top) / scale,
+    bottom = (rect.bottom - scrollerRect.top) / scale;
+  if (bottom > scroller.clientHeight) scroller.scrollTop += bottom - scroller.clientHeight + 8;
+  else if (top < 0) scroller.scrollTop += top - 8;
 }
 /* the stage fills the screen: 640 by 360 scaled up or down to fit, wider or taller where the screen is (up to 1200 by 480: a phone inside an app can be over three times as wide as it is tall).
    A screen big enough to show it at over one and a half times its size (a laptop, a tablet on its side) gets a bigger stage up to that limit, not bigger words */
 function fit() {
-  const f = document.getElementById('fit'),
-    w = f.clientWidth,
-    h = f.clientHeight;
-  if (!w || !h) return;
-  const k0 = Math.min(h / 360, w / 640),
-    k = Math.min(k0, Math.max(1.5, h / 480, w / 1200));
-  SW = Math.min(w / k, 1200);
-  SH = Math.min(h / k, 480);
-  app.style.setProperty('--k', k);
-  app.style.setProperty('--sw', SW);
-  app.style.setProperty('--sh', SH);
-  app.classList.toggle('wide', SW >= 1000);
-  app.classList.toggle('tall', SH >= 440);
+  const fitBox = document.getElementById('fit'),
+    width = fitBox.clientWidth,
+    height = fitBox.clientHeight;
+  if (!width || !height) return;
+  const baseScale = Math.min(height / 360, width / 640),
+    scale = Math.min(baseScale, Math.max(1.5, height / 480, width / 1200));
+  stageWidth = Math.min(width / scale, 1200);
+  stageHeight = Math.min(height / scale, 480);
+  app.style.setProperty('--k', scale);
+  app.style.setProperty('--sw', stageWidth);
+  app.style.setProperty('--sh', stageHeight);
+  app.classList.toggle('wide', stageWidth >= 1000);
+  app.classList.toggle('tall', stageHeight >= 440);
 } /* wide: a stage with width to spare sets its words larger. tall: one with height to spare gives the shop's tiles and card more room */
 addEventListener('resize', fit);
 fit();
 /* the stage is fitted to #fit, so it is fitted again whenever #fit changes size, and whenever the page comes back: a page opened from an iPhone's Home Screen gets its notch margins
    after it has loaded, and is handed stale sizes when it is turned or brought back from another app, with no resize sent. The page is also put back at its top: a stray scroll there leaves taps landing beside what is drawn */
 function refit() {
-  const k = app.style.getPropertyValue('--k'),
-    w = SW,
-    h = SH;
+  const scale = app.style.getPropertyValue('--k'),
+    width = stageWidth,
+    height = stageHeight;
   if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
   fit();
-  dbgShow();
-  if ((k !== app.style.getPropertyValue('--k') || w !== SW || h !== SH) && !roll && !playing)
+  debugShow();
+  if (
+    (scale !== app.style.getPropertyValue('--k') ||
+      width !== stageWidth ||
+      height !== stageHeight) &&
+    !roll &&
+    !playing
+  )
     render();
 }
-const refitSoon = () => [0, 120, 400, 900].forEach((ms) => setTimeout(refit, ms));
+const refitSoon = () => [0, 120, 400, 900].forEach((delay) => setTimeout(refit, delay));
 if (window.ResizeObserver) new ResizeObserver(refit).observe(document.getElementById('fit'));
-['orientationchange', 'pageshow', 'focus'].forEach((ev) => addEventListener(ev, refitSoon));
+['orientationchange', 'pageshow', 'focus'].forEach((eventName) =>
+  addEventListener(eventName, refitSoon),
+);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refitSoon();
 });
 if (window.visualViewport) visualViewport.addEventListener('resize', refit);
 /* a fault finder, turned on and off by tapping the build number on the start screen (or ?debug in the address): a strip of what the browser says the screen is, and a dot where it says each tap landed */
-let DBG = false,
-  dbgTap = '';
+let DEBUG = false,
+  debugTap = '';
 try {
-  DBG = /[?&]debug\b/.test(location.search) || localStorage.getItem('rb-debug') === '1';
-} catch (e) {}
-function dbgShow() {
-  let d = document.getElementById('dbg');
-  if (!DBG) {
-    if (d) d.remove();
+  DEBUG = /[?&]debug\b/.test(location.search) || localStorage.getItem('rb-debug') === '1';
+} catch (error) {}
+function debugShow() {
+  let box = document.getElementById('dbg');
+  if (!DEBUG) {
+    if (box) box.remove();
     return;
   }
-  if (!d) {
-    d = document.createElement('div');
-    d.id = 'dbg';
-    d.style.cssText =
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'dbg';
+    box.style.cssText =
       'position:fixed;left:0;right:0;bottom:0;z-index:40;font:10px/1.25 monospace;color:#fff;background:#000c;padding:2px 6px;pointer-events:none;white-space:pre-wrap';
-    document.body.appendChild(d);
+    document.body.appendChild(box);
   }
-  const f = document.getElementById('fit').getBoundingClientRect(),
-    a = app.getBoundingClientRect(),
-    v = window.visualViewport,
-    r = (x) => Math.round(x);
-  d.textContent =
+  const fitRect = document.getElementById('fit').getBoundingClientRect(),
+    appRect = app.getBoundingClientRect(),
+    viewport = window.visualViewport,
+    round = (value) => Math.round(value);
+  box.textContent =
     'build ' +
     BUILD +
     ' | window ' +
@@ -2602,149 +2713,160 @@ function dbgShow() {
     'x' +
     innerHeight +
     ' | view ' +
-    (v
-      ? r(v.width) +
+    (viewport
+      ? round(viewport.width) +
         'x' +
-        r(v.height) +
+        round(viewport.height) +
         ' at ' +
-        r(v.offsetLeft) +
+        round(viewport.offsetLeft) +
         ',' +
-        r(v.offsetTop) +
+        round(viewport.offsetTop) +
         ' zoom ' +
-        v.scale.toFixed(2)
+        viewport.scale.toFixed(2)
       : 'none') +
     ' | scroll ' +
-    r(scrollX) +
+    round(scrollX) +
     ',' +
-    r(scrollY) +
+    round(scrollY) +
     ' | frame ' +
-    [f.left, f.top, f.right, f.bottom].map(r).join(',') +
+    [fitRect.left, fitRect.top, fitRect.right, fitRect.bottom].map(round).join(',') +
     ' | stage ' +
-    [a.left, a.top, a.right, a.bottom].map(r).join(',') +
+    [appRect.left, appRect.top, appRect.right, appRect.bottom].map(round).join(',') +
     ' (' +
-    r(SW) +
+    round(stageWidth) +
     'x' +
-    r(SH) +
+    round(stageHeight) +
     ')' +
     ' | ' +
     (navigator.standalone ? 'home screen' : 'browser') +
     (roll ? ' | rolling' : '') +
     (playing ? ' | tally' : '') +
-    (dbgTap ? ' | tap ' + dbgTap : '');
+    (debugTap ? ' | tap ' + debugTap : '');
 }
-function dbgDot(x, y, c) {
-  const o = document.createElement('i');
-  o.style.cssText =
+function debugDot(x, y, color) {
+  const dotEl = document.createElement('i');
+  dotEl.style.cssText =
     'position:fixed;z-index:41;width:14px;height:14px;margin:-7px;border-radius:50%;pointer-events:none;border:2px solid #fff;background:' +
-    c +
+    color +
     ';left:' +
     x +
     'px;top:' +
     y +
     'px';
-  document.body.appendChild(o);
-  setTimeout(() => o.remove(), 1200);
+  document.body.appendChild(dotEl);
+  setTimeout(() => dotEl.remove(), 1200);
 }
 addEventListener(
   'touchstart',
-  (e) => {
-    if (!DBG) return;
-    const t = e.touches[0];
-    dbgDot(t.clientX, t.clientY, '#e33');
+  (event) => {
+    if (!DEBUG) return;
+    const touch = event.touches[0];
+    debugDot(touch.clientX, touch.clientY, '#e33');
   },
   { passive: true, capture: true },
 );
 addEventListener(
   'click',
-  (e) => {
-    if (!DBG) return;
-    const b = e.target.closest && e.target.closest('[data-a]');
-    dbgDot(e.clientX, e.clientY, '#3c6');
-    dbgTap =
-      Math.round(e.clientX) +
+  (event) => {
+    if (!DEBUG) return;
+    const button = event.target.closest && event.target.closest('[data-a]');
+    debugDot(event.clientX, event.clientY, '#3c6');
+    debugTap =
+      Math.round(event.clientX) +
       ',' +
-      Math.round(e.clientY) +
+      Math.round(event.clientY) +
       ' on ' +
-      (b ? b.dataset.a : e.target.tagName.toLowerCase());
-    setTimeout(dbgShow, 0);
+      (button ? button.dataset.a : event.target.tagName.toLowerCase());
+    setTimeout(debugShow, 0);
   },
   true,
 );
 /* ---------- screens ---------- */
 function startScreen() {
-  const chars = Object.keys(E.CHARS).filter((c) => C.chars[c]),
-    open = (c) => E.openWith(P.unlocked, 'char', c);
+  const chars = Object.keys(engine.CHARS).filter((char) => CFG.chars[char]),
+    open = (char) => engine.openWith(profile.unlocked, 'char', char);
   if (!pickChar || !open(pickChar)) pickChar = chars.find(open);
-  const chals = C.challenges.map((x, k) => k).filter((k) => E.openWith(P.unlocked, 'challenge', k));
-  if (!chals.includes(pickChal)) pickChal = 0;
-  const locked = Object.keys(C.unlocks).filter(
-    (u) => !P.unlocked.includes(u) && chals.includes(E.needsLevel(u)),
-  ); /* a goal for a challenge that is not open yet stays out of the list */
-  let h = oldSave
+  const chals = CFG.challenges
+    .map((challenge, level) => level)
+    .filter((level) => engine.openWith(profile.unlocked, 'challenge', level));
+  if (!chals.includes(pickChallenge)) pickChallenge = 0;
+  /* a goal for a challenge that is not open yet stays out of the list */
+  const locked = Object.keys(CFG.unlocks).filter(
+    (unlock) => !profile.unlocked.includes(unlock) && chals.includes(engine.needsLevel(unlock)),
+  );
+  let html = oldSave
     ? '<div class="paper oldrun"><p class="bad">Your last run is from an older version of the game, so it can\'t be continued.</p></div>'
     : ''; /* on paper, like the rules under it, so it reads against the shelf */
-  h +=
+  html +=
     '<div class="seat whos"><small>Who do you play as?</small>' +
     chars
       .map(
-        (c) =>
+        (char) =>
           '<button class="b who' +
-          (pickChar === c ? ' on' : '') +
+          (pickChar === char ? ' on' : '') +
           '" data-a="char" data-v="' +
-          c +
+          char +
           '"' +
-          (open(c) ? '' : ' disabled') +
+          (open(char) ? '' : ' disabled') +
           '><b>' +
-          C.chars[c].name +
+          CFG.chars[char].name +
           '</b><small>' +
-          E.charText(c) +
-          (open(c) ? '' : ' Unlock: ' + E.say.unlock(E.lockOf('char', c)).how + '.') +
+          engine.charText(char) +
+          (open(char)
+            ? ''
+            : ' Unlock: ' + engine.say.unlock(engine.lockOf('char', char)).how + '.') +
           '</small></button>',
       )
       .join('') +
     '</div>';
   if (chals.length > 1)
-    h +=
+    html +=
       '<div class="seat"><small>Challenge</small><div class="grid g' +
       Math.min(4, chals.length) +
       '">' +
       chals
         .map(
-          (k) =>
+          (level) =>
             '<button class="b' +
-            (pickChal === k ? ' on' : '') +
+            (pickChallenge === level ? ' on' : '') +
             '" data-a="chal" data-v="' +
-            k +
+            level +
             '">' +
-            C.challenges[k].name +
-            (k ? '<small>targets x' + C.challenges[k].targets + '</small>' : '') +
+            CFG.challenges[level].name +
+            (level ? '<small>targets x' + CFG.challenges[level].targets + '</small>' : '') +
             '</button>',
         )
         .join('') +
       '</div></div>';
-  h +=
+  html +=
     '<div class="paper rules"><p><b>Betting:</b> ' +
-    E.say.betRule() +
+    engine.say.betRule() +
     '</p><p><b>Scoring:</b> ' +
-    E.say.scoreRule() +
+    engine.say.scoreRule() +
     '</p><p><b>Combos:</b> ' +
-    Object.keys(C.combos)
-      .map((k) => '<span class="m">' + C.combos[k].name + '.</span> ' + E.say.comboRule(k))
+    Object.keys(CFG.combos)
+      .map(
+        (comboId) =>
+          '<span class="m">' +
+          CFG.combos[comboId].name +
+          '.</span> ' +
+          engine.say.comboRule(comboId),
+      )
       .join(' ') +
     '</p><p><b>The chamber:</b> ' +
-    E.say.chamberRule() +
+    engine.say.chamberRule() +
     '</p><p><b>The posse:</b> ' +
-    E.say.posseRule() +
+    engine.say.posseRule() +
     '</p><p><b>The zeros:</b> ' +
-    E.say.zeroRule() +
+    engine.say.zeroRule() +
     '</p><p><b>The run:</b> ' +
-    E.say.runRule() +
+    engine.say.runRule() +
     '</p></div>';
-  h +=
+  html +=
     '<div class="seat"><small>Unlocks · ' +
-    P.unlocked.length +
+    profile.unlocked.length +
     ' of ' +
-    Object.keys(C.unlocks).length +
+    Object.keys(CFG.unlocks).length +
     ' · reach goals to unlock more</small>' +
     (locked.length ? goalRows(locked) : '<p class="hint">Everything is unlocked.</p>') +
     '</div>';
@@ -2755,377 +2877,441 @@ function startScreen() {
       '<button class="b how' +
       (howAsk ? ' on' : '') +
       '" data-a="how">' +
-      (howAsk ? TS.howSure() : TS.how()) +
+      (howAsk ? teach.howSure() : teach.how()) +
       '</button>' +
-      (lastRun() ? '<button class="b how" data-a="copy">' + E.say.copyLast() + '</button>' : '') +
-      (C.playtest
+      (lastRun()
+        ? '<button class="b how" data-a="copy">' + engine.say.copyLast() + '</button>'
+        : '') +
+      (CFG.playtest
         ? '<button class="b how' +
           (resetAsk ? ' on' : '') +
           '" data-a="resetp">' +
-          (resetAsk ? E.say.resetSure() : E.say.resetAll()) +
+          (resetAsk ? engine.say.resetSure() : engine.say.resetAll()) +
           '</button>'
         : ''),
-    r: h,
+    r: html,
     foot: held
       ? '<div class="svd"><small>' +
-        E.say.savedRun(held.R) +
+        engine.say.savedRun(held.R) +
         '</small><div class="row"><button class="b' +
         (dropAsk ? ' on' : '') +
         '" data-a="new">' +
-        (dropAsk ? E.say.newRunSure() : E.say.newRun()) +
+        (dropAsk ? engine.say.newRunSure() : engine.say.newRun()) +
         '</button><button class="b big" data-a="resume">' +
-        E.say.resumeRun() +
+        engine.say.resumeRun() +
         '</button></div></div>'
       : '<button class="b big" data-a="new">Sit down</button>',
   };
 }
 /* the floor's bill, posted where you can read it before you play: every round's target, and the boss with its rule */
 function floorScreen() {
-  const f = E.floorOf(R.round),
-    plan = E.floorPlan(R);
+  const floor = engine.floorOf(run.round),
+    plan = engine.floorPlan(run);
   return {
     k: 'scn',
     cls: 'flr',
     r:
       '<div class="paper bill u"><h1>' +
-      E.say.floorTitle(f) +
+      engine.say.floorTitle(floor) +
       '</h1>' +
       plan
         .map(
-          (p) =>
+          (row) =>
             '<div class="it' +
-            (p.boss ? ' bossr' : '') +
+            (row.boss ? ' bossr' : '') +
             '"><div>' +
-            (p.boss
+            (row.boss
               ? '<b class="bad">' +
-                E.say.bossName(p.boss) +
+                engine.say.bossName(row.boss) +
                 '</b><br><small>' +
-                E.bossText(p.boss) +
+                engine.bossText(row.boss) +
                 '</small>'
-              : 'Round ' + p.round) +
+              : 'Round ' + row.round) +
             '</div><b>' +
-            num(p.target) +
+            formatNumber(row.target) +
             '</b></div>',
         )
         .join('') +
       '<p class="hint">' +
-      E.say.floorRule() +
+      engine.say.floorRule() +
       '</p><p class="hint"><b>' +
-      C.chars[R.char].name +
+      CFG.chars[run.char].name +
       ':</b> ' +
-      E.charText(R.char) +
+      engine.charText(run.char) +
       '</p></div>',
-    foot: '<button class="b big" data-a="enter">Start floor ' + f + '</button>',
+    foot: '<button class="b big" data-a="enter">Start floor ' + floor + '</button>',
   };
 }
 /* ---------- the tally ---------- */
 /* One ball of a spin, as the rows of the slate: where it stopped, each chip's win or loss, each bonus Score, each thing that changed the Mult, what was added after Mult, and the sum.
    A Posseman's row carries its name; one done a second time by a copier says so.
-   Every row is also a step of the tally (data-st, counted in T.k across the balls), in the order the engine applied it. A step carries what the counters read once it has fired
+   Every row is also a step of the tally (data-st, counted in stepCounter.k across the balls), in the order the engine applied it. A step carries what the counters read once it has fired
    (data-s the Score so far, data-m the Mult so far, data-t the total once Score has met Mult) and the thing on screen that pops with it (data-pop: 'pk' and the ball for its pocket, 'slot', 'cash', 'p' and a place in the posse).
    Mult the way the engine works it out: everything added is added up, then the slot's multipliers (they add to each other), then the Possemen's (they multiply), then a boss cap */
-function ballHTML(L, k, n, T) {
-  const col = L.pocket.red ? 'red' : E.isZero(L.pocket.num) ? 'green' : 'black',
-    hit = L.hits.length > 0,
-    fx = (x) => +(+x).toFixed(2);
-  let s = 0,
-    m = C.chamber.baseMult,
-    t = null,
+function ballHTML(ball, ballIndex, ballCount, stepCounter) {
+  const color = ball.pocket.red ? 'red' : engine.isZero(ball.pocket.num) ? 'green' : 'black',
+    hit = ball.hits.length > 0,
+    roundTo2 = (value) => +(+value).toFixed(2);
+  let score = 0,
+    mult = CFG.chamber.baseMult,
+    total = null,
     add = 0,
-    tm = 1,
-    pt = 1;
-  const at = (pop, aft) =>
+    times = 1,
+    posseTimes = 1;
+  const at = (pop, after) =>
     ' data-st="' +
-    T.k++ +
+    stepCounter.k++ +
     '" data-s="' +
-    s +
+    score +
     '" data-m="' +
-    m +
+    mult +
     '"' +
-    (t == null ? '' : ' data-t="' + t + '"') +
-    (aft ? ' data-aft="1"' : '') +
+    (total == null ? '' : ' data-t="' + total + '"') +
+    (after ? ' data-aft="1"' : '') +
     (pop ? ' data-pop="' + pop + '"' : '');
-  const row = (ic, l, r, pop, aft) =>
-    '<div class="it st"' + at(pop, aft) + '>' + ic + '<div>' + l + '</div><b>' + r + '</b></div>';
-  const I = (cls, c) => '<i class="ic ' + cls + '" style="--c:' + c + '"></i>',
-    chipI = (x) => '<i class="ic chip" style="' + chipVar(x.type) + '"></i>',
-    modI = (e) => I('', MC(e.mod)),
-    posI = (e) => I('pst', RC(C.posse[e.id].rarity));
-  const mrow = (ic, l, x, pop) => {
-      add += x;
-      m = fx(add);
-      return row(ic, l, '<span class="m">+' + x + ' Mult</span>', pop);
-    },
-    pn = (e) => (e.copy ? E.say.copied(e.id) : C.posse[e.id].name);
-  /* a Posseman's place in the posse as it is now (one that left has none) */
-  const place = (e) =>
-      L0.left.some((x) => x.k === e.k) ? '' : 'p' + (e.k - L0.left.filter((x) => x.k < e.k).length),
-    L0 = R.last,
-    pk = 'pk' + k;
-  let h =
-    '<div class="lb"><div class="bh st"' +
-    at(pk) +
+  const row = (icon, left, right, pop, after) =>
+    '<div class="it st"' +
+    at(pop, after) +
     '>' +
-    ptile(L.pocket) +
+    icon +
+    '<div>' +
+    left +
+    '</div><b>' +
+    right +
+    '</b></div>';
+  const iconTag = (className, tint) =>
+      '<i class="ic ' + className + '" style="--c:' + tint + '"></i>',
+    chipIcon = (hitChip) => '<i class="ic chip" style="' + chipVar(hitChip.type) + '"></i>',
+    modIcon = (effect) => iconTag('', modColor(effect.mod)),
+    posseIcon = (effect) => iconTag('pst', rarityColor(CFG.posse[effect.id].rarity));
+  const multRow = (icon, left, amount, pop) => {
+      add += amount;
+      mult = roundTo2(add);
+      return row(icon, left, '<span class="m">+' + amount + ' Mult</span>', pop);
+    },
+    posseName = (effect) =>
+      effect.copy ? engine.say.copied(effect.id) : CFG.posse[effect.id].name;
+  /* a Posseman's place in the posse as it is now (one that left has none) */
+  const place = (effect) =>
+      last.left.some((gone) => gone.k === effect.k)
+        ? ''
+        : 'p' + (effect.k - last.left.filter((gone) => gone.k < effect.k).length),
+    last = run.last,
+    pocketKey = 'pk' + ballIndex;
+  let html =
+    '<div class="lb"><div class="bh st"' +
+    at(pocketKey) +
+    '>' +
+    pocketTile(ball.pocket) +
     '<small>' +
-    (n > 1 ? 'Ball ' + (k + 1) + ': ' : '') +
-    (L.missed.length
-      ? (n > 1 ? 'bounces' : 'The ball bounces') +
+    (ballCount > 1 ? 'Ball ' + (ballIndex + 1) + ': ' : '') +
+    (ball.missed.length
+      ? (ballCount > 1 ? 'bounces' : 'The ball bounces') +
         ' off ' +
-        E.andJoin(L.missed) +
+        engine.andJoin(ball.missed) +
         " (doesn't count) and lands on "
-      : n > 1
+      : ballCount > 1
         ? 'lands on '
         : 'The ball lands on ') +
-    col +
+    color +
     ' ' +
-    L.pocket.num +
+    ball.pocket.num +
     '.</small></div>';
   if (hit)
-    L.hits.forEach((x) => {
-      s += x.chips;
-      h += row(
-        chipI(x),
-        E.betName(x.type, x.where) + ' wins',
-        '<span class="c">+' + x.chips + '</span>',
+    ball.hits.forEach((hitChip) => {
+      score += hitChip.chips;
+      html += row(
+        chipIcon(hitChip),
+        engine.betName(hitChip.type, hitChip.where) + ' wins',
+        '<span class="c">+' + hitChip.chips + '</span>',
       );
     });
-  else h += '<div class="bad st"' + at() + '>None of your chips cover it.</div>';
-  const extra = L.posseScore > 0;
-  if (hit || L.total || extra)
-    L.misses.forEach((x) => {
-      s += x.chips;
-      h += row(
-        chipI(x),
-        E.betName(x.type, x.where) + ' loses',
-        '<span class="bad">' + -x.chips + '</span>',
+  else html += '<div class="bad st"' + at() + '>None of your chips cover it.</div>';
+  const extra = ball.posseScore > 0;
+  if (hit || ball.total || extra)
+    ball.misses.forEach((missChip) => {
+      score += missChip.chips;
+      html += row(
+        chipIcon(missChip),
+        engine.betName(missChip.type, missChip.where) + ' loses',
+        '<span class="bad">' + -missChip.chips + '</span>',
       );
     });
-  if (L.pocketChips) {
-    s += L.pocketChips;
-    h += row(
-      I('', KC('chips')),
-      C.kinds.chips.name + ' pocket',
-      '<span class="c">+' + L.pocketChips + '</span>',
-      pk,
+  if (ball.pocketChips) {
+    score += ball.pocketChips;
+    html += row(
+      iconTag('', kindColor('chips')),
+      CFG.kinds.chips.name + ' pocket',
+      '<span class="c">+' + ball.pocketChips + '</span>',
+      pocketKey,
     );
   }
-  L.slotBy
-    .filter((e) => e.chips)
-    .forEach((e) => {
-      s += e.chips;
-      h += row(
-        modI(e),
-        C.mods[e.mod].name + ' modifier',
-        '<span class="c">+' + e.chips + '</span>',
+  ball.slotBy
+    .filter((effect) => effect.chips)
+    .forEach((effect) => {
+      score += effect.chips;
+      html += row(
+        modIcon(effect),
+        CFG.mods[effect.mod].name + ' modifier',
+        '<span class="c">+' + effect.chips + '</span>',
         'slot',
       );
     });
-  L.posseBy
-    .filter((e) => e.score)
-    .forEach((e) => {
-      s += e.score;
-      h += row(posI(e), pn(e), '<span class="c">+' + e.score + '</span>', place(e));
+  ball.posseBy
+    .filter((effect) => effect.score)
+    .forEach((effect) => {
+      score += effect.score;
+      html += row(
+        posseIcon(effect),
+        posseName(effect),
+        '<span class="c">+' + effect.score + '</span>',
+        place(effect),
+      );
     });
-  if (L.floorBy) {
-    s = L.chips;
-    const fk = R.posse.findIndex((x) => x.id === L.floorBy);
-    h += row(
-      I('pst', RC(C.posse[L.floorBy].rarity)),
-      C.posse[L.floorBy].name,
-      '<span class="c">' + E.say.atLeast(L.chips) + '</span>',
-      fk < 0 ? '' : 'p' + fk,
+  if (ball.floorBy) {
+    score = ball.chips;
+    const floorIndex = run.posse.findIndex((posseman) => posseman.id === ball.floorBy);
+    html += row(
+      iconTag('pst', rarityColor(CFG.posse[ball.floorBy].rarity)),
+      CFG.posse[ball.floorBy].name,
+      '<span class="c">' + engine.say.atLeast(ball.chips) + '</span>',
+      floorIndex < 0 ? '' : 'p' + floorIndex,
     );
   }
-  s = L.chips;
-  if (!L.total) {
-    m = L.mult;
-    t = L.total;
+  score = ball.chips;
+  if (!ball.total) {
+    mult = ball.mult;
+    total = ball.total;
     return (
-      h +
+      html +
       (hit || extra
-        ? '<div class="bad st"' + at() + '>' + E.say.noNet(hit) + '</div>'
+        ? '<div class="bad st"' + at() + '>' + engine.say.noNet(hit) + '</div>'
         : '<i class="st"' + at() + '></i>') +
       '</div>'
     );
   }
-  if (L.chips > 0) {
-    add = L.slotMult;
-    m = fx(add);
-    h += row(
+  if (ball.chips > 0) {
+    add = ball.slotMult;
+    mult = roundTo2(add);
+    html += row(
       '<i class="ic" style="--c:#51535e;box-shadow:0 0 0 1px #000,inset 0 0 0 2px var(--brass2)"></i>',
-      'Slot ' + (L.slot + 1) + ' fires',
-      '<span class="m">x' + L.slotMult + '</span>',
+      'Slot ' + (ball.slot + 1) + ' fires',
+      '<span class="m">x' + ball.slotMult + '</span>',
       'slot',
     );
-    if (L.pocketMult) h += mrow(I('', KC('mult')), C.kinds.mult.name + ' pocket', L.pocketMult, pk);
-    L.combos.forEach((c) => {
-      h += mrow(I('dia', C.combos[c.id].color), C.combos[c.id].name, c.mult);
+    if (ball.pocketMult)
+      html += multRow(
+        iconTag('', kindColor('mult')),
+        CFG.kinds.mult.name + ' pocket',
+        ball.pocketMult,
+        pocketKey,
+      );
+    ball.combos.forEach((combo) => {
+      html += multRow(
+        iconTag('dia', CFG.combos[combo.id].color),
+        CFG.combos[combo.id].name,
+        combo.mult,
+      );
     });
-    if (L.abilityMult) h += mrow(I('', KC('mult')), 'Chip abilities', L.abilityMult);
-    if (L.heroMult) h += mrow('<i class="ic star"></i>', C.chars[R.char].name, L.heroMult);
-    L.posseBy
-      .filter((e) => e.mult)
-      .forEach((e) => {
-        h += mrow(posI(e), pn(e), e.mult, place(e));
+    if (ball.abilityMult)
+      html += multRow(iconTag('', kindColor('mult')), 'Chip abilities', ball.abilityMult);
+    if (ball.heroMult)
+      html += multRow('<i class="ic star"></i>', CFG.chars[run.char].name, ball.heroMult);
+    ball.posseBy
+      .filter((effect) => effect.mult)
+      .forEach((effect) => {
+        html += multRow(posseIcon(effect), posseName(effect), effect.mult, place(effect));
       });
-    L.slotBy
-      .filter((e) => e.times !== 1)
-      .forEach((e) => {
-        tm += e.times - 1;
-        m = fx(add * tm * pt);
-        h += row(
-          modI(e),
-          C.mods[e.mod].name + ' modifier',
-          '<span class="m">Mult x' + e.times + '</span>',
+    ball.slotBy
+      .filter((effect) => effect.times !== 1)
+      .forEach((effect) => {
+        times += effect.times - 1;
+        mult = roundTo2(add * times * posseTimes);
+        html += row(
+          modIcon(effect),
+          CFG.mods[effect.mod].name + ' modifier',
+          '<span class="m">Mult x' + effect.times + '</span>',
           'slot',
         );
       });
-    L.posseBy
-      .filter((e) => e.times !== 1)
-      .forEach((e) => {
-        pt *= e.times;
-        m = fx(add * tm * pt);
-        h += row(posI(e), pn(e), '<span class="m">Mult x' + e.times + '</span>', place(e));
+    ball.posseBy
+      .filter((effect) => effect.times !== 1)
+      .forEach((effect) => {
+        posseTimes *= effect.times;
+        mult = roundTo2(add * times * posseTimes);
+        html += row(
+          posseIcon(effect),
+          posseName(effect),
+          '<span class="m">Mult x' + effect.times + '</span>',
+          place(effect),
+        );
       });
-    if (L.cap != null) {
-      m = L.cap;
-      h += row(
+    if (ball.cap != null) {
+      mult = ball.cap;
+      html += row(
         '<i class="ic sk"></i>',
         'Boss rule',
-        '<span class="bad">Mult capped at ' + L.cap + '</span>',
+        '<span class="bad">Mult capped at ' + ball.cap + '</span>',
       );
     }
   }
   /* Score meets Mult: the total shows, then what is added after Mult goes on top of it */
-  m = L.mult;
-  t = L.total - L.after;
-  h += '<i class="st"' + at() + '></i>';
-  L.posseBy
-    .filter((e) => e.after)
-    .forEach((e) => {
-      t += e.after;
-      h += row(
-        posI(e),
-        pn(e),
-        '<span class="gold">+' + e.after + ' after Mult</span>',
-        place(e),
+  mult = ball.mult;
+  total = ball.total - ball.after;
+  html += '<i class="st"' + at() + '></i>';
+  ball.posseBy
+    .filter((effect) => effect.after)
+    .forEach((effect) => {
+      total += effect.after;
+      html += row(
+        posseIcon(effect),
+        posseName(effect),
+        '<span class="gold">+' + effect.after + ' after Mult</span>',
+        place(effect),
         1,
       );
     });
-  t = L.total;
+  total = ball.total;
   const cash = [
-    L.pocketCash ? [C.kinds.cash.name + ' pocket', L.pocketCash, I('', KC('cash'))] : null,
+    ball.pocketCash
+      ? [CFG.kinds.cash.name + ' pocket', ball.pocketCash, iconTag('', kindColor('cash'))]
+      : null,
   ]
     .concat(
-      L.slotBy
-        .filter((e) => e.cash)
-        .map((e) => [C.mods[e.mod].name + ' modifier', e.cash, modI(e)]),
-      [L.abilityCash ? ['Chip abilities', L.abilityCash, I('', KC('cash'))] : null],
+      ball.slotBy
+        .filter((effect) => effect.cash)
+        .map((effect) => [CFG.mods[effect.mod].name + ' modifier', effect.cash, modIcon(effect)]),
+      [
+        ball.abilityCash
+          ? ['Chip abilities', ball.abilityCash, iconTag('', kindColor('cash'))]
+          : null,
+      ],
     )
     .filter(Boolean);
-  h += cash
-    .map((x) =>
-      row(x[2], x[0], '<span class="k-cash">+$' + x[1] + '</span>', 'cash', L.after ? 1 : 0),
+  html += cash
+    .map((entry) =>
+      row(
+        entry[2],
+        entry[0],
+        '<span class="k-cash">+$' + entry[1] + '</span>',
+        'cash',
+        ball.after ? 1 : 0,
+      ),
     )
     .join('');
   return (
-    h +
-    (n > 1
+    html +
+    (ballCount > 1
       ? '<div class="it st"' +
-        at('', L.after ? 1 : 0) +
+        at('', ball.after ? 1 : 0) +
         '><div></div><b>' +
-        calcLine(L) +
+        calcLine(ball) +
         ' = <span class="gold">' +
-        num(L.total) +
+        formatNumber(ball.total) +
         '</span></b></div>'
       : '') +
     '</div>'
   );
 }
 /* a ball's sum: Score x Mult, plus what was added after Mult */
-const calcLine = (L) =>
+const calcLine = (ball) =>
   '<span class="c">' +
-  L.chips +
+  ball.chips +
   ' Score</span> x <span class="m">' +
-  L.mult +
+  ball.mult +
   ' Mult</span>' +
-  (L.after ? ' + <span class="gold">' + L.after + '</span>' : '');
+  (ball.after ? ' + <span class="gold">' + ball.after + '</span>' : '');
 /* the same sum as the two counters under the slate: Score and Mult run while the tally plays, then the total shows */
-const calcRun = (L) =>
+const calcRun = (ball) =>
   '<span class="c"><b class="vs">' +
-  L.chips +
+  ball.chips +
   '</b> Score</span> x <span class="m"><b class="vm">' +
-  L.mult +
+  ball.mult +
   '</b> Mult</span><span class="tl">' +
-  (L.after ? '<span class="aft"> + <span class="gold">' + L.after + '</span></span>' : '') +
+  (ball.after ? '<span class="aft"> + <span class="gold">' + ball.after + '</span></span>' : '') +
   ' <span class="eq">= <span class="t">' +
-  num(L.total) +
+  formatNumber(ball.total) +
   '</span></span></span>';
 /* what each Posseman added over the balls of a spin, as short words, by its place in the posse as it is now (one that left the posse has no place) */
-function gaveNow(L) {
+function gaveNow(result) {
   const sumBy = {};
-  L.balls.forEach((b) =>
-    b.posseBy.forEach((e) => {
-      const s = (sumBy[e.k] = sumBy[e.k] || { score: 0, mult: 0, times: 1, after: 0 });
-      s.score += e.score;
-      s.mult += e.mult;
-      s.after += e.after;
-      s.times = Math.max(s.times, e.times);
+  result.balls.forEach((ball) =>
+    ball.posseBy.forEach((effect) => {
+      const total = (sumBy[effect.k] = sumBy[effect.k] || {
+        score: 0,
+        mult: 0,
+        times: 1,
+        after: 0,
+      });
+      total.score += effect.score;
+      total.mult += effect.mult;
+      total.after += effect.after;
+      total.times = Math.max(total.times, effect.times);
     }),
   );
   const out = {};
-  Object.keys(sumBy).forEach((k) => {
-    if (L.left.some((x) => x.k === +k)) return;
-    out[+k - L.left.filter((x) => x.k < +k).length] = E.say.gave(sumBy[k]);
+  Object.keys(sumBy).forEach((position) => {
+    if (result.left.some((gone) => gone.k === +position)) return;
+    out[+position - result.left.filter((gone) => gone.k < +position).length] = engine.say.gave(
+      sumBy[position],
+    );
   });
   return out;
 }
 /* after a spin, at Silas's table: your posse on the wall, the slate with every row of the tally, the chamber on the felt with the slot that fired at the top, the counters and the way on */
 function resultScreen() {
-  const L = R.last,
-    done = R.score >= E.target(R),
-    n = L.balls.length,
-    one = L.balls[0],
-    T = { k: 0 };
-  let h = L.balls.map((b, k) => ballHTML(b, k, n, T)).join('');
-  if (L.locked) h += '<p class="hint bad">' + E.say.lockedBy(L.locked) + '</p>';
-  if (L.kept) h += '<p class="hint gold">' + E.say.kept(L.kept) + '</p>';
-  if (L.back) h += '<p class="hint gold">' + E.say.back(L.back) + '</p>';
-  if (L.left.length) h += '<p class="hint bad">' + E.say.left(L.left.map((x) => x.id)) + '</p>';
+  const result = run.last,
+    done = run.score >= engine.target(run),
+    ballCount = result.balls.length,
+    firstBall = result.balls[0],
+    stepCounter = { k: 0 };
+  let html = result.balls
+    .map((ball, ballIndex) => ballHTML(ball, ballIndex, ballCount, stepCounter))
+    .join('');
+  if (result.locked) html += '<p class="hint bad">' + engine.say.lockedBy(result.locked) + '</p>';
+  if (result.kept) html += '<p class="hint gold">' + engine.say.kept(result.kept) + '</p>';
+  if (result.back) html += '<p class="hint gold">' + engine.say.back(result.back) + '</p>';
+  if (result.left.length)
+    html += '<p class="hint bad">' + engine.say.left(result.left.map((gone) => gone.id)) + '</p>';
   const sum =
-    n === 1
-      ? '<div class="calc u"><span>' + calcRun(one) + '</span></div>'
+    ballCount === 1
+      ? '<div class="calc u"><span>' + calcRun(firstBall) + '</span></div>'
       : '<div class="calc multi u"><span><span class="run">' +
-        calcRun(L.balls[n - 1]) +
+        calcRun(result.balls[ballCount - 1]) +
         '</span><span class="fin">This spin: <span class="t">' +
-        num(L.total) +
+        formatNumber(result.total) +
         '</span></span></span></div>';
   return {
     k: 'scn',
     cls: 'res',
     l:
       '<div class="gun">' +
-      cylHTML(null, L.slot, { fired: true, flat: !!(L.boss && E.BOSSES[L.boss].flat) }) +
+      cylinderHTML(null, result.slot, {
+        fired: true,
+        flat: !!(result.boss && engine.BOSSES[result.boss].flat),
+      }) +
       '<div class="land' +
-      (n > 2 ? ' many' : '') +
+      (ballCount > 2 ? ' many' : '') +
       '">' +
-      L.balls
-        .map((b) =>
-          ptile(b.pocket, pks(b.pocket).length ? '<small>' + klab(b.pocket) + '</small>' : ''),
+      result.balls
+        .map((ball) =>
+          pocketTile(
+            ball.pocket,
+            pocketKinds(ball.pocket).length ? '<small>' + kindLabel(ball.pocket) + '</small>' : '',
+          ),
         )
         .join('') +
       '</div></div>',
-    top: posseRow({ gave: gaveNow(L) }),
-    r: posCard() + '<div class="slate ledger u">' + h + '</div>',
+    top: posseRow({ gave: gaveNow(result) }),
+    r: posseCard() + '<div class="slate ledger u">' + html + '</div>',
     foot:
       sum +
       '<button class="b big u" data-a="next">' +
       (done
-        ? R.round >= E.roundsInRun()
+        ? run.round >= engine.roundsInRun()
           ? 'Target reached. See your win'
           : 'Target reached. Go to the shop'
-        : R.spinsLeft
+        : run.spinsLeft
           ? 'Next spin'
           : 'Out of spins. See results') +
       '</button>',
@@ -3138,249 +3324,260 @@ function playTally() {
   const root = app.querySelector('.res');
   if (!root) return;
   const steps = [...root.querySelectorAll('[data-st]')],
-    N = steps.length,
-    L = R.last,
-    tg = E.target(R),
-    pre = R.score - L.total;
+    stepCount = steps.length,
+    result = run.last,
+    target = engine.target(run),
+    scoreBefore = run.score - result.total;
   const calc = root.querySelector('.calc'),
-    vs = calc.querySelector('.vs'),
-    vm = calc.querySelector('.vm'),
-    tl = calc.querySelector('.tl'),
-    vt = tl.querySelector('.t'),
-    aft = calc.querySelector('.aft');
+    scoreValue = calc.querySelector('.vs'),
+    multValue = calc.querySelector('.vm'),
+    totalLine = calc.querySelector('.tl'),
+    totalValue = totalLine.querySelector('.t'),
+    afterEl = calc.querySelector('.aft');
   const top = app.querySelector('.top'),
-    scw = top.querySelector('.scw'),
+    scoreBox = top.querySelector('.scw'),
     cashB = top.querySelector('.cashv b'),
-    sc = root.querySelector('.zr .scr');
-  const fin = {
-      s: vs.textContent,
-      m: vm.textContent,
-      t: vt.textContent,
-      scw: scw.innerHTML,
+    scroller = root.querySelector('.zr .scr');
+  const final = {
+      s: scoreValue.textContent,
+      m: multValue.textContent,
+      t: totalValue.textContent,
+      scw: scoreBox.innerHTML,
       cash: cashB.textContent,
     },
-    P = C.pace.tally,
-    dur = Math.max(P.min, Math.min(P.max, P.whole / (N + 1)));
-  const me = (playing = { i: 0, timers: [], ghost: null, finish });
-  const later = (f, ms) =>
-    me.timers.push(
+    pace = CFG.pace.tally,
+    duration = Math.max(pace.min, Math.min(pace.max, pace.whole / (stepCount + 1)));
+  const tallyRun = (playing = { i: 0, timers: [], ghost: null, finish });
+  const later = (action, delay) =>
+    tallyRun.timers.push(
       setTimeout(() => {
-        if (playing === me) f();
-      }, ms),
+        if (playing === tallyRun) action();
+      }, delay),
     );
-  const again = (el, cls) => {
-    if (!el) return;
-    el.classList.remove(cls);
-    void el.offsetWidth;
-    el.classList.add(cls);
+  const again = (element, className) => {
+    if (!element) return;
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
   };
   /* a counter runs from what it reads to its new value in a few quick ticks */
-  const run = (el, to) => {
-    const from = +el.textContent;
+  const countUp = (element, to) => {
+    const from = +element.textContent;
     if (isNaN(from) || from === +to) {
-      el.textContent = to;
+      element.textContent = to;
       return;
     }
-    again(el, 'bumpv');
-    [0.4, 0.75].forEach((f, j) =>
+    again(element, 'bumpv');
+    [0.4, 0.75].forEach((fraction, index) =>
       later(
         () => {
-          el.textContent = Math.round(from + (to - from) * f);
+          element.textContent = Math.round(from + (to - from) * fraction);
         },
-        dur * 0.18 * (j + 1),
+        duration * 0.18 * (index + 1),
       ),
     );
     later(() => {
-      el.textContent = to;
-    }, dur * 0.54);
+      element.textContent = to;
+    }, duration * 0.54);
   };
-  let cash = R.cash - L.cash;
+  let cash = run.cash - result.cash;
   root.classList.add('play');
   app.dataset.playing = '1';
-  scw.innerHTML = '<span class="sclab">' + C.kinds.chips.name + '</span>' + barIn(pre, tg);
+  scoreBox.innerHTML =
+    '<span class="sclab">' + CFG.kinds.chips.name + '</span>' + barIn(scoreBefore, target);
   cashB.textContent = '$' + cash;
-  vs.textContent = 0;
-  vm.textContent = C.chamber.baseMult;
+  scoreValue.textContent = 0;
+  multValue.textContent = CFG.chamber.baseMult;
   const lands = root.querySelectorAll('.land .ptile');
-  function fire(el) {
-    el.classList.add('shown');
-    const d = el.dataset,
-      pop = d.pop || '';
-    if (el.classList.contains('bh') && +d.st > 0) {
-      vs.textContent = 0;
-      vm.textContent = d.m;
-      tl.classList.remove('on');
-      if (aft) aft.classList.remove('on');
+  function fire(element) {
+    element.classList.add('shown');
+    const data = element.dataset,
+      pop = data.pop || '';
+    if (element.classList.contains('bh') && +data.st > 0) {
+      scoreValue.textContent = 0;
+      multValue.textContent = data.m;
+      totalLine.classList.remove('on');
+      if (afterEl) afterEl.classList.remove('on');
     } /* the next ball starts over */
-    run(vs, d.s);
-    run(vm, d.m);
-    if (d.t != null) {
-      if (!tl.classList.contains('on')) {
-        tl.classList.add('on');
-        vt.textContent = num(+d.t);
-        again(vt, 'bumpv');
-      } else if (vt.textContent !== num(+d.t)) {
-        vt.textContent = num(+d.t);
-        again(vt, 'bumpv');
+    countUp(scoreValue, data.s);
+    countUp(multValue, data.m);
+    if (data.t != null) {
+      if (!totalLine.classList.contains('on')) {
+        totalLine.classList.add('on');
+        totalValue.textContent = formatNumber(+data.t);
+        again(totalValue, 'bumpv');
+      } else if (totalValue.textContent !== formatNumber(+data.t)) {
+        totalValue.textContent = formatNumber(+data.t);
+        again(totalValue, 'bumpv');
       }
-      if (d.aft && aft) aft.classList.add('on');
+      if (data.aft && afterEl) afterEl.classList.add('on');
     }
     if (pop === 'slot') again(root.querySelector('.gun .slot.up'), 'pop');
     else if (pop === 'cash') {
-      const b = el.querySelector('.k-cash');
-      cash += b ? +b.textContent.replace(/\D/g, '') : 0;
+      const cashEl = element.querySelector('.k-cash');
+      cash += cashEl ? +cashEl.textContent.replace(/\D/g, '') : 0;
       cashB.textContent = '$' + cash;
       again(top.querySelector('.cashv'), 'bump');
     } else if (pop[0] === 'p' && pop[1] === 'k') {
-      const j = +pop.slice(2);
-      again(root.querySelectorAll('.bh .ptile')[j], 'pop');
-      if (lands[j]) {
-        lands[j].classList.add('shown');
-        again(lands[j], 'pop');
+      const index = +pop.slice(2);
+      again(root.querySelectorAll('.bh .ptile')[index], 'pop');
+      if (lands[index]) {
+        lands[index].classList.add('shown');
+        again(lands[index], 'pop');
       }
     } else if (pop[0] === 'p') {
-      const pm = root.querySelector('.pm[data-k="' + pop.slice(1) + '"]');
-      if (pm) {
-        pm.classList.add('popd');
-        again(pm, 'pop');
+      const possemanEl = root.querySelector('.pm[data-k="' + pop.slice(1) + '"]');
+      if (possemanEl) {
+        possemanEl.classList.add('popd');
+        again(possemanEl, 'pop');
       }
     }
-    again(el.querySelector('.ic'), 'pop');
-    if (sc && el.offsetParent) {
-      const b = el.offsetTop + el.offsetHeight + 6;
-      if (b > sc.scrollTop + sc.clientHeight) sc.scrollTop = b - sc.clientHeight;
+    again(element.querySelector('.ic'), 'pop');
+    if (scroller && element.offsetParent) {
+      const bottom = element.offsetTop + element.offsetHeight + 6;
+      if (bottom > scroller.scrollTop + scroller.clientHeight)
+        scroller.scrollTop = bottom - scroller.clientHeight;
     }
   }
   function step() {
-    if (me.i >= N) {
+    if (tallyRun.i >= stepCount) {
       bank();
       return;
     }
-    fire(steps[me.i++]);
-    later(step, dur);
+    fire(steps[tallyRun.i++]);
+    later(step, duration);
   }
   /* the total leaves the counters for the bar, and the bar fills */
   function bank() {
-    vs.textContent = fin.s;
-    vm.textContent = fin.m;
-    vt.textContent = fin.t;
-    tl.classList.add('on');
-    if (aft) aft.classList.add('on');
+    scoreValue.textContent = final.s;
+    multValue.textContent = final.m;
+    totalValue.textContent = final.t;
+    totalLine.classList.add('on');
+    if (afterEl) afterEl.classList.add('on');
     root.classList.remove('play');
-    const from = (root.querySelector('.calc .fin .t') || vt).getBoundingClientRect(),
-      to = top.querySelector('.bar').getBoundingClientRect(),
-      k = +app.style.getPropertyValue('--k') || 1;
-    if (!L.total || !from.width) {
+    const from = (root.querySelector('.calc .fin .t') || totalValue).getBoundingClientRect(),
+      barRect = top.querySelector('.bar').getBoundingClientRect(),
+      scale = +app.style.getPropertyValue('--k') || 1;
+    if (!result.total || !from.width) {
       finish();
       return;
     }
-    const g = (me.ghost = document.createElement('div'));
-    g.className = 'ghost';
-    g.textContent = '+' + num(L.total);
-    g.style.fontSize = 24 * k + 'px';
-    g.style.transform = 'translate(' + from.left + 'px,' + from.top + 'px)';
-    document.body.appendChild(g);
-    void g.offsetWidth;
-    g.style.transform =
+    const ghost = (tallyRun.ghost = document.createElement('div'));
+    ghost.className = 'ghost';
+    ghost.textContent = '+' + formatNumber(result.total);
+    ghost.style.fontSize = 24 * scale + 'px';
+    ghost.style.transform = 'translate(' + from.left + 'px,' + from.top + 'px)';
+    document.body.appendChild(ghost);
+    void ghost.offsetWidth;
+    ghost.style.transform =
       'translate(' +
-      (to.left + to.width / 2 - from.width / 2) +
+      (barRect.left + barRect.width / 2 - from.width / 2) +
       'px,' +
-      (to.top - 2 * k) +
+      (barRect.top - 2 * scale) +
       'px) scale(.6)';
-    g.style.opacity = '.4';
+    ghost.style.opacity = '.4';
     later(finish, 430);
   }
   function finish() {
-    if (playing !== me) return;
+    if (playing !== tallyRun) return;
     playing = null;
     beatAt = Date.now();
     panelReady();
-    me.timers.forEach(clearTimeout);
-    if (me.ghost) me.ghost.remove();
+    tallyRun.timers.forEach(clearTimeout);
+    if (tallyRun.ghost) tallyRun.ghost.remove();
     root.classList.remove('play');
-    vs.textContent = fin.s;
-    vm.textContent = fin.m;
-    vt.textContent = fin.t;
-    tl.classList.add('on');
-    if (aft) aft.classList.add('on');
-    cashB.textContent = fin.cash;
-    const was = scw.querySelector('.bar i');
-    scw.innerHTML = fin.scw;
-    const b = scw.querySelector('.bar'),
-      i = b.querySelector('i'),
-      p = b.style.getPropertyValue('--p');
-    if (L.total && was) {
-      b.style.setProperty('--p', Math.min(1, pre / tg));
-      void i.offsetWidth;
-      b.style.setProperty('--p', p);
-      again(b, 'bump');
-      if (R.score >= tg && pre < tg) again(scw.querySelector('.tgt'), 'bump');
+    scoreValue.textContent = final.s;
+    multValue.textContent = final.m;
+    totalValue.textContent = final.t;
+    totalLine.classList.add('on');
+    if (afterEl) afterEl.classList.add('on');
+    cashB.textContent = final.cash;
+    const was = scoreBox.querySelector('.bar i');
+    scoreBox.innerHTML = final.scw;
+    const barEl = scoreBox.querySelector('.bar'),
+      fill = barEl.querySelector('i'),
+      percent = barEl.style.getPropertyValue('--p');
+    if (result.total && was) {
+      barEl.style.setProperty('--p', Math.min(1, scoreBefore / target));
+      void fill.offsetWidth;
+      barEl.style.setProperty('--p', percent);
+      again(barEl, 'bump');
+      if (run.score >= target && scoreBefore < target)
+        again(scoreBox.querySelector('.tgt'), 'bump');
     }
     delete app.dataset.playing;
   }
   later(step, calm() ? 0 : 180);
 }
 /* the table: the wheel on the felt, and over it the slot that fires on this spin; beside it your posse, the boss rule, and the slate of what this spin can score; your hand and Spin on the near rail.
-   Picking a spot for a chip takes the slate's place until it is done. A Posseman's card, the whole chamber and a folded boss rule are read over the wheel (o.over), so the column beside it stays as it is.
+   Picking a spot for a chip takes the slate's place until it is done. A Posseman's card, the whole chamber and a folded boss rule are read over the wheel (options.over), so the column beside it stays as it is.
    A stage with room for it keeps the cylinder beside the slate as well (big). So does any stage for the tutorial beat that lights the cylinder (nothing is bet in that beat).
    A beat that only keeps the cylinder in view (the spin after it) keeps it where the stage is wide enough for the slate and the spot picker beside it (roomy); there it stays beside the picker too.
    On a narrower stage the table has its usual layout and the chamber strip above it shows the slot */
 function placeScreen() {
-  const k = R.placed.length,
-    act = E.canAct(R),
-    balls = E.ballsOf(R, R.slot),
-    fate = R.fate.slice(0, balls),
-    flat = !!(E.bossNow(R) && E.BOSSES[E.bossNow(R)].flat);
-  const ow = orow == null || !(k || R.held.some((x) => !x.locked)) ? null : orow.split(':'),
-    lit = ow ? (E.outcomes(R, R.placed, 4, +ow[0])[+ow[1]] || {}).pockets : null;
-  const w =
+  const placedCount = run.placed.length,
+    act = engine.canAct(run),
+    balls = engine.ballsOf(run, run.slot),
+    fate = run.fate.slice(0, balls),
+    flat = !!(engine.bossNow(run) && engine.BOSSES[engine.bossNow(run)].flat);
+  const openRow =
+      outcomeRow == null || !(placedCount || run.held.some((heldBet) => !heldBet.locked))
+        ? null
+        : outcomeRow.split(':'),
+    lit = openRow
+      ? (engine.outcomes(run, run.placed, 4, +openRow[0])[+openRow[1]] || {}).pockets
+      : null;
+  const wheelBox =
     '<div class="wbox">' +
     wheelSVG({
       bets: betsNow(),
-      combos: E.combosAt(R),
+      combos: engine.combosAt(run),
       fate,
       land: lit || undefined,
       hub2: balls > 1 ? balls + ' balls' : '',
     }) +
     '</div>' +
-    (fate.length ? '<p class="hint gold">' + E.say.fate(fate.length) + '</p>' : '');
-  const pick = sel != null && R.hand.some((x) => x.id === sel),
-    gb = guiding() ? E.walk.beat(R, ui()) : null,
-    roomy = SW >= 760,
-    shown = !!gb && (gb.lit.includes('gun') || (roomy && gb.show.includes('gun'))),
-    big = (SH >= 440 && roomy) || shown,
-    cham = chamOpen;
+    (fate.length ? '<p class="hint gold">' + engine.say.fate(fate.length) + '</p>' : '');
+  const pick = selected != null && run.hand.some((chip) => chip.id === selected),
+    guideBeat = guiding() ? engine.walk.beat(run, ui()) : null,
+    roomy = stageWidth >= 760,
+    shown =
+      !!guideBeat && (guideBeat.lit.includes('gun') || (roomy && guideBeat.show.includes('gun'))),
+    big = (stageHeight >= 440 && roomy) || shown,
+    cham = chamberOpen;
   const key =
-      posOpen != null && R.posse[posOpen]
+      posseOpen != null && run.posse[posseOpen]
         ? 'p'
-        : bossOpen && E.isBossRound(R.round)
+        : bossOpen && engine.isBossRound(run.round)
           ? 'b'
           : cham
             ? 'c'
             : null,
-    fresh = key !== ovKey;
-  ovKey = key;
+    fresh = key !== overlayKey;
+  overlayKey = key;
   const slate =
     '<div class="slate u" data-sk="s">' +
     (act === 'slot'
-      ? '<p class="hint gold" style="margin-top:0">' + E.say.actSlot() + '</p>'
+      ? '<p class="hint gold" style="margin-top:0">' + engine.say.actSlot() + '</p>'
       : '') +
-    (k || R.held.some((x) => !x.locked) ? outBox() : '<p class="msg">' + E.say.tapChip() + '</p>') +
+    (placedCount || run.held.some((heldBet) => !heldBet.locked)
+      ? outcomeBox()
+      : '<p class="msg">' + engine.say.tapChip() + '</p>') +
     heldHTML() +
     comboStrip() +
     '<p class="hint" style="margin-bottom:0">Tap a chip you placed to take it back.</p></div>';
   return {
     k: 'tbl',
-    cls: 'bet' + (pick ? ' pick' : '') + (E.isBossRound(R.round) ? ' bossr' : ''),
-    head: chamLine({ act, flat, open: key === 'c' }),
-    l: w,
+    cls: 'bet' + (pick ? ' pick' : '') + (engine.isBossRound(run.round) ? ' bossr' : ''),
+    head: chamberLine({ act, flat, open: key === 'c' }),
+    l: wheelBox,
     over:
       key === 'p'
-        ? posCard(fresh)
+        ? posseCard(fresh)
         : key === 'b'
           ? bossLine(true, fresh)
           : key === 'c'
-            ? chamCard(act, fresh)
+            ? chamberCard(act, fresh)
             : '',
     r:
       '<div class="ctx">' +
@@ -3392,7 +3589,7 @@ function placeScreen() {
         : '<div class="plan">' +
           (big
             ? '<div class="gunc u">' +
-              cylHTML(act === 'slot' ? 'act' : null, null, { turn: turned }) +
+              cylinderHTML(act === 'slot' ? 'act' : null, null, { turn: turned }) +
               '</div>'
             : '') +
           '<div class="pcol">' +
@@ -3403,7 +3600,7 @@ function placeScreen() {
       '<div class="fh">' +
       handHTML() +
       '<button class="b big u" data-a="spin"' +
-      (k || R.held.length ? '' : ' disabled') +
+      (placedCount || run.held.length ? '' : ' disabled') +
       '>Spin</button></div>',
   };
 }
@@ -3411,79 +3608,80 @@ function placeScreen() {
    along the bottom your posse, the way in to your pouch and your wheel, and the way on. The round's pay is the slip on the top rail, beside your cash.
    A buying step, your chamber, your pouch or your wheel opens in the whole right side with its way back; a Posseman's card opens in the shelves' place */
 function shopScreen() {
-  const cl = R.cleared,
-    nextR = R.round + 1,
-    nf = E.floorOf(nextR),
-    bossIn = nf * (C.house.rounds + 1) - nextR,
-    newFloor = nf !== E.floorOf(R.round);
-  if (!buying && E.opened(R) >= 0) buying = { i: E.opened(R), a: {} };
+  const cleared = run.cleared,
+    nextRound = run.round + 1,
+    nextFloor = engine.floorOf(nextRound),
+    bossIn = nextFloor * (CFG.house.rounds + 1) - nextRound,
+    newFloor = nextFloor !== engine.floorOf(run.round);
+  if (!buying && engine.opened(run) >= 0) buying = { i: engine.opened(run), a: {} };
   if (buying) own = null;
-  if (buying || (card != null && !R.offers[card])) card = null;
-  const tb = guiding() ? E.walk.beat(R, ui()) : null;
+  if (buying || (card != null && !run.offers[card])) card = null;
+  const guideBeat = guiding() ? engine.walk.beat(run, ui()) : null;
   const open = moving || own === 'chamber';
   const under =
     '<div class="under"><button class="chb u" data-a="own" data-v="chamber" aria-label="Your chamber">' +
-    cylHTML() +
+    cylinderHTML() +
     '</button>' +
     '<div class="ownb u">' +
     ['chamber', 'pouch', 'wheel']
       .map(
-        (v) =>
+        (name) =>
           '<button class="b' +
-          ((v === 'chamber' ? open : own === v) ? ' on' : '') +
+          ((name === 'chamber' ? open : own === name) ? ' on' : '') +
           '" data-a="own" data-v="' +
-          v +
+          name +
           '"><span>Your ' +
-          v +
+          name +
           '</span></button>',
       )
       .join('') +
     '</div>' +
     '<div class="note paper u"><small class="bh">' +
-    E.say
+    engine.say
       .bossAhead(bossIn)
       .split(' · ')
-      .map((x, j) => (j ? '<i>' + x + '</i>' : x))
+      .map((part, j) => (j ? '<i>' + part + '</i>' : part))
       .join(' ') +
     '</small><p>' +
-    E.bossText(E.bossOf(R, nf)) +
+    engine.bossText(engine.bossOf(run, nextFloor)) +
     '</p></div></div>';
-  if (tb && tb.card) return { k: 'scn', cls: 'shp pick', l: under, r: guideCard(tb.card) };
+  if (guideBeat && guideBeat.card)
+    return { k: 'scn', cls: 'shp pick', l: under, r: guideCard(guideBeat.card) };
   if (buying) return { k: 'scn', cls: 'shp pick', l: under, r: pickerShop() };
   if (open) return { k: 'scn', cls: 'shp', l: under, r: chamberPanel() };
   if (own)
     return { k: 'scn', cls: 'shp', l: under, r: own === 'pouch' ? pouchPanel() : wheelPanel() };
-  const me = posOpen != null && R.posse[posOpen];
+  const posseman = posseOpen != null && run.posse[posseOpen];
   const band =
     '<div class="band"><div class="pz u">' +
     posseRow({
       slots: true,
       cap:
         '<small>' +
-        E.say.posseTitle(R) +
+        engine.say.posseTitle(run) +
         '</small><span class="hint">' +
-        (R.posse.length ? E.say.posseOrder() : E.say.posseEmpty()) +
+        (run.posse.length ? engine.say.posseOrder() : engine.say.posseEmpty()) +
         '</span>',
     }) +
-    (R.posse.length >= C.posseMax
-      ? '<small class="ptab">' + E.say.posseTitle(R) + '</small>'
+    (run.posse.length >= CFG.posseMax
+      ? '<small class="ptab">' + engine.say.posseTitle(run) + '</small>'
       : '') +
     '</div>' +
     '<button class="b big u" data-a="round">' +
-    (newFloor ? 'On to floor ' + nf : 'Start round ' + nextR) +
+    (newFloor ? 'On to floor ' + nextFloor : 'Start round ' + nextRound) +
     '</button></div>';
   return {
     k: 'scn',
     cls: 'shp',
     l: under,
-    r: me
+    r: posseman
       ? '<div class="seat own cardp u"><div class="oh">' +
         backBtn() +
         '</div>' +
-        posCard() +
+        posseCard() +
         '</div>'
       : '<div class="shop2' +
-        (R.posse.length >= C.posseMax ? ' full' : '') +
+        (run.posse.length >= CFG.posseMax ? ' full' : '') +
         '">' +
         shelfHTML() +
         counterHTML() +
@@ -3492,56 +3690,58 @@ function shopScreen() {
   };
 }
 function overScreen() {
-  const won = R.over === 'won',
-    best = R.stats.max.bestSpin;
-  let h = won
+  const won = run.over === 'won',
+    best = run.stats.max.bestSpin;
+  let html = won
     ? '<div class="paper bill"><h1 style="text-align:center">You beat the house</h1><p class="msg good" style="text-align:center">You cleared all ' +
-      C.house.floors +
+      CFG.house.floors +
       ' floors as ' +
-      C.chars[R.char].name +
-      (R.challenge ? ', on ' + C.challenges[R.challenge].name : '') +
+      CFG.chars[run.char].name +
+      (run.challenge ? ', on ' + CFG.challenges[run.challenge].name : '') +
       '.</p></div>'
     : '<div class="paper bill"><p class="msg bad" style="margin:0">Out of spins on ' +
-      (E.isBossRound(R.round) ? 'the boss of floor ' + E.floorOf(R.round) : 'round ' + R.round) +
+      (engine.isBossRound(run.round)
+        ? 'the boss of floor ' + engine.floorOf(run.round)
+        : 'round ' + run.round) +
       '. You scored ' +
-      num(R.score) +
+      formatNumber(run.score) +
       ' (target ' +
-      num(E.target(R)) +
+      formatNumber(engine.target(run)) +
       ').</p></div>';
-  h +=
+  html +=
     '<div class="seat' +
     (won ? ' gold' : '') +
     '" style="text-align:center"><small>Biggest spin</small><div class="calc"><span class="t">' +
-    num(best) +
+    formatNumber(best) +
     '</span></div></div>' +
     freshHTML();
-  const r = (won ? '<p class="msg" style="margin-top:0">Your build</p>' : '') + buildHTML();
+  const summary = (won ? '<p class="msg" style="margin-top:0">Your build</p>' : '') + buildHTML();
   return {
     k: 'scn',
-    foot: C.playtest
+    foot: CFG.playtest
       ? '<div class="svd"><div class="row"><button class="b" data-a="copy">' +
-        E.say.copyRun() +
+        engine.say.copyRun() +
         '</button><button class="b big" data-a="again">Play again</button></div></div>'
       : '<button class="b big" data-a="again">Play again</button>',
     r:
-      h +
-      r +
+      html +
+      summary +
       '<div class="seat"><small>The run</small><table><tr><th>Rd</th><th>Bets</th><th>Landed</th><th>Score</th><th>Mult</th><th>Total</th></tr>' +
-      R.log
+      run.log
         .map(
-          (l) =>
+          (logged) =>
             '<tr><td>' +
-            l.round +
+            logged.round +
             '</td><td>' +
-            l.placed +
+            logged.placed +
             '</td><td>' +
-            l.landed +
+            logged.landed +
             '</td><td>' +
-            l.chips +
+            logged.chips +
             '</td><td>x' +
-            String(l.mult).replace(/ /g, ', x') +
+            String(logged.mult).replace(/ /g, ', x') +
             '</td><td>' +
-            num(l.total) +
+            formatNumber(logged.total) +
             '</td></tr>',
         )
         .join('') +
@@ -3550,112 +3750,114 @@ function overScreen() {
 }
 /* the rail across the top: the round, the Score gauge while there is a target to fill, spins left (a cartridge each) and cash. In the shop the round's pay is a slip on the rail, beside the cash it added to, and the next target has a plate of its own */
 function topStrip() {
-  const b =
+  const showBar =
       roll ||
-      R.phase === 'place' ||
-      R.phase === 'result' ||
-      (R.phase === 'over' && R.over !== 'won'),
-    boss = E.isBossRound(R.round),
-    left = roll ? roll.spins : R.spinsLeft;
+      run.phase === 'place' ||
+      run.phase === 'result' ||
+      (run.phase === 'over' && run.over !== 'won'),
+    boss = engine.isBossRound(run.round),
+    left = roll ? roll.spins : run.spinsLeft;
   return (
     '<div class="top u' +
-    (R.phase === 'shop' ? ' shp' : '') +
+    (run.phase === 'shop' ? ' shp' : '') +
     '"><span class="rnd' +
     (boss ? ' boss' : '') +
     '">' +
     (boss ? '<b class="bad">Boss</b> · round' : 'Round') +
     ' <b>' +
-    R.round +
+    run.round +
     '</b> of ' +
-    E.roundsInRun() +
+    engine.roundsInRun() +
     '</span>' +
-    (b
+    (showBar
       ? '<span class="scw"><span class="sclab">' +
-        C.kinds.chips.name +
+        CFG.kinds.chips.name +
         '</span>' +
         bar() +
         '</span>'
-      : R.phase === 'shop'
+      : run.phase === 'shop'
         ? '<span class="payline paper">' +
-          (R.cleared.boss ? 'Boss beaten' : 'Round ' + R.cleared.round + ' cleared') +
+          (run.cleared.boss ? 'Boss beaten' : 'Round ' + run.cleared.round + ' cleared') +
           ' with ' +
-          num(R.cleared.score) +
+          formatNumber(run.cleared.score) +
           ' (target ' +
-          num(R.cleared.target) +
+          formatNumber(run.cleared.target) +
           '). ' +
-          E.say.clearedPay(R.cleared) +
-          (R.cleared.off ? ' ' + E.say.bossOff(R.cleared.off) : '') +
+          engine.say.clearedPay(run.cleared) +
+          (run.cleared.off ? ' ' + engine.say.bossOff(run.cleared.off) : '') +
           '</span><span class="nxt">Next target: <b>' +
-          num(
-            E.floorOf(R.round + 1) !== E.floorOf(R.round)
-              ? E.targetOf(R.round + 1, R.challenge)
-              : E.targetFor(R, R.round + 1),
+          formatNumber(
+            engine.floorOf(run.round + 1) !== engine.floorOf(run.round)
+              ? engine.targetOf(run.round + 1, run.challenge)
+              : engine.targetFor(run, run.round + 1),
           ) +
           '</b></span>'
         : '<span class="sp"></span>') +
-    (R.phase === 'shop' || R.phase === 'floor' || R.phase === 'over'
+    (run.phase === 'shop' || run.phase === 'floor' || run.phase === 'over'
       ? ''
       : '<span class="spl"><span>Spins left <b>' +
         left +
         '</b></span><span class="bul">' +
         Array.from(
-          { length: Math.max(C.spins, left) },
-          (x, i) => '<i' + (i < left ? '' : ' class="x"') + '></i>',
+          { length: Math.max(CFG.spins, left) },
+          (unused, i) => '<i' + (i < left ? '' : ' class="x"') + '></i>',
         ).join('') +
         '</span></span>') +
     '<span class="cashv"><i class="coin"></i><span>Cash <b>$' +
-    (roll ? roll.cash : R.cash) +
+    (roll ? roll.cash : run.cash) +
     '</b></span></span></div>'
   );
 }
-/* a screen under the rail. o.k 'tbl': the table, with the wheel (o.l) on the left, the rest (o.r) on the right and the near rail (o.foot) under it.
-   o.k 'scn': the saloon behind everything, Silas's side on the left (o.l), then o.m when there is a middle part, then o.top pinned over o.r, and o.foot under it.
+/* a screen under the rail. options.k 'tbl': the table, with the wheel (options.l) on the left, the rest (options.r) on the right and the near rail (options.foot) under it.
+   options.k 'scn': the saloon behind everything, Silas's side on the left (options.l), then options.m when there is a middle part, then options.top pinned over options.r, and options.foot under it.
    panel: Silas's panel (a beat of the tutorial's guided floor), on the left over the wheel or under Silas */
-function view(o, panel) {
-  if (o.k === 'tbl')
+function view(options, panel) {
+  if (options.k === 'tbl')
     return (
       '<div class="view tbl' +
-      (o.cls ? ' ' + o.cls : '') +
+      (options.cls ? ' ' + options.cls : '') +
       '"><div class="lc">' +
-      (o.head || '') +
+      (options.head || '') +
       '<div class="wz"><div class="whl u">' +
-      o.l +
+      options.l +
       '</div>' +
-      (o.over
-        ? '<div class="ovl' + (panel ? ' hp' : '') + '" data-a="shut">' + o.over + '</div>'
+      (options.over
+        ? '<div class="ovl' + (panel ? ' hp' : '') + '" data-a="shut">' + options.over + '</div>'
         : '') +
       '</div>' +
       (panel || '') +
       '</div><div class="rc"><div class="scr main" data-sk="r">' +
-      o.r +
+      options.r +
       '</div>' +
-      (o.foot != null ? '<div class="foot rail">' + o.foot + '</div>' : '') +
+      (options.foot != null ? '<div class="foot rail">' + options.foot + '</div>' : '') +
       '</div></div>'
     );
   return (
     '<div class="view scn ' +
-    (o.cls || '') +
+    (options.cls || '') +
     (panel ? ' wp' : '') +
     '">' +
     sceneSVG() +
     '<div class="zl">' +
-    (o.l || '') +
+    (options.l || '') +
     (panel || '') +
     '</div>' +
-    (o.m ? '<div class="zm"><div class="scr" data-sk="m">' + o.m + '</div></div>' : '') +
+    (options.m
+      ? '<div class="zm"><div class="scr" data-sk="m">' + options.m + '</div></div>'
+      : '') +
     '<div class="zr">' +
-    (o.top || '') +
+    (options.top || '') +
     '<div class="scr" data-sk="r">' +
-    (o.r || '') +
+    (options.r || '') +
     '</div>' +
-    (o.foot ? '<div class="foot">' + o.foot + '</div>' : '') +
+    (options.foot ? '<div class="foot">' + options.foot + '</div>' : '') +
     '</div></div>'
   );
 }
 /* the ball rolling: the wheel with its ball and over it the slot that is firing, in words; the chamber with that slot at the top; and the posse as it was */
 const rollScreen = () => ({
   k: 'tbl',
-  head: chamLine({ slot: roll.slot, flat: roll.flat }),
+  head: chamberLine({ slot: roll.slot, flat: roll.flat }),
   l:
     '<div class="wbox">' +
     wheelSVG({ wheel: roll.wheel, bets: roll.placed, fate: roll.fate, balls: roll.ends }) +
@@ -3663,132 +3865,133 @@ const rollScreen = () => ({
   r:
     posseRow({ ids: roll.crew, bare: true }) +
     '<div class="plan"><div class="gunc">' +
-    cylHTML(null, roll.slot, { fired: true, fire: true, flat: roll.flat }) +
+    cylinderHTML(null, roll.slot, { fired: true, fire: true, flat: roll.flat }) +
     '</div><div class="pcol"><div class="slate"><p class="msg">The ball is rolling.</p></div></div></div>',
   foot:
     '<div class="fh"><div class="hand" style="grid-template-columns:repeat(' +
-    Math.max(roll.placed.length, C.hand) +
+    Math.max(roll.placed.length, CFG.hand) +
     ',1fr)">' +
     roll.placed
       .map(
-        (b) =>
+        (bet) =>
           '<div class="chipc on" style="' +
-          chipVar(b.type) +
+          chipVar(bet.type) +
           '"><i class="tok"></i><b>' +
-          C.types[b.type].name +
+          CFG.types[bet.type].name +
           '</b><span class="w">' +
-          E.spotName(b.type, b.where) +
+          engine.spotName(bet.type, bet.where) +
           '</span></div>',
       )
       .join('') +
     '</div><button class="b big" disabled>Spin</button></div>',
 });
 /* each scrolling part keeps its place from one draw to the next while the screen stays the same; a chip just picked starts its spots from the top */
-let scrKey = null,
+let screenKey = null,
   selWas = null;
 function render() {
   keep();
   const key =
-      (R ? R.phase : '') +
+      (run ? run.phase : '') +
       (guiding() ? 't' : '') +
       (buying ? 'b' : '') +
       (moving ? 'm' : '') +
       (own || '') +
       (roll ? 'r' : ''),
     was = {};
-  if (key === scrKey)
-    app.querySelectorAll('[data-sk]').forEach((x) => {
-      was[x.dataset.sk] = x.scrollTop;
+  if (key === screenKey)
+    app.querySelectorAll('[data-sk]').forEach((scrolled) => {
+      was[scrolled.dataset.sk] = scrolled.scrollTop;
     });
-  if (sel != null && sel !== selWas) {
+  if (selected != null && selected !== selWas) {
     delete was.r;
     delete was.p;
   }
-  selWas = sel;
-  scrKey = key;
-  if (!R) app.innerHTML = view(P.tut.offered ? startScreen() : offerScreen());
+  selWas = selected;
+  screenKey = key;
+  if (!run) app.innerHTML = view(profile.tut.offered ? startScreen() : offerScreen());
   else if (roll) app.innerHTML = topStrip() + view(rollScreen());
   else {
     app.innerHTML =
       topStrip() +
       view(
-        R.phase === 'floor'
+        run.phase === 'floor'
           ? floorScreen()
-          : R.phase === 'place'
+          : run.phase === 'place'
             ? placeScreen()
-            : R.phase === 'result'
+            : run.phase === 'result'
               ? resultScreen()
-              : R.phase === 'shop'
+              : run.phase === 'shop'
                 ? shopScreen()
                 : overScreen(),
         guiding() ? walkPanel() : '',
       );
-    const play = tally && R.phase === 'result' && !calm();
+    const play = tally && run.phase === 'result' && !calm();
     tally = false;
     turned = false;
-    if (guiding()) tutMark();
+    if (guiding()) tutorialMark();
     if (play) playTally();
   }
-  app.querySelectorAll('[data-sk]').forEach((x) => {
-    if (was[x.dataset.sk]) x.scrollTop = was[x.dataset.sk];
+  app.querySelectorAll('[data-sk]').forEach((scrolled) => {
+    if (was[scrolled.dataset.sk]) scrolled.scrollTop = was[scrolled.dataset.sk];
   });
   if (guiding()) {
-    if (R.tutorial.at !== beatKey) {
-      beatKey = R.tutorial.at;
+    if (run.tutorial.at !== beatKey) {
+      beatKey = run.tutorial.at;
       beatAt = Date.now();
     }
   } else beatKey = null;
   panelReady();
   fitNames();
   fitShop();
-  fitSil();
+  fitSilas();
   fitTable();
   panelClear();
   fitLedger();
-  const pc = app.querySelector('.scr .pcard'),
-    ps = pc && pc.closest('.scr');
-  if (ps) {
-    const b = pc.offsetTop + pc.offsetHeight + 8;
-    if (b > ps.scrollTop + ps.clientHeight) ps.scrollTop = b - ps.clientHeight;
+  const openCard = app.querySelector('.scr .pcard'),
+    scroller = openCard && openCard.closest('.scr');
+  if (scroller) {
+    const bottom = openCard.offsetTop + openCard.offsetHeight + 8;
+    if (bottom > scroller.scrollTop + scroller.clientHeight)
+      scroller.scrollTop = bottom - scroller.clientHeight;
   } /* an open Posseman's card is scrolled into view */
   panelRoom();
 }
 /* The spin, shown: the wheel turns one way and slows; the ball runs the track the other way, loses speed, spirals in, hops once and settles in the pocket the engine chose, then rides the wheel as it coasts to rest.
    A ball that bounced off a pocket (a miss the slot rolled again) settles there first, then hops out and rolls on to the next. Several balls run together and land one after another.
-   The engine has already decided all of it (res); this only shows it. Where everything is at a moment comes from the time since the start, so one loop draws it at the screen's own rate,
+   The engine has already decided all of it (result); this only shows it. Where everything is at a moment comes from the time since the start, so one loop draws it at the screen's own rate,
    moving the rotor and the balls with transform only; nothing is redrawn. The pocket lights and its number shows only once its ball has settled.
    A timer ends it as well, so it also finishes when frames are not being drawn (a hidden tab, the page check's instant timers). A tap ends it at the landed state (roll.skip).
    With less motion asked for, the balls are shown at rest at once */
-function animate(res, placed, was) {
-  const n = was.wheel.length,
-    deg = 360 / n,
+function animate(result, placed, was) {
+  const pocketCount = was.wheel.length,
+    pocketAngle = 360 / pocketCount,
     still = calm(),
-    mid = (i) => (i + 0.5) * deg,
-    ease = (x) => x * x * (3 - 2 * x);
-  const idx = (num) =>
+    mid = (index) => (index + 0.5) * pocketAngle,
+    ease = (progress) => progress * progress * (3 - 2 * progress);
+  const indexOf = (num) =>
     Math.max(
       0,
-      was.wheel.findIndex((p) => p.num === num),
+      was.wheel.findIndex((pocket) => pocket.num === num),
     );
   /* each ball's stops: the pockets it bounced off, then the one it lands on, and when it settles in each (seconds). It leaves the track 1.25s before its first stop */
-  const B = res.balls.map((b, j) => {
-    const stops = b.missed.map(idx).concat([b.index]),
-      t = [C.pace.spin.settle + j * 0.3];
-    for (let k = 1; k < stops.length; k++) t.push(t[k - 1] + 1.1);
+  const balls = result.balls.map((ball, ballIndex) => {
+    const stops = ball.missed.map(indexOf).concat([ball.index]),
+      times = [CFG.pace.spin.settle + ballIndex * 0.3];
+    for (let index = 1; index < stops.length; index++) times.push(times[index - 1] + 1.1);
     return {
       stops,
-      t,
-      turns: (C.pace.spin.ballTurns + j * 0.37) * 360 + ((b.index * 47) % 120),
+      t: times,
+      turns: (CFG.pace.spin.ballTurns + ballIndex * 0.37) * 360 + ((ball.index * 47) % 120),
       q: 2.2,
       done: false,
     };
   });
-  const tEnd = Math.max(...B.map((b) => b.t[b.t.length - 1])) + 0.6,
-    A =
-      (C.pace.spin.wheelTurns + (tEnd > C.pace.spin.settle + 2 ? 1 : 0)) *
+  const tEnd = Math.max(...balls.map((ball) => ball.t[ball.t.length - 1])) + 0.6,
+    turnDegrees =
+      (CFG.pace.spin.wheelTurns + (tEnd > CFG.pace.spin.settle + 2 ? 1 : 0)) *
       360; /* the wheel comes to rest a little after the last ball has settled */
   roll = {
-    ends: res.balls.map((b) => b.index),
+    ends: result.balls.map((ball) => ball.index),
     placed,
     score: was.score,
     spins: was.spins,
@@ -3797,7 +4000,7 @@ function animate(res, placed, was) {
     wheel: was.wheel,
     flat: was.flat,
     crew: was.crew,
-    fate: res.fate,
+    fate: result.fate,
   };
   render();
   const wheel = app.querySelector('.wheel.spin'),
@@ -3805,77 +4008,77 @@ function animate(res, placed, was) {
     ballEls = [...wheel.querySelectorAll('.ball')],
     hub = wheel.querySelector('.hubt'),
     seen = {},
-    rest = res.balls.map((b) => {
-      const k = (seen[b.index] = (seen[b.index] || 0) + 1);
-      return res.balls.filter((x) => x.index === b.index).length > 1
-        ? WR.rest + 25 - k * 16
-        : WR.rest;
+    rest = result.balls.map((ball) => {
+      const nth = (seen[ball.index] = (seen[ball.index] || 0) + 1);
+      return result.balls.filter((other) => other.index === ball.index).length > 1
+        ? WHEEL_RADIUS.rest + 25 - nth * 16
+        : WHEEL_RADIUS.rest;
     });
-  const phi = (t) =>
-    t >= tEnd
-      ? 0
-      : -A *
-        Math.pow(
-          1 - t / tEnd,
-          2,
-        ); /* the rotor: slows evenly to rest, ending where it stands on the table */
+  /* the rotor: slows evenly to rest, ending where it stands on the table */
+  const wheelAngle = (time) => (time >= tEnd ? 0 : -turnDegrees * Math.pow(1 - time / tEnd, 2));
   /* a ball's place at a moment: its angle against the rotor, and how far out it is */
-  function ballPos(b, j, t) {
-    const T = b.t,
-      last = T.length - 1;
-    if (t >= T[last]) return [mid(b.stops[last]), rest[j]];
-    if (t < T[0]) {
-      const u = t / T[0],
-        psi = mid(b.stops[0]) + b.turns * Math.pow(1 - u, b.q),
-        s = (t - (T[0] - 1.25)) / 1.25,
-        end = last ? WR.rest : rest[j];
-      let f = 0;
-      if (s > 0)
-        f =
-          s < 0.68
-            ? Math.pow(s / 0.68, 2)
+  function ballPos(ball, ballIndex, time) {
+    const times = ball.t,
+      last = times.length - 1;
+    if (time >= times[last]) return [mid(ball.stops[last]), rest[ballIndex]];
+    if (time < times[0]) {
+      const spinProgress = time / times[0],
+        angle = mid(ball.stops[0]) + ball.turns * Math.pow(1 - spinProgress, ball.q),
+        dropProgress = (time - (times[0] - 1.25)) / 1.25,
+        end = last ? WHEEL_RADIUS.rest : rest[ballIndex];
+      let drop = 0;
+      if (dropProgress > 0)
+        drop =
+          dropProgress < 0.68
+            ? Math.pow(dropProgress / 0.68, 2)
             : 1 -
               0.24 *
-                Math.sin((Math.PI * (s - 0.68)) / 0.32) *
-                (1 - (s - 0.68) / 0.32); /* in to the pockets, then one hop that dies away */
-      return [psi, WR.track - (WR.track - end) * f];
+                Math.sin((Math.PI * (dropProgress - 0.68)) / 0.32) *
+                (1 -
+                  (dropProgress - 0.68) /
+                    0.32); /* in to the pockets, then one hop that dies away */
+      return [angle, WHEEL_RADIUS.track - (WHEEL_RADIUS.track - end) * drop];
     }
-    let k = 1;
-    while (t >= T[k])
-      k++; /* on its way from stop k-1 to stop k: it sits a moment, then hops out and rolls on */
-    const from = mid(b.stops[k - 1]),
-      s = (t - T[k - 1] - 0.22) / (T[k] - T[k - 1] - 0.22);
-    if (s <= 0) return [from, WR.rest];
-    let d = (((from - mid(b.stops[k])) % 360) + 360) % 360;
-    if (d > 180) d -= 360;
-    if (!d) d = 360; /* the short way round; back to the same pocket is once round */
-    const end = k === last ? rest[j] : WR.rest,
-      far = Math.min(1, Math.abs(d) / 180);
+    let stop = 1;
+    while (time >= times[stop])
+      stop++; /* on its way from the stop before to this one: it sits a moment, then hops out and rolls on */
+    const from = mid(ball.stops[stop - 1]),
+      hopProgress = (time - times[stop - 1] - 0.22) / (times[stop] - times[stop - 1] - 0.22);
+    if (hopProgress <= 0) return [from, WHEEL_RADIUS.rest];
+    let turn = (((from - mid(ball.stops[stop])) % 360) + 360) % 360;
+    if (turn > 180) turn -= 360;
+    if (!turn) turn = 360; /* the short way round; back to the same pocket is once round */
+    const end = stop === last ? rest[ballIndex] : WHEEL_RADIUS.rest,
+      far = Math.min(1, Math.abs(turn) / 180);
     return [
-      from - d * ease(s),
-      WR.rest + (end - WR.rest) * s + (34 + 44 * far) * Math.sin(Math.PI * s) * (1 - 0.3 * s),
+      from - turn * ease(hopProgress),
+      WHEEL_RADIUS.rest +
+        (end - WHEEL_RADIUS.rest) * hopProgress +
+        (34 + 44 * far) * Math.sin(Math.PI * hopProgress) * (1 - 0.3 * hopProgress),
     ];
   }
-  const landed = (j) => {
-    if (B[j].done) return;
-    B[j].done = true;
-    const p = wheel.querySelector('.pkh[data-i="' + res.balls[j].index + '"]');
-    if (p) p.classList.add('hot');
-    const got = res.balls.filter((b, k) => B[k].done).map((b) => b.pocket.num);
+  const landed = (ballIndex) => {
+    if (balls[ballIndex].done) return;
+    balls[ballIndex].done = true;
+    const pocketEl = wheel.querySelector('.pkh[data-i="' + result.balls[ballIndex].index + '"]');
+    if (pocketEl) pocketEl.classList.add('hot');
+    const got = result.balls
+      .filter((ball, index) => balls[index].done)
+      .map((ball) => ball.pocket.num);
     hub.textContent = got.join(' ');
     hub.style.fontSize = (got.length > 2 ? 24 : got.length > 1 ? 37 : 60) + 'px';
     wheel.classList.add('landed');
   };
-  function draw(t) {
-    const f = phi(t);
-    rotor.style.transform = 'rotate(' + f.toFixed(2) + 'deg)';
-    B.forEach((b, j) => {
-      const p = ballPos(b, j, t);
-      ballEls[j].style.transform = ballAt(f + p[0], p[1]);
-      if (t >= b.t[b.t.length - 1]) landed(j);
+  function draw(time) {
+    const wheelDeg = wheelAngle(time);
+    rotor.style.transform = 'rotate(' + wheelDeg.toFixed(2) + 'deg)';
+    balls.forEach((ball, ballIndex) => {
+      const position = ballPos(ball, ballIndex, time);
+      ballEls[ballIndex].style.transform = ballAt(wheelDeg + position[0], position[1]);
+      if (time >= ball.t[ball.t.length - 1]) landed(ballIndex);
     });
   }
-  let raf = 0,
+  let frameId = 0,
     start = 0,
     ended = false;
   const done = () => {
@@ -3888,7 +4091,7 @@ function animate(res, placed, was) {
   const end = () => {
     if (ended) return;
     ended = true;
-    cancelAnimationFrame(raf);
+    cancelAnimationFrame(frameId);
     clearTimeout(timer);
     draw(tEnd);
     timer = setTimeout(done, still ? 900 : 450);
@@ -3896,13 +4099,13 @@ function animate(res, placed, was) {
   const frame = (now) => {
     if (ended) return;
     if (!start) start = now;
-    const t = (now - start) / 1000;
-    if (t >= tEnd) {
+    const time = (now - start) / 1000;
+    if (time >= tEnd) {
       end();
       return;
     }
-    draw(t);
-    raf = requestAnimationFrame(frame);
+    draw(time);
+    frameId = requestAnimationFrame(frame);
   };
   roll.skip = end;
   if (still) {
@@ -3910,23 +4113,23 @@ function animate(res, placed, was) {
     return;
   }
   draw(0);
-  raf = requestAnimationFrame(frame);
+  frameId = requestAnimationFrame(frame);
   timer = setTimeout(end, tEnd * 1000 + 150);
 }
 /* the table as it stands before a spin, for the ball animation */
 const wasNow = () => {
-  const flat = !!(E.bossNow(R) && E.BOSSES[E.bossNow(R)].flat);
+  const flat = !!(engine.bossNow(run) && engine.BOSSES[engine.bossNow(run)].flat);
   return {
-    score: R.score,
-    spins: R.spinsLeft,
-    slot: R.slot,
-    cash: R.cash,
+    score: run.score,
+    spins: run.spinsLeft,
+    slot: run.slot,
+    cash: run.cash,
     flat,
-    wheel: JSON.parse(JSON.stringify(R.wheel)),
-    crew: R.posse.map((m) => m.id),
+    wheel: JSON.parse(JSON.stringify(run.wheel)),
+    crew: run.posse.map((posseman) => posseman.id),
   };
 };
-document.addEventListener('click', (e) => {
+document.addEventListener('click', (event) => {
   if (playing) {
     playing.finish();
     return;
@@ -3935,11 +4138,11 @@ document.addEventListener('click', (e) => {
     if (roll.skip) roll.skip();
     return;
   } /* a tap while the ball rolls shows it landed */
-  const b = e.target.closest('[data-a]'),
+  const button = event.target.closest('[data-a]'),
     asked = skipAsk;
-  if (asked && (!b || b.disabled || b.dataset.a !== 'tutskip'))
+  if (asked && (!button || button.disabled || button.dataset.a !== 'tutskip'))
     skipAsk = false; /* a tap anywhere but on Sure? puts Skip the rest back */
-  if (!b || b.disabled) {
+  if (!button || button.disabled) {
     if (asked || howAsk || selling != null) {
       howAsk = false;
       selling = null;
@@ -3947,36 +4150,36 @@ document.addEventListener('click', (e) => {
     }
     return;
   } /* and so it does How to play and a chip's Remove */
-  const a = b.dataset.a,
-    ph = R && R.phase;
-  if (a === 'copy') {
-    copyRun(b);
+  const action = button.dataset.a,
+    phase = run && run.phase;
+  if (action === 'copy') {
+    copyRun(button);
     return;
   }
-  if (a === 'debug') {
-    DBG = !DBG;
+  if (action === 'debug') {
+    DEBUG = !DEBUG;
     try {
-      localStorage.setItem('rb-debug', DBG ? '1' : '0');
-    } catch (e) {}
-    dbgShow();
+      localStorage.setItem('rb-debug', DEBUG ? '1' : '0');
+    } catch (error) {}
+    debugShow();
     return;
   }
   /* the tutorial's own buttons. Learn to play and How to play start a tutorial run; How to play asks first when a saved run would be replaced. Skip (on the offer) goes to the start screen;
      Skip the rest (in a guided run) asks first, then ends the guiding: the run goes on as a normal run (the tutorial takes back its extra chip) */
-  if (a !== 'how') howAsk = false;
-  if (a === 'how' && held && !howAsk) {
+  if (action !== 'how') howAsk = false;
+  if (action === 'how' && held && !howAsk) {
     howAsk = true;
     render();
     return;
   }
-  if (a === 'learn' || a === 'how') {
+  if (action === 'learn' || action === 'how') {
     howAsk = false;
-    startTut();
+    startTutorial();
     window.scrollTo(0, 0);
     render();
     return;
   }
-  if (a === 'tutskip') {
+  if (action === 'tutskip') {
     if (guiding()) {
       if (!skipAsk) {
         skipAsk = true;
@@ -3984,48 +4187,48 @@ document.addEventListener('click', (e) => {
         return;
       }
       skipAsk = false;
-      E.walk.skip(R);
+      engine.walk.skip(run);
       own = card = null;
       save();
     } else {
-      P.tut.offered = true;
+      profile.tut.offered = true;
       keepProfile();
     }
     window.scrollTo(0, 0);
     render();
     return;
   }
-  /* a guided run: only the tap its beat waits for does anything. That tap is then done below, through the same actions as in any run, and the guiding is told (E.walk.after).
+  /* a guided run: only the tap its beat waits for does anything. That tap is then done below, through the same actions as in any run, and the guiding is told (engine.walk.after).
      The panel's own buttons do nothing but move the guiding on */
-  const g = guiding(),
-    tap = g ? tapOf(b) : null,
-    at0 = g ? R.tutorial.at : null;
-  if (g) {
-    if (!E.walk.can(R, tap, ui())) {
+  const guided = guiding(),
+    tap = guided ? tapOf(button) : null,
+    beatBefore = guided ? run.tutorial.at : null;
+  if (guided) {
+    if (!engine.walk.can(run, tap, ui())) {
       if (asked) render();
       return;
     }
-    if (a === 'ok' || a === 'real') {
-      if (Date.now() - beatAt < C.pace.beat) return;
-      E.walk.after(R, tap);
+    if (action === 'ok' || action === 'real') {
+      if (Date.now() - beatAt < CFG.pace.beat) return;
+      engine.walk.after(run, tap);
       render();
       return;
     }
   }
-  if (a !== 'cut') selling = null;
-  if (a !== 'possell') posSell = null;
-  if (!/^pos/.test(a)) posOpen = null;
-  if (a !== 'cham' && a !== 'act') chamOpen = false;
-  if (a !== 'boss') bossOpen = false;
-  if (!/^(own|cut|move|movefrom|moveto|movecancel)$/.test(a))
+  if (action !== 'cut') selling = null;
+  if (action !== 'possell') posseSell = null;
+  if (!/^pos/.test(action)) posseOpen = null;
+  if (action !== 'cham' && action !== 'act') chamberOpen = false;
+  if (action !== 'boss') bossOpen = false;
+  if (!/^(own|cut|move|movefrom|moveto|movecancel)$/.test(action))
     own = null; /* what is open over the shelves closes on any tap but its own */
-  if (a !== 'orow') orow = null;
-  if (a !== 'offer')
+  if (action !== 'orow') outcomeRow = null;
+  if (action !== 'offer')
     card = null; /* a card on the counter is put away by any tap but one on a tile */
-  if (a !== 'new') dropAsk = false;
-  if (a === 'resetp') {
+  if (action !== 'new') dropAsk = false;
+  if (action === 'resetp') {
     if (resetAsk) {
-      E.resetProgress(P);
+      engine.resetProgress(profile);
       keepProfile();
     }
     resetAsk = !resetAsk;
@@ -4033,177 +4236,177 @@ document.addEventListener('click', (e) => {
     return;
   }
   resetAsk = false;
-  if (a === 'char') {
-    pickChar = b.dataset.v;
-  } else if (a === 'chal') {
-    pickChal = +b.dataset.v;
-  } else if (a === 'again') {
-    R = null;
-    buying = moving = sel = null;
-  } else if (a === 'resume') {
+  if (action === 'char') {
+    pickChar = button.dataset.v;
+  } else if (action === 'chal') {
+    pickChallenge = +button.dataset.v;
+  } else if (action === 'again') {
+    run = null;
+    buying = moving = selected = null;
+  } else if (action === 'resume') {
     if (held) {
       pickUp(held);
-      sel = buying = moving = null;
+      selected = buying = moving = null;
       save();
     }
-  } else if (a === 'new' && held && !dropAsk) {
+  } else if (action === 'new' && held && !dropAsk) {
     dropAsk = true;
-  } else if (a === 'new') {
+  } else if (action === 'new') {
     held = null;
     dropAsk = false;
-    R = E.newRun({ char: pickChar, challenge: pickChal, profile: P });
+    run = engine.newRun({ char: pickChar, challenge: pickChallenge, profile: profile });
     runId = 'run' + Date.now();
     started = new Date().toISOString();
-    sel = buying = moving = null;
+    selected = buying = moving = null;
     buys = [];
     fresh = [];
     lastPlaced = [];
     save();
-  } else if (!R) return;
-  else if (a === 'enter') {
-    E.enter(R);
-  } else if (a === 'orow') {
-    orow = orow === b.dataset.i ? null : b.dataset.i;
-  } else if (a === 'cham') {
-    chamOpen = !chamOpen;
+  } else if (!run) return;
+  else if (action === 'enter') {
+    engine.enter(run);
+  } else if (action === 'orow') {
+    outcomeRow = outcomeRow === button.dataset.i ? null : button.dataset.i;
+  } else if (action === 'cham') {
+    chamberOpen = !chamberOpen;
   } /* the chamber strip: the whole chamber over the wheel, and away again. A tap on the card, or on anything else, puts it away (shut does nothing more) */
-  else if (a === 'boss') {
+  else if (action === 'boss') {
     bossOpen = !bossOpen;
   } /* a folded boss rule: all of it over the wheel */
-  else if (a === 'pos') {
-    const k = +b.dataset.k;
-    posOpen = posOpen === k ? null : k;
-    if (posOpen != null) sel = null;
+  else if (action === 'pos') {
+    const position = +button.dataset.k;
+    posseOpen = posseOpen === position ? null : position;
+    if (posseOpen != null) selected = null;
     moving = null;
-  } else if (a === 'own') {
-    const v = b.dataset.v;
-    own = own === v || (v === 'chamber' && moving) ? null : v;
+  } else if (action === 'own') {
+    const value = button.dataset.v;
+    own = own === value || (value === 'chamber' && moving) ? null : value;
     moving = null;
-  } else if (a === 'shopback') {
+  } else if (action === 'shopback') {
     moving = null;
-  } else if (a === 'posl' || a === 'posr') {
-    const to = posOpen + (a === 'posl' ? -1 : 1);
-    if (E.movePosse(R, posOpen, to)) {
-      posOpen = to;
+  } else if (action === 'posl' || action === 'posr') {
+    const to = posseOpen + (action === 'posl' ? -1 : 1);
+    if (engine.movePosse(run, posseOpen, to)) {
+      posseOpen = to;
       save();
     }
-  } else if (a === 'possell') {
-    if (posSell !== posOpen) posSell = posOpen;
+  } else if (action === 'possell') {
+    if (posseSell !== posseOpen) posseSell = posseOpen;
     else {
-      const me = R.posse[posOpen];
-      if (me && E.sell(R, posOpen)) {
-        buys.push('R' + R.round + ' sold ' + C.posse[me.id].name);
+      const posseman = run.posse[posseOpen];
+      if (posseman && engine.sell(run, posseOpen)) {
+        buys.push('R' + run.round + ' sold ' + CFG.posse[posseman.id].name);
         save();
       }
-      posSell = posOpen = null;
+      posseSell = posseOpen = null;
     }
-  } else if (a === 'act') {
-    E.act(R, { s: +b.dataset.v });
-  } else if (a === 'chip') {
-    const id = +b.dataset.id;
-    if (R.placed.some((p) => p.id === id)) {
-      E.unplace(R, id);
-      sel = null;
-    } else if (E.room(R) > 0) sel = sel === id ? null : id;
-  } else if (a === 'spot') {
-    const c = R.hand.find((x) => x.id === sel),
-      w = c && E.spots(c.type).find((x) => String(x) === b.dataset.w);
-    if (c && E.place(R, sel, w)) sel = null;
-  } else if (a === 'spin') {
+  } else if (action === 'act') {
+    engine.act(run, { s: +button.dataset.v });
+  } else if (action === 'chip') {
+    const id = +button.dataset.id;
+    if (run.placed.some((placement) => placement.id === id)) {
+      engine.unplace(run, id);
+      selected = null;
+    } else if (engine.room(run) > 0) selected = selected === id ? null : id;
+  } else if (action === 'spot') {
+    const chip = run.hand.find((candidate) => candidate.id === selected),
+      where = chip && engine.spots(chip.type).find((spot) => String(spot) === button.dataset.w);
+    if (chip && engine.place(run, selected, where)) selected = null;
+  } else if (action === 'spin') {
     const placed = betsNow(),
       was = wasNow();
-    const res = E.spin(R, g ? E.walk.land(R) : undefined);
-    if (res) {
-      sel = null;
-      if (g) E.walk.after(R, tap);
+    const result = engine.spin(run, guided ? engine.walk.land(run) : undefined);
+    if (result) {
+      selected = null;
+      if (guided) engine.walk.after(run, tap);
       save();
-      animate(res, placed, was);
+      animate(result, placed, was);
       return;
     }
   } /* a guided spin lands where its beat says */
-  else if (a === 'next') {
-    E.next(R);
+  else if (action === 'next') {
+    engine.next(run);
     buying = moving = null;
-    if (R.over) bankRun();
-    if (R.phase === 'shop' || R.phase === 'over') save();
-  } else if (a === 'offer') {
-    const i = +b.dataset.i;
+    if (run.over) bankRun();
+    if (run.phase === 'shop' || run.phase === 'over') save();
+  } else if (action === 'offer') {
+    const i = +button.dataset.i;
     card = card === i ? null : i;
     moving = null;
   } /* a tile: its card goes on the counter, or comes off it */
-  else if (a === 'buy') {
+  else if (action === 'buy') {
     moving = null;
-    const i = +b.dataset.i,
-      o = R.offers[i];
-    if (E.OFFERS[o.cat].opens && !o.open) {
-      if (!E.open(R, i)) {
+    const index = +button.dataset.i,
+      offer = run.offers[index];
+    if (engine.OFFERS[offer.cat].opens && !offer.open) {
+      if (!engine.open(run, index)) {
         render();
         return;
       }
       buys.push(
         'R' +
-          R.round +
+          run.round +
           ' opened ' +
-          E.offerText(o).name +
+          engine.offerText(offer).name +
           ': ' +
-          o.items.map((x) => E.offerText(x).name).join(', '),
+          offer.items.map((item) => engine.offerText(item).name).join(', '),
       );
       save();
     }
-    buying = { i, a: {} };
+    buying = { i: index, a: {} };
     tryBuy();
-  } else if (a === 'back' && buying) {
+  } else if (action === 'back' && buying) {
     buying.a = {};
-  } else if (a === 'pick' && buying) {
-    buying.a[b.dataset.k] = +b.dataset.v;
+  } else if (action === 'pick' && buying) {
+    buying.a[button.dataset.k] = +button.dataset.v;
     tryBuy();
-  } else if (a === 'cancel') {
+  } else if (action === 'cancel') {
     if (buying) card = buying.i;
     buying = null;
   } /* back to the shelves, with the card you were buying from still on the counter */
-  else if (a === 'move') {
+  else if (action === 'move') {
     moving = {};
     own = 'chamber';
-  } else if (a === 'movefrom') moving = { from: +b.dataset.s, k: +b.dataset.k };
-  else if (a === 'moveto' && moving) {
-    const m = R.chamber[moving.from].mods[moving.k];
-    if (E.moveMod(R, moving.from, moving.k, +b.dataset.v)) {
+  } else if (action === 'movefrom') moving = { from: +button.dataset.s, k: +button.dataset.k };
+  else if (action === 'moveto' && moving) {
+    const mod = run.chamber[moving.from].mods[moving.k];
+    if (engine.moveMod(run, moving.from, moving.k, +button.dataset.v)) {
       buys.push(
         'R' +
-          R.round +
+          run.round +
           ' moved ' +
-          C.mods[m.id].name +
+          CFG.mods[mod.id].name +
           ' from slot ' +
           (moving.from + 1) +
           ' to ' +
-          (+b.dataset.v + 1),
+          (+button.dataset.v + 1),
       );
       save();
     }
     moving = null;
-  } else if (a === 'movecancel') moving = null;
-  else if (a === 'cut') {
-    const id = +b.dataset.id,
-      c = R.pouch.find((x) => x.id === id);
+  } else if (action === 'movecancel') moving = null;
+  else if (action === 'cut') {
+    const id = +button.dataset.id,
+      chip = run.pouch.find((candidate) => candidate.id === id);
     if (selling !== id) selling = id;
     else {
-      if (c && E.cut(R, id)) {
-        buys.push('R' + R.round + ' removed ' + chipTag(c));
+      if (chip && engine.cut(run, id)) {
+        buys.push('R' + run.round + ' removed ' + chipTag(chip));
         save();
       }
       selling = null;
     }
-  } else if (a === 'reroll') {
-    if (E.reroll(R)) buys.push('R' + R.round + ' new offers');
-  } else if (a === 'round') {
-    E.nextRound(R);
-    buying = moving = sel = null;
+  } else if (action === 'reroll') {
+    if (engine.reroll(run)) buys.push('R' + run.round + ' new offers');
+  } else if (action === 'round') {
+    engine.nextRound(run);
+    buying = moving = selected = null;
   }
-  if (g) {
-    E.walk.after(R, tap);
-    if (R.tutorial.at !== at0) own = null;
+  if (guided) {
+    engine.walk.after(run, tap);
+    if (run.tutorial.at !== beatBefore) own = null;
   } /* when the beat moves on, what of yours was open is put away */
-  turned = ph === 'result' && !!R && R.phase === 'place';
+  turned = phase === 'result' && !!run && run.phase === 'place';
   render();
 });
 /* load the profile, then the saved run. A run from an older build cannot be continued: it is kept aside under rb-run-old and the start screen says so, unless that run had already ended */
@@ -4211,36 +4414,36 @@ let oldSave = false;
 try {
   const raw = localStorage.getItem('rb-profile');
   if (raw) {
-    let k = null;
+    let saved = null;
     try {
-      k = JSON.parse(raw);
-    } catch (e) {}
-    if (E.canLoadProfile(k)) {
-      P = k;
-      E.settle(P);
+      saved = JSON.parse(raw);
+    } catch (error) {}
+    if (engine.canLoadProfile(saved)) {
+      profile = saved;
+      engine.settle(profile);
     }
   }
-} catch (e) {} /* settle: a profile from an older build gets everything its counts already earn */
+} catch (error) {} /* settle: a profile from an older build gets everything its counts already earn */
 try {
   const raw = localStorage.getItem('rb-run');
   if (raw) {
-    let k = null;
+    let saved = null;
     try {
-      k = JSON.parse(raw);
-    } catch (e) {}
-    if (k && E.canLoad(k.R)) {
-      if (k.R.over) {
-        pickUp(k);
+      saved = JSON.parse(raw);
+    } catch (error) {}
+    if (saved && engine.canLoad(saved.R)) {
+      if (saved.R.over) {
+        pickUp(saved);
         bankRun();
-      } else held = k;
+      } else held = saved;
     } else {
       localStorage.setItem('rb-run-old', raw);
-      oldSave = !(k && k.R && k.R.over);
+      oldSave = !(saved && saved.R && saved.R.over);
     }
   }
-} catch (e) {}
-if (held && !P.tut.offered) {
-  P.tut.offered = true;
+} catch (error) {}
+if (held && !profile.tut.offered) {
+  profile.tut.offered = true;
   keepProfile();
 } /* a save with a run in progress is not a new one: it gets the start screen, where the run waits, not the tutorial's offer */
 document.getElementById('rot').insertAdjacentHTML('afterbegin', silasSVG());

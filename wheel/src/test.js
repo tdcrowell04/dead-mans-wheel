@@ -5102,21 +5102,21 @@ t(
         table: E.OFFERS,
         text: (k) => card(rolled(k)),
         shown: () =>
-          page.includes('E.offerText(o)') &&
-          /function counterHTML\(\)[\s\S]{0,400}E\.offerText\(o\)/.test(page),
+          page.includes('engine.offerText(offer)') &&
+          /function counterHTML\(\)[\s\S]{0,400}engine\.offerText\(offer\)/.test(page),
       },
       mod: {
         table: E.MODS,
         text: (k) => E.modText(k),
         shown: (k) =>
-          page.includes('E.modText(m.id)') &&
+          page.includes('engine.modText(mod.id)') &&
           card({ cat: 'mod', tier: 'common', mod: k, cost: 1 }).includes(E.modText(k)),
       },
       ability: {
         table: E.ABILITIES,
         text: (k) => E.abilityText(k),
         shown: (k) =>
-          page.includes('E.abilityText(c.ability)') &&
+          page.includes('engine.abilityText(chip.ability)') &&
           card({ cat: 'chip', tier: 'common', type: 'evens', ability: k }).includes(
             E.abilityText(k),
           ) &&
@@ -5126,23 +5126,23 @@ t(
         table: C.combos,
         text: (k) => E.say.comboRule(k),
         shown: (k) =>
-          page.includes('E.say.comboRule(k)') &&
-          page.includes('E.say.comboTag(k)') &&
+          page.includes('engine.say.comboRule(comboId)') &&
+          page.includes('engine.say.comboTag(comboId)') &&
           E.cards.types(R).combos.some((c) => c.id === k),
       },
       boss: {
         table: E.BOSSES,
         text: (k) => E.bossText(k),
         shown: () =>
-          /function bossLine\([\s\S]{0,1500}E\.bossText\(/.test(page) &&
-          /function floorScreen\(\)[\s\S]{0,600}E\.bossText\(/.test(page),
+          /function bossLine\([\s\S]{0,1500}engine\.bossText\(/.test(page) &&
+          /function floorScreen\(\)[\s\S]{0,600}engine\.bossText\(/.test(page),
       },
       char: {
         table: E.CHARS,
         text: (k) => E.charText(k),
         shown: () =>
-          /function startScreen\(\)[\s\S]{0,2000}E\.charText\(c\)/.test(page) &&
-          page.includes('E.charText(R.char)'),
+          /function startScreen\(\)[\s\S]{0,2000}engine\.charText\(char\)/.test(page) &&
+          page.includes('engine.charText(run.char)'),
       },
       type: {
         table: C.types,
@@ -5151,7 +5151,7 @@ t(
           card({ cat: 'chip', tier: 'common', type: k, ability: null }).includes(
             E.say.typeLine(k),
           ) &&
-          page.includes('E.say.odds(C.types[c.type].odds)') &&
+          page.includes('engine.say.odds(CFG.types[chip.type].odds)') &&
           E.cards.types(R).rows.some((r) => r.id === k && r.line === E.say.typeLine(k)),
       },
     };
@@ -5245,7 +5245,7 @@ t(
         );
     }
     assert(
-      page.includes('E.cards[') && !/E\.cards\.(types|abilities)/.test(page),
+      page.includes('engine.cards[') && !/engine\.cards\.(types|abilities)/.test(page),
       'the page draws whichever card the beat names',
     );
     assert(eng.includes('teach.locked()'));
@@ -5273,9 +5273,12 @@ t(
     ])
       assert(!(k in E), k + ' is back in the engine');
     const page = fs.readFileSync(__dirname + '/page.js', 'utf8');
-    for (const w of ['hintPanel', 'hintNow', 'gotit', 'lessonNow', 'lessonSeen', 'E.moments'])
+    for (const w of ['hintPanel', 'hintNow', 'gotit', 'lessonNow', 'lessonSeen', 'engine.moments'])
       assert(!page.includes(w), 'page.js still has ' + w);
-    assert(/tutorial:\s*!!R\.tutorial/.test(page), 'the run row says whether it is a tutorial run');
+    assert(
+      /tutorial:\s*!!run\.tutorial/.test(page),
+      'the run row says whether it is a tutorial run',
+    );
     assert(
       /guiding\(\)\s*\?\s*walkPanel\(\)\s*:\s*''/.test(page),
       "Silas's panel shows only while a run is being guided",
