@@ -5546,12 +5546,6 @@ test('save fixtures: the current save version has one and it plays on; every old
     assert(run.log.length > spins);
   }
 });
-test('index.html is the build of the current source, and its script compiles', () => {
-  const html = fs.readFileSync(build.OUT, 'utf8');
-  assert(build.make().html === html, 'index.html is stale: run node build.js');
-  const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
-  new vm.Script(script);
-});
 test('the golden run is unchanged: seeded bots, every spin and every shop', () => {
   const now = bots.golden().split('\n'),
     ref = fs.readFileSync(import.meta.dirname + '/golden.txt', 'utf8').split('\n');
@@ -5566,5 +5560,12 @@ test('the golden run is unchanged: seeded bots, every spin and every shop', () =
       String(now[firstDiff]).slice(0, 300) +
       '\nIf the change is meant: node bots.js --save-golden, then log why in GOLDEN.md',
   );
+});
+// Last, because it is the one check that needs the bundler installed (`npm ci` in wheel/): without it every check above still runs.
+test('index.html is the build of the current source, and its script compiles', () => {
+  const html = fs.readFileSync(build.OUT, 'utf8');
+  assert(build.make().html === html, 'index.html is stale: run node build.js');
+  const script = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
+  new vm.Script(script);
 });
 console.log(passed + ' checks passed');
