@@ -272,6 +272,8 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 
 ## Next, in order
 
+0000. (2026-12-29) The tutorial as the first floor of a real run is being built (`TUTORIAL.md`, "The plan from 2026-12-29"). Then QA, wording, ship. Straight after it lands: the readability pass (item 7 of the itch bar). Then Hard, where rares should tip it.
+
 000. Triston plays the 24-round run. Then his call on scaling the back half (rarer Possemen on later floors, a bigger chamber later, more to buy for the wheel and pouch), and on the targets, which are bot guesses.
 
 00. The main session reviews the tutorial build, runs the wording pass on its plain lines, publishes it, and Triston plays it. He rewrites Silas's hint lines when he likes. Fold in the friends' detailed notes when they arrive.
@@ -294,6 +296,7 @@ Agreed 2026-12-29 (Triston: "Sounds good", "we can use that bar"). The listing i
 4. No bug loses a run or a profile.
 5. It does not look or sound like a placeholder: boss names, Silas's lines (his to write), and some sound.
 6. The playtest tools are off (below) and there is a page: cover (his art), screenshots, a description.
+7. The code is readable (added 2026-12-29; Triston: "I don't want messy code for people to see that I clearly didn't pay attention to product quality"; also so contractors can work from it). A standard formatter over all of the source, short names spelled out, the module split for the rules and the screen (`ARCHITECTURE.md` step 12), and a short guide for someone new to the code. No change to play: the golden run and every screen's text come out identical before and after. Done straight after the tutorial build lands, never alongside a play change.
 
 Not part of the bar: Hard and Harder being balanced (label them rough), more items, collecting run data from players.
 
