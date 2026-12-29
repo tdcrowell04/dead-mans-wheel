@@ -5587,6 +5587,14 @@ test('the golden run is unchanged: seeded bots, every spin and every shop', () =
   );
 });
 // Last, because it is the one check that needs the bundler installed (`npm ci` in wheel/): without it every check above still runs.
+// Without the bundler (or with another version of it) that check cannot run. Say so in one line under the count, and still fail: a check that did not run has not passed.
+if (build.missing()) {
+  console.log(passed + ' checks passed');
+  console.error(
+    '1 check could not run: "index.html is the build of the current source". ' + build.missing(),
+  );
+  process.exit(1);
+}
 test('index.html is the build of the current source, and its script compiles', () => {
   const html = fs.readFileSync(build.OUT, 'utf8');
   assert(build.make().html === html, 'index.html is stale: run node build.js');
