@@ -4,6 +4,17 @@
 import engine from './engine.js';
 import { CFG, app, BUILD, state, guiding, ui, teach, calm } from './screen/state.js';
 import {
+  chipTag,
+  save,
+  warn,
+  pickUp,
+  keep,
+  lastRun,
+  copyRun,
+  keepProfile,
+  bankRun,
+} from './screen/saving.js';
+import {
   formatNumber,
   kindColor,
   modColor,
@@ -27,6 +38,17 @@ import {
 import { modDot, cylinderHTML, chamberLine, chamberCard, modLegend } from './screen/cylinder.js';
 import { WHEEL_RADIUS, ballAt, wheelSVG } from './screen/wheel.js';
 import { SILAS_ART, silasSVG, sceneSVG } from './screen/saloon.js';
+import {
+  fitSilas,
+  startTutorial,
+  tapOf,
+  walkPanel,
+  guideCard,
+  tutorialMark,
+  panelReady,
+  panelClear,
+  panelRoom,
+} from './screen/guide.js';
 
 /* wheelTools: the page's one handle for scripts that drive it from outside: pagecheck.js, tools/fit, a tester's script inside page.evaluate. Nothing in the game reads it.
    It is for looking. run and profile are copies made when asked for, so changing one changes nothing in the game; the stage's size is two numbers.
@@ -60,84 +82,6 @@ try {
       })
       .catch(() => {});
 } catch (error) {}
-const chipTag = (chip) =>
-  CFG.types[chip.type].name + (chip.ability ? ' (' + CFG.abilities[chip.ability].name + ')' : '');
-const modTag = (mod) => CFG.mods[mod.id].name;
-/* the run, as one row: what the artifact's database gets, and what Copy run copies */
-const runRow = () => ({
-  id: state.runId,
-  started: state.started,
-  updated: new Date().toISOString(),
-  build: 'wheel-' + BUILD,
-  over: state.run.over,
-  round: state.run.round,
-  cash: state.run.cash,
-  char: state.run.char,
-  tutorial: !!state.run.tutorial,
-  challenge: CFG.challenges[state.run.challenge].name,
-  bosses: state.run.bosses.join(' '),
-  unlocked: state.run.unlocked.join(' '),
-  pouch: state.run.pouch.map(chipTag).join(', '),
-  posse: state.run.posse
-    .map((posseman) => CFG.posse[posseman.id].name + (posseman.v ? ' ' + posseman.v : ''))
-    .join(', '),
-  chamber: state.run.chamber.map((slot) => slot.mods.map(modTag).join('+') || '-').join(' | '),
-  wheel: state.run.wheel
-    .filter((pocket) => pocketKinds(pocket).length)
-    .map(
-      (pocket) =>
-        pocket.num +
-        ' ' +
-        pocketKinds(pocket)
-          .map((kind) => kind + pocket[kind])
-          .join('/'),
-    )
-    .join(', '),
-  counts: (() => {
-    const counts = {};
-    state.run.wheel.forEach((pocket) => (counts[pocket.num] = (counts[pocket.num] || 0) + 1));
-    return Object.keys(counts)
-      .filter((num) => counts[num] > 1)
-      .map((num) => num + 'x' + counts[num])
-      .join(' ');
-  })(),
-  best: state.run.stats.max.bestSpin,
-  buys: state.buys.join(' | '),
-  spins: JSON.parse(JSON.stringify(state.run.log)),
-});
-function save() {
-  if (!state.database || !state.run || !state.runId) return;
-  if (state.saving) {
-    state.dirty = true;
-    return;
-  }
-  state.saving = true;
-  let pending;
-  try {
-    pending = state.database.doc('runs/' + state.runId).set(runRow());
-  } catch (error) {
-    pending = Promise.resolve();
-  }
-  Promise.resolve(pending)
-    .catch(() => {})
-    .then(() => {
-      state.saving = false;
-      if (state.dirty) {
-        state.dirty = false;
-        save();
-      }
-    });
-}
-/* a one-line notice across the top, shown once: a crash, or a browser that will not save */
-function warn(message) {
-  if (document.getElementById('warn')) return;
-  document.body.insertAdjacentHTML(
-    'afterbegin',
-    '<div id="warn" style="position:fixed;left:0;right:0;top:0;z-index:30;background:#5a1a1d;color:#fff;font-size:13px;padding:6px 10px">' +
-      message +
-      '</div>',
-  );
-}
 window.onerror = (message) => {
   warn(
     'Something went wrong: ' +
@@ -148,96 +92,6 @@ window.onerror = (message) => {
       '.',
   );
 };
-/* save the run. A spin is saved the moment it resolves, before the ball animation, so closing the page mid-roll cannot undo it */
-/* every draw saves the run, so it is saved after every action. A run found saved when the page opens waits on the start screen (held): Resume picks it up, a new run replaces it.
-   A finished run is not held: it opens on its own last screen */
-function pickUp(saved) {
-  state.run = saved.R;
-  state.runId = saved.runId;
-  state.started = saved.started;
-  state.buys = saved.buys || [];
-  state.fresh = saved.fresh || [];
-  state.lastPlaced = saved.lp || [];
-  state.held = null;
-}
-function keep() {
-  try {
-    if (!state.run) {
-      if (!state.held) localStorage.removeItem('rb-run');
-    } else if (!state.roll || !state.roll.kept) {
-      localStorage.setItem(
-        'rb-run',
-        JSON.stringify({
-          R: state.run,
-          runId: state.runId,
-          started: state.started,
-          buys: state.buys,
-          fresh: state.fresh,
-          lp: state.roll ? state.roll.placed : state.lastPlaced,
-        }),
-      );
-      if (state.roll) state.roll.kept = true;
-      if (CFG.playtest && state.run.log.length)
-        localStorage.setItem('rb-last', JSON.stringify(runRow()));
-    }
-  } catch (error) {
-    warn("This browser isn't saving your run. If you close the page, you'll lose it.");
-  }
-}
-/* playtest only (CFG.playtest): the run as text on the clipboard, to paste in a message. In a run it is that run; on the start screen it is the last run that had a spin (rb-last) */
-const lastRun = () => {
-  try {
-    return CFG.playtest ? localStorage.getItem('rb-last') : null;
-  } catch (error) {
-    return null;
-  }
-};
-function copyRun(button) {
-  const text = state.run ? JSON.stringify(runRow()) : lastRun();
-  if (!text) return;
-  if (!button.dataset.l) button.dataset.l = button.textContent;
-  const done = (ok) => {
-    button.textContent = ok ? engine.say.copyDone() : engine.say.copyFail();
-    setTimeout(() => {
-      if (button.isConnected) button.textContent = button.dataset.l;
-    }, 1600);
-  };
-  const copyOldWay = () => {
-    try {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.setAttribute('readonly', '');
-      textarea.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      textarea.setSelectionRange(0, text.length);
-      const ok = document.execCommand('copy');
-      textarea.remove();
-      done(ok);
-    } catch (error) {
-      done(false);
-    }
-  };
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText)
-      navigator.clipboard.writeText(text).then(() => done(true), copyOldWay);
-    else copyOldWay();
-  } catch (error) {
-    copyOldWay();
-  }
-}
-const keepProfile = () => {
-  try {
-    localStorage.setItem('rb-profile', JSON.stringify(state.profile));
-  } catch (error) {}
-};
-/* a finished run's counts go into the profile, once; what it unlocked is kept to show */
-function bankRun() {
-  if (!state.run || !state.run.over) return;
-  const got = engine.bank(state.profile, state.run, state.runId);
-  if (got.length) state.fresh = got;
-  keepProfile();
-}
 document.head.insertAdjacentHTML(
   'beforeend',
   '<style>:root{--sc:' +
@@ -733,15 +587,6 @@ function fitLedger() {
     ledger = scroller && scroller.querySelector('.ledger');
   if (ledger && scroller.scrollHeight > scroller.clientHeight + 1) ledger.classList.add('tight');
 }
-function fitSilas() {
-  const panel = app.querySelector('.sil');
-  if (!panel) return;
-  let zoom = parseFloat(getComputedStyle(panel).zoom) || 1;
-  while (zoom > 1 && panel.scrollHeight > panel.clientHeight + 1) {
-    zoom = Math.max(1, zoom - 0.05);
-    panel.style.zoom = zoom;
-  }
-} /* Silas's panel is set larger on a wide stage; when its words would not fit it steps back down until they do, so the last line (what to tap) is never cut off */
 /* after the betting screen is drawn it is made to fit with nothing to scroll, a step at a time and only as far as needed.
    What must show (cut(1)): the slate's first row; or the question and the first row of spots, and every spot of a bet with up to 6.
    For that the boss rule is set a size smaller; on a wide stage the column's larger words are stepped down toward the stage's own size; the posse is put away while a spot is picked;
@@ -1193,249 +1038,6 @@ function offerScreen() {
       teach.offerNote() +
       '</p></div>',
   };
-}
-/* start a tutorial run: a real run, saved and logged like any other, whose first floor is guided. It takes the place of a saved run that was waiting */
-function startTutorial() {
-  state.profile.tut.offered = true;
-  keepProfile();
-  state.held = null;
-  state.run = engine.walk.start(state.profile);
-  state.runId = 'run' + Date.now();
-  state.started = new Date().toISOString();
-  state.selected = state.buying = state.moving = state.card = state.own = state.selling = null;
-  state.buys = [];
-  state.fresh = [];
-  state.lastPlaced = [];
-  save();
-}
-/* a button as the tap the guiding is asked about */
-const tapOf = (button) => ({
-  a: button.dataset.a,
-  id: +button.dataset.id,
-  w: button.dataset.w,
-  i: +button.dataset.i,
-  k: button.dataset.k,
-  v: button.dataset.v,
-});
-/* the guiding's panel: the step, Silas's line, the plain line, what to tap, and its own button when the beat has one */
-function walkPanel() {
-  const beat = engine.walk.beat(state.run, ui());
-  return (
-    '<div class="sil"><div class="in">' +
-    silasSVG() +
-    '<div class="tx"><div class="st0"><span>' +
-    teach.stepOf(beat.step, beat.steps) +
-    '</span><button class="lk' +
-    (state.skipAsk ? ' on' : '') +
-    '" data-a="tutskip">' +
-    (state.skipAsk ? teach.leaveSure() : teach.leave()) +
-    '</button></div>' +
-    (beat.silas ? '<div class="q">"' + beat.silas + '"</div>' : '') +
-    (beat.plain ? '<div class="pl">' + beat.plain + '</div>' : '') +
-    (beat.cue ? '<div class="cue">' + beat.cue + '</div>' : '') +
-    (beat.button
-      ? '<button class="b big" data-a="' +
-        (beat.real ? 'real' : 'ok') +
-        '">' +
-        beat.button +
-        '</button>'
-      : '') +
-    '</div></div></div>'
-  );
-}
-/* one of the tutorial's two cards (engine.cards), in the shelves' place: every chip type with what it covers, what it pays and the combos it is part of, over every combo's shape; or every chip ability with what it does.
-   The ones this profile has not unlocked yet come last, dimmed, under a line that says so */
-function guideCard(kind) {
-  const cardData = engine.cards[kind](state.run),
-    two = !!cardData.combos;
-  const cell = (row) =>
-    '<div class="gc' +
-    (row.locked ? ' lk' : '') +
-    '">' +
-    (two ? '<i class="ic chip" style="' + chipVar(row.id) + '"></i>' : '') +
-    '<div><b' +
-    (two ? '' : ' class="gold"') +
-    '>' +
-    row.name +
-    '</b><small>' +
-    row.line +
-    (row.combos && row.combos.length
-      ? ' ' +
-        cardData.combosWord +
-        ': ' +
-        row.combos
-          .map(
-            (comboId) =>
-              '<span class="cb" style="color:' +
-              CFG.combos[comboId].color +
-              '">' +
-              CFG.combos[comboId].name +
-              '</span>',
-          )
-          .join(', ') +
-        '.'
-      : '') +
-    '</small></div></div>';
-  const grid = (rows) =>
-      rows.length
-        ? '<div class="gg' + (two ? '' : ' one') + '">' + rows.map(cell).join('') + '</div>'
-        : '',
-    open = cardData.rows.filter((row) => !row.locked),
-    locked = cardData.rows.filter((row) => row.locked);
-  return (
-    '<div class="seat own gcard u"><div class="oh"><small>' +
-    cardData.title +
-    '</small></div>' +
-    grid(open) +
-    (locked.length ? '<div class="glk">' + cardData.lockedTag + '</div>' + grid(locked) : '') +
-    (two
-      ? '<div class="cstrip">' +
-        cardData.combos
-          .map(
-            (combo) =>
-              '<span class="cpill on" style="--cc:' +
-              CFG.combos[combo.id].color +
-              '"><b>' +
-              combo.tag +
-              '</b>' +
-              combo.shape +
-              '</span>',
-          )
-          .join('') +
-        '</div>'
-      : '') +
-    '</div>'
-  );
-}
-/* what the guiding lights up, by the names its beats use */
-const LIT = {
-  bar: '.bar',
-  spins: '.spl',
-  cash: '.cashv',
-  down: '.chipc.on',
-  box: '.slate',
-  calc: '.calc',
-  pay: '.payline',
-  posse: '.posse',
-  wheel: '.wheel,.zl .gun',
-  result: '.ledger',
-  card: '.tile.sel',
-  gun: '.gunc',
-  cham: '.cham',
-  boss: '.boss',
-};
-const litSelector = (beat) =>
-  beat.lit
-    .concat(beat.show)
-    .map((name) => LIT[name])
-    .filter(Boolean)
-    .join(',');
-/* after a guided screen is drawn: the buttons this beat allows are marked, what it points at is lit, and everything else is dimmed.
-   The screen's parts are the elements marked u */
-function tutorialMark() {
-  const beat = engine.walk.beat(state.run, ui()),
-    lit = beat.lit
-      .map((name) => LIT[name])
-      .filter(Boolean)
-      .join(','),
-    show = beat.show
-      .map((name) => LIT[name])
-      .filter(Boolean)
-      .join(','),
-    now = ui();
-  for (const element of app.querySelectorAll('.u')) {
-    const buttons = [...element.querySelectorAll('[data-a]')];
-    if (element.dataset.a) buttons.push(element);
-    const ok = buttons.filter(
-        (button) => !button.disabled && engine.walk.can(state.run, tapOf(button), now),
-      ),
-      litEls = lit
-        ? [...element.querySelectorAll(lit)].concat(element.matches(lit) ? [element] : [])
-        : [];
-    litEls.forEach((target) => target.classList.add('tlit'));
-    ok.forEach((button) => button.classList.add('tgo'));
-    if (
-      !ok.length &&
-      !litEls.length &&
-      !(show && (element.matches(show) || element.querySelector(show))) &&
-      !element.classList.contains('gcard')
-    )
-      element.classList.add('tdim');
-    else
-      buttons.forEach((button) => {
-        if (!ok.includes(button) && !button.closest('.tlit')) button.classList.add('tdim');
-      });
-  }
-}
-/* the panel's own button (Next, Got it) is not ready for a moment after its panel comes up: until then it is drawn as any button that cannot be tapped, then it is marked like every tap a beat allows */
-function panelReady() {
-  clearTimeout(state.readyTimer);
-  const button = app.querySelector('.sil [data-a=ok],.sil [data-a=real]');
-  if (!button) return;
-  const left = state.playing ? CFG.pace.beat : CFG.pace.beat - (Date.now() - state.beatAt);
-  button.disabled = left > 0;
-  button.classList.toggle('tgo', left <= 0);
-  if (left > 0 && !state.playing) state.readyTimer = setTimeout(panelReady, left);
-}
-/* Silas's panel never lies over what its beat lights, shows or asks for. It sits at the foot of its column; when something of the beat's is there (the cylinder and the landed pocket after a spin,
-   the Your pouch button in the shop), it moves to the free part of the column, the lowest one that holds it, and is no taller than that part.
-   Lengths set on the panel are in its own pixels: the stage is scaled (--k) and on a wide stage the panel is too (zoom) */
-function panelClear() {
-  const panel = app.querySelector('.sil');
-  if (!panel || !guiding()) return;
-  const column = panel.parentElement,
-    selector = litSelector(engine.walk.beat(state.run, ui()));
-  panel.style.bottom = panel.style.maxHeight = '';
-  const scale = +app.style.getPropertyValue('--k') || 1,
-    columnRect = column.getBoundingClientRect(),
-    gap = 6 * scale;
-  const keep = [...column.querySelectorAll((selector ? selector + ',' : '') + '.tgo')]
-    .filter((target) => !panel.contains(target) && getComputedStyle(target).visibility !== 'hidden')
-    .map((target) => target.getBoundingClientRect())
-    .filter((rect) => rect.height > 0)
-    .sort((a, b) => a.top - b.top);
-  if (!keep.length) return;
-  const bands = [];
-  let top = columnRect.top;
-  for (const rect of keep) {
-    if (rect.top - top > gap * 2) bands.push([top, rect.top]);
-    top = Math.max(top, rect.bottom);
-  }
-  if (columnRect.bottom - top > gap * 2) bands.push([top, columnRect.bottom]);
-  if (!bands.length) return;
-  const put = () => {
-    const zoom = parseFloat(getComputedStyle(panel).zoom) || 1,
-      height = panel.getBoundingClientRect().height,
-      band =
-        bands
-          .slice()
-          .reverse()
-          .find((candidate) => candidate[1] - candidate[0] - gap * 2 >= height) ||
-        bands.slice().sort((a, b) => b[1] - b[0] - (a[1] - a[0]))[0];
-    panel.style.bottom = (columnRect.bottom - band[1] + gap) / scale / zoom + 'px';
-    panel.style.maxHeight = (band[1] - band[0] - gap * 2) / scale / zoom + 'px';
-  };
-  put();
-  fitSilas();
-  put();
-}
-/* while a run is guided, what to tap (or what is lit) is scrolled into view in its own scrolling part. The stage is scaled, and on a wide stage so is the column, so screen pixels are divided by both */
-function panelRoom() {
-  if (!guiding()) return;
-  const element =
-      [...app.querySelectorAll('.tgo')].find((candidate) => !candidate.closest('.sil')) ||
-      app.querySelector('.tlit'),
-    scroller = element && element.closest('.scr');
-  if (!scroller) return;
-  const scale =
-      (+app.style.getPropertyValue('--k') || 1) *
-      (+getComputedStyle(scroller.closest('.zr,.rc') || scroller).zoom || 1),
-    rect = element.getBoundingClientRect(),
-    scrollerRect = scroller.getBoundingClientRect(),
-    top = (rect.top - scrollerRect.top) / scale,
-    bottom = (rect.bottom - scrollerRect.top) / scale;
-  if (bottom > scroller.clientHeight) scroller.scrollTop += bottom - scroller.clientHeight + 8;
-  else if (top < 0) scroller.scrollTop += top - 8;
 }
 /* the stage fills the screen: 640 by 360 scaled up or down to fit, wider or taller where the screen is (up to 1200 by 480: a phone inside an app can be over three times as wide as it is tall).
    A screen big enough to show it at over one and a half times its size (a laptop, a tablet on its side) gets a bigger stage up to that limit, not bigger words */
