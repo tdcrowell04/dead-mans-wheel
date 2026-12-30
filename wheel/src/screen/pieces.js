@@ -25,8 +25,6 @@ export const chipColor = (type) =>
     '--ck:' + chipColor(type)[0] + ';--ci:' + chipColor(type)[1] + ';--c:' + chipColor(type)[0];
 /* a pocket's bonuses: which kinds it carries */
 export const pocketKinds = (pocket) => Object.keys(CFG.kinds).filter((kind) => pocket[kind]);
-const plus = (text) => (text[0] === '+' ? text : '+' + text);
-const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
 /* a number button's color: red, black, or the house's green for a zero */
 export const numClass = (num) =>
   engine.isZero(num)
