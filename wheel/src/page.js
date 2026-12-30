@@ -1,5 +1,5 @@
-const engine = RB,
-  CFG = engine.CFG,
+import engine from './engine.js';
+const CFG = engine.CFG,
   app = document.getElementById('app');
 /* stamped by build.js: a short hash of this page, so every logged run names its exact build */
 const BUILD = '{{build}}';

@@ -1,7 +1,7 @@
-// Builds the playable page. The page's source is three files, one per language: page.html (the shell), page.css (the styles) and page.js (the screen code).
-// This joins them with the rules (engine.js and the files in engine/ it imports, made into one script by the bundler), inlines art/silas.png and the four typefaces in art/,
+// Builds the playable page. The page's source is one file per language: page.html (the shell), page.css (the styles) and page.js (the screen code).
+// This joins them: page.js and everything it imports, the rules included (engine.js and the files in engine/), are made into one script by the bundler. It inlines art/silas.png and the four typefaces in art/,
 // stamps the build, and writes ../index.html (what GitHub Pages and the artifact serve).
-// In page.html a line that holds only /*{{styles}}*/, /*{{engine}}*/ or /*{{screen}}*/ is replaced by that part. They are comments so that a code formatter leaves them as they are.
+// In page.html a line that holds only /*{{styles}}*/ or /*{{script}}*/ is replaced by that part. They are comments so that a code formatter leaves them as they are.
 // The stamp is a short hash of the page itself, so any change to the engine or the page gives a new build name.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -27,17 +27,14 @@ export function missing() {
     );
   return '';
 }
-// The rules as one script for the page: engine.js and every file it imports, inside one function, with the object engine.js exports left in the global RB (page.js reads it by that name).
+// The page's one script: page.js and every file it imports (the rest of the screen code, and the rules through engine.js), inside one function, so none of their names is a global.
 // Nothing is shortened or renamed. `charset` keeps the strings as they are written. The working folder is set so the file names esbuild writes in its comments are the same wherever the build is run from.
-function rules() {
+function script() {
   return esbuild.buildSync({
     absWorkingDir: import.meta.dirname,
-    entryPoints: ['engine.js'],
+    entryPoints: ['page.js'],
     bundle: true,
     format: 'iife',
-    globalName: 'RB',
-    // esbuild hands back { default: the object engine.js exports }; this line leaves RB as that object itself, as it always was
-    footer: { js: 'RB = RB.default;' },
     charset: 'utf8',
     minify: false,
     write: false,
@@ -45,18 +42,18 @@ function rules() {
 }
 export function make() {
   if (missing()) throw new Error(missing());
-  const parts = { styles: read('page.css'), engine: rules() + '\n', screen: read('page.js') },
+  const parts = { styles: read('page.css'), script: script() },
     put = [];
   const page = read('page.html').replace(
-    /^[ \t]*\/\*\{\{(styles|engine|screen)\}\}\*\/[ \t]*\n/gm,
+    /^[ \t]*\/\*\{\{(styles|script)\}\}\*\/[ \t]*\n/gm,
     (match, name) => {
       put.push(name);
       return parts[name];
     },
   );
-  if (put.join() !== 'styles,engine,screen')
+  if (put.join() !== 'styles,script')
     throw new Error(
-      'page.html must have one line each for /*{{styles}}*/, /*{{engine}}*/ and /*{{screen}}*/, in that order; found: ' +
+      'page.html must have one line each for /*{{styles}}*/ and /*{{script}}*/, in that order; found: ' +
         put.join(),
     );
   // the typefaces (Google Fonts, SIL Open Font License, latin subset): Alfa Slab One for titles, numbers and buttons; Besley for reading; IM Fell English Italic for what Silas says

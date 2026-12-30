@@ -10,7 +10,7 @@
    Scoring, one route: scoreAt works out one ball on one pocket. The net of every chip on the table (wins less losses, plus bonus Score), never below 0, times Mult.
    spin is the only thing that applies a result. */
 /* The rules are split by topic into the files in engine/. This file is the front door: it gathers what the page, the tests and the bots may use into one object.
-   Load it with: import engine from './engine.js'. In the built page the same object is the global RB (build.js bundles this file and everything it imports).
+   Load it with: import engine from './engine.js'. The page's code loads it the same way (page.js), and build.js bundles the two into the page's one script.
    To add something to that object, export it from its file in engine/, import it here and add its name to the list. The order of the list is kept as it has always been. */
 
 import { CFG } from './engine/config.js';
