@@ -132,3 +132,15 @@ QA said its general real-timer run missed a planted fault that only an aimed che
 
 The engineer added a write (`useProfile`) to a handle I had asked to be read-only, and said so. That is the right way round: make the call, flag it. I asked QA what it allows; nothing new.
 
+
+### 2026-12-30, readability pass, steps 4c and 5 (screen modules, the guide)
+
+Engineer in a worktree, eight commits, 64 minutes; a fresh QA agent after, 26 minutes. Verdict identical. The brief named the timing paths, the five rare buttons, Hard, and "where the builder did not look"; QA reached all of it.
+
+The useful find was not a difference. QA deleted one import and the whole gate still passed: build, 114 tests, page check. The page threw only when that button was tapped. A "nothing changed" QA pass is also the moment to ask "what mistake does this new structure make easy, and would the gate catch it?" Put that question in the brief for any structural change.
+
+I wrote the guide while QA ran, in the scratch folder, from the merged source. Writing it into main would have blocked the fast-forward. Drafting docs for the next step during a QA pass saves an hour.
+
+The guide follows one tap from the button to the draw and reads one Posseman line by line. A list of files does not teach anyone; `src/README.md` already is that list.
+
+The repo's front page still describes the old game. Not mine to change (the old game is to be left alone); told Triston.

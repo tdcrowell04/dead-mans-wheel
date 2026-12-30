@@ -1,5 +1,7 @@
 # Roulette builder source
 
+New to this code? Start with `../CODE_GUIDE.md`. This file is the reference: every file and what it holds.
+
 - The rules, and the progress kept between runs. Every number lives in `CFG`. Each kind of thing is one entry in a table: shop offers (`OFFERS`), chamber modifiers (`MODS`), chip abilities (`ABILITIES`), Possemen (`POSSE`), bosses (`BOSSES`), characters (`CHARS`), and in `CFG` the bet types, combos, pocket bonuses, rarities and unlocks. Shared by the page, the tests and the bots.
   - `engine.js` the front door. It gathers what the rest of the code may use into one object: `import engine from './engine.js'`, in a script and in the page's own code alike.
   - `engine/` the rules themselves, one file per topic (the list is under "The rules, file by file"). Each file opens with what it holds, imports what it uses from the others and exports what they use.
@@ -15,10 +17,10 @@
 - `test.js` run `node test.js`. Rule checks; all must pass before shipping.
 - `bots.js` run `node bots.js 300` (add `--seed N` to repeat a read exactly). Simulated runs, for rough balance reads only.
 - `golden.txt` the bots on fixed seeds, one line per spin and shop. `node test.js` fails if it changes. Meant to change: `node bots.js --save-golden` and log why in `GOLDEN.md`.
-- `pagecheck.js` run `node pagecheck.js` after `node build.js`. Plays the built page at phone size (390x844) on a fixed seed: the walkthrough a new save is offered, hints, How to play and Skip, then a first run, a full run to the win screen, a run with everything unlocked on a harder challenge, every shop flow. Compares each screen's text with `page_ref.txt`. Fails on page errors or a screen wider than the phone. Needs Playwright. Meant to change the words: `node pagecheck.js --save` and say why in the commit.
+- `pagecheck.js` run `node pagecheck.js` after `node build.js`. Plays the built page at phone size, held sideways (844x390), on a fixed seed: the tutorial run a new save is offered, How to play and Skip, then a first run, a full run to the win screen, a run with everything unlocked on a harder challenge, every shop flow. Compares each screen's text with `page_ref.txt`. Fails on page errors or a screen wider than the phone. Needs Playwright. Meant to change the words: `node pagecheck.js --save` and say why in the commit.
 - `saves/` one mid-run save per save version. `node saves/make.js` writes the current one; older ones must be refused.
 
-The gate before shipping: `node test.js`, `node build.js`, `node pagecheck.js`. All three must pass.
+The gate before shipping: `npm run format:check` (from `wheel/`), `node build.js`, `node test.js`, `node pagecheck.js`. All four must pass.
 
 Installing: from `wheel/`, `npm ci` once. It installs two tools at the exact versions `../package.json` names, and nothing else: Prettier (the formatter) and esbuild (the bundler `build.js` uses). Only building the page and formatting need them. The tests, the bots and the tools load the rules from the source with plain `node`; without the install, `node test.js` runs every rule check, prints how many passed, and then says in one line that the build check could not run and to run `npm ci`; it still exits as a failure. Node 22.18 or newer.
 

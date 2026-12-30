@@ -19,6 +19,7 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 ## Where things are
 
 - Source: `wheel/src/` (the rules: `engine.js` is the front door and each topic is a file in `engine/`; the UI: `page.html` the shell, `page.css` the styles, `page.js` what runs when the page opens, and the screen code in `screen/`, one file per screen or job; `test.js`, `bots.js`, `build.js`). See `wheel/src/README.md`, which lists every file and what it holds.
+- New to the code: `wheel/CODE_GUIDE.md` (twenty minutes: the three ideas, the map, one spin followed through). Keep it true when the structure changes.
 - Playable page: `wheel/index.html`, built from the source. Live at https://tdcrowell04.github.io/dead-mans-wheel/wheel/
 - Wording review: `wheel/WORDING.md` (the brief for the plain-English reviewer, and the words the game uses).
 - Decisions log: `wheel/DECISIONS.md`. Standing rule: every decision made in a session is logged there in the same change. Read it before proposing anything.
@@ -43,9 +44,9 @@ Work is run as a studio (Triston, 2026-12-28): named roles, the same workflow fo
 
 ```
 cd wheel/src
-node test.js              # all checks must pass before shipping (113 today, including the golden run and a stale-build check)
+node test.js              # all checks must pass before shipping (114 today, including the golden run and a stale-build check)
 node build.js             # writes ../index.html and stamps the build (needs `npm ci` in wheel/ once: see below)
-node pagecheck.js         # plays the built page at 844x390 (a phone held sideways) on a fixed seed, the walkthrough and hints included; every screen's text must match page_ref.txt
+node pagecheck.js         # plays the built page at 844x390 (a phone held sideways) on a fixed seed, the tutorial run included; every screen's text must match page_ref.txt
 node bots.js 300 --seed 1 # rough balance read only (about two minutes); never tune to bots alone
 node probe.js             # what each offer, modifier, character and Posseman is worth to a bot (about 20 minutes)
 ```
@@ -108,7 +109,7 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size, held s
 2. A new item is one data entry. Registries: `OFFERS` (shop), `MODS` (chamber modifiers), `ABILITIES` (chip abilities), `POSSE` (Possemen, with their numbers in `CFG.posse`), `BOSSES`, `CHARS`, plus the data tables `CFG.types`, `CFG.combos`, `CFG.kinds`, `CFG.unlocks`. Core code, the page and the bots never name a specific one. A test adds a made-up entry to each and uses it.
 3. Previews and real results use the same pure functions (`scoreAt`, `stakes`, `outcomes`, `odds`, `weights`); `spin` is the only thing that applies them.
 4. Bots act only through what a tap can do (`enter`, `place`, `spin`, `next`, `act`, `buy`, `reroll`, `cut`, `sell`, `movePosse`, `moveMod`, `nextRound`). They never write to the run.
-5. `newRun` declares every field a run has (a test checks), and saves carry `SAVE_V` (9 today). Bump it when the run's shape changes and run `node saves/make.js`; a test fails until you do. Progress between runs is a separate profile with `PROFILE_V` (1 today).
+5. `newRun` declares every field a run has (a test checks), and saves carry `SAVE_V` (11 today). Bump it when the run's shape changes and run `node saves/make.js`; a test fails until you do. Progress between runs is a separate profile with `PROFILE_V` (1 today).
 6. One route for every calculation: `scoreAt` (one ball on one pocket), `stakes` (what a chip bets, wins and loses), `combosOf`, `slotMult`, `ballsOf`, `rollsOf`, `odds`, `weights`, `outcomes`, `expect`, `targetOf`, `targetFor`, `sellPrice`, `cutCost`, and `actors` (who in the posse acts). Nothing else works out a score, a win, a chance or a slot's Mult.
 
 The full contract, with the test that enforces each line, is "What must remain true" in `ARCHITECTURE.md`.
@@ -284,7 +285,9 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 
 ## Next, in order
 
-0000. (2026-12-29) The tutorial as the first floor of a real run is being built (`TUTORIAL.md`, "The plan from 2026-12-29"). Then QA, wording, ship. Straight after it lands: the readability pass (item 7 of the itch bar). Then Hard, where rares should tip it.
+00000. (2026-12-30) The readability pass is done (item 7 of the itch bar): formatter, names, the rules and the screen code as modules, and `CODE_GUIDE.md`. Next: the balance designer measures Hard, where rares should tip it, then Harder and legendaries. Still waiting on Triston: his playthrough of the tutorial and of the ladder, his Silas lines, and what an itch build should carry (below, "Before a public release").
+
+0000. (2026-12-29) The tutorial as the first floor of a real run: built and shipped (`TUTORIAL.md`, "The plan from 2026-12-29").
 
 000. Triston plays the 24-round run. Then his call on scaling the back half (rarer Possemen on later floors, a bigger chamber later, more to buy for the wheel and pouch), and on the targets, which are bot guesses.
 
@@ -296,7 +299,7 @@ Unlocked, Desperado, random buys, random chips won   1.0% | cleared R1 66 R2 45 
 2. The wording review of all new player text (`WORDING.md`), then his approval of the calls listed in `DECISIONS.md`.
 3. Tune: targets, combo numbers (Stack looks strongest), prices, rarity odds, the unlock list. Playtest first, bots second.
 4. Tutorial: built 2026-12-21.
-5. `ARCHITECTURE.md` step 12, the module split: the engine half was done on 2026-12-29 (readability pass, step 4a). The screen code is steps 4b and 4c.
+5. `ARCHITECTURE.md` step 12, the module split: done. The rules on 2026-12-29 (readability pass, step 4a), the screen code on 2026-12-30 (steps 4b and 4c).
 
 ## The bar for an itch listing
 
@@ -308,7 +311,7 @@ Agreed 2026-12-29 (Triston: "Sounds good", "we can use that bar"). The listing i
 4. No bug loses a run or a profile.
 5. It does not look or sound like a placeholder: boss names, Silas's lines (his to write), and some sound.
 6. The playtest tools are off (below) and there is a page: cover (his art), screenshots, a description.
-7. The code is readable (added 2026-12-29; Triston: "I don't want messy code for people to see that I clearly didn't pay attention to product quality"; also so contractors can work from it). A standard formatter over all of the source, short names spelled out, the module split for the rules and the screen (`ARCHITECTURE.md` step 12), and a short guide for someone new to the code. No change to play: the golden run and every screen's text come out identical before and after. Done straight after the tutorial build lands, never alongside a play change.
+7. The code is readable (added 2026-12-29; Triston: "I don't want messy code for people to see that I clearly didn't pay attention to product quality"; also so contractors can work from it). A standard formatter over all of the source, short names spelled out, the module split for the rules and the screen (`ARCHITECTURE.md` step 12), and a short guide for someone new to the code. No change to play: the golden run and every screen's text come out identical before and after. Done 2026-12-30: five steps, each proven identical and shipped on its own (`DECISIONS.md`). The guide is `CODE_GUIDE.md`.
 
 Not part of the bar: Hard and Harder being balanced (label them rough), more items, collecting run data from players.
 
@@ -317,6 +320,8 @@ Not part of the bar: Hard and Harder being balanced (label them rough), more ite
 - Set `CFG.playtest` to `false` in `src/engine/config.js`. That removes the Copy run and Copy last run buttons (Triston, 2026-12-23: "ensure we take it out before deploying"). Rebuild and run the gate with `pagecheck.js --save`: the two labels leave `page_ref.txt`.
 - The same switch removes Reset unlocks on the start screen (a playtest tool, 2026-12-23).
 - Ask Triston whether the fault finder (tap the build number on the start screen) ships.
+- Ask Triston what the itch build carries (open since 2026-12-29): the readable page as built, or a minified copy. The built page already loses most comments to the bundler; the commented source is on GitHub. `window.wheelTools` (with `useProfile`) is in every build; QA found it allows nothing a player could not do by editing storage.
+- The repo's front page (`/README.md`) describes the old game and links to it. His call what it says before the listing points people at the repo.
 
 ## Open questions
 
