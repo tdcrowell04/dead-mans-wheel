@@ -18,7 +18,7 @@ This folder (`wheel/`) is the current game. Everything else in the repo is older
 
 ## Where things are
 
-- Source: `wheel/src/` (the rules: `engine.js` is the front door and each topic is a file in `engine/`; the UI in three files, `page.html` the shell, `page.css` the styles, `page.js` the screen code; `test.js`, `bots.js`, `build.js`). See `wheel/src/README.md`.
+- Source: `wheel/src/` (the rules: `engine.js` is the front door and each topic is a file in `engine/`; the UI: `page.html` the shell, `page.css` the styles, `page.js` what runs when the page opens, and the screen code in `screen/`, one file per screen or job; `test.js`, `bots.js`, `build.js`). See `wheel/src/README.md`, which lists every file and what it holds.
 - Playable page: `wheel/index.html`, built from the source. Live at https://tdcrowell04.github.io/dead-mans-wheel/wheel/
 - Wording review: `wheel/WORDING.md` (the brief for the plain-English reviewer, and the words the game uses).
 - Decisions log: `wheel/DECISIONS.md`. Standing rule: every decision made in a session is logged there in the same change. Read it before proposing anything.
@@ -64,7 +64,7 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size, held s
 **The design loop.** Pitch in a few lines. Triston OKs it. Build that one thing. Ship it. He plays it on the artifact. Read his run from the log before suggesting the next change. Log the decision in `DECISIONS.md`. Anything he directly asks for can be built without a pitch, but flag every call made along the way.
 
 **Shipping one change, in order.**
-1. Edit the source in `wheel/src`. Rules go in the file for their topic in `engine/` (`engine.js` lists what the rest of the code may use), the screen in `page.js` (its styles in `page.css`, the page shell in `page.html`).
+1. Edit the source in `wheel/src`. Rules go in the file for their topic in `engine/` (`engine.js` lists what the rest of the code may use), the screen in its file in `screen/` (its styles in `page.css`, the page shell in `page.html`; something that must run when the page opens goes in `page.js`).
 2. If it adds a new kind of thing (offer, chamber modifier, chip ability, Posseman, combo, boss, character, bet type, pocket kind, unlock), add its data entry and make sure the made-up-entry test still covers that table. It must explain itself on its own card or on the screen where it applies; there are no hints (2026-12-29), and a test fails until every offer type, modifier, ability, combo, boss, character and bet type does. A thing the tutorial teaches also gets its line in `LINES` and Silas's in `SILAS` in `engine/lessons.js`.
 3. The build name is automatic: `build.js` stamps a short hash, shown on the start screen and logged with every run as `wheel-<hash>`. Note the hash of each build Triston plays in `DECISIONS.md`.
 4. If the run's shape changed, bump `SAVE_V`, add the field to `newRun`, and run `node saves/make.js`. If the profile's shape changed (progress between runs), bump `PROFILE_V`; an older profile is then started over.

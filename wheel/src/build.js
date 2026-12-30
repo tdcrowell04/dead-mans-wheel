@@ -1,5 +1,5 @@
-// Builds the playable page. The page's source is one file per language: page.html (the shell), page.css (the styles) and page.js (the screen code).
-// This joins them: page.js and everything it imports, the rules included (engine.js and the files in engine/), are made into one script by the bundler. It inlines art/silas.png and the four typefaces in art/,
+// Builds the playable page. The page's source is page.html (the shell), page.css (the styles) and the code: page.js, where it starts, the screen code in screen/, and the rules (engine.js and the files in engine/).
+// This joins them: page.js and everything it imports, the rules included, are made into one script by the bundler. It inlines art/silas.png and the four typefaces in art/,
 // stamps the build, and writes ../index.html (what GitHub Pages and the artifact serve).
 // In page.html a line that holds only /*{{styles}}*/ or /*{{script}}*/ is replaced by that part. They are comments so that a code formatter leaves them as they are.
 // The stamp is a short hash of the page itself, so any change to the engine or the page gives a new build name.

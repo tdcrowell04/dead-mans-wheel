@@ -28,6 +28,12 @@ Set these before the command. Nothing is saved.
 
 `curve.js` bots: `build` (plans and builds), `posse` (buys only Possemen), `lazy` (the same Dozen bet every spin).
 
+## Reading the page from a script
+
+`fit/lab.js`, `../src/pagecheck.js` and any script of your own that drives the built page (a function handed to Playwright's `page.evaluate`) reach the game through `window.wheelTools` and nothing else: `wheelTools.run`, `wheelTools.profile`, `wheelTools.stageWidth`, `wheelTools.stageHeight`, `wheelTools.rules` (the rules object: `wheelTools.rules.CFG`, `wheelTools.rules.setRandom`) and `wheelTools.useProfile(profile)`. The table is in `../src/README.md`, under "The screen code's state".
+
+Since 2026-12-30 the page's code is one bundled script inside one function, so none of its names is a global. `RB`, `state`, `run`, `render` and the rest cannot be read by name from a script: `RB.CFG` in an older script is `wheelTools.rules.CFG` now. To put a run into the page, write it to storage (`rb-run`) and reload, as `fit/lab.js` does.
+
 ## How long they take
 
 A run is 24 rounds. 80 to 100 runs take two to four minutes. Start several at once with `&` and `wait`, and send the output to a file in the scratch folder, not into the repo.

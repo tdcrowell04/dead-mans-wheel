@@ -1,15 +1,16 @@
 # Roulette builder source
 
 - The rules, and the progress kept between runs. Every number lives in `CFG`. Each kind of thing is one entry in a table: shop offers (`OFFERS`), chamber modifiers (`MODS`), chip abilities (`ABILITIES`), Possemen (`POSSE`), bosses (`BOSSES`), characters (`CHARS`), and in `CFG` the bet types, combos, pocket bonuses, rarities and unlocks. Shared by the page, the tests and the bots.
-  - `engine.js` the front door. It gathers what the rest of the code may use into one object: `import engine from './engine.js'` in a script, the global `RB` in the built page.
+  - `engine.js` the front door. It gathers what the rest of the code may use into one object: `import engine from './engine.js'`, in a script and in the page's own code alike.
   - `engine/` the rules themselves, one file per topic (the list is under "The rules, file by file"). Each file opens with what it holds, imports what it uses from the others and exports what they use.
-- The page's source, one file per language. `build.js` joins them with the rules into one page.
-  - `page.html` the shell: the head and the two fixed elements. Its `/*{{styles}}*/`, `/*{{engine}}*/` and `/*{{screen}}*/` lines are replaced with `page.css`, the rules as one script, and `page.js` at build time.
+- The page's source. `build.js` joins it into one page.
+  - `page.html` the shell: the head and the two fixed elements. Its `/*{{styles}}*/` and `/*{{script}}*/` lines are replaced at build time with `page.css` and with the page's one script (`page.js` and everything it imports).
   - `page.css` the styles. The typefaces go in at `{{alfa}}`, `{{besley}}`, `{{fell}}` and `{{rye}}`.
-  - `page.js` the screen code: what is drawn and what a tap does. `{{silas}}` is replaced with the portrait and `{{build}}` with the build's stamp. It is not a module yet: it is the page's own script, and reads the rules as the global `RB`. Everything it changes while the page is open is one object, `state` (see "The screen code's state").
-- `art/silas.png` Silas's portrait, Triston's drawing, shrunk. Shown in the saloon scene and beside his lines at the table, with the eye layer on top. It is the only picture; everything else is drawn in SVG and CSS in `page.js` and `page.css`.
+  - `page.js` where the page's code starts: everything that runs when the page opens, in the order it runs (the tools' handle, the database, the listeners, loading what is saved, the first draw). It is the only file of the screen code that does anything as it loads.
+  - `screen/` the screen code: what is drawn and what a tap does, one file per screen or job (the list is under "The screen code, file by file"). Each file opens with what it holds, imports what it uses and exports what the others use. Everything the screen code changes while the page is open is one object, `state` (see "The screen code's state"). `{{silas}}` (in `screen/saloon.js`) is replaced with the portrait and `{{build}}` (in `screen/state.js`) with the build's stamp.
+- `art/silas.png` Silas's portrait, Triston's drawing, shrunk. Shown in the saloon scene and beside his lines at the table, with the eye layer on top. It is the only picture; everything else is drawn in SVG and CSS in `screen/` and `page.css`.
 - `art/*.woff2` the four typefaces (Alfa Slab One, Besley, IM Fell English italic, Rye; open-licensed), inlined by `build.js` as `{{alfa}}`, `{{besley}}`, `{{fell}}`, `{{rye}}`.
-- The tutorial is `engine/lessons.js` (its words: `SILAS`, `LINES`, `cards`), `engine/tutorial.js` (its beats and what guides the run: `WALK`, `walk`) and the section called "the tutorial" in `page.js`. It is the guided first floor of a real run; there are no hints in a run. Every Silas line is in `SILAS`. The plan and the steps as built: `../TUTORIAL.md`.
+- The tutorial is `engine/lessons.js` (its words: `SILAS`, `LINES`, `cards`), `engine/tutorial.js` (its beats and what guides the run: `WALK`, `walk`) and `screen/guide.js` (Silas's panel, the two cards, what a beat lights). It is the guided first floor of a real run; there are no hints in a run. Every Silas line is in `SILAS`. The plan and the steps as built: `../TUTORIAL.md`.
 - `build.js` run `node build.js` to write `../index.html`, the playable page. It needs `npm ci` in `wheel/` once (see "Installing"); without it, it stops and says so.
 - `test.js` run `node test.js`. Rule checks; all must pass before shipping.
 - `bots.js` run `node bots.js 300` (add `--seed N` to repeat a read exactly). Simulated runs, for rough balance reads only.
@@ -49,35 +50,62 @@ Each of these is in `engine/`. To find something, look for its topic here, or se
 | `lessons.js` | what the tutorial says: `SILAS`, `LINES`, `teach`, `cards` |
 | `tutorial.js` | the tutorial's beats and what guides the run: `WALK`, `walk` |
 
+## The screen code, file by file
+
+`page.js` is where it starts; the rest is in `screen/`. To find something, look for its screen or its job here, or search `screen/` for its name: a name is declared in exactly one file.
+
+| File | What it holds |
+| --- | --- |
+| `page.js` | everything that runs when the page opens, in order: `window.wheelTools`, the database, the crash notice, the colors from `CFG`, the stage's listeners, the fault finder's listeners, the tap listener, loading the saved profile and run, the first draw |
+| `screen/state.js` | what every file shares: `CFG`, `app` (the stage's element), `BUILD`, and `state`; also `guiding`, `ui`, `teach`, `calm` |
+| `screen/saving.js` | the run as a row of the log (`runRow`), `save` (the database), `keep` (the browser's storage), `pickUp`, Copy run, `keepProfile`, `bankRun`, and `warn` |
+| `screen/pieces.js` | small pieces many screens draw with: `formatNumber`, the colors, a pocket as a tile, the Score gauge, `posseRow`, `posseCard`, the pouch's rows |
+| `screen/cylinder.js` | the chamber drawn as a cylinder: `cylinderHTML`, the small one and its line of words, its card, `modLegend` |
+| `screen/wheel.js` | the wheel: `wheelSVG` |
+| `screen/saloon.js` | Silas's face (`silasSVG`) and the room behind the saloon's screens (`sceneSVG`) |
+| `screen/betting.js` | the betting screen: `placeScreen`, the spots, the slate, the hand, the boss rule, and `fitTable` |
+| `screen/shopping.js` | the shop screen: `shopScreen`, the shelves, the counter, the steps of a purchase, your chamber, wheel and pouch |
+| `screen/result.js` | the result screen and its tally: `resultScreen`, `ballHTML`, `playTally` |
+| `screen/roll.js` | the ball's roll: `rollScreen`, `animate` |
+| `screen/screens.js` | the screens outside a round: the tutorial's offer, the start screen, the floor's bill, the end screen |
+| `screen/guide.js` | the tutorial on screen: `startTutorial`, Silas's panel (`walkPanel`), the two cards, what a beat lights and dims |
+| `screen/stage.js` | fitting the stage to the screen (`fit`, `refit`) and the fault finder (`debugShow`) |
+| `screen/render.js` | `render`: which screen to draw, the top rail, the two layouts |
+| `screen/taps.js` | `handleTap`, the one tap handler: what each `data-a` action does |
+
+The path of a tap: `handleTap` (`screen/taps.js`) reads the button's `data-a`, does the action through the rules (`engine`), then calls `render()` (`screen/render.js`), which saves the run and draws the screen for the run's phase from that screen's file.
+
 ## Modules
 
-Every script in this package is a standard ES module (`"type": "module"` in `../package.json`): `import` and `export`, never `require`. `page.js` is the one exception until the screen code is split.
+Every script in this package is a standard ES module (`"type": "module"` in `../package.json`): `import` and `export`, never `require`. The page's code is too: `page.js` and the files in `screen/`.
 
 - Something another file of the rules needs: `export` it where it is declared and `import` it by name where it is used.
 - Something the page, the tests or the bots need: also import it in `engine.js` and add its name to the list there. The page sees only that list.
 - `random` (the source of chance) is the one variable that is assigned after it is declared. Only `setRandom`, beside it in `basics.js`, assigns it; every file that imports `random` gets the current one.
 - The rules import each other in circles (a table's text uses `say`, and `say` reads the tables). That works because nothing is used across files while they load, only later, inside functions. One exception: `posse.js` reads `NUMS` from `basics.js` as it loads. Keep it that way: do not call a function from another file at the top level of a file.
-- `build.js` hands `engine.js` to esbuild, which follows the imports and writes one script, not minified, with the object left in the global `RB`. In the built page that script has lost most of its comments and its line breaks: read the source, not the built page.
+- In the screen code, only `page.js` does anything as it loads. A file in `screen/` only declares: functions, and constants whose value needs no other file of the screen code. So the files can import each other in any order, and in a circle (`roll.js` and `render.js` do: the roll draws the screen when it ends, and drawing shows the roll). To run something when the page opens, add it to `page.js`, in its place in the order. A value that changes is a field of `state`, never an exported `let`.
+- A file of the screen code imports the rules as `import engine from '../engine.js'` and uses them as `engine.name`; it does not import from `engine/` directly.
+- `build.js` hands `page.js` to esbuild, which follows the imports (the screen code, and the rules through `engine.js`) and writes the page's one script, not minified, inside one function, so no name of the code is a global. The one thing the page puts on `window` is `wheelTools`. In the built page the code has lost most of its comments and its line breaks, and a name that two files both use has a number added to one of them (`CFG2`, `chip2`): read the source, not the built page.
 - In a script, `import.meta.dirname` is the script's folder and `import.meta.main` is true when the script is the one being run.
 - Playwright is not one of this package's dependencies. `pagecheck.js` and `../tools/fit/lab.js` load it with `createRequire`, which finds a global install; a plain `import` would not.
 
 ## The screen code's state
 
-`page.js` keeps everything it changes while the page is open in one object, `state`, declared once near the top of the file. Each field has its starting value and a line saying what it is and who sets it. The fields are in seven groups: the game's data (`run`, `profile`, the saved run that waits on the start screen, the database), what is open or picked on the screen, buttons tapped once that ask before they act, what is playing and its timers, what the last draw showed, the stage's size and things drawn once, and the fault finder.
+The screen code keeps everything it changes while the page is open in one object, `state`, declared once, in `screen/state.js`. Every file that uses it imports it from there. Each field has its starting value and a line saying what it is and who sets it. The fields are in seven groups: the game's data (`run`, `profile`, the saved run that waits on the start screen, the database), what is open or picked on the screen, buttons tapped once that ask before they act, what is playing and its timers, what the last draw showed, the stage's size and things drawn once, and the fault finder.
 
 - A variable of the screen code that gets a new value later is a field of `state`: add it there, in its group, with its line. Read it and set it as `state.name` everywhere.
 - A value that never changes stays a `const` beside the code that uses it.
-- `page.js` has no top-level `let`. A test fails if one comes back, if the code uses a `state.` field the object does not declare, or if a declared field is never used.
+- No file of the screen code has a top-level `let`. A test fails if one comes back in any of them, if the code uses a `state.` field the object does not declare, or if a declared field is never used.
 - Nothing in `state` is saved as it stands. `keep()` writes the run to storage and `keepProfile()` the profile.
 
-Scripts that drive the page from outside (`pagecheck.js`, `../tools/fit/lab.js`, a tester's script inside `page.evaluate`) do not read the page's variables by name. They use `window.wheelTools`, which `page.js` sets up right under `state`:
+Scripts that drive the page from outside (`pagecheck.js`, `../tools/fit/lab.js`, a tester's script inside `page.evaluate`) do not read the page's variables by name. They cannot: none of the page's names is a global. They use `window.wheelTools`, which `page.js` sets up first of all:
 
 | `wheelTools.` | What it gives |
 | --- | --- |
 | `run` | a copy of the run being played, or `null`. Changing the copy changes nothing in the game |
 | `profile` | a copy of the profile |
 | `stageWidth`, `stageHeight` | the stage's size at scale 1 |
-| `rules` | the rules object itself (`RB`). Changing `rules.CFG` or calling `rules.setRandom` changes the game, on purpose |
+| `rules` | the rules object itself (what the code calls `engine`). Changing `rules.CFG` or calling `rules.setRandom` changes the game, on purpose |
 | `useProfile(profile)` | the one way in: the game uses this profile from its next draw. The page check uses it to unlock everything |
 
 The object is frozen and has no setters, so a script cannot swap the run or the profile by assigning to it. To put a run into the page, write it to storage (`rb-run`) and reload, as `../tools/fit/lab.js` does.
@@ -88,7 +116,7 @@ Variables are whole words, and one thing has one name in every file. The short n
 
 | Was | Now | What it is |
 | --- | --- | --- |
-| `E` | `engine` | the rules, as the page, the tests and the bots load them (`RB` in the built page) |
+| `E` | `engine` | the rules, as the page, the tests and the bots load them. The built page had them in a global, `RB`, until 2026-12-30; scripts now reach them as `wheelTools.rules` |
 | `C` | `CFG` | every number in the game |
 | `R` | `run` | one run: its wheel, pouch, chamber, Posse, cash and where it has got to. This is what is saved |
 | `P` | `profile` | the progress kept between runs: what is unlocked, the counts behind it |
