@@ -122,3 +122,13 @@ Missed in my brief: the bundler strips comments from the built page. Triston's w
 
 QA lists what it did not reach. Carry that list into the next task's brief every time, or it is never reached.
 
+### 2026-12-30, readability pass, step 4b (the screen's state object)
+
+Engineer in a worktree, three commits; a fresh QA agent after. QA took 70 minutes against my 30. Budget an hour for a "nothing may change" pass on the screen code.
+
+Carrying QA's "not reached" list into the next brief worked: all five missed buttons were reached, by both the engineer and QA.
+
+QA said its general real-timer run missed a planted fault that only an aimed check caught. So broad side-by-side play is not proof for timing code; name the timing paths in the brief.
+
+The engineer added a write (`useProfile`) to a handle I had asked to be read-only, and said so. That is the right way round: make the call, flag it. I asked QA what it allows; nothing new.
+

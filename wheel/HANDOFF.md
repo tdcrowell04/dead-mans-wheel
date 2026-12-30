@@ -329,6 +329,7 @@ Not part of the bar: Hard and Harder being balanced (label them rough), more ite
 
 ## Known rough edges
 
+- A save damaged by hand so it has no pouch throws on Resume (QA, 2026-12-30; older than the readability pass). No build writes one.
 - (2026-12-29, from QA) A result ledger with 8 or more lines scrolls; late runs have 12 to 14. At 640x360 the "Boss beaten" banner covers the first shelf tile's price. Both are older than the tutorial rebuild.
 - An old saved run (save version 10 or lower) is dropped without banking what it earned.
 - The "Sure?" on New run, Reset unlocks and Sell clears only when another button is tapped. Skip the rest, How to play and Remove clear on any tap elsewhere.

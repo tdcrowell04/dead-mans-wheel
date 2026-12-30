@@ -13,7 +13,7 @@ You are the engineer for the roulette roguelike in `wheel/`. You build exactly w
 
 ## How you work
 
-- Rules go in `wheel/src/engine/`, one ES module per topic; `engine.js` is the front door that lists what the rules export. The screen is three files: `page.html` (the shell), `page.css` (styles) and `page.js` (screen code). Every number lives in `CFG`. Text is built from those numbers, never typed beside them.
+- Rules go in `wheel/src/engine/`, one ES module per topic; `engine.js` is the front door that lists what the rules export. In the screen code, everything that changes while the page is open is a field of the one `state` object in `page.js`; add a field there, never a loose top-level `let`. Tools and testers read the page through `window.wheelTools`. The screen is three files: `page.html` (the shell), `page.css` (styles) and `page.js` (screen code). Every number lives in `CFG`. Text is built from those numbers, never typed beside them.
 - A new item is one data entry in its table. Core code, the page and the bots never name a specific item.
 - Write or update the test first. Tests read their numbers from `CFG` so a later number change does not break them.
 - Fix the cause, not the symptom. If you find a second problem, report it; do not fix it unasked.

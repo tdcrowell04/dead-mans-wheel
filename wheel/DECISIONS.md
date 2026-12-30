@@ -604,4 +604,12 @@ Structure
   - Calls made without him: building needs `npm ci` once (the bundler); node 22.18 or newer; the tutorial is two files (`lessons`, `tutorial`) to stay under about 600 lines each.
   - Known, for him: the bundler drops most comments from the built page, so the page a player's browser gets is clean code without the explanations; the commented source is on GitHub. Bears on the open call about what itch gets.
   - Left for 4b: before `npm ci`, `node test.js` fails with a stack trace and no pass count; a newcomer would read it as broken tests. QA never reached five button names (`act`, `boss`, `back`, `movecancel`, `orow`); the next QA pass must.
+- 2026-12-30 Readability pass, step 4b, shipped (eccd110, 2b73728, 29b9532). No play change. Build bafa629.
+  - The screen code's 47 shared variables are fields of one object, `state`, listed once at the top of `page.js` in seven groups (the game's data; open or picked; tapped once; playing and timers; last draw; stage; fault finder). 665 reads and writes go through it.
+  - `window.wheelTools` is the one door for tools and testers: copies of the run and the profile, the stage size, the rules, and one write, `useProfile`, which the page check needs. QA: it allows nothing a player could not already do by editing storage. My call to keep it in every build; his to overrule.
+  - A fresh copy without the install now says so in one line when the tests run, with the pass count.
+  - One new test (114 now): fails on a loose top-level `let`, or a `state` field that is undeclared or unused.
+  - Proof: tests; golden run and 3,249 screens' text identical; fit check 0 failures; 983 screenshots identical. QA: all 665 uses in the same place with nothing else changed, then 5,031 side-by-side taps at three sizes, 129 save swaps, 373 log rows, and real-timer play with taps and reloads mid-roll and mid-tally, rotation and resize. All 41 buttons reached, including the five missed before. Verdict: identical.
+  - Not reached: Hard; a truly old save; the portrait notice on a touch phone; Safari and a real iPhone.
+  - Found, older, on both builds: a save damaged by hand so it has no pouch throws on Resume. No build writes one. Listed under rough edges.
 - open (for Triston): the Home Screen fixes and the new pace are not yet seen on a real phone. If taps die again, a screenshot with the fault finder on will show why.
