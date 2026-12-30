@@ -15,6 +15,18 @@ const ENGINE_FILES = [
     .sort()
     .map((file) => 'engine/' + file),
 ];
+// the source of the screen code: page.js (what runs when the page opens) and every file in screen/
+const SCREEN_FILES = [
+  'page.js',
+  ...fs
+    .readdirSync(import.meta.dirname + '/screen')
+    .filter((file) => file.endsWith('.js'))
+    .sort()
+    .map((file) => 'screen/' + file),
+];
+// all of the screen code as one text, for the checks that look for a piece of it
+const screenSource = () =>
+  SCREEN_FILES.map((file) => fs.readFileSync(import.meta.dirname + '/' + file, 'utf8')).join('\n');
 let passed = 0;
 const test = (name, body) => {
   engine.setRandom(Math.random);
@@ -3812,7 +3824,7 @@ test('no em dashes or en dashes in anything the game says', () => {
   for (const id in engine.POSSE)
     if (engine.POSSE[id].value) all.push(engine.POSSE[id].value({ id, v: 3, cost: 4 }, run));
   for (const text of all) assert(!/[\u2013\u2014]|undefined|NaN/.test(text), text);
-  for (const file of [...ENGINE_FILES, 'page.html', 'page.css', 'page.js'])
+  for (const file of [...ENGINE_FILES, 'page.html', 'page.css', ...SCREEN_FILES])
     assert(
       !/[\u2013\u2014]/.test(fs.readFileSync(import.meta.dirname + '/' + file, 'utf8')),
       file + ' has a dash',
@@ -5127,7 +5139,7 @@ test("tutorial text comes from the numbers and the game's own text, with no dash
 test('everything explains itself where it lives, now that no hint does: every offer type, modifier, ability, combo, boss, character and bet type has its own text, and the page shows it', () => {
   const run = engine.newRun({ profile: FULL() });
   engine.enter(run);
-  const page = fs.readFileSync(import.meta.dirname + '/page.js', 'utf8'),
+  const page = screenSource(),
     eng = ENGINE_FILES.map((file) =>
       fs.readFileSync(import.meta.dirname + '/' + file, 'utf8'),
     ).join('\n');
@@ -5328,9 +5340,9 @@ test('no hints: a run that is not being guided has no tutorial panel, and nothin
     'lessonText',
   ])
     assert(!(name in engine), name + ' is back in the engine');
-  const page = fs.readFileSync(import.meta.dirname + '/page.js', 'utf8');
+  const page = screenSource();
   for (const word of ['hintPanel', 'hintNow', 'gotit', 'lessonNow', 'lessonSeen', 'engine.moments'])
-    assert(!page.includes(word), 'page.js still has ' + word);
+    assert(!page.includes(word), 'the screen code still has ' + word);
   assert(
     /tutorial:\s*!!state\.run\.tutorial/.test(page),
     'the run row says whether it is a tutorial run',
@@ -5340,24 +5352,33 @@ test('no hints: a run that is not being guided has no tutorial panel, and nothin
     "Silas's panel shows only while a run is being guided",
   );
 });
-test('the screen code keeps everything that changes in one object: page.js has no top-level let, and every field of state it uses is declared, once', () => {
-  const page = fs.readFileSync(import.meta.dirname + '/page.js', 'utf8');
+test('the screen code keeps everything that changes in one object: no file of it has a top-level let, and every field of state it uses is declared, once', () => {
   // the formatter starts a top-level statement at the start of a line and indents everything inside a function
-  assert(
-    !/^(let|var) /m.test(page),
-    'page.js has a top-level let or var: make it a field of state, or a const if it never changes',
+  for (const file of SCREEN_FILES)
+    assert(
+      !/^(export )?(let|var) /m.test(fs.readFileSync(import.meta.dirname + '/' + file, 'utf8')),
+      file +
+        ' has a top-level let or var: make it a field of state, or a const if it never changes',
+    );
+  const page = screenSource();
+  assert.equal(
+    page.split(/^(?:export )?const state = \{$/m).length - 1,
+    1,
+    'the screen code must declare the state object once (screen/state.js)',
   );
-  const from = page.indexOf('\nconst state = {\n'),
+  const from = page.search(/^(?:export )?const state = \{$/m),
     block = page.slice(from, page.indexOf('\n};\n', from));
-  assert(from >= 0, 'page.js has no state object');
   const declared = [...block.matchAll(/^  ([A-Za-z_$][\w$]*):/gm)].map((match) => match[1]),
-    used = new Set([...page.matchAll(/\bstate\.([A-Za-z_$][\w$]*)/g)].map((match) => match[1]));
+    // (state.js is the file's name, not a field)
+    used = new Set(
+      [...page.matchAll(/\bstate\.(?!js\b)([A-Za-z_$][\w$]*)/g)].map((match) => match[1]),
+    );
   assert(declared.length > 0, 'the state object lists no field');
   assert.equal(new Set(declared).size, declared.length, 'a field of state is declared twice');
   for (const field of used)
     assert(
       declared.includes(field),
-      'page.js uses state.' + field + ', which the state object does not declare',
+      'the screen code uses state.' + field + ', which the state object does not declare',
     );
   for (const field of declared)
     assert(used.has(field), 'state.' + field + ' is declared and never used');
