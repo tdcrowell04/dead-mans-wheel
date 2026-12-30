@@ -22,7 +22,7 @@ You are the engineer for the roulette roguelike in `wheel/`. You build exactly w
 
 ## Checks you run (from `wheel/src`, in this order)
 
-0. The code is kept formatted. From `wheel/`: `npm ci` once (it also installs the bundler the build needs), then `npm run format` after you edit, before the checks below.
+0. The code is kept formatted. From `wheel/`: `npm ci` once (it also installs the bundler the build needs and ESLint, which `node test.js` runs), then `npm run format` after you edit, before the checks below. `npm run lint` finds a forgotten import in a second.
 
 1. `node build.js`
 2. `node test.js` and read the exit code. It stops at the first failure.

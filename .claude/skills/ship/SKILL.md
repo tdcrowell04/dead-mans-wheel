@@ -9,12 +9,12 @@ Run from `wheel/src`. Do not edit files in `src/` while a check runs. The whole 
 
 ## 1. Checks, in this order
 
-0. From `wheel/`: `npm ci` once in a fresh container, then `npm run format:check`. If it lists a file, run `npm run format` and look at what changed. The build needs the install too (the bundler); tests, bots and tools read the source and do not.
+0. From `wheel/`: `npm ci` once in a fresh container, then `npm run format:check`. If it lists a file, run `npm run format` and look at what changed. The build needs the install too (the bundler), and so do the last two checks of `node test.js` (ESLint and the stale-build check); bots and tools do not.
 
 1. `node build.js`
    Writes `../index.html` and stamps the build. `test.js` fails with "index.html is stale" if this is skipped.
 2. `node test.js`
-   Read the exit code. It stops at the first failure and prints `FAILED: name`.
+   Read the exit code. It stops at the first failure and prints `FAILED: name`. Near its end ESLint fails on a name used but not declared or imported, with file, line and name.
 3. Only if play was meant to change (the golden-run test fails and the change is the reason): `node bots.js --save-golden`, add a line to `GOLDEN.md` saying why and whose decision it was, then `node test.js` again.
 4. `node pagecheck.js`
    Only if the words on screen were meant to change: `node pagecheck.js --save`, then `node pagecheck.js` again. Say why in the commit.

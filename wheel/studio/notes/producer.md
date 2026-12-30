@@ -144,3 +144,13 @@ I wrote the guide while QA ran, in the scratch folder, from the merged source. W
 The guide follows one tap from the button to the draw and reads one Posseman line by line. A list of files does not teach anyone; `src/README.md` already is that list.
 
 The repo's front page still describes the old game. Not mine to change (the old game is to be left alone); told Triston.
+
+### 2026-12-30, the gate catches a forgotten import
+
+QA's find from 4c, fixed the same day. Engineer in a worktree, 12 minutes; no QA pass, because no game file changed and the built page is byte-identical. I planted QA's fault on main myself after the merge and watched the tests fail. For a tooling change, re-plant the fault yourself: that is the QA.
+
+The engineer put the check inside `node test.js` and not as a fifth command, and found why: `npm run lint` in a fresh clone silently used a different ESLint that happened to be on the machine. A check that runs the pinned tool by import cannot do that.
+
+A shell pipe hides the exit code (`node test.js | tail` reports tail's). Write the output to a file and read `$?`.
+
+QA's notebook (line 14) still says the gate does not catch a missing import. It is QA's to correct: say so in its next brief.
