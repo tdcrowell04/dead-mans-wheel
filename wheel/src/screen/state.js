@@ -10,7 +10,7 @@ export const BUILD = '{{build}}';
 /* state: everything the screen code changes while the page is open, in one object. Every file of the screen code reads and sets it by field (state.run, state.selected and so on).
    A new variable that gets a new value later goes here, with its starting value and a line saying what it is and who sets it. A value that never changes is a const beside the code that uses it.
    None of this is saved as it stands: keep() writes the run to storage and keepProfile() the profile. The rules never see this object; they are handed state.run or state.profile.
-   "The tap handler" is the one click listener near the end of page.js */
+   "The tap handler" is handleTap in taps.js, the one click listener */
 export const state = {
   /* THE GAME'S DATA: the run being played, the progress between runs, and where they are kept */
   /* the run being played, the one object the rules work on; null on the start screen. Set by the tap handler (New run, Play again), startTutorial() and pickUp() */
