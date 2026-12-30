@@ -6437,7 +6437,7 @@ th {
   // screen/state.js
   var CFG2 = engine_default.CFG;
   var app = document.getElementById("app");
-  var BUILD = "3acb25d";
+  var BUILD = "cc1006f";
   var state = {
     /* THE GAME'S DATA: the run being played, the progress between runs, and where they are kept */
     /* the run being played, the one object the rules work on; null on the start screen. Set by the tap handler (New run, Play again), startTutorial() and pickUp() */
@@ -7011,6 +7011,157 @@ th {
     return state.SCENE = svg + '<rect width="' + sceneWidth + '" height="' + sceneHeight + '" fill="url(#sVig)"/></svg>';
   }
 
+  // screen/betting.js
+  var betsNow = () => engine_default.table(state.run).map((bet) => ({ type: bet.chip.type, where: bet.where }));
+  function spotBtn(chip2, where, before) {
+    const odds2 = engine_default.odds(state.run, chip2.type, where), comboGain2 = engine_default.comboGain(state.run, chip2.id, where, state.run.placed, before), stake = engine_default.stakes(state.run, chip2, void 0, void 0, where), tight = CFG2.types[chip2.type].covers === 1, kinds = Object.keys(CFG2.kinds).filter((kind) => odds2.top[kind]), chipsHere = state.run.placed.filter(
+      (placement) => placement.where === where && state.run.hand.find((candidate) => candidate.id === placement.id).type === chip2.type
+    ).length + state.run.held.filter(
+      (heldBet) => !heldBet.locked && heldBet.where === where && heldBet.chip.type === chip2.type
+    ).length;
+    return '<button class="b' + (where === "red" ? " rd" : where === "black" ? " bk" : "") + (odds2.n ? "" : " dead") + '" data-a="spot" data-w="' + where + '"' + (engine_default.isZero(where) ? ' style="background:' + CFG2.zeros.color + '"' : "") + ">" + engine_default.spotName(chip2.type, where) + '<small class="od">' + odds2.pct + "%" + (tight ? "" : " to hit") + '</small><small class="win">' + (tight ? "+" + stake.win : "win " + stake.win) + "</small>" + (chipsHere ? '<small class="od">' + chipsHere + (chipsHere > 1 ? " chips" : " chip") + " here</small>" : "") + (engine_default.betLast(state.run, chip2.type, where) ? '<small class="lastb">' + engine_default.say.betLast() + "</small>" : "") + (kinds.length ? "<small>" + kinds.map(
+      (kind) => '<span class="k-' + kind + '">' + (tight ? "" : "up to ") + engine_default.kindSay(kind, odds2.top[kind]) + "</span>"
+    ).join(" ") + "</small>" : "") + comboGain2.map(
+      (comboId) => '<small class="cb" style="color:' + CFG2.combos[comboId].color + '">' + engine_default.say.comboTag(comboId) + "</small>"
+    ).join("") + "</button>";
+  }
+  var rangeText = (range, prefix) => range[0] === range[1] ? prefix + formatNumber(range[0]) : prefix + formatNumber(range[0]) + "-" + prefix + formatNumber(range[1]);
+  function outcomeBox() {
+    const balls = engine_default.ballsOf(state.run, state.run.slot), fates = state.run.fate.slice(0, balls), split = new Set(fates).size > 1, list = split ? fates.map((part, ballIndex) => ballIndex) : [0];
+    return list.map(
+      (ballIndex) => '<small class="cap">' + (split ? "Ball " + (ballIndex + 1) + " can score" : balls > 1 ? "Each ball can score" : "This spin can score") + '</small><div class="ob"><span></span><small>Score</small><small>Mult</small>' + engine_default.outcomes(state.run, state.run.placed, 4, ballIndex).map(
+        (row, index) => '<span class="or' + (state.outcomeRow === ballIndex + ":" + index ? " on" : "") + '" data-a="orow" data-i="' + ballIndex + ":" + index + '"><div><span>' + row.pct + "% chance</span><small>" + row.say + (row.after[1] ? " · " + engine_default.say.afterMult(row.after) : "") + "</small></div>" + (row.none ? '<span class="none">nothing</span>' : '<b class="c">' + rangeText(row.chips, "") + '</b><b class="m">' + rangeText(row.mult, "x") + "</b>") + "</span>"
+      ).join("") + "</div>"
+    ).join("") + '<small style="display:block;margin-top:5px">' + engine_default.say.tapRow() + "</small>" + engine_default.comboHints(state.run).map(
+      (hint) => '<small class="cb" style="display:block;margin-top:4px;color:' + CFG2.combos[hint.id].color + '">' + engine_default.say.comboHint(hint, state.run) + "</small>"
+    ).join("") + (balls > 1 ? '<small style="display:block;margin-top:4px">' + engine_default.say.balls(balls) + "</small>" : "");
+  }
+  function comboStrip() {
+    const can = engine_default.combosCan(state.run), ids = engine_default.combosOwned(state.run);
+    if (!ids.length) return "";
+    return '<div class="cstrip">' + ids.map(
+      (comboId) => '<span class="cpill' + (can[comboId] ? " on" : "") + '" style="--cc:' + CFG2.combos[comboId].color + '"><b>' + engine_default.say.comboTag(comboId) + "</b>" + engine_default.say.comboShape(comboId, state.run) + "</span>"
+    ).join("") + "</div>";
+  }
+  function picker() {
+    const chip2 = state.run.hand.find((candidate) => candidate.id === state.selected);
+    if (!chip2) return "";
+    const spots2 = engine_default.spots(chip2.type), spotCount = spots2.length, gridClass = spotCount <= 3 ? "g" + spotCount : spotCount === 4 ? "g4" : spotCount <= 6 ? "g3" : spotCount <= 12 ? "g4" : "g6";
+    return '<div class="lay u" data-sk="p"><small>Where does your ' + CFG2.types[chip2.type].name + " chip go?" + (chip2.ability ? ' <span class="ab"><span class="gold">' + CFG2.abilities[chip2.ability].name + ":</span> " + engine_default.abilityText(chip2.ability) + "</span>" : "") + '</small><div class="grid ' + gridClass + (spotCount > +gridClass.slice(1) ? " rows" : "") + '">' + ((canCombo) => spots2.map((where) => spotBtn(chip2, where, canCombo)).join(""))(
+      engine_default.combosCan(state.run)
+    ) + "</div></div>";
+  }
+  function handHTML() {
+    const handCount = state.run.hand.length, perRow = state.stageWidth >= 760 ? 7 : 5, cols = handCount > perRow ? Math.ceil(handCount / 2) : Math.max(handCount, CFG2.hand);
+    return '<div class="hand u' + (handCount > perRow ? " h2" : "") + '" style="grid-template-columns:repeat(' + cols + ',1fr)">' + state.run.hand.map((chip2) => {
+      const placement = state.run.placed.find((other) => other.id === chip2.id), full = engine_default.room(state.run) <= 0 && !placement, stake = engine_default.stakes(
+        state.run,
+        chip2,
+        void 0,
+        void 0,
+        placement ? placement.where : null
+      );
+      return '<button class="chipc' + (placement ? " on" : "") + (state.selected === chip2.id ? " sel" : "") + (full ? " dim" : "") + '" data-a="chip" data-id="' + chip2.id + '" style="' + chipVar(chip2.type) + '"><i class="tok"></i><b>' + CFG2.types[chip2.type].name + "</b>" + (chip2.ability ? "<em>" + CFG2.abilities[chip2.ability].name + "</em>" : "") + (placement ? '<span class="w">' + engine_default.spotName(chip2.type, placement.where) + '</span><small class="win">win ' + stake.win + '</small><small class="lose">lose ' + stake.lose + "</small>" : '<small>pays</small><span class="w">' + engine_default.say.odds(CFG2.types[chip2.type].odds) + "</span><small>bets " + stake.bet + "</small>") + "</button>";
+    }).join("") + "</div>";
+  }
+  function heldHTML() {
+    const lock = state.run.held.filter((heldBet) => heldBet.locked), kept = state.run.held.filter((heldBet) => !heldBet.locked), names = (list) => list.map((heldBet) => engine_default.betName(heldBet.chip.type, heldBet.where)).join(", ");
+    return (lock.length ? '<p class="hint bad">' + engine_default.say.lockedNow(lock.length) + " " + names(lock) + ".</p>" : "") + (kept.length ? '<p class="hint gold">' + engine_default.say.keptNow(kept.length) + " " + kept.map(
+      (heldBet) => engine_default.betName(heldBet.chip.type, heldBet.where) + " (" + engine_default.say.winLose(
+        engine_default.stakes(state.run, heldBet.chip, void 0, void 0, heldBet.where)
+      ) + ")"
+    ).join(", ") + ".</p>" : "");
+  }
+  function bossLine(full, fresh) {
+    if (!engine_default.isBossRound(state.run.round)) return "";
+    const boss = engine_default.bossOf(state.run, engine_default.floorOf(state.run.round)), safe = state.run.phase === "place" && !engine_default.bossNow(state.run), turn = engine_default.bossTurn(state.run), shieldNote = safe ? "<small>" + engine_default.say.shielded() + "</small>" : "";
+    if (turn) {
+      const all = state.run.bosses.filter((id) => !engine_default.BOSSES[id].final);
+      if (full)
+        return '<div class="boss fin u' + (fresh ? " in" : "") + '"><div class="bw"><div class="bt"><small>' + engine_default.say.finalTurn(turn) + "</small></div></div><ol>" + all.map(
+          (id, index) => "<li" + (index === turn.n - 1 ? ' class="on"' : index < turn.n - 1 ? ' class="done"' : "") + ">" + engine_default.bossText(id) + "</li>"
+        ).join("") + "</ol></div>";
+      return '<div class="boss fin u" data-a="boss"><div class="bw"><div class="bt"><small>' + engine_default.say.finalTurn(turn) + "</small> " + engine_default.bossText(turn.id) + '</div><em class="mr">' + engine_default.say.ruleAll(all.length) + "</em></div>" + shieldNote + "</div>";
+    }
+    return '<div class="boss u' + (fresh ? " in" : "") + '"><div class="bw"><div class="bt"><small>Boss rule</small> ' + engine_default.bossText(boss) + "</div>" + (full ? "" : '<em class="mr">' + engine_default.say.ruleMore() + "</em>") + "</div>" + shieldNote + "</div>";
+  }
+  function fitTable() {
+    const betView = app.querySelector(".view.bet");
+    if (!betView) return;
+    const rightColumn = betView.querySelector(".rc"), main = rightColumn.querySelector(".main"), work = main.querySelector(".work"), boss = main.querySelector(".boss"), posse = main.querySelector(".ctx>.posse"), wide = app.classList.contains("wide");
+    const overlay = betView.querySelector(".ovl"), silasPanel = overlay && betView.querySelector(".lc>.sil"), openCard = overlay && overlay.querySelector(".chcard");
+    if (silasPanel) {
+      const scale = +app.style.getPropertyValue("--k") || 1;
+      overlay.style.bottom = Math.round(
+        (betView.querySelector(".lc").getBoundingClientRect().bottom - silasPanel.getBoundingClientRect().top) / scale + 4
+      ) + "px";
+    }
+    if (openCard)
+      for (let cardY = 172; cardY >= 124; cardY -= 8) {
+        openCard.style.setProperty("--cy", cardY + "px");
+        if (openCard.scrollHeight <= openCard.clientHeight + 1 && openCard.offsetHeight <= overlay.clientHeight - 14)
+          break;
+      }
+    const cut2 = (rows) => {
+      if (main.scrollHeight > main.clientHeight + 1) return true;
+      const layout = work.querySelector(".lay"), slate = work.querySelector(".slate");
+      if (layout) {
+        const buttons = layout.querySelectorAll(".grid>button"), last2 = buttons[buttons.length > 6 * rows ? 0 : buttons.length - 1];
+        return !!last2 && last2.offsetTop + last2.offsetHeight > layout.clientHeight + 1;
+      }
+      const last = slate && slate.querySelector(".or>div,.msg");
+      return !!last && last.offsetTop + last.offsetHeight > slate.clientHeight + 1;
+    };
+    const pick2 = betView.classList.contains("pick"), two = wide && betView.classList.contains("bossr");
+    let zoom = 1.2;
+    const less = (rows) => {
+      while (zoom > 1.01 && cut2(rows)) {
+        zoom -= 0.05;
+        rightColumn.style.zoom = zoom.toFixed(2);
+        if (posse && two) posse.style.zoom = (1.008 / zoom).toFixed(3);
+      }
+    };
+    if (cut2(1)) {
+      if (boss) boss.classList.add("sm");
+      if (wide) less(1);
+      if (pick2 && posse && !two && cut2(1)) betView.classList.add("nop");
+      if (boss && cut2(1)) {
+        boss.classList.add("fold");
+        const text = boss.querySelector(".bt");
+        if (text.scrollHeight > text.clientHeight + 1) boss.dataset.a = "boss";
+        else boss.classList.remove("fold");
+      }
+    }
+    if (pick2 && cut2(2)) {
+      if (posse && !two) betView.classList.add("nop");
+      if (wide) less(2);
+    }
+  }
+  function placeScreen() {
+    const placedCount = state.run.placed.length, act2 = engine_default.canAct(state.run), balls = engine_default.ballsOf(state.run, state.run.slot), fate = state.run.fate.slice(0, balls), flat = !!(engine_default.bossNow(state.run) && engine_default.BOSSES[engine_default.bossNow(state.run)].flat);
+    const openRow = state.outcomeRow == null || !(placedCount || state.run.held.some((heldBet) => !heldBet.locked)) ? null : state.outcomeRow.split(":"), lit = openRow ? (engine_default.outcomes(state.run, state.run.placed, 4, +openRow[0])[+openRow[1]] || {}).pockets : null;
+    const wheelBox = '<div class="wbox">' + wheelSVG({
+      bets: betsNow(),
+      combos: engine_default.combosAt(state.run),
+      fate,
+      land: lit || void 0,
+      hub2: balls > 1 ? balls + " balls" : ""
+    }) + "</div>" + (fate.length ? '<p class="hint gold">' + engine_default.say.fate(fate.length) + "</p>" : "");
+    const pick2 = state.selected != null && state.run.hand.some((chip2) => chip2.id === state.selected), guideBeat = guiding() ? engine_default.walk.beat(state.run, ui()) : null, roomy = state.stageWidth >= 760, shown = !!guideBeat && (guideBeat.lit.includes("gun") || roomy && guideBeat.show.includes("gun")), big = state.stageHeight >= 440 && roomy || shown, cham = state.chamberOpen;
+    const key = state.posseOpen != null && state.run.posse[state.posseOpen] ? "p" : state.bossOpen && engine_default.isBossRound(state.run.round) ? "b" : cham ? "c" : null, fresh = key !== state.overlayKey;
+    state.overlayKey = key;
+    const slate = '<div class="slate u" data-sk="s">' + (act2 === "slot" ? '<p class="hint gold" style="margin-top:0">' + engine_default.say.actSlot() + "</p>" : "") + (placedCount || state.run.held.some((heldBet) => !heldBet.locked) ? outcomeBox() : '<p class="msg">' + engine_default.say.tapChip() + "</p>") + heldHTML() + comboStrip() + '<p class="hint" style="margin-bottom:0">Tap a chip you placed to take it back.</p></div>';
+    return {
+      k: "tbl",
+      cls: "bet" + (pick2 ? " pick" : "") + (engine_default.isBossRound(state.run.round) ? " bossr" : ""),
+      head: chamberLine({ act: act2, flat, open: key === "c" }),
+      l: wheelBox,
+      over: key === "p" ? posseCard(fresh) : key === "b" ? bossLine(true, fresh) : key === "c" ? chamberCard(act2, fresh) : "",
+      r: '<div class="ctx">' + posseRow() + bossLine() + '</div><div class="work">' + (pick2 && !shown ? picker() : '<div class="plan">' + (big ? '<div class="gunc u">' + cylinderHTML(act2 === "slot" ? "act" : null, null, { turn: state.turned }) + "</div>" : "") + '<div class="pcol">' + (pick2 ? picker() : slate) + "</div></div>") + "</div>",
+      foot: '<div class="fh">' + handHTML() + '<button class="b big u" data-a="spin"' + (placedCount || state.run.held.length ? "" : " disabled") + ">Spin</button></div>"
+    };
+  }
+
   // screen/guide.js
   function fitSilas() {
     const panel = app.querySelector(".sil");
@@ -7134,116 +7285,7 @@ th {
     else if (top < 0) scroller.scrollTop += top - 8;
   }
 
-  // page.js
-  window.wheelTools = Object.freeze({
-    get run() {
-      return JSON.parse(JSON.stringify(state.run));
-    },
-    get profile() {
-      return JSON.parse(JSON.stringify(state.profile));
-    },
-    get stageWidth() {
-      return state.stageWidth;
-    },
-    get stageHeight() {
-      return state.stageHeight;
-    },
-    rules: engine_default,
-    useProfile(profile) {
-      state.profile = profile;
-    }
-  });
-  try {
-    if (window.claude && claude.use)
-      claude.use("db").then((opened2) => {
-        state.database = opened2;
-        save();
-      }).catch(() => {
-      });
-  } catch (error) {
-  }
-  window.onerror = (message) => {
-    warn(
-      "Something went wrong: " + message + ". Build " + BUILD + (state.runId ? ", " + state.runId : "") + "."
-    );
-  };
-  document.head.insertAdjacentHTML(
-    "beforeend",
-    "<style>:root{--sc:" + kindColor("chips") + ";--mu:" + kindColor("mult") + ";--ca:" + kindColor("cash") + "}" + Object.keys(CFG2.kinds).map((kind) => ".k-" + kind + ",#app small.kd.k-" + kind + "{color:" + kindColor(kind) + "}").join("") + "</style>"
-  );
-  var betsNow = () => engine_default.table(state.run).map((bet) => ({ type: bet.chip.type, where: bet.where }));
-  function spotBtn(chip2, where, before) {
-    const odds2 = engine_default.odds(state.run, chip2.type, where), comboGain2 = engine_default.comboGain(state.run, chip2.id, where, state.run.placed, before), stake = engine_default.stakes(state.run, chip2, void 0, void 0, where), tight = CFG2.types[chip2.type].covers === 1, kinds = Object.keys(CFG2.kinds).filter((kind) => odds2.top[kind]), chipsHere = state.run.placed.filter(
-      (placement) => placement.where === where && state.run.hand.find((candidate) => candidate.id === placement.id).type === chip2.type
-    ).length + state.run.held.filter(
-      (heldBet) => !heldBet.locked && heldBet.where === where && heldBet.chip.type === chip2.type
-    ).length;
-    return '<button class="b' + (where === "red" ? " rd" : where === "black" ? " bk" : "") + (odds2.n ? "" : " dead") + '" data-a="spot" data-w="' + where + '"' + (engine_default.isZero(where) ? ' style="background:' + CFG2.zeros.color + '"' : "") + ">" + engine_default.spotName(chip2.type, where) + '<small class="od">' + odds2.pct + "%" + (tight ? "" : " to hit") + '</small><small class="win">' + (tight ? "+" + stake.win : "win " + stake.win) + "</small>" + (chipsHere ? '<small class="od">' + chipsHere + (chipsHere > 1 ? " chips" : " chip") + " here</small>" : "") + (engine_default.betLast(state.run, chip2.type, where) ? '<small class="lastb">' + engine_default.say.betLast() + "</small>" : "") + (kinds.length ? "<small>" + kinds.map(
-      (kind) => '<span class="k-' + kind + '">' + (tight ? "" : "up to ") + engine_default.kindSay(kind, odds2.top[kind]) + "</span>"
-    ).join(" ") + "</small>" : "") + comboGain2.map(
-      (comboId) => '<small class="cb" style="color:' + CFG2.combos[comboId].color + '">' + engine_default.say.comboTag(comboId) + "</small>"
-    ).join("") + "</button>";
-  }
-  var rangeText = (range, prefix) => range[0] === range[1] ? prefix + formatNumber(range[0]) : prefix + formatNumber(range[0]) + "-" + prefix + formatNumber(range[1]);
-  function outcomeBox() {
-    const balls = engine_default.ballsOf(state.run, state.run.slot), fates = state.run.fate.slice(0, balls), split = new Set(fates).size > 1, list = split ? fates.map((part, ballIndex) => ballIndex) : [0];
-    return list.map(
-      (ballIndex) => '<small class="cap">' + (split ? "Ball " + (ballIndex + 1) + " can score" : balls > 1 ? "Each ball can score" : "This spin can score") + '</small><div class="ob"><span></span><small>Score</small><small>Mult</small>' + engine_default.outcomes(state.run, state.run.placed, 4, ballIndex).map(
-        (row, index) => '<span class="or' + (state.outcomeRow === ballIndex + ":" + index ? " on" : "") + '" data-a="orow" data-i="' + ballIndex + ":" + index + '"><div><span>' + row.pct + "% chance</span><small>" + row.say + (row.after[1] ? " · " + engine_default.say.afterMult(row.after) : "") + "</small></div>" + (row.none ? '<span class="none">nothing</span>' : '<b class="c">' + rangeText(row.chips, "") + '</b><b class="m">' + rangeText(row.mult, "x") + "</b>") + "</span>"
-      ).join("") + "</div>"
-    ).join("") + '<small style="display:block;margin-top:5px">' + engine_default.say.tapRow() + "</small>" + engine_default.comboHints(state.run).map(
-      (hint) => '<small class="cb" style="display:block;margin-top:4px;color:' + CFG2.combos[hint.id].color + '">' + engine_default.say.comboHint(hint, state.run) + "</small>"
-    ).join("") + (balls > 1 ? '<small style="display:block;margin-top:4px">' + engine_default.say.balls(balls) + "</small>" : "");
-  }
-  function comboStrip() {
-    const can = engine_default.combosCan(state.run), ids = engine_default.combosOwned(state.run);
-    if (!ids.length) return "";
-    return '<div class="cstrip">' + ids.map(
-      (comboId) => '<span class="cpill' + (can[comboId] ? " on" : "") + '" style="--cc:' + CFG2.combos[comboId].color + '"><b>' + engine_default.say.comboTag(comboId) + "</b>" + engine_default.say.comboShape(comboId, state.run) + "</span>"
-    ).join("") + "</div>";
-  }
-  function picker() {
-    const chip2 = state.run.hand.find((candidate) => candidate.id === state.selected);
-    if (!chip2) return "";
-    const spots2 = engine_default.spots(chip2.type), spotCount = spots2.length, gridClass = spotCount <= 3 ? "g" + spotCount : spotCount === 4 ? "g4" : spotCount <= 6 ? "g3" : spotCount <= 12 ? "g4" : "g6";
-    return '<div class="lay u" data-sk="p"><small>Where does your ' + CFG2.types[chip2.type].name + " chip go?" + (chip2.ability ? ' <span class="ab"><span class="gold">' + CFG2.abilities[chip2.ability].name + ":</span> " + engine_default.abilityText(chip2.ability) + "</span>" : "") + '</small><div class="grid ' + gridClass + (spotCount > +gridClass.slice(1) ? " rows" : "") + '">' + ((canCombo) => spots2.map((where) => spotBtn(chip2, where, canCombo)).join(""))(
-      engine_default.combosCan(state.run)
-    ) + "</div></div>";
-  }
-  function handHTML() {
-    const handCount = state.run.hand.length, perRow = state.stageWidth >= 760 ? 7 : 5, cols = handCount > perRow ? Math.ceil(handCount / 2) : Math.max(handCount, CFG2.hand);
-    return '<div class="hand u' + (handCount > perRow ? " h2" : "") + '" style="grid-template-columns:repeat(' + cols + ',1fr)">' + state.run.hand.map((chip2) => {
-      const placement = state.run.placed.find((other) => other.id === chip2.id), full = engine_default.room(state.run) <= 0 && !placement, stake = engine_default.stakes(
-        state.run,
-        chip2,
-        void 0,
-        void 0,
-        placement ? placement.where : null
-      );
-      return '<button class="chipc' + (placement ? " on" : "") + (state.selected === chip2.id ? " sel" : "") + (full ? " dim" : "") + '" data-a="chip" data-id="' + chip2.id + '" style="' + chipVar(chip2.type) + '"><i class="tok"></i><b>' + CFG2.types[chip2.type].name + "</b>" + (chip2.ability ? "<em>" + CFG2.abilities[chip2.ability].name + "</em>" : "") + (placement ? '<span class="w">' + engine_default.spotName(chip2.type, placement.where) + '</span><small class="win">win ' + stake.win + '</small><small class="lose">lose ' + stake.lose + "</small>" : '<small>pays</small><span class="w">' + engine_default.say.odds(CFG2.types[chip2.type].odds) + "</span><small>bets " + stake.bet + "</small>") + "</button>";
-    }).join("") + "</div>";
-  }
-  function heldHTML() {
-    const lock = state.run.held.filter((heldBet) => heldBet.locked), kept = state.run.held.filter((heldBet) => !heldBet.locked), names = (list) => list.map((heldBet) => engine_default.betName(heldBet.chip.type, heldBet.where)).join(", ");
-    return (lock.length ? '<p class="hint bad">' + engine_default.say.lockedNow(lock.length) + " " + names(lock) + ".</p>" : "") + (kept.length ? '<p class="hint gold">' + engine_default.say.keptNow(kept.length) + " " + kept.map(
-      (heldBet) => engine_default.betName(heldBet.chip.type, heldBet.where) + " (" + engine_default.say.winLose(
-        engine_default.stakes(state.run, heldBet.chip, void 0, void 0, heldBet.where)
-      ) + ")"
-    ).join(", ") + ".</p>" : "");
-  }
-  function bossLine(full, fresh) {
-    if (!engine_default.isBossRound(state.run.round)) return "";
-    const boss = engine_default.bossOf(state.run, engine_default.floorOf(state.run.round)), safe = state.run.phase === "place" && !engine_default.bossNow(state.run), turn = engine_default.bossTurn(state.run), shieldNote = safe ? "<small>" + engine_default.say.shielded() + "</small>" : "";
-    if (turn) {
-      const all = state.run.bosses.filter((id) => !engine_default.BOSSES[id].final);
-      if (full)
-        return '<div class="boss fin u' + (fresh ? " in" : "") + '"><div class="bw"><div class="bt"><small>' + engine_default.say.finalTurn(turn) + "</small></div></div><ol>" + all.map(
-          (id, index) => "<li" + (index === turn.n - 1 ? ' class="on"' : index < turn.n - 1 ? ' class="done"' : "") + ">" + engine_default.bossText(id) + "</li>"
-        ).join("") + "</ol></div>";
-      return '<div class="boss fin u" data-a="boss"><div class="bw"><div class="bt"><small>' + engine_default.say.finalTurn(turn) + "</small> " + engine_default.bossText(turn.id) + '</div><em class="mr">' + engine_default.say.ruleAll(all.length) + "</em></div>" + shieldNote + "</div>";
-    }
-    return '<div class="boss u' + (fresh ? " in" : "") + '"><div class="bw"><div class="bt"><small>Boss rule</small> ' + engine_default.bossText(boss) + "</div>" + (full ? "" : '<em class="mr">' + engine_default.say.ruleMore() + "</em>") + "</div>" + shieldNote + "</div>";
-  }
+  // screen/shopping.js
   var SHELF = {
     main: "Main shelf: Possemen to hire",
     chamber: "Chamber shelf: modifiers",
@@ -7270,62 +7312,6 @@ th {
       return '<div class="counter u"><p class="cempty">' + engine_default.say.shelfEmpty() + "</p></div>";
     const text = engine_default.offerText(offer), opens = engine_default.OFFERS[offer.cat].opens, buyLine2 = engine_default.buyLine(state.run, offer);
     return '<div class="counter u"><div class="ocard paper' + (text.line.length > LONG ? " long" : "") + (isNew ? " in" : "") + '" style="--rc:' + (opens ? BUNDLE : rarityColor(offer.tier)) + '"><button class="cx" data-a="cardx" aria-label="Close">×</button><div class="ct">' + (opens ? "" : rarityTag(offer.tier) + " ") + "<b>" + text.name + "</b>" + (text.kind ? '<small class="kd k-' + offer.kind + '">' + text.kind + "</small>" : "") + '<small class="ln">' + text.line + "</small>" + (buyLine2.why ? '<small class="why">' + buyLine2.why + "</small>" : "") + '</div><div class="ca">' + (offer.sold ? '<span class="stamp">Bought</span>' : '<button class="b big buy" data-a="buy" data-i="' + state.card + '"' + (buyLine2.ok ? "" : " disabled") + ">" + buyLine2.label + "</button>") + "</div></div></div>";
-  }
-  function fitLedger() {
-    const scroller = app.querySelector(".res .zr>.scr"), ledger = scroller && scroller.querySelector(".ledger");
-    if (ledger && scroller.scrollHeight > scroller.clientHeight + 1) ledger.classList.add("tight");
-  }
-  function fitTable() {
-    const betView = app.querySelector(".view.bet");
-    if (!betView) return;
-    const rightColumn = betView.querySelector(".rc"), main = rightColumn.querySelector(".main"), work = main.querySelector(".work"), boss = main.querySelector(".boss"), posse = main.querySelector(".ctx>.posse"), wide = app.classList.contains("wide");
-    const overlay = betView.querySelector(".ovl"), silasPanel = overlay && betView.querySelector(".lc>.sil"), openCard = overlay && overlay.querySelector(".chcard");
-    if (silasPanel) {
-      const scale = +app.style.getPropertyValue("--k") || 1;
-      overlay.style.bottom = Math.round(
-        (betView.querySelector(".lc").getBoundingClientRect().bottom - silasPanel.getBoundingClientRect().top) / scale + 4
-      ) + "px";
-    }
-    if (openCard)
-      for (let cardY = 172; cardY >= 124; cardY -= 8) {
-        openCard.style.setProperty("--cy", cardY + "px");
-        if (openCard.scrollHeight <= openCard.clientHeight + 1 && openCard.offsetHeight <= overlay.clientHeight - 14)
-          break;
-      }
-    const cut2 = (rows) => {
-      if (main.scrollHeight > main.clientHeight + 1) return true;
-      const layout = work.querySelector(".lay"), slate = work.querySelector(".slate");
-      if (layout) {
-        const buttons = layout.querySelectorAll(".grid>button"), last2 = buttons[buttons.length > 6 * rows ? 0 : buttons.length - 1];
-        return !!last2 && last2.offsetTop + last2.offsetHeight > layout.clientHeight + 1;
-      }
-      const last = slate && slate.querySelector(".or>div,.msg");
-      return !!last && last.offsetTop + last.offsetHeight > slate.clientHeight + 1;
-    };
-    const pick2 = betView.classList.contains("pick"), two = wide && betView.classList.contains("bossr");
-    let zoom = 1.2;
-    const less = (rows) => {
-      while (zoom > 1.01 && cut2(rows)) {
-        zoom -= 0.05;
-        rightColumn.style.zoom = zoom.toFixed(2);
-        if (posse && two) posse.style.zoom = (1.008 / zoom).toFixed(3);
-      }
-    };
-    if (cut2(1)) {
-      if (boss) boss.classList.add("sm");
-      if (wide) less(1);
-      if (pick2 && posse && !two && cut2(1)) betView.classList.add("nop");
-      if (boss && cut2(1)) {
-        boss.classList.add("fold");
-        const text = boss.querySelector(".bt");
-        if (text.scrollHeight > text.clientHeight + 1) boss.dataset.a = "boss";
-        else boss.classList.remove("fold");
-      }
-    }
-    if (pick2 && cut2(2)) {
-      if (posse && !two) betView.classList.add("nop");
-      if (wide) less(2);
-    }
   }
   function fitShop() {
     const shelves = app.querySelector(".shelves");
@@ -7405,7 +7391,6 @@ th {
     }
     return ownPanel("Your chamber · slot " + (state.run.slot + 1) + " fires first next round", body);
   }
-  var wheelSeat = () => '<div class="seat u"><small>Your wheel</small>' + wheelSVG() + pocketTiles() + "</div>";
   var wheelPanel = () => '<div class="seat own wv' + (state.run.wheel.some((pocket2) => pocketKinds(pocket2).length) ? "" : " bare") + ' u"><div class="ww">' + wheelSVG() + '</div><div class="wc"><div class="oh"><small>Your wheel</small>' + backBtn() + "</div>" + pocketTiles() + "</div></div>";
   function pouchPanel() {
     const can = engine_default.canCut(state.run), cost = engine_default.cutCost(state.run), tag = cost ? " · $" + cost : " · free";
@@ -7421,156 +7406,46 @@ th {
       "roomy"
     );
   }
-  function buildHTML() {
-    return (state.run.posse.length ? '<div class="seat"><small>' + engine_default.say.posseTitle(state.run) + "</small>" + posseRow({ in: 1 }) + posseCard() + "</div>" : "") + '<div class="seat"><small>Your chamber</small>' + cylinderHTML() + modLegend() + '</div><div class="seat"><small>Your pouch · ' + state.run.pouch.length + " chips</small>" + pouchGroups().map((group) => chipRow(group.c, group.n)).join("") + "</div>" + wheelSeat();
-  }
-  function unlockRow(unlock) {
-    const words = engine_default.say.unlock(unlock), unlockEntry = CFG2.unlocks[unlock], rarity = unlockEntry.kind === "posse" ? CFG2.posse[unlockEntry.id].rarity : null;
-    return '<div class="it"><div>' + (rarity ? rarityLabel(rarity) : "") + '<b class="gold">' + words.name + "</b><br><small>" + words.what + "</small></div></div>";
-  }
-  function goalRows(locked) {
-    const groups = {};
-    locked.forEach((unlock) => {
-      const words = engine_default.say.unlock(unlock);
-      (groups[words.how] = groups[words.how] || {
-        how: words.how,
-        p: engine_default.progress(state.profile, unlock),
-        acute: CFG2.unlocks[unlock].acute,
-        names: []
-      }).names.push(words.name);
-    });
-    return Object.values(groups).map(
-      (group) => '<div class="it"><div><b class="gold">' + group.how + (group.p.need > 1 && !group.acute ? " (" + formatNumber(group.p.have) + " of " + formatNumber(group.p.need) + ")" : "") + "</b><br><small>" + group.names.join(", ") + "</small></div></div>"
-    ).join("");
-  }
-  function freshHTML() {
-    return state.fresh.length ? '<div class="seat gold"><b class="gold">New unlocks</b>' + state.fresh.map((unlock) => unlockRow(unlock)).join("") + "</div>" : "";
-  }
-  document.body.insertAdjacentHTML(
-    "beforeend",
-    '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="silimg" href="' + SILAS_ART + '" x="4" y="4" width="192" height="192"/></defs></svg>'
-  );
-  var titleHTML = () => '<div class="ttlw"><h1>Roulette builder</h1><p class="hint" data-a="debug" style="cursor:pointer">Build ' + BUILD + "</p></div>";
-  function offerScreen() {
+  function shopScreen() {
+    const cleared = state.run.cleared, nextRound2 = state.run.round + 1, nextFloor = engine_default.floorOf(nextRound2), bossIn = nextFloor * (CFG2.house.rounds + 1) - nextRound2, newFloor = nextFloor !== engine_default.floorOf(state.run.round);
+    if (!state.buying && engine_default.opened(state.run) >= 0)
+      state.buying = { i: engine_default.opened(state.run), a: {} };
+    if (state.buying) state.own = null;
+    if (state.buying || state.card != null && !state.run.offers[state.card]) state.card = null;
+    const guideBeat = guiding() ? engine_default.walk.beat(state.run, ui()) : null;
+    const open2 = state.moving || state.own === "chamber";
+    const under = '<div class="under"><button class="chb u" data-a="own" data-v="chamber" aria-label="Your chamber">' + cylinderHTML() + '</button><div class="ownb u">' + ["chamber", "pouch", "wheel"].map(
+      (name) => '<button class="b' + ((name === "chamber" ? open2 : state.own === name) ? " on" : "") + '" data-a="own" data-v="' + name + '"><span>Your ' + name + "</span></button>"
+    ).join("") + '</div><div class="note paper u"><small class="bh">' + engine_default.say.bossAhead(bossIn).split(" · ").map((part, j) => j ? "<i>" + part + "</i>" : part).join(" ") + "</small><p>" + engine_default.bossText(engine_default.bossOf(state.run, nextFloor)) + "</p></div></div>";
+    if (guideBeat && guideBeat.card)
+      return { k: "scn", cls: "shp pick", l: under, r: guideCard(guideBeat.card) };
+    if (state.buying) return { k: "scn", cls: "shp pick", l: under, r: pickerShop() };
+    if (open2) return { k: "scn", cls: "shp", l: under, r: chamberPanel() };
+    if (state.own)
+      return {
+        k: "scn",
+        cls: "shp",
+        l: under,
+        r: state.own === "pouch" ? pouchPanel() : wheelPanel()
+      };
+    const posseman = state.posseOpen != null && state.run.posse[state.posseOpen];
+    const band = '<div class="band"><div class="pz u">' + posseRow({
+      slots: true,
+      cap: "<small>" + engine_default.say.posseTitle(state.run) + '</small><span class="hint">' + (state.run.posse.length ? engine_default.say.posseOrder() : engine_default.say.posseEmpty()) + "</span>"
+    }) + (state.run.posse.length >= CFG2.posseMax ? '<small class="ptab">' + engine_default.say.posseTitle(state.run) + "</small>" : "") + '</div><button class="b big u" data-a="round">' + (newFloor ? "On to floor " + nextFloor : "Start round " + nextRound2) + "</button></div>";
     return {
       k: "scn",
-      l: titleHTML(),
-      r: '<div class="seat"><p class="msg">' + teach2.offer() + '</p><button class="b big" data-a="learn">' + teach2.learn() + '</button><div class="row"><button class="b" data-a="tutskip">' + teach2.skip() + '</button></div><p class="hint">' + teach2.offerNote() + "</p></div>"
+      cls: "shp",
+      l: under,
+      r: posseman ? '<div class="seat own cardp u"><div class="oh">' + backBtn() + "</div>" + posseCard() + "</div>" : '<div class="shop2' + (state.run.posse.length >= CFG2.posseMax ? " full" : "") + '">' + shelfHTML() + counterHTML() + "</div>",
+      foot: band
     };
   }
-  function fit() {
-    const fitBox = document.getElementById("fit"), width = fitBox.clientWidth, height = fitBox.clientHeight;
-    if (!width || !height) return;
-    const baseScale = Math.min(height / 360, width / 640), scale = Math.min(baseScale, Math.max(1.5, height / 480, width / 1200));
-    state.stageWidth = Math.min(width / scale, 1200);
-    state.stageHeight = Math.min(height / scale, 480);
-    app.style.setProperty("--k", scale);
-    app.style.setProperty("--sw", state.stageWidth);
-    app.style.setProperty("--sh", state.stageHeight);
-    app.classList.toggle("wide", state.stageWidth >= 1e3);
-    app.classList.toggle("tall", state.stageHeight >= 440);
-  }
-  addEventListener("resize", fit);
-  fit();
-  function refit() {
-    const scale = app.style.getPropertyValue("--k"), width = state.stageWidth, height = state.stageHeight;
-    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
-    fit();
-    debugShow();
-    if ((scale !== app.style.getPropertyValue("--k") || width !== state.stageWidth || height !== state.stageHeight) && !state.roll && !state.playing)
-      render();
-  }
-  var refitSoon = () => [0, 120, 400, 900].forEach((delay) => setTimeout(refit, delay));
-  if (window.ResizeObserver) new ResizeObserver(refit).observe(document.getElementById("fit"));
-  ["orientationchange", "pageshow", "focus"].forEach(
-    (eventName) => addEventListener(eventName, refitSoon)
-  );
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) refitSoon();
-  });
-  if (window.visualViewport) visualViewport.addEventListener("resize", refit);
-  try {
-    state.DEBUG = /[?&]debug\b/.test(location.search) || localStorage.getItem("rb-debug") === "1";
-  } catch (error) {
-  }
-  function debugShow() {
-    let box = document.getElementById("dbg");
-    if (!state.DEBUG) {
-      if (box) box.remove();
-      return;
-    }
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "dbg";
-      box.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:40;font:10px/1.25 monospace;color:#fff;background:#000c;padding:2px 6px;pointer-events:none;white-space:pre-wrap";
-      document.body.appendChild(box);
-    }
-    const fitRect = document.getElementById("fit").getBoundingClientRect(), appRect = app.getBoundingClientRect(), viewport = window.visualViewport, round = (value) => Math.round(value);
-    box.textContent = "build " + BUILD + " | window " + innerWidth + "x" + innerHeight + " | view " + (viewport ? round(viewport.width) + "x" + round(viewport.height) + " at " + round(viewport.offsetLeft) + "," + round(viewport.offsetTop) + " zoom " + viewport.scale.toFixed(2) : "none") + " | scroll " + round(scrollX) + "," + round(scrollY) + " | frame " + [fitRect.left, fitRect.top, fitRect.right, fitRect.bottom].map(round).join(",") + " | stage " + [appRect.left, appRect.top, appRect.right, appRect.bottom].map(round).join(",") + " (" + round(state.stageWidth) + "x" + round(state.stageHeight) + ") | " + (navigator.standalone ? "home screen" : "browser") + (state.roll ? " | rolling" : "") + (state.playing ? " | tally" : "") + (state.debugTap ? " | tap " + state.debugTap : "");
-  }
-  function debugDot(x, y, color) {
-    const dotEl = document.createElement("i");
-    dotEl.style.cssText = "position:fixed;z-index:41;width:14px;height:14px;margin:-7px;border-radius:50%;pointer-events:none;border:2px solid #fff;background:" + color + ";left:" + x + "px;top:" + y + "px";
-    document.body.appendChild(dotEl);
-    setTimeout(() => dotEl.remove(), 1200);
-  }
-  addEventListener(
-    "touchstart",
-    (event) => {
-      if (!state.DEBUG) return;
-      const touch = event.touches[0];
-      debugDot(touch.clientX, touch.clientY, "#e33");
-    },
-    { passive: true, capture: true }
-  );
-  addEventListener(
-    "click",
-    (event) => {
-      if (!state.DEBUG) return;
-      const button = event.target.closest && event.target.closest("[data-a]");
-      debugDot(event.clientX, event.clientY, "#3c6");
-      state.debugTap = Math.round(event.clientX) + "," + Math.round(event.clientY) + " on " + (button ? button.dataset.a : event.target.tagName.toLowerCase());
-      setTimeout(debugShow, 0);
-    },
-    true
-  );
-  function startScreen() {
-    const chars = Object.keys(engine_default.CHARS).filter((char) => CFG2.chars[char]), open2 = (char) => engine_default.openWith(state.profile.unlocked, "char", char);
-    if (!state.pickChar || !open2(state.pickChar)) state.pickChar = chars.find(open2);
-    const chals = CFG2.challenges.map((challenge, level) => level).filter((level) => engine_default.openWith(state.profile.unlocked, "challenge", level));
-    if (!chals.includes(state.pickChallenge)) state.pickChallenge = 0;
-    const locked = Object.keys(CFG2.unlocks).filter(
-      (unlock) => !state.profile.unlocked.includes(unlock) && chals.includes(engine_default.needsLevel(unlock))
-    );
-    let html = state.oldSave ? `<div class="paper oldrun"><p class="bad">Your last run is from an older version of the game, so it can't be continued.</p></div>` : "";
-    html += '<div class="seat whos"><small>Who do you play as?</small>' + chars.map(
-      (char) => '<button class="b who' + (state.pickChar === char ? " on" : "") + '" data-a="char" data-v="' + char + '"' + (open2(char) ? "" : " disabled") + "><b>" + CFG2.chars[char].name + "</b><small>" + engine_default.charText(char) + (open2(char) ? "" : " Unlock: " + engine_default.say.unlock(engine_default.lockOf("char", char)).how + ".") + "</small></button>"
-    ).join("") + "</div>";
-    if (chals.length > 1)
-      html += '<div class="seat"><small>Challenge</small><div class="grid g' + Math.min(4, chals.length) + '">' + chals.map(
-        (level) => '<button class="b' + (state.pickChallenge === level ? " on" : "") + '" data-a="chal" data-v="' + level + '">' + CFG2.challenges[level].name + (level ? "<small>targets x" + CFG2.challenges[level].targets + "</small>" : "") + "</button>"
-      ).join("") + "</div></div>";
-    html += '<div class="paper rules"><p><b>Betting:</b> ' + engine_default.say.betRule() + "</p><p><b>Scoring:</b> " + engine_default.say.scoreRule() + "</p><p><b>Combos:</b> " + Object.keys(CFG2.combos).map(
-      (comboId) => '<span class="m">' + CFG2.combos[comboId].name + ".</span> " + engine_default.say.comboRule(comboId)
-    ).join(" ") + "</p><p><b>The chamber:</b> " + engine_default.say.chamberRule() + "</p><p><b>The posse:</b> " + engine_default.say.posseRule() + "</p><p><b>The zeros:</b> " + engine_default.say.zeroRule() + "</p><p><b>The run:</b> " + engine_default.say.runRule() + "</p></div>";
-    html += '<div class="seat"><small>Unlocks · ' + state.profile.unlocked.length + " of " + Object.keys(CFG2.unlocks).length + " · reach goals to unlock more</small>" + (locked.length ? goalRows(locked) : '<p class="hint">Everything is unlocked.</p>') + "</div>";
-    return {
-      k: "scn",
-      l: titleHTML() + '<button class="b how' + (state.howAsk ? " on" : "") + '" data-a="how">' + (state.howAsk ? teach2.howSure() : teach2.how()) + "</button>" + (lastRun() ? '<button class="b how" data-a="copy">' + engine_default.say.copyLast() + "</button>" : "") + (CFG2.playtest ? '<button class="b how' + (state.resetAsk ? " on" : "") + '" data-a="resetp">' + (state.resetAsk ? engine_default.say.resetSure() : engine_default.say.resetAll()) + "</button>" : ""),
-      r: html,
-      foot: state.held ? '<div class="svd"><small>' + engine_default.say.savedRun(state.held.R) + '</small><div class="row"><button class="b' + (state.dropAsk ? " on" : "") + '" data-a="new">' + (state.dropAsk ? engine_default.say.newRunSure() : engine_default.say.newRun()) + '</button><button class="b big" data-a="resume">' + engine_default.say.resumeRun() + "</button></div></div>" : '<button class="b big" data-a="new">Sit down</button>'
-    };
-  }
-  function floorScreen() {
-    const floor = engine_default.floorOf(state.run.round), plan = engine_default.floorPlan(state.run);
-    return {
-      k: "scn",
-      cls: "flr",
-      r: '<div class="paper bill u"><h1>' + engine_default.say.floorTitle(floor) + "</h1>" + plan.map(
-        (row) => '<div class="it' + (row.boss ? " bossr" : "") + '"><div>' + (row.boss ? '<b class="bad">' + engine_default.say.bossName(row.boss) + "</b><br><small>" + engine_default.bossText(row.boss) + "</small>" : "Round " + row.round) + "</div><b>" + formatNumber(row.target) + "</b></div>"
-      ).join("") + '<p class="hint">' + engine_default.say.floorRule() + '</p><p class="hint"><b>' + CFG2.chars[state.run.char].name + ":</b> " + engine_default.charText(state.run.char) + "</p></div>",
-      foot: '<button class="b big" data-a="enter">Start floor ' + floor + "</button>"
-    };
+
+  // screen/result.js
+  function fitLedger() {
+    const scroller = app.querySelector(".res .zr>.scr"), ledger = scroller && scroller.querySelector(".ledger");
+    if (ledger && scroller.scrollHeight > scroller.clientHeight + 1) ledger.classList.add("tight");
   }
   function ballHTML(ball, ballIndex, ballCount, stepCounter) {
     const color = ball.pocket.red ? "red" : engine_default.isZero(ball.pocket.num) ? "green" : "black", hit = ball.hits.length > 0, roundTo2 = (value) => +(+value).toFixed(2);
@@ -7954,63 +7829,78 @@ th {
     }
     later(step, calm() ? 0 : 180);
   }
-  function placeScreen() {
-    const placedCount = state.run.placed.length, act2 = engine_default.canAct(state.run), balls = engine_default.ballsOf(state.run, state.run.slot), fate = state.run.fate.slice(0, balls), flat = !!(engine_default.bossNow(state.run) && engine_default.BOSSES[engine_default.bossNow(state.run)].flat);
-    const openRow = state.outcomeRow == null || !(placedCount || state.run.held.some((heldBet) => !heldBet.locked)) ? null : state.outcomeRow.split(":"), lit = openRow ? (engine_default.outcomes(state.run, state.run.placed, 4, +openRow[0])[+openRow[1]] || {}).pockets : null;
-    const wheelBox = '<div class="wbox">' + wheelSVG({
-      bets: betsNow(),
-      combos: engine_default.combosAt(state.run),
-      fate,
-      land: lit || void 0,
-      hub2: balls > 1 ? balls + " balls" : ""
-    }) + "</div>" + (fate.length ? '<p class="hint gold">' + engine_default.say.fate(fate.length) + "</p>" : "");
-    const pick2 = state.selected != null && state.run.hand.some((chip2) => chip2.id === state.selected), guideBeat = guiding() ? engine_default.walk.beat(state.run, ui()) : null, roomy = state.stageWidth >= 760, shown = !!guideBeat && (guideBeat.lit.includes("gun") || roomy && guideBeat.show.includes("gun")), big = state.stageHeight >= 440 && roomy || shown, cham = state.chamberOpen;
-    const key = state.posseOpen != null && state.run.posse[state.posseOpen] ? "p" : state.bossOpen && engine_default.isBossRound(state.run.round) ? "b" : cham ? "c" : null, fresh = key !== state.overlayKey;
-    state.overlayKey = key;
-    const slate = '<div class="slate u" data-sk="s">' + (act2 === "slot" ? '<p class="hint gold" style="margin-top:0">' + engine_default.say.actSlot() + "</p>" : "") + (placedCount || state.run.held.some((heldBet) => !heldBet.locked) ? outcomeBox() : '<p class="msg">' + engine_default.say.tapChip() + "</p>") + heldHTML() + comboStrip() + '<p class="hint" style="margin-bottom:0">Tap a chip you placed to take it back.</p></div>';
-    return {
-      k: "tbl",
-      cls: "bet" + (pick2 ? " pick" : "") + (engine_default.isBossRound(state.run.round) ? " bossr" : ""),
-      head: chamberLine({ act: act2, flat, open: key === "c" }),
-      l: wheelBox,
-      over: key === "p" ? posseCard(fresh) : key === "b" ? bossLine(true, fresh) : key === "c" ? chamberCard(act2, fresh) : "",
-      r: '<div class="ctx">' + posseRow() + bossLine() + '</div><div class="work">' + (pick2 && !shown ? picker() : '<div class="plan">' + (big ? '<div class="gunc u">' + cylinderHTML(act2 === "slot" ? "act" : null, null, { turn: state.turned }) + "</div>" : "") + '<div class="pcol">' + (pick2 ? picker() : slate) + "</div></div>") + "</div>",
-      foot: '<div class="fh">' + handHTML() + '<button class="b big u" data-a="spin"' + (placedCount || state.run.held.length ? "" : " disabled") + ">Spin</button></div>"
-    };
+
+  // screen/screens.js
+  var wheelSeat = () => '<div class="seat u"><small>Your wheel</small>' + wheelSVG() + pocketTiles() + "</div>";
+  function buildHTML() {
+    return (state.run.posse.length ? '<div class="seat"><small>' + engine_default.say.posseTitle(state.run) + "</small>" + posseRow({ in: 1 }) + posseCard() + "</div>" : "") + '<div class="seat"><small>Your chamber</small>' + cylinderHTML() + modLegend() + '</div><div class="seat"><small>Your pouch · ' + state.run.pouch.length + " chips</small>" + pouchGroups().map((group) => chipRow(group.c, group.n)).join("") + "</div>" + wheelSeat();
   }
-  function shopScreen() {
-    const cleared = state.run.cleared, nextRound2 = state.run.round + 1, nextFloor = engine_default.floorOf(nextRound2), bossIn = nextFloor * (CFG2.house.rounds + 1) - nextRound2, newFloor = nextFloor !== engine_default.floorOf(state.run.round);
-    if (!state.buying && engine_default.opened(state.run) >= 0)
-      state.buying = { i: engine_default.opened(state.run), a: {} };
-    if (state.buying) state.own = null;
-    if (state.buying || state.card != null && !state.run.offers[state.card]) state.card = null;
-    const guideBeat = guiding() ? engine_default.walk.beat(state.run, ui()) : null;
-    const open2 = state.moving || state.own === "chamber";
-    const under = '<div class="under"><button class="chb u" data-a="own" data-v="chamber" aria-label="Your chamber">' + cylinderHTML() + '</button><div class="ownb u">' + ["chamber", "pouch", "wheel"].map(
-      (name) => '<button class="b' + ((name === "chamber" ? open2 : state.own === name) ? " on" : "") + '" data-a="own" data-v="' + name + '"><span>Your ' + name + "</span></button>"
-    ).join("") + '</div><div class="note paper u"><small class="bh">' + engine_default.say.bossAhead(bossIn).split(" · ").map((part, j) => j ? "<i>" + part + "</i>" : part).join(" ") + "</small><p>" + engine_default.bossText(engine_default.bossOf(state.run, nextFloor)) + "</p></div></div>";
-    if (guideBeat && guideBeat.card)
-      return { k: "scn", cls: "shp pick", l: under, r: guideCard(guideBeat.card) };
-    if (state.buying) return { k: "scn", cls: "shp pick", l: under, r: pickerShop() };
-    if (open2) return { k: "scn", cls: "shp", l: under, r: chamberPanel() };
-    if (state.own)
-      return {
-        k: "scn",
-        cls: "shp",
-        l: under,
-        r: state.own === "pouch" ? pouchPanel() : wheelPanel()
-      };
-    const posseman = state.posseOpen != null && state.run.posse[state.posseOpen];
-    const band = '<div class="band"><div class="pz u">' + posseRow({
-      slots: true,
-      cap: "<small>" + engine_default.say.posseTitle(state.run) + '</small><span class="hint">' + (state.run.posse.length ? engine_default.say.posseOrder() : engine_default.say.posseEmpty()) + "</span>"
-    }) + (state.run.posse.length >= CFG2.posseMax ? '<small class="ptab">' + engine_default.say.posseTitle(state.run) + "</small>" : "") + '</div><button class="b big u" data-a="round">' + (newFloor ? "On to floor " + nextFloor : "Start round " + nextRound2) + "</button></div>";
+  function unlockRow(unlock) {
+    const words = engine_default.say.unlock(unlock), unlockEntry = CFG2.unlocks[unlock], rarity = unlockEntry.kind === "posse" ? CFG2.posse[unlockEntry.id].rarity : null;
+    return '<div class="it"><div>' + (rarity ? rarityLabel(rarity) : "") + '<b class="gold">' + words.name + "</b><br><small>" + words.what + "</small></div></div>";
+  }
+  function goalRows(locked) {
+    const groups = {};
+    locked.forEach((unlock) => {
+      const words = engine_default.say.unlock(unlock);
+      (groups[words.how] = groups[words.how] || {
+        how: words.how,
+        p: engine_default.progress(state.profile, unlock),
+        acute: CFG2.unlocks[unlock].acute,
+        names: []
+      }).names.push(words.name);
+    });
+    return Object.values(groups).map(
+      (group) => '<div class="it"><div><b class="gold">' + group.how + (group.p.need > 1 && !group.acute ? " (" + formatNumber(group.p.have) + " of " + formatNumber(group.p.need) + ")" : "") + "</b><br><small>" + group.names.join(", ") + "</small></div></div>"
+    ).join("");
+  }
+  function freshHTML() {
+    return state.fresh.length ? '<div class="seat gold"><b class="gold">New unlocks</b>' + state.fresh.map((unlock) => unlockRow(unlock)).join("") + "</div>" : "";
+  }
+  var titleHTML = () => '<div class="ttlw"><h1>Roulette builder</h1><p class="hint" data-a="debug" style="cursor:pointer">Build ' + BUILD + "</p></div>";
+  function offerScreen() {
     return {
       k: "scn",
-      cls: "shp",
-      l: under,
-      r: posseman ? '<div class="seat own cardp u"><div class="oh">' + backBtn() + "</div>" + posseCard() + "</div>" : '<div class="shop2' + (state.run.posse.length >= CFG2.posseMax ? " full" : "") + '">' + shelfHTML() + counterHTML() + "</div>",
-      foot: band
+      l: titleHTML(),
+      r: '<div class="seat"><p class="msg">' + teach2.offer() + '</p><button class="b big" data-a="learn">' + teach2.learn() + '</button><div class="row"><button class="b" data-a="tutskip">' + teach2.skip() + '</button></div><p class="hint">' + teach2.offerNote() + "</p></div>"
+    };
+  }
+  function startScreen() {
+    const chars = Object.keys(engine_default.CHARS).filter((char) => CFG2.chars[char]), open2 = (char) => engine_default.openWith(state.profile.unlocked, "char", char);
+    if (!state.pickChar || !open2(state.pickChar)) state.pickChar = chars.find(open2);
+    const chals = CFG2.challenges.map((challenge, level) => level).filter((level) => engine_default.openWith(state.profile.unlocked, "challenge", level));
+    if (!chals.includes(state.pickChallenge)) state.pickChallenge = 0;
+    const locked = Object.keys(CFG2.unlocks).filter(
+      (unlock) => !state.profile.unlocked.includes(unlock) && chals.includes(engine_default.needsLevel(unlock))
+    );
+    let html = state.oldSave ? `<div class="paper oldrun"><p class="bad">Your last run is from an older version of the game, so it can't be continued.</p></div>` : "";
+    html += '<div class="seat whos"><small>Who do you play as?</small>' + chars.map(
+      (char) => '<button class="b who' + (state.pickChar === char ? " on" : "") + '" data-a="char" data-v="' + char + '"' + (open2(char) ? "" : " disabled") + "><b>" + CFG2.chars[char].name + "</b><small>" + engine_default.charText(char) + (open2(char) ? "" : " Unlock: " + engine_default.say.unlock(engine_default.lockOf("char", char)).how + ".") + "</small></button>"
+    ).join("") + "</div>";
+    if (chals.length > 1)
+      html += '<div class="seat"><small>Challenge</small><div class="grid g' + Math.min(4, chals.length) + '">' + chals.map(
+        (level) => '<button class="b' + (state.pickChallenge === level ? " on" : "") + '" data-a="chal" data-v="' + level + '">' + CFG2.challenges[level].name + (level ? "<small>targets x" + CFG2.challenges[level].targets + "</small>" : "") + "</button>"
+      ).join("") + "</div></div>";
+    html += '<div class="paper rules"><p><b>Betting:</b> ' + engine_default.say.betRule() + "</p><p><b>Scoring:</b> " + engine_default.say.scoreRule() + "</p><p><b>Combos:</b> " + Object.keys(CFG2.combos).map(
+      (comboId) => '<span class="m">' + CFG2.combos[comboId].name + ".</span> " + engine_default.say.comboRule(comboId)
+    ).join(" ") + "</p><p><b>The chamber:</b> " + engine_default.say.chamberRule() + "</p><p><b>The posse:</b> " + engine_default.say.posseRule() + "</p><p><b>The zeros:</b> " + engine_default.say.zeroRule() + "</p><p><b>The run:</b> " + engine_default.say.runRule() + "</p></div>";
+    html += '<div class="seat"><small>Unlocks · ' + state.profile.unlocked.length + " of " + Object.keys(CFG2.unlocks).length + " · reach goals to unlock more</small>" + (locked.length ? goalRows(locked) : '<p class="hint">Everything is unlocked.</p>') + "</div>";
+    return {
+      k: "scn",
+      l: titleHTML() + '<button class="b how' + (state.howAsk ? " on" : "") + '" data-a="how">' + (state.howAsk ? teach2.howSure() : teach2.how()) + "</button>" + (lastRun() ? '<button class="b how" data-a="copy">' + engine_default.say.copyLast() + "</button>" : "") + (CFG2.playtest ? '<button class="b how' + (state.resetAsk ? " on" : "") + '" data-a="resetp">' + (state.resetAsk ? engine_default.say.resetSure() : engine_default.say.resetAll()) + "</button>" : ""),
+      r: html,
+      foot: state.held ? '<div class="svd"><small>' + engine_default.say.savedRun(state.held.R) + '</small><div class="row"><button class="b' + (state.dropAsk ? " on" : "") + '" data-a="new">' + (state.dropAsk ? engine_default.say.newRunSure() : engine_default.say.newRun()) + '</button><button class="b big" data-a="resume">' + engine_default.say.resumeRun() + "</button></div></div>" : '<button class="b big" data-a="new">Sit down</button>'
+    };
+  }
+  function floorScreen() {
+    const floor = engine_default.floorOf(state.run.round), plan = engine_default.floorPlan(state.run);
+    return {
+      k: "scn",
+      cls: "flr",
+      r: '<div class="paper bill u"><h1>' + engine_default.say.floorTitle(floor) + "</h1>" + plan.map(
+        (row) => '<div class="it' + (row.boss ? " bossr" : "") + '"><div>' + (row.boss ? '<b class="bad">' + engine_default.say.bossName(row.boss) + "</b><br><small>" + engine_default.bossText(row.boss) + "</small>" : "Round " + row.round) + "</div><b>" + formatNumber(row.target) + "</b></div>"
+      ).join("") + '<p class="hint">' + engine_default.say.floorRule() + '</p><p class="hint"><b>' + CFG2.chars[state.run.char].name + ":</b> " + engine_default.charText(state.run.char) + "</p></div>",
+      foot: '<button class="b big" data-a="enter">Start floor ' + floor + "</button>"
     };
   }
   function overScreen() {
@@ -8026,6 +7916,124 @@ th {
       ).join("") + "</table></div>"
     };
   }
+
+  // page.js
+  window.wheelTools = Object.freeze({
+    get run() {
+      return JSON.parse(JSON.stringify(state.run));
+    },
+    get profile() {
+      return JSON.parse(JSON.stringify(state.profile));
+    },
+    get stageWidth() {
+      return state.stageWidth;
+    },
+    get stageHeight() {
+      return state.stageHeight;
+    },
+    rules: engine_default,
+    useProfile(profile) {
+      state.profile = profile;
+    }
+  });
+  try {
+    if (window.claude && claude.use)
+      claude.use("db").then((opened2) => {
+        state.database = opened2;
+        save();
+      }).catch(() => {
+      });
+  } catch (error) {
+  }
+  window.onerror = (message) => {
+    warn(
+      "Something went wrong: " + message + ". Build " + BUILD + (state.runId ? ", " + state.runId : "") + "."
+    );
+  };
+  document.head.insertAdjacentHTML(
+    "beforeend",
+    "<style>:root{--sc:" + kindColor("chips") + ";--mu:" + kindColor("mult") + ";--ca:" + kindColor("cash") + "}" + Object.keys(CFG2.kinds).map((kind) => ".k-" + kind + ",#app small.kd.k-" + kind + "{color:" + kindColor(kind) + "}").join("") + "</style>"
+  );
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="silimg" href="' + SILAS_ART + '" x="4" y="4" width="192" height="192"/></defs></svg>'
+  );
+  function fit() {
+    const fitBox = document.getElementById("fit"), width = fitBox.clientWidth, height = fitBox.clientHeight;
+    if (!width || !height) return;
+    const baseScale = Math.min(height / 360, width / 640), scale = Math.min(baseScale, Math.max(1.5, height / 480, width / 1200));
+    state.stageWidth = Math.min(width / scale, 1200);
+    state.stageHeight = Math.min(height / scale, 480);
+    app.style.setProperty("--k", scale);
+    app.style.setProperty("--sw", state.stageWidth);
+    app.style.setProperty("--sh", state.stageHeight);
+    app.classList.toggle("wide", state.stageWidth >= 1e3);
+    app.classList.toggle("tall", state.stageHeight >= 440);
+  }
+  addEventListener("resize", fit);
+  fit();
+  function refit() {
+    const scale = app.style.getPropertyValue("--k"), width = state.stageWidth, height = state.stageHeight;
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    fit();
+    debugShow();
+    if ((scale !== app.style.getPropertyValue("--k") || width !== state.stageWidth || height !== state.stageHeight) && !state.roll && !state.playing)
+      render();
+  }
+  var refitSoon = () => [0, 120, 400, 900].forEach((delay) => setTimeout(refit, delay));
+  if (window.ResizeObserver) new ResizeObserver(refit).observe(document.getElementById("fit"));
+  ["orientationchange", "pageshow", "focus"].forEach(
+    (eventName) => addEventListener(eventName, refitSoon)
+  );
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refitSoon();
+  });
+  if (window.visualViewport) visualViewport.addEventListener("resize", refit);
+  try {
+    state.DEBUG = /[?&]debug\b/.test(location.search) || localStorage.getItem("rb-debug") === "1";
+  } catch (error) {
+  }
+  function debugShow() {
+    let box = document.getElementById("dbg");
+    if (!state.DEBUG) {
+      if (box) box.remove();
+      return;
+    }
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "dbg";
+      box.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:40;font:10px/1.25 monospace;color:#fff;background:#000c;padding:2px 6px;pointer-events:none;white-space:pre-wrap";
+      document.body.appendChild(box);
+    }
+    const fitRect = document.getElementById("fit").getBoundingClientRect(), appRect = app.getBoundingClientRect(), viewport = window.visualViewport, round = (value) => Math.round(value);
+    box.textContent = "build " + BUILD + " | window " + innerWidth + "x" + innerHeight + " | view " + (viewport ? round(viewport.width) + "x" + round(viewport.height) + " at " + round(viewport.offsetLeft) + "," + round(viewport.offsetTop) + " zoom " + viewport.scale.toFixed(2) : "none") + " | scroll " + round(scrollX) + "," + round(scrollY) + " | frame " + [fitRect.left, fitRect.top, fitRect.right, fitRect.bottom].map(round).join(",") + " | stage " + [appRect.left, appRect.top, appRect.right, appRect.bottom].map(round).join(",") + " (" + round(state.stageWidth) + "x" + round(state.stageHeight) + ") | " + (navigator.standalone ? "home screen" : "browser") + (state.roll ? " | rolling" : "") + (state.playing ? " | tally" : "") + (state.debugTap ? " | tap " + state.debugTap : "");
+  }
+  function debugDot(x, y, color) {
+    const dotEl = document.createElement("i");
+    dotEl.style.cssText = "position:fixed;z-index:41;width:14px;height:14px;margin:-7px;border-radius:50%;pointer-events:none;border:2px solid #fff;background:" + color + ";left:" + x + "px;top:" + y + "px";
+    document.body.appendChild(dotEl);
+    setTimeout(() => dotEl.remove(), 1200);
+  }
+  addEventListener(
+    "touchstart",
+    (event) => {
+      if (!state.DEBUG) return;
+      const touch = event.touches[0];
+      debugDot(touch.clientX, touch.clientY, "#e33");
+    },
+    { passive: true, capture: true }
+  );
+  addEventListener(
+    "click",
+    (event) => {
+      if (!state.DEBUG) return;
+      const button = event.target.closest && event.target.closest("[data-a]");
+      debugDot(event.clientX, event.clientY, "#3c6");
+      state.debugTap = Math.round(event.clientX) + "," + Math.round(event.clientY) + " on " + (button ? button.dataset.a : event.target.tagName.toLowerCase());
+      setTimeout(debugShow, 0);
+    },
+    true
+  );
   function topStrip() {
     const showBar = state.roll || state.run.phase === "place" || state.run.phase === "result" || state.run.phase === "over" && state.run.over !== "won", boss = engine_default.isBossRound(state.run.round), left = state.roll ? state.roll.spins : state.run.spinsLeft;
     return '<div class="top u' + (state.run.phase === "shop" ? " shp" : "") + '"><span class="rnd' + (boss ? " boss" : "") + '">' + (boss ? '<b class="bad">Boss</b> · round' : "Round") + " <b>" + state.run.round + "</b> of " + engine_default.roundsInRun() + "</span>" + (showBar ? '<span class="scw"><span class="sclab">' + CFG2.kinds.chips.name + "</span>" + bar() + "</span>" : state.run.phase === "shop" ? '<span class="payline paper">' + (state.run.cleared.boss ? "Boss beaten" : "Round " + state.run.cleared.round + " cleared") + " with " + formatNumber(state.run.cleared.score) + " (target " + formatNumber(state.run.cleared.target) + "). " + engine_default.say.clearedPay(state.run.cleared) + (state.run.cleared.off ? " " + engine_default.say.bossOff(state.run.cleared.off) : "") + '</span><span class="nxt">Next target: <b>' + formatNumber(
