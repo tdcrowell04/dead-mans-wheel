@@ -22,9 +22,11 @@ Read all of this before you work. Add to the log before you report. Keep "What I
 
 ### The checks
 
-- Order: `node build.js`, `node test.js`, then the golden run if play changed, then `node pagecheck.js`. The build needs `npm ci` in `wheel/` once (esbuild and Prettier, both pinned). Tests, bots and tools need no install: they import the rules from the source.
+- Order: `node build.js`, `node test.js`, then the golden run if play changed, then `node pagecheck.js`. The build needs `npm ci` in `wheel/` once (esbuild, Prettier and ESLint, all pinned). Bots and tools need no install: they import the rules from the source. So do the tests, but for their last two checks.
 - `test.js` stops at the first failure and prints `FAILED: name`. Fix them one at a time. Read the exit code, not just the last line.
-- `test.js` fails with "index.html is stale" if the build is older than the source. That check is the last one and the only one that needs the bundler; with no `node_modules` every other check runs, then it prints the count and one line ("1 check could not run: ... The bundler (esbuild) is not installed. In wheel/, run: npm ci") and exits 1.
+- `test.js` fails with "index.html is stale" if the build is older than the source. That check is the last one. It and the ESLint check before it are the two that need the install; with no `node_modules` every other check runs, then it prints the count and one line ("2 checks could not run: ... ESLint is not installed. The bundler (esbuild) is not installed. In wheel/, run: npm ci") and exits 1.
+- ESLint 10.17.0 (since 2026-12-30) reads every `.js` file under `wheel/` for a name that is used but never declared or imported, and for an import nothing uses. Nothing else catches a forgotten import: the page builds, and only throws when the line runs. `node test.js` runs it second to last ("every name the code uses is declared or imported, and every import is used") and prints each fault as file, line, column and name. `npm run lint` from `wheel/` runs it alone in under a second: use it while working. The settings are `wheel/eslint.config.js`. There are no style rules and no inline `eslint` comments anywhere; keep it so.
+- The names the code takes from where it runs are listed by hand in `eslint.config.js`: 18 from the browser for `page.js` and `screen/`, `claude` for `page.js` only, `console` and `process` for every script, and six (`document`, `getComputedStyle`, `innerWidth`, `localStorage`, `wheelTools`, `window`) for `pagecheck.js` and `tools/fit/*.js`, whose `page.evaluate` functions run in the browser. The rules get none. A name the browser or Node gives that is new to the code fails the check until it is added to its list. That is meant: with every browser global allowed, a mistyped `name`, `event`, `status` or `length` would pass.
 - The golden-run test fails whenever play changes. That is expected for a meant change: `node bots.js --save-golden` and a line in `GOLDEN.md`.
 - `pagecheck.js --save` after a meant change to words or to which screens show, then run it again without `--save`.
 - Never edit `src/` while a check runs. All of it takes about twelve minutes since 2026-12-29: `pagecheck.js` alone is close to six (it now plays a whole tutorial run as well), so give it a long timeout or run it in the background. `--save` and the check after it do not fit in one ten-minute command.
@@ -366,3 +368,37 @@ What the next person should know:
 - The built page is no longer something to read: the screen code in it has lost its comments and some names carry a number (`CFG2`, `teach2`, `keep2`). Read the source.
 - Seen and left: the long functions (`sceneSVG` 447 lines, `wheelSVG` 277, `ballHTML` 265, `handleTap` 285, `playTally` 189, `animate` 154, `startScreen` 122); three comments that sit above a neighbour of what they describe, in the same file (`rangeText` carries `outcomeBox`'s, `WHEEL_RADIUS` carries `wheelSVG`'s, `pickUp` carries `keep`'s); `render()` calls every fit function on every draw, whichever screen is up; `debugShow` has no comment of its own; `SCENE` and `DEBUG` are fields with constant-style names; `pagecheck.js`'s and the README's descriptions of the page check still mention hints and 390x844; `HANDOFF.md` "Next, in order" item 5 still says the screen code is steps 4b and 4c.
 - Not mine to edit and now out of date: `.claude/agents/engineer.md` ("The screen is three files"; where a new screen function goes; nothing says only `page.js` runs at load), `.claude/agents/ui-designer.md` and `.claude/agents/qa-tester.md` if they name `page.js` as the screen code, the `ship` skill (no mention that the build is one bundle from `page.js`), QA's notebook (`RB.CFG`, `RB.POSSE`, `RB.setRandom` in four places are `wheelTools.rules.` now; the static proof "the page outside the rules byte for byte" no longer applies, since the screen code is bundled too), and `DECISIONS.md` has no entry for this step.
+
+### 2026-12-30, the gate fails on a name that is used but not declared or imported
+
+Task: close the hole QA found on step 4c. With `copyRun` deleted from the import in `screen/taps.js`, the build, the 114 tests and the page check all passed and the page threw on that tap. Tooling only; no file of the game changed. Local commit `cc46332`, then this notebook.
+
+What I changed:
+
+- `wheel/package.json` and the lock file: ESLint 10.17.0, exact, the third dev dependency; a `lint` script (`eslint .`); the description.
+- `wheel/eslint.config.js`, new: `no-undef` as an error over every `.js` file under `wheel/`, a 12-line local rule for an import nothing uses, and the lists of names (see "The checks").
+- `src/test.js`: one more check, second to last, which runs ESLint in the same process through its API. The no-install message now names both checks that could not run, in one line. 115 checks.
+- Docs: `src/README.md` (the file list, the gate line, Installing, a new paragraph "Undeclared names"), `CODE_GUIDE.md` (three tools, the `node test.js` row), `HANDOFF.md` (How to work, step 5 of shipping).
+
+The calls I made:
+
+- The check is inside `node test.js`, not a fifth gate step. The gate stays four commands, so the hole is closed for anyone who runs the tests, whether or not the ship skill and the role files are updated. And it cannot use the wrong ESLint: `import('eslint')` only finds the one `npm ci` put in `wheel/node_modules`, where `npm run lint` takes whatever `eslint` is on the path (see below).
+- The globals are listed by hand and not taken from a package of browser globals. That would have been a fourth dependency, and the full browser list has hundreds of everyday names that would hide a mistyped variable.
+- Code inside `page.evaluate` runs in the browser. ESLint cannot be told about one function, only about a file, so the six names those functions use are allowed in the whole of `pagecheck.js` and `tools/fit/*.js`. I checked that every one of the 86 uses is inside a function handed to `evaluate`, `addInitScript` or `waitForFunction`.
+- Unused imports: ESLint's own `no-unused-vars` cannot look at imports only. Over all variables it finds five, none an import: `cleared` in `screen/shopping.js:435`, and `man`, `num`, `spins`, `scored` in `test.js` (lines 64, 172, 2681, 3377 on main). Turning it on would have meant editing game code, so the imports-only half is a small rule in the config. There were no unused imports.
+
+What tripped me up:
+
+- This container has an ESLint 10.1.0 and a Prettier on the path (`/opt/node22/bin`). In a fresh clone with nothing installed `npm run lint` used that one and passed, and `npm run format:check` used that Prettier and listed two files. On a path without them, `npm run lint` says "sh: 1: eslint: not found", exit 127. Before judging either command in a fresh clone, run `npm ci`.
+- Deleting an import changes the built page: esbuild leaves out what nothing imports, so `copyRun` went from the bundle and the stamp changed (f69966c). After planting a fault and restoring it, build again and `cmp` before committing.
+- A missing import in the rules usually fails an earlier rule check first (a `ReferenceError` with the file and line), because `test.js` stops at the first failure. The ESLint check is the one that matters for the screen code, which the tests never run.
+
+Checks: lint clean on the real code, 48 files, 0.8 seconds (`npm run lint`), 0.7 inside the tests. Planted and caught, each with file, line and name: `copyRun` out of the import in `screen/taps.js` (38:5); `totalVaule` for `totalValue` inside `playTally` in `screen/result.js` (536:5); `slotRoom` out of the import in `engine/shop.js` (170:16 and 175:55); an import nothing uses in `screen/wheel.js`; `document` and `process` in a rules file; `process` and `wheelTools` in a screen file. Format clean. Build e055a95, byte for byte main's page. `test.js` 115 passed, exit 0, 22 seconds. Page check 3249 screens identical, no save. A fresh clone: before `npm ci`, 113 passed and the one line, exit 1; after, all green and the same page.
+
+What the next person should know:
+
+- When ESLint says a name is not defined and the name is the browser's or Node's, add it to its list in `eslint.config.js`. Do not add an inline `/* global */` comment to a file of the game.
+- What ESLint cannot see: a function handed to `page.evaluate` that reads a variable of the Node script around it (it resolves, and is `undefined` or an error in the page); a `state.` field with a wrong name (the state test catches that); a property with a wrong name (`engine.sya`).
+- Seen and left: the five unused variables above; `ARCHITECTURE.md` "What must remain true" has no line for this check; `DECISIONS.md` has no entry.
+- Not mine to edit and now out of date: `.claude/skills/ship/SKILL.md` step 0 and `.claude/agents/engineer.md` step 0 (they name two tools; the lines are in my report), QA's notebook (114 checks; "It does NOT catch a name a screen file uses without importing it").
+
