@@ -6,7 +6,7 @@
 - The page's source, one file per language. `build.js` joins them with the rules into one page.
   - `page.html` the shell: the head and the two fixed elements. Its `/*{{styles}}*/`, `/*{{engine}}*/` and `/*{{screen}}*/` lines are replaced with `page.css`, the rules as one script, and `page.js` at build time.
   - `page.css` the styles. The typefaces go in at `{{alfa}}`, `{{besley}}`, `{{fell}}` and `{{rye}}`.
-  - `page.js` the screen code: what is drawn and what a tap does. `{{silas}}` is replaced with the portrait and `{{build}}` with the build's stamp. It is not a module yet: it is the page's own script, and reads the rules as the global `RB`.
+  - `page.js` the screen code: what is drawn and what a tap does. `{{silas}}` is replaced with the portrait and `{{build}}` with the build's stamp. It is not a module yet: it is the page's own script, and reads the rules as the global `RB`. Everything it changes while the page is open is one object, `state` (see "The screen code's state").
 - `art/silas.png` Silas's portrait, Triston's drawing, shrunk. Shown in the saloon scene and beside his lines at the table, with the eye layer on top. It is the only picture; everything else is drawn in SVG and CSS in `page.js` and `page.css`.
 - `art/*.woff2` the four typefaces (Alfa Slab One, Besley, IM Fell English italic, Rye; open-licensed), inlined by `build.js` as `{{alfa}}`, `{{besley}}`, `{{fell}}`, `{{rye}}`.
 - The tutorial is `engine/lessons.js` (its words: `SILAS`, `LINES`, `cards`), `engine/tutorial.js` (its beats and what guides the run: `WALK`, `walk`) and the section called "the tutorial" in `page.js`. It is the guided first floor of a real run; there are no hints in a run. Every Silas line is in `SILAS`. The plan and the steps as built: `../TUTORIAL.md`.
@@ -19,7 +19,7 @@
 
 The gate before shipping: `node test.js`, `node build.js`, `node pagecheck.js`. All three must pass.
 
-Installing: from `wheel/`, `npm ci` once. It installs two tools at the exact versions `../package.json` names, and nothing else: Prettier (the formatter) and esbuild (the bundler `build.js` uses). Only building the page and formatting need them. The tests, the bots and the tools load the rules from the source with plain `node`; without the install, `node test.js` runs every rule check and then fails at the one check that needs a build, with a line saying to run `npm ci`. Node 22.18 or newer.
+Installing: from `wheel/`, `npm ci` once. It installs two tools at the exact versions `../package.json` names, and nothing else: Prettier (the formatter) and esbuild (the bundler `build.js` uses). Only building the page and formatting need them. The tests, the bots and the tools load the rules from the source with plain `node`; without the install, `node test.js` runs every rule check, prints how many passed, and then says in one line that the build check could not run and to run `npm ci`; it still exits as a failure. Node 22.18 or newer.
 
 Formatting: all of the code is formatted with Prettier (the settings are in `../.prettierrc.json`, what it skips in `../.prettierignore`). From `wheel/`: `npm run format` after editing code. `npm run format:check` says whether anything is off.
 
@@ -60,6 +60,27 @@ Every script in this package is a standard ES module (`"type": "module"` in `../
 - `build.js` hands `engine.js` to esbuild, which follows the imports and writes one script, not minified, with the object left in the global `RB`. In the built page that script has lost most of its comments and its line breaks: read the source, not the built page.
 - In a script, `import.meta.dirname` is the script's folder and `import.meta.main` is true when the script is the one being run.
 - Playwright is not one of this package's dependencies. `pagecheck.js` and `../tools/fit/lab.js` load it with `createRequire`, which finds a global install; a plain `import` would not.
+
+## The screen code's state
+
+`page.js` keeps everything it changes while the page is open in one object, `state`, declared once near the top of the file. Each field has its starting value and a line saying what it is and who sets it. The fields are in seven groups: the game's data (`run`, `profile`, the saved run that waits on the start screen, the database), what is open or picked on the screen, buttons tapped once that ask before they act, what is playing and its timers, what the last draw showed, the stage's size and things drawn once, and the fault finder.
+
+- A variable of the screen code that gets a new value later is a field of `state`: add it there, in its group, with its line. Read it and set it as `state.name` everywhere.
+- A value that never changes stays a `const` beside the code that uses it.
+- `page.js` has no top-level `let`. A test fails if one comes back, if the code uses a `state.` field the object does not declare, or if a declared field is never used.
+- Nothing in `state` is saved as it stands. `keep()` writes the run to storage and `keepProfile()` the profile.
+
+Scripts that drive the page from outside (`pagecheck.js`, `../tools/fit/lab.js`, a tester's script inside `page.evaluate`) do not read the page's variables by name. They use `window.wheelTools`, which `page.js` sets up right under `state`:
+
+| `wheelTools.` | What it gives |
+| --- | --- |
+| `run` | a copy of the run being played, or `null`. Changing the copy changes nothing in the game |
+| `profile` | a copy of the profile |
+| `stageWidth`, `stageHeight` | the stage's size at scale 1 |
+| `rules` | the rules object itself (`RB`). Changing `rules.CFG` or calling `rules.setRandom` changes the game, on purpose |
+| `useProfile(profile)` | the one way in: the game uses this profile from its next draw. The page check uses it to unlock everything |
+
+The object is frozen and has no setters, so a script cannot swap the run or the profile by assigning to it. To put a run into the page, write it to storage (`rb-run`) and reload, as `../tools/fit/lab.js` does.
 
 ## Names
 
