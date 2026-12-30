@@ -44,7 +44,7 @@ Work is run as a studio (Triston, 2026-12-28): named roles, the same workflow fo
 
 ```
 cd wheel/src
-node test.js              # all checks must pass before shipping (114 today, including the golden run and a stale-build check)
+node test.js              # all checks must pass before shipping (115 today, including the golden run, ESLint and a stale-build check)
 node build.js             # writes ../index.html and stamps the build (needs `npm ci` in wheel/ once: see below)
 node pagecheck.js         # plays the built page at 844x390 (a phone held sideways) on a fixed seed, the tutorial run included; every screen's text must match page_ref.txt
 node bots.js 300 --seed 1 # rough balance read only (about two minutes); never tune to bots alone
@@ -53,7 +53,9 @@ node probe.js             # what each offer, modifier, character and Posseman is
 
 The code is formatted with Prettier (since 2026-12-29). From `wheel/`: `npm ci` once, then `npm run format` after editing code and before the checks. `npm run format:check` says whether anything is off.
 
-The code is ES modules (since 2026-12-29): every script uses `import` and `export`, and needs Node 22.18 or newer. `npm ci` installs two pinned tools: the formatter, and the bundler (esbuild) that `build.js` uses to make the rules into one script for the page. Without it `node build.js` stops and says so, and the stale-build check in `node test.js` fails with the same line. The tests, the bots and the tools load the rules from the source and need no install.
+The code is ES modules (since 2026-12-29): every script uses `import` and `export`, and needs Node 22.18 or newer. `npm ci` installs three pinned tools: the formatter, the bundler (esbuild) that `build.js` uses to make the code into one script for the page, and ESLint. Without it `node build.js` stops and says so, and `node test.js` runs every rule check and then says in one line that its last two checks could not run. The bots and the tools load the rules from the source and need no install.
+
+ESLint (since 2026-12-30) reads all of the code for a name that is used but never declared or imported, and for an import nothing uses. A forgotten import does not stop the build and the page only throws when that line runs, so no other check sees one. `node test.js` runs it as one of its last checks; `npm run lint` from `wheel/` runs it alone, in about a second. Its settings, and the lists of names the code takes from the browser and from Node, are in `wheel/eslint.config.js`.
 
 What each file is: `wheel/src/README.md`. When the golden run or page text should change, see `GOLDEN.md` and the top of `pagecheck.js`.
 
@@ -69,7 +71,7 @@ Every change goes to GitHub. `pagecheck.js` plays the page at phone size, held s
 2. If it adds a new kind of thing (offer, chamber modifier, chip ability, Posseman, combo, boss, character, bet type, pocket kind, unlock), add its data entry and make sure the made-up-entry test still covers that table. It must explain itself on its own card or on the screen where it applies; there are no hints (2026-12-29), and a test fails until every offer type, modifier, ability, combo, boss, character and bet type does. A thing the tutorial teaches also gets its line in `LINES` and Silas's in `SILAS` in `engine/lessons.js`.
 3. The build name is automatic: `build.js` stamps a short hash, shown on the start screen and logged with every run as `wheel-<hash>`. Note the hash of each build Triston plays in `DECISIONS.md`.
 4. If the run's shape changed, bump `SAVE_V`, add the field to `newRun`, and run `node saves/make.js`. If the profile's shape changed (progress between runs), bump `PROFILE_V`; an older profile is then started over.
-5. `node test.js` must print all checks passed. Add a check for the new rule first if none exists. A meant change to the golden run: `node bots.js --save-golden` and a line in `GOLDEN.md`.
+5. `node test.js` must print all checks passed. Add a check for the new rule first if none exists. If it fails on "every name the code uses is declared or imported", it lists the file, line and name: add the import or fix the name (a name the browser or Node gives that is new to the code goes in its list in `eslint.config.js`). A meant change to the golden run: `node bots.js --save-golden` and a line in `GOLDEN.md`.
 6. Any word a player sees that is new or changed goes past the wording reviewer first (`WORDING.md`: one agent, brief there). Tell Triston the before and after.
 7. `node build.js`, then `node pagecheck.js`. A meant change to the words: `node pagecheck.js --save` and say why in the commit.
 8. Update `TUTORIAL.md` (step, layer, lesson), `IDEAS.md` if an idea moved, and `DECISIONS.md`.

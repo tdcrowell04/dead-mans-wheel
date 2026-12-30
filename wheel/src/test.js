@@ -1,6 +1,7 @@
 // Rule checks for the roulette builder. Run: node test.js
 import assert from 'node:assert';
 import fs from 'node:fs';
+import path from 'node:path';
 import vm from 'node:vm';
 import engine from './engine.js';
 import * as bots from './bots.js';
@@ -5607,12 +5608,56 @@ test('the golden run is unchanged: seeded bots, every spin and every shop', () =
       '\nIf the change is meant: node bots.js --save-golden, then log why in GOLDEN.md',
   );
 });
-// Last, because it is the one check that needs the bundler installed (`npm ci` in wheel/): without it every check above still runs.
-// Without the bundler (or with another version of it) that check cannot run. Say so in one line under the count, and still fail: a check that did not run has not passed.
-if (build.missing()) {
+// Last, the two checks that each need a tool installed (`npm ci` in wheel/): without the install every check above still runs.
+// ESLint reads all of the code, these scripts included, for a name that is used but never declared or imported, and for an import nothing uses (its settings: ../eslint.config.js).
+// No other check sees a forgotten import: the page builds all the same, and it only throws when the line is reached.
+const LINT_CHECK = 'every name the code uses is declared or imported, and every import is used';
+const eslint = await import('eslint').catch((error) => {
+  if (error.code === 'ERR_MODULE_NOT_FOUND') return null;
+  throw error;
+});
+if (eslint) {
+  const root = path.dirname(import.meta.dirname);
+  const faults = (await new eslint.ESLint({ cwd: root }).lintFiles(['.'])).flatMap((file) =>
+    file.messages.map(
+      (fault) =>
+        '  ' +
+        path.relative(root, file.filePath) +
+        ':' +
+        fault.line +
+        ':' +
+        fault.column +
+        '  ' +
+        fault.message,
+    ),
+  );
+  test(LINT_CHECK, () => {
+    assert(
+      !faults.length,
+      'ESLint found ' +
+        faults.length +
+        ':\n' +
+        faults.join('\n') +
+        '\nA name that is not defined is a forgotten import or a mistyped name.' +
+        ' If the browser or Node gives it, add it to its list in wheel/eslint.config.js.',
+    );
+  });
+}
+// A check that could not run has not passed. Say which in one line under the count, and still fail.
+const FIX = ' In wheel/, run: npm ci';
+const blocked = [
+  [LINT_CHECK, eslint ? '' : 'ESLint is not installed.' + FIX],
+  ['index.html is the build of the current source', build.missing()],
+].filter(([, why]) => why);
+if (blocked.length) {
   console.log(passed + ' checks passed');
   console.error(
-    '1 check could not run: "index.html is the build of the current source". ' + build.missing(),
+    (blocked.length > 1 ? blocked.length + ' checks' : '1 check') +
+      ' could not run: ' +
+      blocked.map(([name]) => '"' + name + '"').join(' and ') +
+      '. ' +
+      blocked.map(([, why]) => why.replace(FIX, '')).join(' ') +
+      FIX,
   );
   process.exit(1);
 }

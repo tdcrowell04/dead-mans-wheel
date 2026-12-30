@@ -9,7 +9,7 @@ It does not list every file. `src/README.md` does that.
 - The game is one web page: `wheel/index.html`. Nothing runs on a server.
 - That page is **built**. Never edit it. The source is in `wheel/src/`, and `build.js` joins it into the page.
 - It is plain JavaScript, HTML and CSS. There is no framework and no library in the game itself.
-- Two tools are installed for working on it, and neither ends up in the game: esbuild (joins the files into one script) and Prettier (keeps the code's layout the same everywhere).
+- Three tools are installed for working on it, and none ends up in the game: esbuild (joins the files into one script), Prettier (keeps the code's layout the same everywhere) and ESLint (finds a name that is used but never declared, such as a forgotten import).
 
 ## Run it
 
@@ -17,7 +17,7 @@ You need Node 22.18 or newer.
 
 ```
 cd wheel
-npm ci                 # once: installs the two tools
+npm ci                 # once: installs the three tools
 cd src
 node build.js          # writes ../index.html
 node test.js           # the rule checks
@@ -210,7 +210,7 @@ Four checks. All must pass.
 | --- | --- | --- |
 | `npm run format:check` | `wheel/` | the code's layout is the house layout (`npm run format` fixes it) |
 | `node build.js` | `wheel/src/` | the page builds |
-| `node test.js` | `wheel/src/` | every rule still does what its check says, and the bots' recorded run is unchanged |
+| `node test.js` | `wheel/src/` | every rule still does what its check says, the bots' recorded run is unchanged, and no file uses a name it has not declared or imported (ESLint; `npm run lint` from `wheel/` runs that part alone in a second) |
 | `node pagecheck.js` | `wheel/src/` | the built page plays through with no error and every screen's words are unchanged (about 6 minutes; needs Playwright) |
 
 Two of the checks compare against a recording: `golden.txt` (what the bots did, spin by spin) and `page_ref.txt` (every screen's words). If you did not mean to change play or words and one of them differs, you broke something. If you did mean to, save a new recording and say why: `GOLDEN.md` and the top of `pagecheck.js` say how.
