@@ -19,6 +19,7 @@ This folder (`wheel/`) is the game. The older prototypes (the original Dead Man'
 
 - Source: `wheel/src/` (the rules: `engine.js` is the front door and each topic is a file in `engine/`; the UI: `page.html` the shell, `page.css` the styles, `page.js` what runs when the page opens, and the screen code in `screen/`, one file per screen or job; `test.js`, `bots.js`, `build.js`). See `wheel/src/README.md`, which lists every file and what it holds.
 - New to the code: `wheel/CODE_GUIDE.md` (twenty minutes: the three ideas, the map, one spin followed through). Keep it true when the structure changes.
+- Triston is learning to read and write this code. His course is a separate claude.ai artifact, "Wheel code school" (slug `d467a7dc-9535-4f7e-adef-395d7182a911`, made 2026-12-31): nine floors of lessons built on this source, with exercises he types and runs in the page. Its files live in the artifact, not in this repo (`notes/AUTHORING.md` there is the brief for writing a lesson, and `await checkCourse()` in the page's console checks every lesson). His progress is in that artifact's database (`learners`). When a change makes a quoted card or number in a lesson wrong, fix the lesson. When explaining code to him, show a real piece, go line by line, then let him try.
 - Playable page: `wheel/index.html`, built from the source. Live at https://tdcrowell04.github.io/dead-mans-wheel/wheel/
 - Wording review: `wheel/WORDING.md` (the brief for the plain-English reviewer, and the words the game uses).
 - Decisions log: `wheel/DECISIONS.md`. Standing rule: every decision made in a session is logged there in the same change. Read it before proposing anything.
@@ -335,6 +336,7 @@ Not part of the bar: Hard and Harder being balanced (label them rough), more ite
 
 ## Known rough edges
 
+- (2026-12-31, noticed while the course was written) `warn()` in `screen/saving.js` puts its message into the page as HTML without escaping it, and one caller passes the browser's own error text. Low risk, since no player types that text, but it is the one place outside text reaches the page's HTML.
 - A save damaged by hand so it has no pouch throws on Resume (QA, 2026-12-30; older than the readability pass). No build writes one.
 - (2026-12-29, from QA) A result ledger with 8 or more lines scrolls; late runs have 12 to 14. At 640x360 the "Boss beaten" banner covers the first shelf tile's price. Both are older than the tutorial rebuild.
 - An old saved run (save version 10 or lower) is dropped without banking what it earned.

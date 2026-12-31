@@ -166,3 +166,21 @@ The root page became a redirect, so three links keep working: the old one, the f
 The wording reviewer took a minute on the front page and caught "this page", which on GitHub reads as the README itself. Public words outside the game are worth the same minute.
 
 Not done, his to settle: the game's name (the repo says Dead Man's Wheel, the page says Roulette builder); whether the itch copy keeps `wheelTools`.
+
+### 2026-12-31, the coding course
+
+Triston asked for a full course that teaches him to read and write the game's language, in an interactive artifact, taught the way he learns. Not a studio task (no play, screen or player words change), so no pipeline; the roles were not used. I asked four questions once (device, session length, how he learns, what material) and he answered in taps: computer, varies, "show me, then I try", his game's code. Two follow-ups from him changed the build: he types code in the page itself, and he wants files and the things outside his game.
+
+What worked:
+
+- Build the engine and one whole floor myself first, get it passing a checker, and give him the link early. The finished floor then served as the model for the rest.
+- One written brief (`notes/AUTHORING.md` in the artifact) with the format, the rules, the checker and the syllabus for every floor, so eight writers could work at once without seeing each other's floors. Each floor's entry lists what he already knows by then.
+- A checker the writers had to pass: every example runs, every "what does it print" answer is what it prints, every answer passes its tests, every starting file fails them. Then my own sweep through the real page, because a checker that calls the runner directly does not prove the page.
+- The writers' reports named engine limits (a printing loop sent over a million lines; examples that wait lost their output; choices always listed the right answer first; a misleading message for a default export). Fixing those in the engine fixed them for every floor.
+
+What I would do differently: decide before writing the brief which topics the game really uses. I listed some as "not in the game" from a rough count (null, destructuring, default parameters, Set, promises, regular expressions) and three writers had to correct me from the source. Count first, with the exact pattern, then write.
+
+The syllabus said the game has an escape function for HTML. It has none. A writer checked and taught it as "your game does not do this, and here is why it gets away with it". The same writer found the one place outside text reaches the page (`warn()`); logged under rough edges, not changed.
+
+Not done: nobody has taken it as a beginner. The first real test is Triston on floor 1. Read his progress in the artifact's database before suggesting what he studies next.
+
