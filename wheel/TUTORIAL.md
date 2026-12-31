@@ -93,7 +93,7 @@ A Posseman needs no hint of its own: his card says what he does. Four get one li
 
 ### Silas's face
 
-Triston (2026-12-21): use the art from his first game to start. The dealer portrait (`ART_HEAD` in the root `index.html`, the skeleton cowboy with the purple bandana) sits beside every Silas line, small. No new art.
+Triston (2026-12-21): use the art from his first game to start. The dealer portrait (`ART_HEAD` in the old root game, removed 2026-12-31; the drawing is kept at full size in `src/art/originals/silas-portrait.png`; the skeleton cowboy with the purple bandana) sits beside every Silas line, small. No new art.
 
 The portrait is two layers, as in the first game, and both come over (Triston: "don't forget the layer that has his eyes"):
 - The picture: `ART_HEAD`, drawn at x 4, y 4, 192 by 192 in a 200 by 200 view, inside a gold ring (the first game's `portraitSVG`, early-night look: no horror layers).

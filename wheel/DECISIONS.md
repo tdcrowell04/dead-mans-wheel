@@ -627,4 +627,12 @@ Structure
   - Proof: three planted faults caught with file, line and name (QA's deleted `copyRun` import, a mistyped name inside `playTally`, a missing import in `engine/shop.js`); I planted the first again on main and the tests failed on it. A fresh copy before `npm ci` says in one line that two checks could not run.
   - Calls made without him: adding ESLint at all (mine); the engineer's: the browser's names are a short hand-kept list (18) so a typo that happens to match a browser global is still caught, at the cost of adding a name to the list when the code first uses it; a 12-line local rule for unused imports.
   - Known and left: five unused local names (`cleared` in `screen/shopping.js`; `man`, `num`, `spins`, `scored` in `test.js`). Harmless.
+- 2026-12-31 Triston: "I'll play first". Hard is not measured until he has played. Build e055a95.
+- 2026-12-31 Triston: "Squeezed copy". The itch build is a minified copy of the page. GitHub keeps the readable page and the commented source. Not built yet; it is made with the itch build (`HANDOFF.md`, "Before a public release").
+- 2026-12-31 Triston: "And yeah the repo needs redone we're scrapping the old game". Asked how far; he picked "Remove it, keep links".
+  - Removed: the old game (`/index.html`), `next/`, `tricks/`, `docs/` (the two engineering reviews written for the old game, and their index) and `manifest.webmanifest`. All in git history; the last commit with them is `b772ceb`.
+  - Kept: his drawing of Silas at full size and its four layers (the eyes layer among them), taken out of the old page, and the old game's three icons, in `src/art/originals/`. Nothing there is used by the build.
+  - `/index.html` now sends a visitor to `wheel/`, so the old link, the friends' `/wheel/` link and his Home Screen app all work. `/README.md` is the Wheel's front page: what the game is, the link, and where the code and its guide are. It went past the wording reviewer.
+  - `CLAUDE.md`'s line about the old game now says it was scrapped.
+  - Calls made without him: the front page is titled "Dead Man's Wheel" (the repo's name) though the game's page says "Roulette builder", the name is his to settle; no licence file was added, so the code stays readable but not free to reuse, which is the default; the front page says the game sends nothing anywhere, true of the GitHub copy (only the artifact logs runs).
 - open (for Triston): the Home Screen fixes and the new pace are not yet seen on a real phone. If taps die again, a screenshot with the fault finder on will show why.

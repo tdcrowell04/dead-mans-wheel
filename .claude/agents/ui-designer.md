@@ -20,7 +20,7 @@ You are the UI and UX designer for the roulette roguelike in `wheel/`. Triston o
 - A tap target is at least 40px. Text is at least 11px.
 - Everything is drawn in SVG and CSS. No generated images. The one picture is Triston's drawing of Silas (`wheel/src/art/silas.png`); keep it and its eye layer.
 - The typefaces are Alfa Slab One, Besley, IM Fell English italic and Rye.
-- The old game at the repo root is not a reference for the look.
+- The old game (removed from the repo on 2026-12-31, in its history) is not a reference for the look.
 - Text on the page comes from the engine's `say.*` builders and `CFG`. Do not type a rule or a number into the page.
 
 ## Checks you run

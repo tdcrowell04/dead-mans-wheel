@@ -36,6 +36,15 @@ The brief and the list of words the game uses are in `wheel/WORDING.md`. This no
 - "Character" is who you play (The Sheriff). A Posseman is never called a character.
 - "Pays" is the chip's word. "Odds" is not used: it collides with the % chance on a spot.
 
+### Words outside the game: the repo's front page (ruled 2026-12-31; check each was applied before relying on it)
+
+- The readers are strangers from a game listing, Triston's friends and contractors. The game's words still hold there: Score capitalised, chamber, posse, cash, floor, round, boss.
+- Numbers are digits, as in the game ("8 floors", "2 rounds"), not a mix of digits and words.
+- "Chamber" stops a stranger. Say what it is in brackets the first time ("a revolver's cylinder"), the Cross precedent. No more than that: the story is Triston's.
+- The shop sells chips and chip abilities. "Chips with abilities" reads as only one kind of chip.
+- "This page" in a README reads as the README. A fact that is true only of the GitHub-hosted game names the link ("Played from the link above").
+- Do not pin a number the README says will change unless it is asked for: "before you run out of spins" is fine without the 7.
+
 ### Things reviews have caught that were more than wording
 
 - A kept chip showing the wrong win. Reading the words against the rule finds real bugs; keep doing it.
@@ -87,3 +96,18 @@ Rewrites sent to the producer:
 - "How to play" confirmation: say that it starts a new run, since the button's name does not.
 
 For the next reviewer: read the result screen under a line, not only the line. Step 5 and step 13 were only wrong against what the screen showed.
+
+### 2026-12-31, the repo's front page and the redirect link
+
+Not in-game text. Reviewed the new root `README.md` (the old game is being scrapped) and the one link on the root `index.html` redirect, "Play Dead Man's Wheel", shown only if the redirect fails. Checked against `WORDING.md`, the rule facts in the task, `wheel/package.json` (Node >=22.18 holds) and that the three files the table names exist.
+
+Keep: the title, the one-line description, the round sentence, the Play link, the phone and in-development bullets, all of "The code", the build steps, the redirect link. The first two sentences do tell a stranger what the game is.
+
+Rewrites sent to the producer:
+
+- Shop sentence: "buy chips with abilities" to "buy chips and chip abilities"; "add bonuses to the wheel's pockets and modifiers to your chamber" trips on "pockets and modifiers", and "chamber" is unexplained. "put bonuses on the wheel's pockets, and add modifiers to your chamber (a revolver's cylinder)".
+- "two rounds" to "2 rounds", to match "8 floors" and the game.
+- "There is no real money in it. Nothing is bought or bet for real." to "No real money and no real gambling. The cash is only in the game." The first version is passive, and "cash" two lines up is the word a newcomer would misread.
+- "This page sends nothing anywhere." reads as the README. "Played from the link above, your progress is saved in your own browser and nothing is sent anywhere."
+
+For the next reviewer: a README is read on github.com, not on the game's page, so "this page" and "here" point at the wrong thing. The bracket for the chamber is a recommendation; whether it reads as story is Triston's call.

@@ -154,3 +154,15 @@ The engineer put the check inside `node test.js` and not as a fifth command, and
 A shell pipe hides the exit code (`node test.js | tail` reports tail's). Write the output to a file and read `$?`.
 
 QA's notebook (line 14) still says the gate does not catch a missing import. It is QA's to correct: say so in its next brief.
+
+### 2026-12-31, the old game scrapped, the repo's front page
+
+Triston: "Squeezed copy" and "the repo needs redone we're scrapping the old game". The second could mean three sizes of job, one of them deleting files and one moving every path, so I asked once with the three laid out and a recommendation. He picked the middle one in one tap. Ask when the sizes differ that much; do not guess at a delete.
+
+Before deleting a page, look inside it. The old game held his Silas drawing at full size and in layers, the eyes layer among them, and nowhere else in the repo had them. They are in `src/art/originals/` now.
+
+The root page became a redirect, so three links keep working: the old one, the friends' `/wheel/` one and his Home Screen app. Checked in a browser with scripts on and off.
+
+The wording reviewer took a minute on the front page and caught "this page", which on GitHub reads as the README itself. Public words outside the game are worth the same minute.
+
+Not done, his to settle: the game's name (the repo says Dead Man's Wheel, the page says Roulette builder); whether the itch copy keeps `wheelTools`.

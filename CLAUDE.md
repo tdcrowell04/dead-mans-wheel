@@ -1,6 +1,6 @@
 # Dead Man's Wheel
 
-The game being built is the roulette roguelike in `wheel/`. The root `index.html` is an older game: leave it alone and do not use it as a reference for the look.
+The game is the roulette roguelike in `wheel/`. The root `index.html` only sends visitors to `wheel/`. An older game used to sit at the root; Triston scrapped it on 2026-12-31. It is in the history, and is not a reference for the look.
 
 Triston owns the game. He approves every design, screen and balance change before it is built.
 
