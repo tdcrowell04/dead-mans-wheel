@@ -1,4 +1,4 @@
-# Roulette builder: design ideas
+# Dead Man's Wheel: design ideas
 
 Triston's ideas to keep in mind as we build. Nothing here is built yet unless it says so.
 2026-12-16: the game was rebuilt around five core systems (`CORE_SYSTEMS.md`). Ideas below about balls and finishes are from before that; balls are no longer separate things, and flat boosts live on chamber slots.

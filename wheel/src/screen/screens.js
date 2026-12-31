@@ -93,7 +93,7 @@ function freshHTML() {
 }
 /* the game's name, painted over the wall on the screens before a run */
 const titleHTML = () =>
-  '<div class="ttlw"><h1>Roulette builder</h1><p class="hint" data-a="debug" style="cursor:pointer">Build ' +
+  '<div class="ttlw"><h1>Dead Man\'s Wheel</h1><p class="hint" data-a="debug" style="cursor:pointer">Build ' +
   BUILD +
   '</p></div>';
 /* a new save is offered the tutorial before the start screen */

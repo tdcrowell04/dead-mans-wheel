@@ -1,4 +1,4 @@
-// Rule checks for the roulette builder. Run: node test.js
+// Rule checks for Dead Man's Wheel. Run: node test.js
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';

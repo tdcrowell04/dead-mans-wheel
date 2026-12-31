@@ -1,5 +1,5 @@
 ### offer
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 New here? Play the first 3 rounds of a real run with a guide.
 Learn to play
@@ -55340,7 +55340,7 @@ Copy run
 Play again
 
 ### start
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 How to play
 Copy last run
@@ -55415,7 +55415,7 @@ The Sharpshooter, Hard challenge
 Sit down
 
 ### start, Desperado picked
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 How to play
 Copy last run
@@ -87451,7 +87451,7 @@ None of your chips cover it.
 Next spin
 
 ### tutorial run waiting
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 How to play
 Copy last run
@@ -88221,7 +88221,7 @@ bets 10
 Spin
 
 ### long start
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 How to play
 Copy last run
@@ -149518,7 +149518,7 @@ Copy run
 Play again
 
 ### offer, a profile that was never asked
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 New here? Play the first 3 rounds of a real run with a guide.
 Learn to play
@@ -149526,7 +149526,7 @@ Skip
 You can find it later under How to play on the start screen.
 
 ### full start
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 How to play
 Copy last run
@@ -149558,7 +149558,7 @@ Everything is unlocked.
 Sit down
 
 ### full start, picked
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 How to play
 Copy last run
@@ -210508,7 +210508,7 @@ bets 10
 Spin
 
 ### reloaded menu
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 How to play
 Copy last run
@@ -210542,7 +210542,7 @@ New run
 Resume run
 
 ### reloaded menu, new run asked
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 How to play
 Copy last run
@@ -210576,7 +210576,7 @@ Sure? This erases your saved run
 Resume run
 
 ### reloaded menu, how to play asked
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 Sure? This starts a new run and erases your saved one
 Copy last run
@@ -210687,7 +210687,7 @@ bets 10
 Spin
 
 ### start, an old run that cannot be continued
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 How to play
 Copy last run
@@ -210720,7 +210720,7 @@ Everything is unlocked.
 Sit down
 
 ### start, an old run that had ended
-Roulette builder
+Dead Man's Wheel
 Build (stamp)
 How to play
 Copy last run

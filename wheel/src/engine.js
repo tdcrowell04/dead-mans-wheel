@@ -1,4 +1,4 @@
-/* Roulette builder: the rules of one run, and the progress kept between runs. Shared by the page, the bots and the tests.
+/* Dead Man's Wheel: the rules of one run, and the progress kept between runs. Shared by the page, the bots and the tests.
    Every number lives in CFG. Six systems, one model:
    - The pouch: you draw chips and bet them like real roulette. Each chip is a bet; chips stack; a win pays the bet at its odds, a miss loses the bet.
      Bets that hit in the right shapes form combos (CFG.combos). A chip can carry one ability (ABILITIES).

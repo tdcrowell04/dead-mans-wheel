@@ -1,4 +1,4 @@
-# Roulette builder: tutorial plan
+# Dead Man's Wheel: tutorial plan
 
 **Built 2026-12-21** (build `wheel-808d952`): the walkthrough, the hints, Silas's face with its eye layer, and the groundwork. What was built and where it differs from this plan is in "As built" at the bottom. Updated 2026-12-21 for the short walkthrough plus hints.
 

@@ -1,7 +1,7 @@
 {
   "name": "wheel",
   "private": true,
-  "description": "The roulette builder. Every script here is an ES module (import and export). The bots and the tools run with plain node and no install; building the page, formatting the code and the last two checks of the tests (ESLint, and that the built page is current) need `npm ci` once (see src/README.md).",
+  "description": "Dead Man's Wheel, a roulette roguelike. Every script here is an ES module (import and export). The bots and the tools run with plain node and no install; building the page, formatting the code and the last two checks of the tests (ESLint, and that the built page is current) need `npm ci` once (see src/README.md).",
   "type": "module",
   "engines": {
     "node": ">=22.18"

@@ -1,4 +1,4 @@
-# Roulette builder source
+# Dead Man's Wheel: the source
 
 New to this code? Start with `../CODE_GUIDE.md`. This file is the reference: every file and what it holds.
 

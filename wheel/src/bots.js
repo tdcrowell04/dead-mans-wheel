@@ -1,4 +1,4 @@
-// Bots for the roulette builder. Run: node bots.js [runs] [--seed N]
+// Bots for Dead Man's Wheel. Run: node bots.js [runs] [--seed N]
 // Rough balance reads only: "is anything broken or absurd". Never tune to bots alone.
 // Bots only act through the functions a tap uses (engine.enter, engine.place, engine.spin, engine.next, engine.act, engine.buy, engine.reroll, engine.cut, engine.sell, engine.movePosse, engine.moveMod, engine.nextRound). They never write to the run.
 // The golden run (golden.txt) is these bots on fixed seeds, one line per spin and per shop. test.js checks it is unchanged.

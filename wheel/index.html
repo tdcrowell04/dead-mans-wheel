@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <title>Roulette builder</title>
+    <title>Dead Man's Wheel</title>
     <meta
       name="claude:search"
       content="A roulette roguelike builder played one spin at a time. Each spin you bet chips on a 38-pocket wheel with a 0 and a 00 at real roulette odds, then spend winnings in a shop on a posse of up to five hired hands, chamber modifiers and bundles of chips and pockets, to beat three floors of rising targets and their bosses. Played in landscape at a lamplit saloon table across from a skeleton dealer: green felt, dark wood and brass, a revolver cylinder for the chamber, wanted-poster cards for the posse and a chalk slate that tallies each spin step by step. A score-attack deckbuilder in the style of Balatro, with a roulette wheel."
@@ -6437,7 +6437,7 @@ th {
   // screen/state.js
   var CFG2 = engine_default.CFG;
   var app = document.getElementById("app");
-  var BUILD = "e055a95";
+  var BUILD = "612a22c";
   var state = {
     /* THE GAME'S DATA: the run being played, the progress between runs, and where they are kept */
     /* the run being played, the one object the rules work on; null on the start screen. Set by the tap handler (New run, Play again), startTutorial() and pickUp() */
@@ -8000,7 +8000,7 @@ th {
   function freshHTML() {
     return state.fresh.length ? '<div class="seat gold"><b class="gold">New unlocks</b>' + state.fresh.map((unlock) => unlockRow(unlock)).join("") + "</div>" : "";
   }
-  var titleHTML = () => '<div class="ttlw"><h1>Roulette builder</h1><p class="hint" data-a="debug" style="cursor:pointer">Build ' + BUILD + "</p></div>";
+  var titleHTML = () => `<div class="ttlw"><h1>Dead Man's Wheel</h1><p class="hint" data-a="debug" style="cursor:pointer">Build ` + BUILD + "</p></div>";
   function offerScreen() {
     return {
       k: "scn",

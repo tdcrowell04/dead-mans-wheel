@@ -26,7 +26,7 @@ This folder (`wheel/`) is the game. The older prototypes (the original Dead Man'
 - Architecture review and what must remain true: `wheel/ARCHITECTURE.md`. Read it before any structural change.
 - Tutorial plan: `wheel/TUTORIAL.md`. Standing rule: every new system updates it in the same change.
 - Engineering rules: "Engineering rules in force" below, and "What must remain true" in `wheel/ARCHITECTURE.md`. They came from two reviews written for the old root game (`docs/ENGINEER_CHECKLIST.md`, `docs/ENGINEERING_REVIEW.md`), removed with it on 2026-12-31 and in git history at `b772ceb`.
-- Also published as a claude.ai artifact ("Roulette builder: finish test", slug `6622b3e2-d676-46a4-b177-aeeafa8457aa`) that logs each run to its database. Both a claude.ai chat and a Claude Code session can read those logs (see Procedures). The GitHub Pages build logs nothing yet.
+- Also published as a claude.ai artifact ("Dead Man's Wheel", called "Roulette builder: finish test" until 2026-12-31; slug `6622b3e2-d676-46a4-b177-aeeafa8457aa`) that logs each run to its database. Both a claude.ai chat and a Claude Code session can read those logs (see Procedures). The GitHub Pages build logs nothing yet.
 
 ## The studio
 
@@ -322,7 +322,7 @@ Not part of the bar: Hard and Harder being balanced (label them rough), more ite
 - The same switch removes Reset unlocks on the start screen (a playtest tool, 2026-12-23).
 - Ask Triston whether the fault finder (tap the build number on the start screen) ships.
 - The itch build is a squeezed (minified) copy (Triston, 2026-12-31: "Squeezed copy"). Not built yet: add it to `build.js` as its own output when the listing is being made, with `CFG.playtest` off, and run the page check against that copy, since squeezing renames things. GitHub keeps the readable page and the commented source. `window.wheelTools` (with `useProfile`) is in every build today; QA found it allows nothing a player could not do by editing storage. Ask him whether the itch copy keeps it.
-- The repo's front page (`/README.md`) is the Wheel's since 2026-12-31. The title on it is the repo's name, "Dead Man's Wheel"; the page itself still says "Roulette builder". The game's name is his call before the listing.
+- The game is named Dead Man's Wheel (Triston, 2026-12-31). The name is on the page's tab, the start screen and the repo's front page.
 
 ## Open questions
 
